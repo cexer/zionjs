@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>创建第一个桌面窗口 · ZionJS</title><link rel="stylesheet" href="../site.css">
+<header><button id="toggle" aria-label="目录">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>Windows x64 / ABI 1.0</small><a href="../index.html">English</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
+<div class="wrap"><aside><input type="search" aria-label="筛选" placeholder="查找组件…"><nav><section><b>指南</b><a aria-current="page" data-key="index" href="index.html">快速开始</a><a data-key="templates" href="templates.html">模板与 XML</a><a data-key="bridge" href="bridge.html">C 接口与事件</a><a data-key="locale" href="locale.html">多语言与主题</a><a data-key="release" href="release.html">构建与发布</a></section><section><b>窗口</b><a data-key="window" href="window.html">窗口</a><a data-key="panel" href="panel.html">面板</a><a data-key="groupbox" href="groupbox.html">分组框</a><a data-key="statusbar" href="statusbar.html">状态栏</a></section><section><b>排版</b><a data-key="hlayout" href="hlayout.html">横向布局</a><a data-key="vlayout" href="vlayout.html">纵向布局</a><a data-key="tilelayout" href="tilelayout.html">平铺布局</a><a data-key="autolayout" href="autolayout.html">约束布局</a><a data-key="splitter" href="splitter.html">分隔条</a></section><section><b>表单</b><a data-key="label" href="label.html">标签</a><a data-key="button" href="button.html">按钮</a><a data-key="input" href="input.html">单行输入</a><a data-key="check" href="check.html">复选框</a><a data-key="select" href="select.html">下拉选择</a><a data-key="slider" href="slider.html">滑块</a><a data-key="textbox" href="textbox.html">只读文本框</a></section><section><b>数据</b><a data-key="grid" href="grid.html">表格</a><a data-key="column" href="column.html">表格列</a><a data-key="listbox" href="listbox.html">列表框</a><a data-key="listitem" href="listitem.html">列表项</a></section><section><b>导航</b><a data-key="tabstrip" href="tabstrip.html">页签栏</a><a data-key="tablayout" href="tablayout.html">页签内容区</a><a data-key="tab" href="tab.html">页签</a></section><section><b>对话框与菜单</b><a data-key="confirm" href="confirm.html">确认框</a><a data-key="menu" href="menu.html">右键菜单</a><a data-key="menuitem" href="menuitem.html">菜单项</a><a data-key="menusep" href="menusep.html">菜单分隔线</a></section><section><b>内部模板</b><a data-key="attributes" href="attributes.html">属性转发</a><a data-key="titlebar" href="titlebar.html">标题栏</a><a data-key="tooltip" href="tooltip.html">悬停提示</a><a data-key="cell" href="cell.html">单元格片段</a><a data-key="row" href="row.html">行片段</a><a data-key="image" href="image.html">图片占位</a><a data-key="option" href="option.html">选项片段</a></section></nav></aside>
+<main><div class="eyebrow">指南</div><h1>创建第一个桌面窗口</h1><p class="lead">ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。</p><div class="demo"><div class="win"><strong>Counter</strong><button onclick="this.nextElementSibling.value++">+1</button><output>0</output></div></div><small>网页交互示意。运行下面的 C 示例可验证真实原生桥。</small><h2>为什么这样设计</h2><ul><li><strong>单进程。</strong> <a href="https://github.com/cexer/wke">WKE</a> 将 WKE / WebKit 嵌入宿主，打开设置窗口无需另起浏览器进程。</li><li><strong>快速启动。</strong> <a href="https://pugixml.org/">pugixml</a> 读取 XML，<a href="https://luajit.org/">LuaJIT</a> 编译 ZUT 模板，生成的 HTML 缓存在 XML 旁边。再次启动命中缓存即可跳过模板展开。<a href="https://github.com/DaveGamble/cJSON">cJSON</a> 处理桥接数据。</li><li><strong>模板复用。</strong> 同一份组件可以在多个窗口声明。普通表单使用横排和竖排，需要跨控件约束时用 <a href="https://github.com/lume/autolayout">AutoLayout</a> 与 Kiwi，只有使用 VFL 的页面才加载求解器。</li></ul><p>只加载可信的本地资源，脚本使用 ES5。老版 WebKit 与宿主共用进程，无法隔离不可信网页，渲染器崩溃也会影响宿主。</p><h2>三步运行</h2><ol><li>克隆仓库，运行 <code>bin\tests.exe</code> 看问候示例，或运行 <code>bin\tests.exe controls.xml</code> 查看带行操作的表格。仓库含 Release 文件，无需构建前端。</li><li>在仓库根目录打开 <strong>VS 2022 x64 本机工具命令提示符</strong>，执行 <code>examples\counter\build.cmd</code>，再运行 <code>build\counter\counter.exe</code>。点击 <strong>+1</strong>，原生计数值会更新。</li><li>自己接入时包含 <a href="https://github.com/cexer/zionjs/blob/master/include/zionjs.h">zionjs.h</a>，链接 <code>lib/zionjs.lib</code>，将 bin 的六个 DLL 和完整的 <code>zionjs/</code> 目录放到 EXE 旁边，业务 XML 和 JS 放到同级的 <code>app/</code>。入口路径相对 DLL 解析。</li></ol><p>完整项目见 <a href="https://github.com/cexer/ztrayit">ZTrayIt</a>。从<a href="https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp">宿主适配器</a>到<a href="https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml">窗口声明</a>，可以看到托盘程序如何保留自己的消息循环并在关闭窗口时隐藏界面。</p><h2>一次点击如何走完整个流程</h2><p><strong>定义组件</strong> <code>zionjs/components/counter.zut</code>。文件名省略标签前缀。通用属性模板转发 ID 和高度，Lua 转义按钮文字。</p><pre><button>复制</button><span>&lt;zui-counter&gt;
+  &lt;template&gt;&lt;![CDATA[
+    &lt;button type=&quot;button&quot;{{include zui-attributes}}&gt;{{text()}}&lt;/button&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui-counter&gt;</span></pre><p>在 <code>app/app.xml</code> <strong>声明实例</strong>。窗口生成整份 HTML 和标题栏，标签占用剩余高度。</p><pre><button>复制</button><span>&lt;zui-window title=&quot;Counter&quot; size=&quot;480x320&quot;&gt;
+  &lt;script src=&quot;app.js&quot;/&gt;
+  &lt;zui-vlayout padding=&quot;16&quot; spacing=&quot;10&quot;&gt;
+    &lt;zui-counter id=&quot;add&quot; height=&quot;32&quot;&gt;+1&lt;/zui-counter&gt;
+    &lt;zui-label id=&quot;total&quot;&gt;0&lt;/zui-label&gt;
+  &lt;/zui-vlayout&gt;
+&lt;/zui-window&gt;</span></pre><p>在 <code>app/app.js</code> <strong>绑定事件</strong>。调用同步返回 JSON 布尔值，计数值由另一条排队事件送达。</p><pre><button>复制</button><span>ZionJS.ready(function () {
+    var add = document.getElementById(&quot;add&quot;);
+    var total = document.getElementById(&quot;total&quot;);
+    add.onclick = function () {
+        if (!ZionJS.call(&quot;increment&quot;, {})) ZionJS.log(&quot;error&quot;, &quot;Post failed&quot;);
+    };
+    ZionJS.on(&quot;count&quot;, function (value) {
+        total.textContent = String(value);
+    });
+});</span></pre><p>用 C <strong>加载窗口</strong>。回调收到原样传入的指针。投递事件时框架复制 JSON 字节，局部缓冲区可以安全离开作用域。窗口关闭后循环结束。</p><pre><button>复制</button><span>#include &lt;zionjs.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+static const char* __cdecl receive(ZionJSWindow* window, const char* method,
+                                   const char* args, void* opaque) {
+    if (strcmp(method, &quot;increment&quot;)) return NULL;
+    unsigned* count = (unsigned*)opaque;
+    char json[32];
+    snprintf(json, sizeof json, &quot;%u&quot;, ++*count);
+    return zionjsPostToWeb(window, &quot;count&quot;, json) ? &quot;true&quot; : &quot;false&quot;;
+}
+
+int main(void) {
+    unsigned count = 0;
+    ZionJSWindowOptions opts = {0};
+    opts.size = sizeof opts;
+    opts.entry = &quot;app/app.xml&quot;;
+    opts.onWebCall = receive;
+    opts.opaque = &amp;count;
+    ZionJSWindow* window = zionjsCreateWindow(&amp;opts);
+    if (!window || zionjsRunWindow(window) != 0) {
+        fprintf(stderr, &quot;%s\n&quot;, zionjsGetLastError());
+        return 1;
+    }
+    return 0;
+}</span></pre><h2>多语言与部署</h2><p>用 <code>zionjsLoadTranslateTable</code> 加载多份<a href="https://github.com/cexer/zionjs/blob/master/bin/tests/zh_CN.xml">语言表</a>，再用 <code>zionjsSetTranslateLanuage</code>（现有 ABI 拼写）选择语言。<code>zionjsGetOSLanguage()</code> 返回 Windows 显示语言。示例在中文系统选 zh_CN，其余选 en_US。XML 写 <code>label=&quot;hello.greet&quot;</code>。实时查宿主用 <code>ZionJS.i18n(key, fallback)</code>，读 JS 缓存用 <code>ZI18N.t(key)</code>，动态文案可监听 <code>ZionJS.on(&quot;languageChanged&quot;, fn)</code>。</p><p>安装 VS 2022 并把 zmake 加入 PATH，执行 <code>build.bat r</code> 构建，<code>python -B tests/smoke.py</code> 验证，<code>python -B tools/package.py</code> 打带版本号的 SDK。失败时读 <code>zionjsGetLastError()</code>。示例日志追加到 <code>bin/log/tests-YYYY-MM-DD.log</code>。</p><p>自有代码使用 <a href="https://github.com/cexer/zionjs/blob/master/LICENSE">0BSD</a>。<a href="https://github.com/cexer/zionjs/blob/master/licenses/">第三方许可</a>包含 <a href="https://github.com/cexer/zionjs/blob/master/licenses/wke/NOTICE.txt">WKE</a>。分发应用前请核对 LGPL 对应源码及再分发要求和微软运行库条款。</p><p><a href="https://github.com/cexer/zionjs/blob/master/licenses/wke/wke.LICENSE.txt">WKE 文件头</a> 声明 LGPL，未指定版本。<a href="https://gitee.com/setoutsoft/swinx/blob/3b4d72c3358f253e90bac79339b4889a928e4d23/license_CN.txt">SwinX</a> 非商用免费，商用需联系作者付费。当前 Windows 构建未启用 SwinX。</p>
+<footer><span></span><a href="templates.html">模板与 XML →</a></footer></main></div>
+<script>
+const aside=document.querySelector('aside'),input=document.querySelector('input');
+function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
+reveal();
+document.getElementById('toggle').onclick=()=>{aside.classList.toggle('open');reveal()};
+document.onkeydown=e=>{if(e.key==='Escape')aside.classList.remove('open')};
+input.oninput=()=>{
+ const q=input.value.toLowerCase().trim().replace(/^zui-/,'');
+ for(const section of document.querySelectorAll('nav section')){
+  let count=0;
+  for(const a of section.querySelectorAll('a')){
+   a.hidden=!(a.dataset.key+' '+a.textContent).toLowerCase().includes(q);
+   if(!a.hidden)count++;
+  }
+  section.hidden=!count;
+ }
+};
+for(const b of document.querySelectorAll('pre button'))b.onclick=async()=>{
+ const old=b.textContent;
+ try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='✓'}
+ catch(e){window.getSelection().selectAllChildren(b.nextElementSibling)}
+ setTimeout(()=>b.textContent=old,1400)
+};
+</script></html>

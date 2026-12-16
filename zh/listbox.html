@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zui-listbox · ZionJS</title><link rel="stylesheet" href="../site.css">
+<header><button id="toggle" aria-label="目录">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>Windows x64 / ABI 1.0</small><a href="../listbox.html">English</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
+<div class="wrap"><aside><input type="search" aria-label="筛选" placeholder="查找组件…"><nav><section><b>指南</b><a data-key="index" href="index.html">快速开始</a><a data-key="templates" href="templates.html">模板与 XML</a><a data-key="bridge" href="bridge.html">C 接口与事件</a><a data-key="locale" href="locale.html">多语言与主题</a><a data-key="release" href="release.html">构建与发布</a></section><section><b>窗口</b><a data-key="window" href="window.html">窗口</a><a data-key="panel" href="panel.html">面板</a><a data-key="groupbox" href="groupbox.html">分组框</a><a data-key="statusbar" href="statusbar.html">状态栏</a></section><section><b>排版</b><a data-key="hlayout" href="hlayout.html">横向布局</a><a data-key="vlayout" href="vlayout.html">纵向布局</a><a data-key="tilelayout" href="tilelayout.html">平铺布局</a><a data-key="autolayout" href="autolayout.html">约束布局</a><a data-key="splitter" href="splitter.html">分隔条</a></section><section><b>表单</b><a data-key="label" href="label.html">标签</a><a data-key="button" href="button.html">按钮</a><a data-key="input" href="input.html">单行输入</a><a data-key="check" href="check.html">复选框</a><a data-key="select" href="select.html">下拉选择</a><a data-key="slider" href="slider.html">滑块</a><a data-key="textbox" href="textbox.html">只读文本框</a></section><section><b>数据</b><a data-key="grid" href="grid.html">表格</a><a data-key="column" href="column.html">表格列</a><a aria-current="page" data-key="listbox" href="listbox.html">列表框</a><a data-key="listitem" href="listitem.html">列表项</a></section><section><b>导航</b><a data-key="tabstrip" href="tabstrip.html">页签栏</a><a data-key="tablayout" href="tablayout.html">页签内容区</a><a data-key="tab" href="tab.html">页签</a></section><section><b>对话框与菜单</b><a data-key="confirm" href="confirm.html">确认框</a><a data-key="menu" href="menu.html">右键菜单</a><a data-key="menuitem" href="menuitem.html">菜单项</a><a data-key="menusep" href="menusep.html">菜单分隔线</a></section><section><b>内部模板</b><a data-key="attributes" href="attributes.html">属性转发</a><a data-key="titlebar" href="titlebar.html">标题栏</a><a data-key="tooltip" href="tooltip.html">悬停提示</a><a data-key="cell" href="cell.html">单元格片段</a><a data-key="row" href="row.html">行片段</a><a data-key="image" href="image.html">图片占位</a><a data-key="option" href="option.html">选项片段</a></section></nav></aside>
+<main><div class="eyebrow">数据 / 列表框</div><h1>zui-listbox</h1><p class="lead">以一个条目声明作为行原型，和表格一样向 rows 传记录和处理函数。</p><h2>参数</h2><p><code>id</code> <code>width</code> <code>height</code> </p><div class="detail">可选中行会获得 selected 类，使用 selected(record) 按稳定键恢复选中状态。</div><h2>用法示例</h2><pre><button>复制</button><span>&lt;zui-listbox id=&quot;files&quot;&gt;
+  &lt;zui-listitem class=&quot;zui-listitem&quot;&gt;&lt;zui-button command=&quot;open&quot; field=&quot;name&quot;/&gt;&lt;/zui-listitem&gt;
+&lt;/zui-listbox&gt;</span></pre><pre><button>复制</button><span>ZionJS.ready(function () {
+    ZionJSTemplate.rows(document.getElementById(&quot;files&quot;), [{name:&quot;Readme&quot;}],
+        {command:function (action,row) { ZionJS.log(row.name); }});
+});</span></pre><h2>模板源码</h2><details><summary>listbox.zut</summary><pre><button>复制</button><span>&lt;zui-listbox&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;pane zui-listbox&quot;{{include zui-attributes}}&gt;
+&lt;div hidden fragment=&quot;item&quot;&gt;{{children(&quot;zui-listitem&quot;)}}&lt;/div&gt;{{children(&quot;zui-menu&quot;)}}&lt;/div&gt;]]&gt;&lt;/template&gt;
+&lt;/zui-listbox&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a>
+<footer><span><a href="column.html">← 表格列</a></span><a href="listitem.html">列表项 →</a></footer></main></div>
+<script>
+const aside=document.querySelector('aside'),input=document.querySelector('input');
+function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
+reveal();
+document.getElementById('toggle').onclick=()=>{aside.classList.toggle('open');reveal()};
+document.onkeydown=e=>{if(e.key==='Escape')aside.classList.remove('open')};
+input.oninput=()=>{
+ const q=input.value.toLowerCase().trim().replace(/^zui-/,'');
+ for(const section of document.querySelectorAll('nav section')){
+  let count=0;
+  for(const a of section.querySelectorAll('a')){
+   a.hidden=!(a.dataset.key+' '+a.textContent).toLowerCase().includes(q);
+   if(!a.hidden)count++;
+  }
+  section.hidden=!count;
+ }
+};
+for(const b of document.querySelectorAll('pre button'))b.onclick=async()=>{
+ const old=b.textContent;
+ try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='✓'}
+ catch(e){window.getSelection().selectAllChildren(b.nextElementSibling)}
+ setTimeout(()=>b.textContent=old,1400)
+};
+</script></html>
