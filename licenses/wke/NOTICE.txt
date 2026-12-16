@@ -1,15 +1,8 @@
 WKE
-Upstream: https://github.com/cexer/wke
+Project: https://github.com/cexer/wke
+Original author: BlzFans
+License declaration: see wke.LICENSE.txt (LGPL, version unspecified).
 Source checkout used for notices: 3d5dd6188d1e878be0fea120d7d40276585fbd95
-The project's README section 12 and wke/wke.h identify WKE as LGPL.
-/*
- *
- * BlzFans@hotmail.com
- * http://wke.sf.net
- * http://www.github.com/BlzFans/wke
- * licence LGPL
- *
- */
 
 WebCore: Source/WebCore/LICENSE-APPLE, LICENSE-LGPL-2 and LICENSE-LGPL-2.1
 JavaScriptCore: Source/JavaScriptCore/COPYING.LIB

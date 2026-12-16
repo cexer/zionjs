@@ -1,7 +1,7 @@
 # 依赖和来源
 
 - ZUI、LuaJIT 模板编译器及 WKE 宿主从本机 ZTrayIt 的 wke 分支提交 73e78b9d099e55eaac339e2a7c5274ba516a1e00 独立提取。去掉了业务、托盘、配置、WebView2 和项目特有测试接口。构建、运行均不需要原仓库。
-- WKE x64 的 include/wke.h、lib/wke.lib 与 bin/wke.dll 来自同一份 WKE 构建。SDK 头文件为 C 编译增加了 C++ 虚函数和 wchar_t 声明保护，导出 ABI 保持不变，wke.h 标明 LGPL。原始 DLL 未签名。演示仅面向可信本地 UI。公开再分发前需核对对应 WKE 源码、WebKit 第三方声明和分发条款。
+- [WKE](https://github.com/cexer/wke) x64 的 include/wke.h、lib/wke.lib 与 bin/wke.dll 来自同一份 WKE 构建。SDK 头文件为 C 编译增加了 C++ 虚函数和 wchar_t 声明保护，导出 ABI 保持不变，wke.h 标明 LGPL。原始 DLL 未签名。演示仅面向可信本地 UI。公开再分发前需核对对应 WKE 源码、WebKit 第三方声明和分发条款。
 - LuaJIT v2.1 版本和源码归档见 3rdparty/LuaJIT，[MIT 许可](../licenses/luajit.LICENSE.txt)，使用上游 msvcbuild 的动态模式及 LUAJIT_ENABLE_CHECKHOOK。lua51.lib 是导入库。
 - 从 ZTrayIt 沿用 cJSON 1.7.8 作为 DLL 内部 JSON 实现，未导出 cJSON 符号。MIT 许可见 [cJSON](../licenses/cjson.LICENSE.txt)。
 - pugixml 静态编入 zionjs.dll，许可见 [pugixml](../licenses/pugixml.LICENSE.txt)。
