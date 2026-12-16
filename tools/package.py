@@ -19,7 +19,6 @@ files.extend(root/name for name in ("README.md", "lib/zionjs.lib", "lib/lua51.li
 folders = {
     "bin/zionjs": {".css", ".js", ".lua", ".zut", ".txt"},
     "bin/tests": {".css", ".js", ".xml"},
-    "tests": {".py", ".c", ".h"},
     "docs": {".md", ".txt"},
     "include": {".h", ".hpp"},
 }
@@ -47,8 +46,11 @@ with (root/"build/package.lock").open("a+b") as lock:
         home = location/"bin"
         if {f.name for f in home.iterdir()} != set(dlls) | {"zionjs","tests","tests.exe"}:
             raise ValueError("Unexpected bin files")
-        # Use the test script inside the archive so missing files cannot hide behind the checkout.
-        subprocess.run([sys.executable,"-B","tests/smoke.py"],cwd=location,check=True,timeout=60)
+        if (location/"tests").exists() or any(location.rglob("*.py")):
+            raise ValueError("Test sources or automation scripts in SDK")
+        # Run the repository harness against the extracted binaries and resources.
+        subprocess.run([sys.executable,"-B",str(root/"tests/smoke.py"),str(location)],
+                       cwd=location,check=True,timeout=60)
         if file_version(home/"zionjs.dll")!=version:
             raise RuntimeError("Packaged DLL changed during packaging")
         candidate.rename(output)  # Windows refuses to replace a previous release

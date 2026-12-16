@@ -88,7 +88,7 @@ console.info("当前页", {page: "hello"});
 
 - `void* zionjsAlloc(size_t bytes)` 从进程堆申请未初始化的字节缓冲区，调用方持有。大小为 0 或申请失败时返回 NULL，可读 zionjsGetLastError()。
 - `void zionjsFree(void* memory)` 仅用于释放上面函数返回的原始指针，NULL 可安全传入。允许跨线程申请和释放，不依赖窗口或消息循环。调用方负责同步，确保没有读写者后再释放一次。不可用 free、delete 或其他分配器混用。
-- zionjsPostToWeb 返回前已复制输入。ZionjsOnWebCall 的返回字符串由宿主保管到下次回调，示例 tests/main.c 在宿主退出时统一释放。框架不会自动接管调用方提供的指针。
+- zionjsPostToWeb 返回前已复制输入。ZionjsOnWebCall 的返回字符串由宿主保管到下次回调，源码仓库中的 tests/main.c 在宿主退出时统一释放。框架不会自动接管调用方提供的指针。
 - 模板解析结果、错误文本、缓存状态、窗口和 LuaJIT/WKE 句柄都是借用值，不能传给 zionjsFree。
 
 ```c
@@ -127,7 +127,7 @@ if (payload) {
 | zionjsGetCacheState | 返回 hit、written 或 memory，窗口销毁前查询 |
 | zionjsGetLastError | 线程局部借用的错误文本，及时复制 |
 
-两个 run 函数正常返回 0，错误返回 -1。显式退出循环或收到 WM_QUIT 后，仍存活的窗口由宿主负责销毁。共享循环不会因为最后一个窗口关闭而自动停止。tests/main.c 的 --multi 演示了宿主如何制定最后一个窗口关闭时退出的策略。若只需一个窗口，直接用上面的单窗口示例。
+两个 run 函数正常返回 0，错误返回 -1。显式退出循环或收到 WM_QUIT 后，仍存活的窗口由宿主负责销毁。共享循环不会因为最后一个窗口关闭而自动停止。源码仓库中 tests/main.c 的 --multi 演示了宿主如何制定最后一个窗口关闭时退出的策略。若只需一个窗口，直接用上面的单窗口示例。
 
 ### 句柄与模板
 
@@ -197,7 +197,7 @@ ZionJS.ready(function () {
 });
 ```
 
-ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，将其返回的 JSON 解析为 JS 值。method 和 args_json 只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
+ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，将其返回的 JSON 解析为 JS 值。method 和 args_json 只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由源码仓库中的 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
 
 宿主调用 zionjsPostToWeb 时，事件名和 JSON 字符串均在返回前按内容复制，可立即修改、复用或释放调用方缓冲区。只在 UI 线程调用。返回 1 只表示已入队，窗口在投递前销毁或页面没有监听器时不会收到。投递由页面 ZionJS.on 处理，不直接触发宿主 onWebCall。只有页面显式调用 ZionJS.call 请求宿主命令时才会回调，框架内部命令由框架自己处理。opaque 是原样传递的指针，所指对象不会被复制。
 

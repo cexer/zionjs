@@ -19,7 +19,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 
 ## 布局与部署
 
-应用发布只取 bin 根目录的 6 个 Release DLL 和 bin/zionjs 目录。SDK 随附 bin/tests.exe、bin/tests 示例和 tests 测试源码。发布自己的应用时可以省略这些测试文件。把自己的宿主放在 DLL 同级，应用 XML、脚本可放在独立的 app 子目录。
+应用发布只取 bin 根目录的 6 个 Release DLL 和 bin/zionjs 目录。SDK 随附 bin/tests.exe 及其运行所需的 bin/tests 示例资源。发布自己的应用时可以省略这些测试文件。把自己的宿主放在 DLL 同级，应用 XML、脚本可放在独立的 app 子目录。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -31,7 +31,6 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 | include/zionjs.h、lib/zionjs.lib | C 头文件和 Release 导入库 |
 | include/luajit/、lib/lua51.lib | 宿主直接使用 LuaJIT 的可选开发文件 |
 | include/wke.h、lib/wke.lib | 宿主直接使用 WKE 的可选开发文件 |
-| tests/main.c | tests.exe 的纯 C 宿主源码 |
 
 ZionJSWindowOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作目录无关。tests.exe 为文件名补上 tests/ 前缀。例如 tests/hello.xml 对应 tests/hello.html。应用脚本和样式相对入口 XML 解析，zionjs/ 前缀保留给框架资源。XML、Lua 或组件变化会使缓存失效。脚本、样式在启动时内联，修改后重启即可。目录不可写时使用内存。不要分发运行时生成的缓存。
 
@@ -62,7 +61,7 @@ python -B tests/desktop.py
 python -B tools/package.py
 ```
 
-smoke 仅用标准库，覆盖独立部署、三份示例、缓存失效、错误配置、C ABI 和事件。desktop 需 pywin32 及 Pillow，使用可交互桌面，只捕获自己启动的示例客户区，截图在 build/screens。package 只生成 dist/ZionJS-<版本>-x64.zip，包含运行库、框架资源、头文件、导入库、示例、测试程序及测试源码。打包脚本解压后运行包内 tests/smoke.py，验证通过才发布新文件，已有版本不覆盖。日志、调试符号和 HTML 缓存不入包。
+smoke 仅用标准库，覆盖独立部署、三份示例、缓存失效、错误配置、C ABI 和事件。desktop 需 pywin32 及 Pillow，使用可交互桌面，只捕获自己启动的示例客户区，截图在 build/screens。package 只生成 dist/ZionJS-<版本>-x64.zip，包含运行库、框架资源、头文件、导入库、示例资源和 tests.exe。测试源码与自动化脚本仅保留在源码仓库。打包脚本从仓库调用 tests/smoke.py 对解压后的 SDK 运行测试，验证通过才发布新文件，已有版本不覆盖。日志、调试符号和 HTML 缓存不入包。
 
 LuaJIT 的头文件、导入库和运行库随仓库提供。需要从随附源码重新生成时，在没有占用 lua51.dll 的进程时执行 .\tools\zluajit.cmd build\luajit x64，再构建框架。第三方来源见 [清单](docs/dependencies.md)。
 
