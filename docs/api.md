@@ -105,6 +105,18 @@ if (payload) {
 
 ### 窗口声明
 
+- `buttons="min|max|close"` 显示三个系统按钮。可以只写其中一部分，如 `buttons="close"`。省略或写空字符串时显示无标题栏面板。
+- `draggable` 默认开启。无标题栏时在顶部预留 8 像素拖动带。设为 false 后移除拖动带并关闭标题拖动。
+- `resizable` 默认开启。设为 false 禁用边框缩放，最大化由 max 按钮独立控制。
+- `icon="gallery.png"` 相对 XML 读取本地 .png 或 .ico，最大 1 MiB。空值表示不设置自定义图标。
+- `theme="win98"` 为默认主题，`theme="default"` 选择现代主题。运行时也可调用 `ZionJS.theme("default")`。
+
+```xml
+<zui-window theme="default" draggable="true" resizable="false" buttons="">
+  <zui-label>拖动顶部移动面板，按 Alt+F4 关闭。</zui-label>
+</zui-window>
+```
+
 窗口的 size、min、max 使用两个正整数表示逻辑像素，宽高之间用 x 分隔。省略时初始尺寸为 840×560，最小尺寸为 400×300，不设额外的最大尺寸。各维声明值上限为 8192；显式初始尺寸须在上下限之间，省略 size 时按上下限调整默认尺寸。最大化还受显示器工作区限制。子控件仍使用 width、height。
 
 省略 theme 时加载 bin/zionjs/themes/win98.css，与 theme="win98" 相同。theme="default" 加载同目录的 default.css。自定义主题如 theme="ink" 对应 ink.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 ui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZionJS.theme("win98") 或 ZionJS.theme("default")。标题栏命中区域随实际 DOM 位置同步。

@@ -4,6 +4,7 @@
 #include "wke.h"
 #include <windowsx.h>
 #include <objbase.h>
+#include <gdiplus.h>
 #include <algorithm>
 #include <vector>
 #include <cstdio>
@@ -61,6 +62,7 @@ struct ZionJSWkeHost::State
     std::string token;
     bool closed = false, requested = false, registered = false;
     bool trusted = false, blocked = false, ready = false;
+    HICON icon = nullptr;
     int captionBottom = 0, buttonsLeft = 0;
     bool inCall = false, pumping = false;
     bool trackingMouse = false, releasingLeft = false, pasteRequested = false;
@@ -79,6 +81,7 @@ struct ZionJSWkeHost::State
             view = nullptr;
         }
         if (window) DestroyWindow(window);
+        if (icon) DestroyIcon(icon);
         if (registered) {
             windows.erase(std::find(windows.begin(),windows.end(),this));
             if (windows.empty()) {
@@ -250,7 +253,7 @@ struct ZionJSWkeHost::State
         GetClientRect(hwnd, &r);
         const UINT dpi = GetDpiForWindow(hwnd);
         auto px = [dpi](int value) { return MulDiv(value, dpi, 96); };
-        if (!IsZoomed(hwnd))
+        if (config.resizable && !IsZoomed(hwnd))
         {
             const int edge = px(4);
             const bool left = pt.x < edge, right = pt.x >= r.right - edge;
@@ -258,7 +261,7 @@ struct ZionJSWkeHost::State
             if (pt.y >= r.bottom - edge) return left ? HTBOTTOMLEFT : right ? HTBOTTOMRIGHT : HTBOTTOM;
             if (left || right) return left ? HTLEFT : HTRIGHT;
         }
-        if (pt.y < px(captionBottom) && pt.x < px(buttonsLeft))
+        if (config.draggable && pt.y < px(captionBottom) && pt.x < px(buttonsLeft))
             return HTCAPTION;
         return HTCLIENT;
     }
@@ -291,6 +294,15 @@ struct ZionJSWkeHost::State
         auto v = self->view;
         switch (msg)
         {
+        case WM_NCLBUTTONDBLCLK:
+            if (wp==HTCAPTION && !self->config.maximize) return 0;
+            break;
+        case WM_SYSCOMMAND:
+            if (((wp&0xfff0)==SC_MOVE && !self->config.draggable) ||
+                ((wp&0xfff0)==SC_SIZE && !self->config.resizable) ||
+                ((wp&0xfff0)==SC_MAXIMIZE && !self->config.maximize) ||
+                ((wp&0xfff0)==SC_MINIMIZE && !self->config.minimize)) return 0;
+            break;
         case WM_GETMINMAXINFO:
         {
             auto mm = reinterpret_cast<MINMAXINFO*>(lp);
@@ -433,8 +445,28 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     int w = MulDiv(config.width, dpi, 96), h = MulDiv(config.height, dpi, 96);
     int x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
     int y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
-    if (!CreateWindowExW(0, hostClass, config.title.c_str(), WS_POPUP | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
+    DWORD style=WS_POPUP | WS_SYSMENU;
+    if (config.resizable) style |= WS_THICKFRAME;
+    if (config.minimize) style |= WS_MINIMIZEBOX;
+    if (config.maximize) style |= WS_MAXIMIZEBOX;
+    if (!CreateWindowExW(0, hostClass, config.title.c_str(), style,
         x, y, w, h, nullptr, nullptr, instance, s.get())) return false;
+    if (!config.icon.empty()) {
+        if (config.icon.substr(config.icon.size()-4)==L".ico") {
+            s->icon=static_cast<HICON>(LoadImageW(nullptr,config.icon.c_str(),IMAGE_ICON,0,0,LR_LOADFROMFILE));
+        } else {
+            ULONG_PTR token{};
+            Gdiplus::GdiplusStartupInput input;
+            if (Gdiplus::GdiplusStartup(&token,&input,nullptr)==Gdiplus::Ok) {
+                { Gdiplus::Bitmap bitmap(config.icon.c_str());
+                  if (bitmap.GetLastStatus()==Gdiplus::Ok) bitmap.GetHICON(&s->icon); }
+                Gdiplus::GdiplusShutdown(token);
+            }
+        }
+        if (!s->icon) throw ZionJSError("Cannot load window icon");
+        SendMessageW(s->window,WM_SETICON,ICON_SMALL,reinterpret_cast<LPARAM>(s->icon));
+        SendMessageW(s->window,WM_SETICON,ICON_BIG,reinterpret_cast<LPARAM>(s->icon));
+    }
     s->resize();
     s->api.wkeSetZoomFactor(s->view, GetDpiForWindow(s->window) / 96.f);
     s->api.wkeSetClientHandler(s->view, &s->handler);

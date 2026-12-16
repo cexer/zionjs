@@ -121,26 +121,29 @@ var ZionJSTemplate = (function (bank) {
     }
     // Each ZUI document owns one window. Its controls also work without an app view.
     var titlebar = document.getElementById("titlebar");
-    var caption = titlebar.querySelector(".zui-caption"), baseTitle = caption.textContent;
-    var minimize = titlebar.querySelector("#minimize"), maximize = titlebar.querySelector("#maximize");
-    var close = titlebar.querySelector("#close"), language = "zh-CN";
+    var caption = titlebar && titlebar.querySelector(".zui-caption"), baseTitle = caption && caption.textContent;
+    var minimize = titlebar && titlebar.querySelector("#minimize"), maximize = titlebar && titlebar.querySelector("#maximize");
+    var close = titlebar && titlebar.querySelector("#close"), language = "zh-CN";
     function windowBrand(version, icon) {
-        var image = titlebar.querySelector(".zui-brand");
+        if (!titlebar) return;
+        var image = titlebar && titlebar.querySelector(".zui-brand");
         caption.textContent = baseTitle + (version ? " " + version : "");
         if (icon) {
             image.src = icon;
             image.removeAttribute("hidden");
-        } else image.setAttribute("hidden","");
+        } else if (icon !== undefined) image.setAttribute("hidden","");
     }
     function syncWindow(locale) {
         if (locale) language = locale;
+        if (!titlebar) return;
         var state = window.callNative("getWindowState",{}), zh = /^zh(?:[-_]|$)/i.test(language);
-        maximize.className = state.maximized ? "restore" : "";
-        minimize.title = ZI18N.t("window.minimize", zh ? "最小化" : "Minimize");
-        maximize.title = state.maximized ? ZI18N.t("window.restore",zh ? "还原" : "Restore") : ZI18N.t("window.maximize",zh ? "最大化" : "Maximize");
-        close.title = ZI18N.t("window.close",zh ? "关闭" : "Close");
+        if (maximize) maximize.className = state.maximized ? "restore" : "";
+        if (minimize) minimize.title = ZI18N.t("window.minimize", zh ? "最小化" : "Minimize");
+        if (maximize) maximize.title = state.maximized ? ZI18N.t("window.restore",zh ? "还原" : "Restore") : ZI18N.t("window.maximize",zh ? "最大化" : "Maximize");
+        if (close) close.title = ZI18N.t("window.close",zh ? "关闭" : "Close");
     }
     [minimize,maximize,close].forEach(function (button) {
+        if (!button) return;
         button.onclick = function () {
             window.callNative("windowCommand",{command:button === maximize ? "toggleMaximize" : button.id});
         };

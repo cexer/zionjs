@@ -1,0 +1,116 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="..">
+      <UniqueIdentifier>{61705900-4DFC-870B-B6AA-880BA255880B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="..\3rdparty">
+      <UniqueIdentifier>{E95FC348-5515-3C3E-DE09-36154ABE3242}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="..\3rdparty\cJSON">
+      <UniqueIdentifier>{B5D91BF0-21F0-1986-6A67-A5A7D6BCEA0D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="..\3rdparty\pugixml">
+      <UniqueIdentifier>{DEF0F4B4-4A52-D2C2-D3BF-18753F200982}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="..\include">
+      <UniqueIdentifier>{D4687DD8-C020-BF25-2928-988115FF5916}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{2DAB880B-99B4-887C-2230-9F7C8E38947C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base">
+      <UniqueIdentifier>{F7972DCF-E364-88DA-0C7E-7682F8A9BD68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\i18n">
+      <UniqueIdentifier>{DC9A30CF-C867-8BDA-F180-7982DDACC068}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\wke.h">
+      <Filter>..\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\zionjs.h">
+      <Filter>..\include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\base\error.h">
+      <Filter>src\base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\base\json.h">
+      <Filter>src\base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\base\log.h">
+      <Filter>src\base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\base\resources.h">
+      <Filter>src\base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\document.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\i18n\lang_service.h">
+      <Filter>src\i18n</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\i18n\translate.h">
+      <Filter>src\i18n</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\runtime.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\template.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\version.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\window.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\wke_host.h">
+      <Filter>src</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\3rdparty\cJSON\cJSON.c">
+      <Filter>..\3rdparty\cJSON</Filter>
+    </ClCompile>
+    <ClCompile Include="..\3rdparty\pugixml\pugixml.cpp">
+      <Filter>..\3rdparty\pugixml</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\api.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\base\log.cpp">
+      <Filter>src\base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\base\resources.cpp">
+      <Filter>src\base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\document.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\i18n\lang_service.cpp">
+      <Filter>src\i18n</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\i18n\translate.cpp">
+      <Filter>src\i18n</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\runtime.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\template.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\window.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\wke_host.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\src\version.rc">
+      <Filter>src</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+</Project>

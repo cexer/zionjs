@@ -9,7 +9,7 @@ root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
 assert len(files)==78
-for file,lang in [("README.md",""),("README.zh-CN.md","zh/")]:
+for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
     readme=(root/file).read_text("utf8")
     assert "(https://cexer.github.io/zionjs/"+lang+")" in readme.splitlines()[2]
     for link in re.findall(r"\]\(([^)]+)\)",readme):
@@ -27,14 +27,22 @@ for p in files:
     for link in re.findall(r'href="(.*?)"',text):
         if not link.startswith("https://"):
             assert (p.parent/link).is_file(),(p,link)
-    if p.parent==pages and (root/'bin/zionjs/components'/(p.stem+'.zut')).exists():
-        parts=re.findall(r'<button>Copy</button><span>(.*?)</span>',text,re.S)
-        snippet=html.unescape(parts[0])
-        if not snippet.startswith('<zui-window'):
-            snippet='<zui-window>'+snippet+'</zui-window>'
-        assert dll.zionjsParseTemplate(snippet.encode()),(p,dll.zionjsGetLastError())
-        if len(parts)>2:
-            subprocess.run(["node","--check"],input=html.unescape(parts[1]).encode(),check=True)
+    if (root/'bin/zionjs/components'/(p.stem+'.zut')).exists() or p.stem=="index":
+        images=re.findall(r'<img [^>]*src="([^"]+)"',text)
+        lang="en_US" if p.parent==pages else "zh_CN"
+        assert len(images)==2 and all((p.parent/src).is_file() and "/"+lang+"/" in src for src in images),p
+        assert "win98-" in images[0] and "default-" in images[1]
+        if p.stem=="index": continue
+        parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)
+        assert len(parts)>=2,p
+        for part in parts[:-1]:
+            snippet=html.unescape(part)
+            if snippet.startswith("ZionJS.ready"):
+                subprocess.run(["node","--check"],input=snippet.encode(),check=True)
+            else:
+                if not snippet.startswith('<zui-window'):
+                    snippet='<zui-window>'+snippet+'</zui-window>'
+                assert dll.zionjsParseTemplate(snippet.encode()),(p,dll.zionjsGetLastError())
         examples+=1
-assert examples==34
-print(len(files),"pages linked;", examples,"component examples compiled")
+assert examples==68
+print(len(files),"pages linked;",examples,"bilingual component pages checked")

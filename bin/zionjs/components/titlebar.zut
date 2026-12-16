@@ -1,8 +1,13 @@
 <zui-titlebar>
   <template><![CDATA[
 <div class="zui-titlebar" id="titlebar" height="auto">
-  <img class="zui-brand" id="brand" alt="" hidden><span class="zui-caption" id="caption">{{title}}</span>
-  <div class="zui-controls" id="controls">{% for _,action in ipairs({"minimize","maximize","close"}) do %}<button id="{{action}}" aria-label="{{action:gsub("^%l",string.upper)}}">{% if action=="close" then %}&#215;{% else %}<i></i>{% end %}</button>{% end %}</div>
+  <img class="zui-brand" id="brand" alt=""{% if not icon or icon=="" then %} hidden{% end %}><span class="zui-caption" id="caption">{{title}}</span>
+  <div class="zui-controls" id="controls">{%
+    local enabled = "|" .. buttons .. "|"
+    for _,key in ipairs({"min","max","close"}) do
+      if enabled:find("|"..key.."|",1,true) then
+        local action=key=="min" and "minimize" or key=="max" and "maximize" or "close"
+%}<button id="{{action}}" aria-label="{{action:gsub("^%l",string.upper)}}">{% if action=="close" then %}&#215;{% else %}<i></i>{% end %}</button>{% end end %}</div>
 </div>
 ]]></template>
 </zui-titlebar>

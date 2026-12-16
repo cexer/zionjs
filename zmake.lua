@@ -29,7 +29,7 @@ solution("zionjs", function()
         files {"src/version.rc","include/zionjs.h", "include/wke.h", "3rdparty/pugixml/pugixml.cpp","3rdparty/cJSON/cJSON.c"}
         includedirs {"src","3rdparty","3rdparty/pugixml","3rdparty/cJSON"}
         defines {"PUGIXML_WCHAR_MODE","CJSON_HIDE_SYMBOLS"}
-        links {"lua51","Ole32","User32","Gdi32","Advapi32"}
+        links {"lua51","Ole32","User32","Gdi32","Advapi32","Crypt32","Gdiplus"}
         implibdir("lib")
         postbuildcmds {} -- already emitted directly to bin
     end)

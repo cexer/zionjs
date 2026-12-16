@@ -9,3 +9,6 @@ body:not(.win98) pre { padding:12px 16px; background:#203b4e; color:#ebf4f8; fon
 body:not(.win98) .zui-statusbar { height:28px; padding:4px 18px; font:12px/20px Consolas,monospace }
 .win98 .heading { font-size:22px; font-weight:bold }
 .win98 .kicker { font-weight:bold }
+
+#split { background:-webkit-linear-gradient(left,transparent 4px,#96a5af 4px,#96a5af 5px,transparent 5px) }
+.win98 #split { background:-webkit-linear-gradient(left,transparent 3px,#808080 3px,#808080 4px,white 4px,white 5px,transparent 5px) }

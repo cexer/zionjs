@@ -101,7 +101,14 @@ def abi(bin_dir):
     default=z.zionjsParseTemplate(b"<zui-window/>")
     assert default and b"zionjs/themes/win98.css" in default
     assert default==z.zionjsParseTemplate(b'<zui-window theme="win98"/>')
-    for attr in ['size="0x400"','size="400x"','size="500x300x200"','max="600x500" min="610x310"',
+    assert b'id="titlebar"' not in default and b'zui-dragstrip' in default
+    for mask in range(8):
+        names=[name for i,name in enumerate(["min","max","close"]) if mask & (1<<i)]
+        html=z.zionjsParseTemplate(('<zui-window buttons="'+'|'.join(names)+'" draggable="false"/>').encode())
+        assert html and (b'id="titlebar"' in html)==bool(mask) and b'zui-dragstrip' not in html
+        for short,full in [("min","minimize"),("max","maximize"),("close","close")]:
+            assert (('id="'+full+'"').encode() in html)==(short in names)
+    for attr in ['buttons="min|max|min"','buttons="zoom"','buttons="min|"','resizable="x"','draggable="maybe"','size="0x400"','size="400x"','size="500x300x200"','max="600x500" min="610x310"',
                  'size="820x510" max="800x600"','min="400x-1"','width="300"','size="9999999999999x500"']:
         assert not z.zionjsParseTemplate(("<zui-window "+attr+"/>").encode()),attr
     assert not kernel.GetModuleHandleW("wke.dll")
@@ -319,12 +326,12 @@ def run(root):
                 assert b"[INFO]" in p.stderr and b"[DEBUG]" in p.stderr and b"[ERROR]" not in p.stderr,p.stderr
             else:
                 assert b"[ERROR]" in p.stderr,p.stderr
-        for name in ("hello","controls","layout"):
+        for name in ("hello","controls","layout","gallary"):
             demo(name)
             cache=ui/(name+".html")
             data=cache.read_bytes()
             stamp=cache.stat().st_mtime_ns
-            assert (b"solver.js" in data)==(name=="layout")
+            assert (b"solver.js" in data)==(name in ("layout","gallary"))
             assert b"__zionjsDispatch" not in data
             demo(name,["--alternate"])
             assert cache.stat().st_mtime_ns==stamp and cache.read_bytes()==data
@@ -335,12 +342,8 @@ def run(root):
         cache.write_bytes(b"corrupt")
         demo("hello")
         assert cache.read_bytes()==original
-        os.environ["ZIONJS_TEST_ENGLISH"]="1"
-        try:
-            for sample in ("hello","controls","layout"):
-                demo(sample)
-        finally:
-            os.environ.pop("ZIONJS_TEST_ENGLISH")
+        for sample in ("hello","controls","layout","gallary"):
+            demo(sample,["--lang=en_US"])
         print("English sample smoke passed")
         xml=ui/"hello.xml"
         xml.write_bytes(xml.read_bytes().replace(b"Hello",b"Changed"))

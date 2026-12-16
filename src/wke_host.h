@@ -8,6 +8,8 @@
 struct ZionJSHostConfig {
     std::wstring dll, title;
     int width, height, minWidth, minHeight, maxWidth, maxHeight;
+    bool resizable, draggable, minimize, maximize, close;
+    std::wstring icon;
 };
 class ZionJSWkeHost {
 public:

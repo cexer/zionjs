@@ -74,7 +74,8 @@ static int runPair(ZionJSWindow* a,ZionJSWindowOptions opts,Host* host) {
 }
 
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
-    int argc, multi=0;
+    int argc, multi=0, previewTip=0;
+    const char* requested=NULL;
     wchar_t** argv=CommandLineToArgvW(GetCommandLineW(),&argc);
     Host host={0};
     ZionJSWindowOptions opts={0};
@@ -86,7 +87,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     opts.onConsole=onConsole;
     opts.opaque=&host;
     for (int i=1;i<argc;++i) {
-        if (!wcscmp(argv[i],L"--alternate")) host.alternate=1;
+        if (!wcscmp(argv[i],L"--lang=en_US")) requested="en_US";
+        else if (!wcscmp(argv[i],L"--lang=zh_CN")) requested="zh_CN";
+        else if (!wcscmp(argv[i],L"--preview-tip")) previewTip=1;
+        else if (!wcscmp(argv[i],L"--alternate")) host.alternate=1;
         else if (!wcscmp(argv[i],L"--multi")) multi=1;
         else if (!wcscmp(argv[i],L"--smoke")) host.smoke=1;
         else if (!WideCharToMultiByte(CP_UTF8,0,argv[i],-1,file,sizeof(file),NULL,NULL)) return 2;
@@ -102,8 +106,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     }
     const char* os = zionjsGetOSLanguage();
     const char* language = !strncmp(os,"zh_",3) || !strcmp(os,"zh") ? "zh_CN" : "en_US";
-    /* Exercise the other locale without changing Windows settings. */
-    if (host.smoke && GetEnvironmentVariableW(L"ZIONJS_TEST_ENGLISH",NULL,0)) language="en_US";
+    if (requested) language=requested;
     if (!zionjsLoadTranslateTable("tests/zh_CN.xml") ||
         !zionjsLoadTranslateTable("tests/en_US.xml") ||
         !zionjsSetTranslateLanuage(language) ||
@@ -118,6 +121,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     int code=1;
     if (window && multi) code=runPair(window,opts,&host);
     else if (window) {
+        if (previewTip) zionjsPostToWeb(window,"demo.hover","{}");
         if (host.smoke) zionjsPostToWeb(window,"verify","{}");
         code=zionjsRunWindow(window);
         if (!code && host.smoke && !host.verified) code=4;

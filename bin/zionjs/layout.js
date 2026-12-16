@@ -205,10 +205,10 @@ var ZuiLayout = (function () {
         });
         sizeTiles(root);
         fillRows.forEach(function (resize) { resize(); });
-        var title = root.querySelector(".zui-titlebar"), controls = root.querySelector(".zui-controls");
-        if (title && controls && window.callNative) {
+        var title = root.querySelector(".zui-titlebar, .zui-dragstrip"), controls = root.querySelector(".zui-controls");
+        if (title && window.callNative) {
             window.callNative("window.frame",[Math.round(title.getBoundingClientRect().bottom),
-                Math.round(controls.getBoundingClientRect().left)]);
+                controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth]);
         }
     }
     return {refresh:refresh,pixels:pixels};

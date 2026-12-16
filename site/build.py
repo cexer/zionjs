@@ -2,6 +2,7 @@
 from pathlib import Path
 from html import escape as esc
 import re, shutil
+from gallery import screenshot, overview
 base = Path(__file__).resolve().parent
 root = base.parent
 out = root/'build/pages'
@@ -86,6 +87,12 @@ def page(key,title,body,section):
     doc+=f'</span><a href="{nex}.html">{labels[nex]} →</a></footer></main></div>'
     doc+="""
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();
@@ -118,16 +125,20 @@ for zh in (0,1):
     sections=[(t('Guides','指南'),[(k,labels[k]) for k,_,_ in guides])]
     for en,cn,keys in groups:
         sections.append((t(en,cn),[(k,labels[k]) for k in keys.split()]))
-    readme=(root/t('README.md','README.zh-CN.md')).read_text('utf8')
+    readme=(root/t('README.md','README.zh_CN.md')).read_text('utf8')
     intro=readme.split('\n\n',2)[2].split(t('## Component index','## 组件索引'))[0]
     first,rest=intro.split('\n\n',1)
+    rest="## "+rest.split("## ",1)[1]
     demo='<div class="demo"><div class="win"><strong>Counter</strong><button onclick="this.nextElementSibling.value++">+1</button><output>0</output></div></div>'
-    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+demo+
+    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+overview(zh)+demo+
          '<small>'+t('Interactive browser illustration. Run the C example below to exercise the native bridge.','网页交互示意。运行下面的 C 示例可验证真实原生桥。')+'</small>'+md(rest),sections[0][0])
     for r in rows:
         key=r[0]
         group=next(n for n,links in sections if (key,labels[key]) in links)
         text='<p class="lead">'+esc(r[4+zh])+'</p>'
+        text+=screenshot(zh,key,labels[key])
+        if key=="window":
+            text+=md((base/t("en","zh")/"window.md").read_text("utf8"))
         text+='<h2>'+t('Parameters','参数')+'</h2><p>'+''.join('<code>'+esc(k)+'</code> ' for k in r[3].replace('No attributes',t('No attributes','无属性')).split(' · '))+'</p>'
         text+='<div class="detail">'+esc(r[6+zh])+'</div>'
         text+='<h2>'+t('Example','用法示例')+'</h2>'+code(examples.get(r[8],r[8]).replace('~','\n').replace('§','|'))

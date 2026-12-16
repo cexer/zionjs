@@ -13,7 +13,7 @@ dist = root / "dist"
 dist.mkdir(exist_ok=True)
 dlls = ("zionjs.dll", "lua51.dll", "wke.dll", "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 files = [root/"bin"/name for name in dlls]
-files.extend(root/name for name in ("README.md", "README.zh-CN.md", "lib/zionjs.lib", "lib/lua51.lib", "lib/wke.lib",
+files.extend(root/name for name in ("README.md", "README.zh_CN.md", "lib/zionjs.lib", "lib/lua51.lib", "lib/wke.lib",
                                     "LICENSE", "bin/tests.exe"))
 licenses = [root/"licenses"/(name+".LICENSE.txt")
             for name in ("autolayout", "kiwi", "luajit", "cjson", "pugixml")]
@@ -23,7 +23,7 @@ files.extend((root/"licenses/wke").glob("*.txt"))
 # Keep release inputs explicit. Never walk bin/log or include a local HTML cache.
 folders = {
     "bin/zionjs": {".css", ".js", ".lua", ".zut"},
-    "bin/tests": {".css", ".js", ".xml"},
+    "bin/tests": {".css", ".js", ".xml", ".png", ".ico"},
     "examples/counter": {".cmd", ".js", ".zut", ".xml", ".c"},
 
     "include": {".h", ".hpp"},

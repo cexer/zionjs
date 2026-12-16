@@ -5,6 +5,8 @@
 #include "pugixml.hpp"
 #include <algorithm>
 #include <charconv>
+#include <fstream>
+#include <wincrypt.h>
 
 namespace fs = std::filesystem;
 using namespace ZResources;
@@ -81,8 +83,55 @@ ZionJSHostConfig windowConfig(const fs::path& bin,pugi::xml_node el) {
     if (initial.width<lo.width || initial.height<lo.height ||
         (hi.width && (initial.width>hi.width || initial.height>hi.height)))
         throw ZionJSError("zui-window size is outside min/max");
+    auto flag = [&](const wchar_t* key) {
+        std::wstring v = el.attribute(key).as_string(L"true");
+        if (v==L"true" || v==L"1") return true;
+        if (v==L"false" || v==L"0") return false;
+        throw ZionJSError("Expected true or false for "+pugi::as_utf8(key));
+    };
+    const std::string buttons=pugi::as_utf8(el.attribute(L"buttons").value());
+    bool minimize=false, maximize=false, close=false;
+    if (!buttons.empty()) {
+        size_t start=0;
+        for (;;) {
+            auto end=buttons.find('|',start);
+            auto key=buttons.substr(start,end-start);
+            bool* value=key=="min"?&minimize:key=="max"?&maximize:key=="close"?&close:nullptr;
+            if (!value || *value) throw ZionJSError("Invalid or duplicate window button: "+key);
+            *value=true;
+            if (end==std::string::npos) break;
+            start=end+1;
+        }
+    }
     return {(bin/L"wke.dll").wstring(),el.attribute(L"title").as_string(L"ZionJS"),
-            initial.width,initial.height,lo.width,lo.height,hi.width,hi.height};
+            initial.width,initial.height,lo.width,lo.height,hi.width,hi.height,
+            flag(L"resizable"),flag(L"draggable"),minimize,maximize,close,{}};
+}
+
+// WKE receives an in-memory document. Resolve the icon relative to its XML
+// at load time so replacing an image does not invalidate the template cache.
+void loadIcon(ZionJSHostConfig& config, const fs::path& folder, const std::string& name, std::string& html) {
+    if (name.empty()) return;
+    const bool png=fs::u8path(name).extension()==L".png";
+    auto path=localFile(folder,name,png?".png":".ico");
+    std::ifstream in(path,std::ios::binary|std::ios::ate);
+    auto length=in.tellg();
+    if (length<=0 || length>1024*1024) throw ZionJSError("Missing or oversized window icon");
+    config.icon=path.wstring();
+    auto at=html.find("id=\"brand\"");
+    if (at==std::string::npos) return;
+    std::string data(static_cast<size_t>(length),0);
+    if (!in.seekg(0).read(data.data(),data.size())) throw ZionJSError("Cannot read window icon");
+    DWORD size=0;
+    const DWORD format=CRYPT_STRING_BASE64|CRYPT_STRING_NOCRLF;
+    auto encode=[&](char* buf) {
+        if (!CryptBinaryToStringA(reinterpret_cast<const BYTE*>(data.data()),static_cast<DWORD>(data.size()),
+                                  format,buf,&size)) throw ZionJSError("Cannot encode window icon");
+    };
+    encode(nullptr);
+    std::string encoded(size,0);
+    encode(encoded.data());
+    html.insert(at,std::string("src=\"data:image/")+(png?"png":"x-icon")+";base64,"+encoded.c_str()+"\" ");
 }
 }
 
@@ -106,6 +155,7 @@ ZionJSDocument::ZionJSDocument(const std::string& entry)
     auto cache = path;
     cache.replace_extension(L".html");
     html_ = inlineAssets(bin_,path.parent_path(),renderer_.renderCached(xml,cache));
+    loadIcon(config_,path.parent_path(),pugi::as_utf8(window.attribute(L"icon").value()),html_);
     ZIONJS_DEBUG("Document %s size=%dx%d bytes=%zu elapsed=%llums",entry.c_str(),
                  config_.width,config_.height,html_.size(),GetTickCount64()-start);
 }

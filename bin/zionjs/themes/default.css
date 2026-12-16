@@ -23,7 +23,8 @@ pre { background:#20252d; color:#e5e9ef; border:0; border-radius:7px; font:11px/
 td,th { border-right:1px solid #d5dbe2; border-bottom:1px solid #e6ebf2 }
 th { background:#eef1f6 }
 tr:hover td { background:#e9f1ff }
-tr.selected td { background:#225ca0; color:white }
+tr.selected td, .zui-listbox .selected button:first-child { background:#225ca0; color:white }
+tr.selected td button { color:#172031 }
 .hint { color:#79828e }
 .zui-listbox button { border:0; border-radius:0 }
 .zui-confirm { background:rgba(0,0,0,.25) }

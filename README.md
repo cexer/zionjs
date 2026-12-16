@@ -1,8 +1,19 @@
 # ZionJS
 
-[简体中文](README.zh-CN.md) · [Documentation](https://cexer.github.io/zionjs/) · [Counter example](examples/counter/)
+[简体中文](README.zh_CN.md) · [Documentation](https://cexer.github.io/zionjs/) · [Counter example](examples/counter/)
 
 Build a Windows x64 desktop tool from a C host, an XML view and a few lines of JavaScript. ZionJS turns local component templates into HTML, renders them inside a Win32 window and passes JSON between the view and your application. The host keeps control of business data, the message loop and the window lifetime.
+
+The same [gallary.xml](bin/tests/gallary.xml) runs in **Win98** and **Modern**. All demos start in Win98. Use `theme="default"` for Modern.
+
+| Win98 | Modern |
+| --- | --- |
+| ![Win98](https://cexer.github.io/zionjs/gallery/en_US/win98-main.png) | ![Modern](https://cexer.github.io/zionjs/gallery/en_US/default-main.png) |
+
+```bat
+bin\tests.exe gallary.xml --lang=en_US
+bin\tests.exe gallary.xml --lang=en_US --alternate
+```
 
 ## Why this stack
 
@@ -35,7 +46,7 @@ For a complete application, see [ZTrayIt](https://github.com/cexer/ztrayit). Fol
 **Declare** the instance in `app/app.xml`. The window creates the HTML document and title bar. The label takes the remaining height.
 
 ```xml
-<zui-window title="Counter" size="480x320">
+<zui-window buttons="min|max|close" title="Counter" size="480x320">
   <script src="app.js"/>
   <zui-vlayout padding="16" spacing="10">
     <zui-counter id="add" height="32">+1</zui-counter>
@@ -95,7 +106,7 @@ int main(void) {
 
 Load [language tables](bin/tests/en_US.xml) with `zionjsLoadTranslateTable`, then select one with `zionjsSetTranslateLanuage` (current ABI spelling). `zionjsGetOSLanguage()` returns the Windows display language. The demos choose `zh_CN` for Chinese and `en_US` otherwise. Bind `label="hello.greet"` in XML. Use `ZionJS.i18n(key, fallback)` for a live host lookup, `ZI18N.t(key)` for a cached lookup and `ZionJS.on("languageChanged", fn)` to refresh derived text.
 
-Rebuild with VS 2022 and zmake on PATH using `build.bat r`. Run `python -B tests/smoke.py` to verify and `python -B tools/package.py` for a versioned SDK. Check `zionjsGetLastError()` on failure. Sample logs append to `bin/log/tests-YYYY-MM-DD.log`.
+Open [zionjs-vs2022.sln](zionjs-vs2022.sln) and select `dll-release | x64` to build directly in Visual Studio. To regenerate the project files, rebuild with VS 2022 and zmake on PATH using `build.bat r`. Run `python -B tests/smoke.py` to verify and `python -B tools/package.py` for a versioned SDK. Check `zionjsGetLastError()` on failure. Sample logs append to `bin/log/tests-YYYY-MM-DD.log`.
 
 Original code uses [0BSD](LICENSE). See [third-party notices](licenses/) including [WKE](licenses/wke/NOTICE.txt). Review the LGPL source and redistribution requirements and Microsoft runtime terms before distributing your application.
 

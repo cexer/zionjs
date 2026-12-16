@@ -35,3 +35,14 @@ header button{display:none}
 .win button:active{border-style:inset}
 output{display:block;margin:5px 5% 20px}
 @media(max-width:800px){header{gap:15px;height:58px}header small{display:none}header button{display:block;background:white;border:1px solid var(--line);border-radius:5px;padding:5px 9px;font-size:17px}.wrap{display:block}aside{display:none;position:fixed;left:0;top:58px;background:white;width:85%;padding:18px;height:calc(100dvh - 58px);box-shadow:8px 10px 22px #142d4722;z-index:2}aside.open{display:block}main{padding-top:28px}.demo{padding:20px}h2{font-size:23px}}
+
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}
+.twins img{display:block;width:100%;height:auto;margin-bottom:6px}
+.preview{margin:24px 0;padding:18px;text-align:center;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.themes{display:inline-flex;padding:3px;border:1px solid #d1dedd;border-radius:9px;background:white}
+.themes button{background:white;color:var(--ink);border:0;border-radius:6px;font:600 14px/1.5 system-ui;cursor:pointer;padding:6px 19px}
+.themes button[aria-pressed=true]{background:#00695b;color:white}
+.sample{display:block;position:relative;margin:17px auto 10px;width:100%;overflow:hidden;box-shadow:0 2px 8px #2536471a;cursor:zoom-in}
+.sample img{position:absolute;height:auto}
+.preview small{color:#48616d}
+@media(max-width:620px){.twins{grid-template-columns:1fr}.preview{padding:10px}}

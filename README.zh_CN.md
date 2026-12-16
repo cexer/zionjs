@@ -4,6 +4,17 @@
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 
+同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98** 和 **现代主题**。示例默认使用 Win98。现代主题写 `theme="default"`。
+
+| Win98 | 现代主题 |
+| --- | --- |
+| ![Win98](https://cexer.github.io/zionjs/gallery/zh_CN/win98-main.png) | ![现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/default-main.png) |
+
+```bat
+bin\tests.exe gallary.xml --lang=zh_CN
+bin\tests.exe gallary.xml --lang=zh_CN --alternate
+```
+
 ## 为什么这样设计
 
 - **单进程。** [WKE](https://github.com/cexer/wke) 将 WKE / WebKit 嵌入宿主，打开设置窗口无需另起浏览器进程。
@@ -35,7 +46,7 @@ ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScr
 在 `app/app.xml` **声明实例**。窗口生成整份 HTML 和标题栏，标签占用剩余高度。
 
 ```xml
-<zui-window title="Counter" size="480x320">
+<zui-window buttons="min|max|close" title="Counter" size="480x320">
   <script src="app.js"/>
   <zui-vlayout padding="16" spacing="10">
     <zui-counter id="add" height="32">+1</zui-counter>
@@ -95,7 +106,7 @@ int main(void) {
 
 用 `zionjsLoadTranslateTable` 加载多份[语言表](bin/tests/zh_CN.xml)，再用 `zionjsSetTranslateLanuage`（现有 ABI 拼写）选择语言。`zionjsGetOSLanguage()` 返回 Windows 显示语言。示例在中文系统选 zh_CN，其余选 en_US。XML 写 `label="hello.greet"`。实时查宿主用 `ZionJS.i18n(key, fallback)`，读 JS 缓存用 `ZI18N.t(key)`，动态文案可监听 `ZionJS.on("languageChanged", fn)`。
 
-安装 VS 2022 并把 zmake 加入 PATH，执行 `build.bat r` 构建，`python -B tests/smoke.py` 验证，`python -B tools/package.py` 打带版本号的 SDK。失败时读 `zionjsGetLastError()`。示例日志追加到 `bin/log/tests-YYYY-MM-DD.log`。
+直接打开 [zionjs-vs2022.sln](zionjs-vs2022.sln)，选择 `dll-release | x64` 即可编译。需要重新生成工程时，安装 VS 2022 并把 zmake 加入 PATH，执行 `build.bat r` 构建，`python -B tests/smoke.py` 验证，`python -B tools/package.py` 打带版本号的 SDK。失败时读 `zionjsGetLastError()`。示例日志追加到 `bin/log/tests-YYYY-MM-DD.log`。
 
 自有代码使用 [0BSD](LICENSE)。[第三方许可](licenses/)包含 [WKE](licenses/wke/NOTICE.txt)。分发应用前请核对 LGPL 对应源码及再分发要求和微软运行库条款。
 

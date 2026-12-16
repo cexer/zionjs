@@ -1,4 +1,4 @@
-<zui-window size="820x510" min="580x390" title="ZionJS · Hello">
+<zui-window buttons="min|max|close" size="820x510" min="580x390" title="ZionJS · Hello">
   <style src="demo.css"/>
   <script src="hello.js"/>
   <script src="demo.js"/>

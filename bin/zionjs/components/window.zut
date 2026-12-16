@@ -9,7 +9,15 @@
 {{placeholder styles}}
 </head>
 <body class="{{theme or 'win98'}}">
-{% this.axis="vertical" %}<div class="zui-window"{{include zui-attributes}} role="application" aria-label="{{title}}">{{include zui-titlebar}}{{children()}}</div>
+{% this.axis="vertical" %}
+<div class="zui-window"{{include zui-attributes}} role="application" aria-label="{{title}}">
+{% if buttons and buttons ~= "" then %}
+  {{include zui-titlebar}}
+{% elseif draggable ~= "false" and draggable ~= "0" then %}
+  <div class="zui-dragstrip" height="8"></div>
+{% end %}
+{{children()}}
+</div>
 <div id="ZuiTemplates" hidden>{{placeholder templates}}</div>
 {{placeholder popups}}
 <div class="zui-menu" role="menu" id="menu" hidden></div>
