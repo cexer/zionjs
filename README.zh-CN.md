@@ -1,6 +1,6 @@
 # ZionJS
 
-[English](README.md) · [中文文档]('+base+
+[English](README.md) · [中文文档](https://cexer.github.io/zionjs/zh/) · [计数器示例](examples/counter/)
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 

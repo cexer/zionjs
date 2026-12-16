@@ -9,6 +9,14 @@ root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
 assert len(files)==78
+for file,lang in [("README.md",""),("README.zh-CN.md","zh/")]:
+    readme=(root/file).read_text("utf8")
+    assert "(https://cexer.github.io/zionjs/"+lang+")" in readme.splitlines()[2]
+    for link in re.findall(r"\]\(([^)]+)\)",readme):
+        if link.startswith("https://cexer.github.io/zionjs/"):
+            assert (pages/link.split("/zionjs/",1)[1]).exists(), link
+        elif not link.startswith("https://"):
+            assert (root/link).exists(), link
 examples=0
 with os.add_dll_directory(str(root/'bin')):
     dll=c.CDLL(str(root/'bin/zionjs.dll'))
