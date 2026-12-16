@@ -4,7 +4,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 
 ## 运行
 
-从源码构建后，直接双击 bin\tests.exe 打开问候示例，或者在源码项目根目录运行以下命令。每个示例底部都能切换样式。
+解压 dist/ZionJS-x64.zip 或从源码构建后，直接双击 bin\tests.exe 打开问候示例，或者在解压目录或项目根目录运行以下命令。每个示例底部都能切换样式。
 
 ```powershell
 .\bin\tests.exe hello.xml
@@ -19,7 +19,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 
 ## 布局与部署
 
-应用发布只取 bin 根目录的 6 个 Release DLL 和 bin/zionjs 目录。tests.exe 和 bin/tests 仅用于开发，两个发行包均排除它们。把自己的宿主放在 DLL 同级，应用 XML、脚本可放在独立的 app 子目录。
+应用发布只取 bin 根目录的 6 个 Release DLL 和 bin/zionjs 目录。SDK 随附 bin/tests.exe、bin/tests 示例和 tests 测试源码。发布自己的应用时可以省略这些测试文件。把自己的宿主放在 DLL 同级，应用 XML、脚本可放在独立的 app 子目录。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -37,7 +37,7 @@ ZionJSWindowOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作
 
 ## 接入
 
-通过 [zionjsSetLogOptions](docs/api.md#日志) 注册分级日志回调。默认关闭。测试程序的 --smoke 模式将日志输出到 stderr。
+通过 [zionjsSetLogOptions](docs/api.md#日志) 注册分级日志回调。默认关闭。tests.exe 普通启动、--multi 和 --smoke 均将 UTF-8 日志追加到程序同级的 log/tests-YYYY-MM-DD.log，以本地日期分文件，跨日后下一条日志自动换文件。--smoke 同时输出到 stderr。
 
 [框架结构](docs/architecture.md) · [多语言接口](docs/api.md#多语言)。问候示例可在简体中文和英文间切换，词表位于 bin/tests/zh_CN.xml 和 en_US.xml。
 
@@ -58,7 +58,7 @@ python -B tests/desktop.py
 python -B tools/package.py
 ```
 
-smoke 仅用标准库，覆盖独立部署、三份示例、缓存失效、错误配置、C ABI 和事件。desktop 需 pywin32 及 Pillow，使用可交互桌面，只捕获自己启动的示例客户区，截图在 build/screens。package 生成部署包 dist/ZionJS-runtime-x64.zip 和 C SDK dist/ZionJS-x64.zip。前者直接解压到宿主旁边，后者还包含头文件、导入库及文档。两个包均在独立目录解压验证。
+smoke 仅用标准库，覆盖独立部署、三份示例、缓存失效、错误配置、C ABI 和事件。desktop 需 pywin32 及 Pillow，使用可交互桌面，只捕获自己启动的示例客户区，截图在 build/screens。package 只生成 dist/ZionJS-x64.zip，包含运行库、框架资源、头文件、导入库、示例、测试程序及测试源码。打包脚本解压后运行包内 tests/smoke.py，验证通过才替换输出。日志、调试符号和 HTML 缓存不入包。
 
 LuaJIT 的头文件、导入库和运行库随仓库提供。需要从随附源码重新生成时，在没有占用 lua51.dll 的进程时执行 .\tools\zluajit.cmd build\luajit x64，再构建框架。第三方来源见 [清单](docs/dependencies.md)。
 

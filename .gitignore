@@ -6,6 +6,7 @@
 /.vs/
 /*.sln
 /bin/*.exe
+/bin/log/
 /bin/tests/*.html
 /bin/tests/*.tmp
 /bin/*.pdb

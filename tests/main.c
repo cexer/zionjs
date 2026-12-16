@@ -1,5 +1,6 @@
 /* C consumer exercising all three public import libraries. */
 #include "zionjs.h"
+#include "log_file.h"
 #include "lua.h"
 #include "lauxlib.h"
 #include <windows.h>
@@ -16,12 +17,6 @@ typedef struct Host {
     int smoke, verified, alternate;
     char* reply;
 } Host;
-
-static void __cdecl onLog(int level, const char* source, int line, const char* message, void* opaque) {
-    FILE* out = (FILE*)opaque;
-    const char* labels[] = {"DEBUG","INFO","WARNING","ERROR"};
-    fprintf(out, "[%s] %s:%d %s\n",labels[level],source,line,message);
-}
 
 static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* opaque) {
     Host* host=(Host*)opaque;
@@ -99,9 +94,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
     if (zionjsGetVersion() != ZIONJS_ABI_VERSION || !wkeVersion()) return 5;
-    if (host.smoke) {
-        ZionJSLogOptions logs = {ZIONJS_LOG_DEBUG, onLog, stderr};
-        if (!zionjsSetLogOptions(&logs)) return 8;
+    if (!startLogging(host.smoke)) {
+        if (host.smoke) fprintf(stderr,"Cannot open tests log beside tests.exe\n");
+        else MessageBoxW(NULL,L"Cannot open the log file in the log folder beside tests.exe.",L"ZionJS",MB_ICONERROR);
+        return 8;
     }
     if (!zionjsLoadTranslateTable("tests/zh_CN.xml") ||
         !zionjsLoadTranslateTable("tests/en_US.xml") ||
@@ -131,7 +127,6 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
             MessageBoxW(NULL,msg,L"ZionJS",MB_ICONERROR);
         }
     }
-    zionjsSetLogOptions(NULL);
     zionjsFree(host.reply);
     lua_close(host.lua);
     return code?1:0;

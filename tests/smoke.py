@@ -264,13 +264,26 @@ def run(root):
     with tempfile.TemporaryDirectory(prefix="ZionJS 移动测试 ") as directory:
         test = Path(directory)
         home = test / "bin"
-        shutil.copytree(root / "bin",home,ignore=shutil.ignore_patterns("*.html","*.pdb","*-d.*"))
+        shutil.copytree(root / "bin",home,ignore=shutil.ignore_patterns("log","*.html","*.pdb","*-d.*"))
         assert all(f.suffix.lower()==".dll" or f.name in ("zionjs","tests","tests.exe") for f in home.iterdir())
         ui=home/"tests"
         def demo(name,extra=(),ok=True):
+            from datetime import date
+            def daily():
+                return home / "log" / ("tests-"+date.today().isoformat()+".log")
+            before=daily()
+            previous=before.read_bytes() if before.exists() else b""
             p=subprocess.run([str(home/"tests.exe"),name+".xml","--smoke",*extra],
                               capture_output=True,timeout=15,cwd=test)
             assert p.returncode==(0 if ok else 1),(name,p.returncode,p.stderr)
+            today=daily()
+            data=before.read_bytes() if before.exists() else b""
+            assert data.startswith(previous)
+            added=data[len(previous):]
+            if today!=before and today.exists(): added+=today.read_bytes()
+            assert b"Session started" in added and b"[DEBUG]" in added,added[:256]
+            assert ("[ERROR]" in added.decode("utf8")) == (not ok)
+            assert not (test/"log").exists()
             if ok:
                 assert b"[INFO]" in p.stderr and b"[DEBUG]" in p.stderr and b"[ERROR]" not in p.stderr,p.stderr
             else:
@@ -300,6 +313,7 @@ def run(root):
             (ui/"bad.xml").write_text(xml)
             demo("bad",ok=False)
         print("Invalidation and error cases passed")
+        print("Daily UTF-8 log append and failure logging passed")
         standalone(home)
 
 
