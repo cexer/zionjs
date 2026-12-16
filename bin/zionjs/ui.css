@@ -8,8 +8,7 @@ button,input,select,textarea { font:inherit; color:inherit }
 .zui-menu i { font-style:normal }
 button,input,select,textarea { vertical-align:middle }
 button,select,input[type=text],input[type=number] { padding:4px 8px; height:28px }
-button { margin:0; cursor:pointer; white-space:nowrap; padding:0 12px }
-button:disabled { cursor:default }
+button { margin:0; cursor:default; white-space:nowrap; padding:0 12px }
 .zui-titlebar { line-height:38px; padding-left:6px }
 .zui-brand { width:16px; height:16px; vertical-align:middle; margin-right:10px }
 .zui-caption { vertical-align:middle }
@@ -45,7 +44,7 @@ td img { width:16px; height:16px; margin-right:4px; vertical-align:middle }
 .zui-menu button[disabled],.zui-menu button[disabled]:hover { color:#808080; background:transparent }
 .zui-menu i { position:absolute; left:5px }
 .zui-menu hr { margin:3px 0 }
-.zui-grid tbody, .zui-listbox .zui-listitem, .zui-listbox .zui-listitem > button:first-child { cursor:default }
+.zui-grid tbody, .zui-listbox .zui-listitem { cursor:default }
 .zui-listbox .zui-listitem { position:relative }
 .zui-listbox .zui-listitem button:first-child { padding-right:36px }
 .zui-listbox .zui-listitem .remove { position:absolute; right:4px; top:2px; width:29px; height:23px; padding:0; text-align:center }

@@ -1,0 +1,143 @@
+"""Generate a static bilingual manual. No network requests or external packages."""
+from pathlib import Path
+from html import escape as esc
+import re, shutil
+base = Path(__file__).resolve().parent
+root = base.parent
+out = root/'build/pages'
+out.mkdir(exist_ok=True,parents=True)
+(out/'.nojekyll').touch()
+shutil.copyfile(base/'site.css',out/'site.css')
+repo = 'https://github.com/cexer/zionjs'
+source = repo+'/blob/master/'
+components = root/'bin/zionjs/components'
+rows = [line.split('|') for line in (base/'components.txt').read_text('utf8').splitlines() if line]
+assert sorted(r[0] for r in rows)==sorted(p.stem for p in components.glob('*.zut'))
+groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版','hlayout vlayout tilelayout autolayout splitter'),('Forms','表单','label button input check select slider textbox'),('Data','数据','grid column listbox listitem'),('Navigation','导航','tabstrip tablayout tab'),('Dialogs and menus','对话框与菜单','confirm menu menuitem menusep'),('Framework parts','内部模板','attributes titlebar tooltip cell row image option')]
+
+guides=[
+ ('index','Get started','快速开始'),
+ ('templates','Templates & XML','模板与 XML'),
+ ('bridge','C API & events','C 接口与事件'),
+ ('locale','Languages & themes','多语言与主题'),
+ ('release','Build & deploy','构建与发布')]
+examples={
+ '@tabs': """<zui-tabstrip height="auto">
+  <zui-tab title="Home" target="home"/>
+</zui-tabstrip>
+<zui-tablayout>
+  <zui-panel id="home"><zui-label>Home</zui-label></zui-panel>
+</zui-tablayout>""",
+ '@menu': """<zui-grid id="jobs">
+  <zui-column width="100%" title="Job" field="name"/>
+  <zui-menu>
+    <zui-menuitem command="done" title="Done" checked-if="done"/>
+    <zui-menusep/>
+    <zui-menuitem command="run" title="Run" visible-if="done"/>
+  </zui-menu>
+</zui-grid>"""}
+def code(text):
+    return '<pre><button>'+t('Copy','复制')+'</button><span>'+esc(text.strip())+'</span></pre>'
+def md(s):
+    def inline(v):
+        v=re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',esc(v))
+        v=re.sub(r'`([^`]+)`',r'<code>\1</code>',v)
+        def link(m):
+            a,url=m.groups()
+            if not url.startswith('https://') and not url.endswith('.html'): url=source+url
+            return f'<a href="{url}">{a}</a>'
+        return re.sub(r'\[(.+?)\]\((.+?)\)',link,v)
+    html=''
+    for i,block in enumerate(s.split('```')):
+        if i%2:
+            html+=code(block.partition('\n')[2])
+            continue
+        for p in block.strip().split('\n\n'):
+            if p.startswith('## '):html+='<h2>'+inline(p[3:])+'</h2>'
+            elif re.match(r'^(1\. |- )',p):
+                tag='ul' if p.startswith('- ') else 'ol'
+                html+='<'+tag+'>'+''.join('<li>'+inline(re.sub(r'^(\d+\. |- )','',line))+'</li>' for line in p.splitlines())+'</'+tag+'>'
+            elif p: html+='<p>'+inline(p)+'</p>'
+    return html
+
+def page(key,title,body,section):
+    nav=''
+    for group,links in sections:
+        nav+=f'<section><b>{group}</b>'
+        for slug,label in links:
+            active=' aria-current="page"' if slug==key else ''
+            nav+=f'<a{active} data-key="{slug}" href="{slug}.html">{label}</a>'
+        nav+='</section>'
+    i=order.index(key)
+    prev=order[i-1] if i else ''
+    nex=order[(i+1)%len(order)]
+    prefix='../' if zh else ''
+    path=out/'zh' if zh else out
+    path.mkdir(exist_ok=True)
+    alt=('../' if zh else 'zh/')+key+'.html'
+    doc=f"""<!doctype html>
+<html lang="{t('en','zh-CN')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · ZionJS</title><link rel="stylesheet" href="{prefix}site.css">
+<header><button id="toggle" aria-label="{t('Menu','目录')}">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>Windows x64 / ABI 1.0</small><a href="{alt}">{t('简体中文','English')}</a><a href="{repo}">GitHub ↗</a></header>
+<div class="wrap"><aside><input type="search" aria-label="{t('Filter','筛选')}" placeholder="{t('Find a component…','查找组件…')}"><nav>{nav}</nav></aside>
+<main><div class="eyebrow">{section}</div><h1>{title}</h1>{body}
+<footer><span>"""
+    if prev:doc+=f'<a href="{prev}.html">← {labels[prev]}</a>'
+    doc+=f'</span><a href="{nex}.html">{labels[nex]} →</a></footer></main></div>'
+    doc+="""
+<script>
+const aside=document.querySelector('aside'),input=document.querySelector('input');
+function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
+reveal();
+document.getElementById('toggle').onclick=()=>{aside.classList.toggle('open');reveal()};
+document.onkeydown=e=>{if(e.key==='Escape')aside.classList.remove('open')};
+input.oninput=()=>{
+ const q=input.value.toLowerCase().trim().replace(/^zui-/,'');
+ for(const section of document.querySelectorAll('nav section')){
+  let count=0;
+  for(const a of section.querySelectorAll('a')){
+   a.hidden=!(a.dataset.key+' '+a.textContent).toLowerCase().includes(q);
+   if(!a.hidden)count++;
+  }
+  section.hidden=!count;
+ }
+};
+for(const b of document.querySelectorAll('pre button'))b.onclick=async()=>{
+ const old=b.textContent;
+ try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='✓'}
+ catch(e){window.getSelection().selectAllChildren(b.nextElementSibling)}
+ setTimeout(()=>b.textContent=old,1400)
+};
+</script></html>"""
+    (path/(key+'.html')).write_text(doc,encoding='utf8')
+
+for zh in (0,1):
+    def t(en,cn):return cn if zh else en
+    labels={r[0]:r[1+zh] for r in guides+rows}
+    order=list(labels)
+    sections=[(t('Guides','指南'),[(k,labels[k]) for k,_,_ in guides])]
+    for en,cn,keys in groups:
+        sections.append((t(en,cn),[(k,labels[k]) for k in keys.split()]))
+    readme=(root/t('README.md','README.zh-CN.md')).read_text('utf8')
+    intro=readme.split('\n\n',2)[2].split(t('## Component index','## 组件索引'))[0]
+    first,rest=intro.split('\n\n',1)
+    demo='<div class="demo"><div class="win"><strong>Counter</strong><button onclick="this.nextElementSibling.value++">+1</button><output>0</output></div></div>'
+    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+demo+
+         '<small>'+t('Interactive browser illustration. Run the C example below to exercise the native bridge.','网页交互示意。运行下面的 C 示例可验证真实原生桥。')+'</small>'+md(rest),sections[0][0])
+    for r in rows:
+        key=r[0]
+        group=next(n for n,links in sections if (key,labels[key]) in links)
+        text='<p class="lead">'+esc(r[4+zh])+'</p>'
+        text+='<h2>'+t('Parameters','参数')+'</h2><p>'+''.join('<code>'+esc(k)+'</code> ' for k in r[3].replace('No attributes',t('No attributes','无属性')).split(' · '))+'</p>'
+        text+='<div class="detail">'+esc(r[6+zh])+'</div>'
+        text+='<h2>'+t('Example','用法示例')+'</h2>'+code(examples.get(r[8],r[8]).replace('~','\n').replace('§','|'))
+        if len(r)>9:text+=code('ZionJS.ready(function () {\n    '+r[9].replace('~','\n    ')+'\n});')
+        path=components/(key+'.zut')
+        text+='<h2>'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
+        text+='<a href="'+source+path.relative_to(root).as_posix()+'">GitHub ↗</a>'
+        page(key,'zui-'+key,text,group+' / '+labels[key])
+
+    for slug,en,cn in guides[1:]:
+        body=md((base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8'))
+        page(slug,t(en,cn),body,sections[0][0])
+    print(len(order),'pages',t('English','Chinese'))
