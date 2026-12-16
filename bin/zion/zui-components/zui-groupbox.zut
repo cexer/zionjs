@@ -1,0 +1,3 @@
+<zui-groupbox>
+  <template><![CDATA[<fieldset{{include zui-attributes}}><legend i18n="{{label}}"></legend>{{children()}}</fieldset>]]></template>
+</zui-groupbox>

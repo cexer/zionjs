@@ -1,0 +1,9 @@
+* text=auto eol=crlf
+*.dll binary
+*.lib binary
+*.gz binary
+*.cmd text eol=crlf
+*.bat text eol=crlf
+3rdparty/** -text
+include/luajit/** -text
+bin/zion/autolayout/** -text

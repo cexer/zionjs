@@ -1,0 +1,14 @@
+/build/
+/lib/*
+!/lib/lua51.lib
+/dist/
+/.vs/
+/*.sln
+/bin/*.exe
+/bin/*.pdb
+/bin/*.ilk
+/bin/zion/*.html
+/bin/zion/*.tmp
+/bin/zionjs*.dll
+*.user
+__pycache__/

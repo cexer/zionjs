@@ -1,0 +1,17 @@
+Zion.ready(function () {
+    var input = document.getElementById("name"), out = document.getElementById("answer");
+    function greet() {
+        var info = Zion.call("host.info");
+        out.textContent = "你好，" + (input.value || "世界") + "！\n" +
+            "JavaScript  →  C  →  LuaJIT  →  JavaScript\n6 × 7 = " + info.answer +
+            "        /        宿主 PID  " + info.pid;
+    }
+    document.getElementById("greet").onclick = greet;
+    input.onkeydown = function (event) { if (event.keyCode === 13) greet(); };
+    greet();
+    window.verifyDemo = function () {
+        input.value = "测试";
+        document.getElementById("greet").click();
+        return out.textContent.indexOf("测试") >= 0 && out.textContent.indexOf("= 42") >= 0;
+    };
+});

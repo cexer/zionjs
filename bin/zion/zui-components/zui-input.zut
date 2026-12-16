@@ -1,0 +1,3 @@
+<zui-input>
+  <template><![CDATA[<input type="{{kind or 'text'}}"{{include zui-attributes}} field="${field}" placeholder="${placeholder}">]]></template>
+</zui-input>

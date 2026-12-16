@@ -1,0 +1,3 @@
+<zui-confirm>
+  <template><![CDATA[<div class="zui-confirm" role="dialog"{{include zui-attributes}} hidden><div class="zui-dialog" id="dialog">{{children()}}</div></div>]]></template>
+</zui-confirm>

@@ -1,0 +1,29 @@
+<zui-window title="ZionJS · AutoLayout" stylesheet="demo.css" scripts="layout.js demo.js">
+  <zui-vlayout padding="20" spacing="12">
+    <zui-label class="kicker" height="20">03    /    VISUAL FORMAT LANGUAGE</zui-label>
+    <zui-autolayout id="split">
+      <script language="vfl">
+        H:|[left]-12-[right(==left)]|
+        V:|[left]|
+        V:|[right]|
+      </script>
+      <zui-groupbox name="left" label="输入" axis="vertical" padding="32 16 16" spacing="12">
+        <zui-label height="24">调整数值或输入文字</zui-label>
+        <zui-input height="32" id="message" placeholder="预览文字" />
+        <zui-hlayout height="30" flow="row" spacing="8">
+          <zui-slider id="level" min="10" max="100" step="5" output="level-output" />
+        </zui-hlayout>
+        <zui-check id="caps" title="转换为大写字母" height="24" />
+      </zui-groupbox>
+      <zui-groupbox name="right" label="实时预览" axis="vertical" padding="32 16 16" spacing="12">
+        <zui-textbox id="preview" mode="help"/>
+        <zui-label id="geometry" height="24"/>
+      </zui-groupbox>
+    </zui-autolayout>
+    <zui-hlayout height="32" spacing="12">
+      <zui-label>调整窗口大小，两栏保持等宽，间距固定为 12px。</zui-label>
+      <zui-button id="theme" width="120">切换界面风格</zui-button>
+    </zui-hlayout>
+  </zui-vlayout>
+  <zui-statusbar id="status" height="auto"/>
+</zui-window>

@@ -1,0 +1,3 @@
+<zui-menuitem>
+  <template><![CDATA[<button type="button" invoke="{{command}}" visible-if="${this['visible-if']}" hidden-if="${this['hidden-if']}" checked-if="${this['checked-if']}"><span i18n="{{title}}"></span><i hidden>&#10003;</i></button>]]></template>
+</zui-menuitem>

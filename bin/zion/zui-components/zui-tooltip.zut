@@ -1,0 +1,3 @@
+<zui-tooltip>
+  <template><![CDATA[<div class="zui-tooltip" role="tooltip" hidden></div>]]></template>
+</zui-tooltip>

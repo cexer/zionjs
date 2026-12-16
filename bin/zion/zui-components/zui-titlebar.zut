@@ -1,0 +1,8 @@
+<zui-titlebar>
+  <template><![CDATA[
+<div class="zui-titlebar" id="titlebar" height="auto">
+  <img class="zui-brand" id="brand" alt="" hidden><span class="zui-caption" id="caption">{{title}}</span>
+  <div class="zui-controls" id="controls">{% for _,action in ipairs({"minimize","maximize","close"}) do %}<button id="{{action}}" aria-label="{{action:gsub("^%l",string.upper)}}">{% if action=="close" then %}&#215;{% else %}<i></i>{% end %}</button>{% end %}</div>
+</div>
+]]></template>
+</zui-titlebar>

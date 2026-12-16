@@ -1,0 +1,4 @@
+<zui-listbox>
+  <template><![CDATA[<div class="pane zui-listbox"{{include zui-attributes}}>
+<div hidden fragment="item">{{children("zui-listitem")}}</div>{{children("zui-menu")}}</div>]]></template>
+</zui-listbox>

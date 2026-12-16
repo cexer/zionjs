@@ -1,0 +1,4 @@
+<zui-tablayout>
+  <template><![CDATA[{% this.axis="vertical" %}<div class="zui-tablayout" id="page"{{include zui-attributes}}></div>
+{{placeto templates}}<div pages="true">{{children()}}</div>{{/placeto}}]]></template>
+</zui-tablayout>

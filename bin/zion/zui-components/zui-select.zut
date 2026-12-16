@@ -1,0 +1,3 @@
+<zui-select>
+  <template><![CDATA[<select{{include zui-attributes}}><option fragment="option"></option>{{children()}}</select>]]></template>
+</zui-select>

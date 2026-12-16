@@ -1,0 +1,3 @@
+<zui-tabstrip>
+  <template><![CDATA[<div class="zui-tabstrip" id="tabs"{{include zui-attributes}}>{{children()}}</div>]]></template>
+</zui-tabstrip>

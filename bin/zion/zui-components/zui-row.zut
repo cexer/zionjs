@@ -1,0 +1,3 @@
+<zui-row>
+  <template><![CDATA[<tr>{{children()}}</tr>]]></template>
+</zui-row>

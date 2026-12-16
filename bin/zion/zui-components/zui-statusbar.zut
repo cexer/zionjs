@@ -1,0 +1,3 @@
+<zui-statusbar>
+  <template><![CDATA[<div class="zui-statusbar"{{include zui-attributes}}>{{text()}}</div>]]></template>
+</zui-statusbar>

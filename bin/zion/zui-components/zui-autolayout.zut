@@ -1,0 +1,11 @@
+<zui-autolayout>
+  <template><![CDATA[
+{% local rules = layout or text()
+   for _,item in ipairs(items) do
+       if item.tag == "script" and item.attrs.language == "vfl" and item.text:match("%S") then
+           rules = item.text
+       end
+   end
+%}<div{{include zui-attributes}} vfl="{{rules}}" >{{children()}}</div>
+]]></template>
+</zui-autolayout>

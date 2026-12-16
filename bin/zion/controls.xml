@@ -1,0 +1,24 @@
+<zui-window title="ZionJS · 表格与编辑" stylesheet="demo.css" scripts="controls.js demo.js">
+  <zui-vlayout padding="18" spacing="12">
+    <zui-label class="kicker" height="20">02    /    TABLE &amp; EVENTS</zui-label>
+    <zui-hlayout height="32" spacing="8">
+      <zui-input id="query" placeholder="按任务名称筛选" />
+      <zui-button id="clear" width="75">清除</zui-button>
+      <zui-button id="theme" width="120">切换界面风格</zui-button>
+    </zui-hlayout>
+    <zui-grid id="tasks" empty="无匹配结果" resizable="true">
+      <zui-column width="46%" title="任务" field="title" />
+      <zui-column width="28%" title="状态" field="state" />
+      <zui-column width="26%" title="操作">
+        <zui-button command="toggle" label="切换状态" />
+      </zui-column>
+      <zui-menu>
+        <zui-menuitem command="toggle" title="切换状态" />
+        <zui-menusep />
+        <zui-menuitem command="details" title="查看任务" />
+      </zui-menu>
+    </zui-grid>
+    <zui-label id="detail" height="24">点击行内按钮，或用右键菜单查看任务。拖动表头可调整列宽。</zui-label>
+  </zui-vlayout>
+  <zui-statusbar id="status" height="auto"/>
+</zui-window>

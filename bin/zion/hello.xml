@@ -1,0 +1,17 @@
+<zui-window title="ZionJS · Hello" stylesheet="demo.css" scripts="hello.js demo.js">
+  <zui-vlayout padding="18" spacing="9">
+    <zui-label class="kicker" height="20">01    /    NATIVE BRIDGE</zui-label>
+    <zui-label class="heading" height="46">你好，ZionJS</zui-label>
+    <zui-label height="24">输入名字，点击问候。C 宿主会用自己的 LuaJIT 状态计算并返回结果。</zui-label>
+    <zui-hlayout height="34" spacing="8">
+      <zui-input id="name" placeholder="你的名字" />
+      <zui-button id="greet" width="104" class="primary">发送问候</zui-button>
+    </zui-hlayout>
+    <zui-textbox id="answer" mode="help" />
+    <zui-hlayout height="30" spacing="8">
+      <zui-button id="theme" width="110">切换界面风格</zui-button>
+      <zui-label align="end" class="note">输入框支持右键操作和常用快捷键。</zui-label>
+    </zui-hlayout>
+  </zui-vlayout>
+  <zui-statusbar id="status" height="auto"/>
+</zui-window>

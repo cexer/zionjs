@@ -1,0 +1,3 @@
+<zui-check>
+  <template><![CDATA[{% local key = this.name or field %}<label width="${width}" height="${height}" class="check{% if full then %} full{% end %}"><input type="checkbox"{{include zui-attributes}} invoke="${command}" field="${field}" key="${key}"><span if="#{title}" i18n="{{title}}"></span></label>]]></template>
+</zui-check>

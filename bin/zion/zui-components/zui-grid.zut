@@ -1,0 +1,9 @@
+<zui-grid>
+  <template><![CDATA[<div class="pane zui-grid"{{include zui-attributes}} resizable="{{resizable}}" widths="{{preferences}}">
+<table><colgroup>{% for _,col in ipairs(items) do if col.tag=="zui-column" then %}<col column-width="{{col.attrs.width}}">{% end end %}</colgroup>
+<thead><tr>{{children("zui-column")}}</tr></thead>
+<tbody></tbody>
+<tbody hidden fragment="row"><tr>{{children("zui-column","zui-cell")}}</tr></tbody>
+<tbody hidden fragment="empty"><tr><td i18n="{{empty}}"></td></tr></tbody>
+</table>{{children("zui-menu")}}</div>]]></template>
+</zui-grid>
