@@ -20,20 +20,20 @@ def abi(bin_dir):
         z = c.CDLL(str(bin_dir / "zionjs.dll"))
     Handler = c.CFUNCTYPE(ptr,ptr,string,string,ptr)
     class Options(c.Structure):
-        _fields_ = [("size",c.c_uint32),("entry",string),("onMessage",Handler),("transparent",ptr)]
+        _fields_ = [("size",c.c_uint32),("entry",string),("onMessage",Handler),("opaque",ptr)]
     for name, result, args in [
         ("zionjsAlloc",ptr,[c.c_size_t]),("zionjsFree",None,[ptr]),
         ("zionjsCreateWindow",ptr,[c.POINTER(Options)]),("zionjsGetVersion",c.c_uint32,[]),
         ("zionjsGetCacheState",string,[ptr]),("zionjsGetLastError",string,[]),
-        ("zionjsGetHwnd",ptr,[ptr]),("zionjsClose",c.c_int,[ptr]),
+        ("zionjsGetHwnd",ptr,[ptr]),("zionjsCloseWindow",c.c_int,[ptr]),
         ("zionjsGetLuaState",ptr,[ptr]),("zionjsGetWebView",ptr,[ptr]),
         ("zionjsDestroyWindow",c.c_int,[ptr]),("zionjsRunWindow",c.c_int,[ptr]),
         ("zionjsShowWindow",c.c_int,[ptr]),("zionjsRunLoop",c.c_int,[]),("zionjsQuitLoop",c.c_int,[]),
         ("zionjsParseTemplate",string,[string]),("zionjsParseTemplateFile",string,[string]),
-        ("zionjsPost",c.c_int,[ptr,string,string])]:
+        ("zionjsPostMessage",c.c_int,[ptr,string,string])]:
         fn=getattr(z,name)
         fn.restype,fn.argtypes=result,args
-    assert z.zionjsGetVersion()==0x20001
+    assert z.zionjsGetVersion()==0x30000
     z.zionjsFree(None)
     assert not z.zionjsAlloc(0) and z.zionjsGetLastError()
     assert not z.zionjsAlloc(c.c_size_t(-1).value) and z.zionjsGetLastError()
@@ -67,11 +67,13 @@ def abi(bin_dir):
     assert not kernel.GetModuleHandleW("wke.dll")
     print("parse only: WKE not loaded",flush=True)
     records=[]
+    methods=[]
     reply=c.create_string_buffer(b'{"ok":true}')
     @Handler
-    def callback(window,method,args,transparent):
+    def callback(window,method,args,opaque):
+        methods.append(method)
         if method == b"ping":
-            records.append((window,transparent,json.loads(args)))
+            records.append((window,opaque,json.loads(args)))
             if len(records) in (2,3): z.zionjsQuitLoop()
         if method == b"destroy":
             z.zionjsDestroyWindow(window)
@@ -110,17 +112,28 @@ def abi(bin_dir):
     assert wa and wb and wa!=wb
     assert wke.wkeWidth(wa)>0 and wke.wkeWidth(wb)>0
     print("two HWNDs, two WKE views and two live Lua states",flush=True)
+    # A one-way event changes JS state only. Mutate both inputs before pumping.
+    event=c.create_string_buffer(b"store")
+    body=c.create_string_buffer(b'{"value":17}')
+    for win in (a,b):
+        assert z.zionjsPostMessage(win,event,body)
+    event.value=b"other"
+    body.value=b'{"value":99}'
+    assert z.zionjsPostMessage(a,b"no-listener",b"{}")
+    assert not methods
     payload=z.zionjsAlloc(2)
     assert payload
     try:
         for win,value in ((a,b"1"),(b,b"2")):
             c.memmove(payload,value+b"\0",2)
-            assert z.zionjsPost(win,b"probe",c.cast(payload,string))
+            assert z.zionjsPostMessage(win,b"probe",c.cast(payload,string))
     finally:
         z.zionjsFree(payload)  # Both posts copy their input before returning.
     assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
     assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
-    assert sorted(records,key=lambda row:row[1])==[(a,pa,[1,"rgb(11, 22, 33)"]),(b,pb,[2,"rgb(11, 22, 33)"])],records
+    assert methods==[b"ping",b"ping"],methods
+    print("Event name and JSON copied; only explicit JS calls reached onMessage",flush=True)
+    assert sorted(records,key=lambda row:row[1])==[(a,pa,[1,17,"rgb(11, 22, 33)"]),(b,pb,[2,17,"rgb(11, 22, 33)"])],records
     assert z.zionjsShowWindow(a) and z.zionjsShowWindow(b)
     assert user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
     assert user.SetWindowPos(ptr(ha),None,0,0,20,20,0x16)
@@ -134,20 +147,20 @@ def abi(bin_dir):
     assert rect.right<=750*dpi/96+1 and rect.bottom<=480*dpi/96+1,(rect.right,rect.bottom)
     user.ShowWindow(ptr(ha),9)
     print("size/min/max and Win98 default passed",flush=True)
-    assert z.zionjsPost(a,b"end",b"{}")
+    assert z.zionjsPostMessage(a,b"end",b"{}")
     assert z.zionjsRunWindow(a)==0,z.zionjsGetLastError()
     assert not user.IsWindow(ha) and user.IsWindow(hb)
     assert not z.zionjsGetLuaState(a) and not z.zionjsDestroyWindow(a)
-    assert z.zionjsPost(b,b"probe",b"3")
+    assert z.zionjsPostMessage(b,b"probe",b"3")
     assert z.zionjsRunLoop()==0 and records[-1][0:2]==(b,pb)
     assert z.zionjsGetWebView(b)==wb and lua.lua_gettop(lb)==0
     assert z.zionjsDestroyWindow(b) and not user.IsWindow(hb)
     assert list(contexts)==[101,202]
-    print("transparent pointers preserved for both windows",flush=True)
+    print("opaque pointers preserved for both windows",flush=True)
     assert not z.zionjsQuitLoop()
     again=create(b"app/standalone.xml",3)
     assert again,z.zionjsGetLastError()
-    assert z.zionjsClose(again)
+    assert z.zionjsCloseWindow(again)
     assert z.zionjsRunWindow(again)==0
     assert not z.zionjsGetHwnd(again)
     print("Recreated and destroyed after final window",flush=True)
@@ -204,7 +217,9 @@ def standalone(home):
     (ui/"badsize.xml").write_text('<zui-window size="22%" />')
     (ui/"standalone.xml").write_text('<zui-window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink" scripts="standalone.js"><zui-label>Hello</zui-label></zui-window>')
     (ui/"standalone.js").write_text("""
-    ZionJS.on("probe",function(n){ZionJS.call("ping",[n,getComputedStyle(document.body,null).color]);});
+    var saved=null;
+    ZionJS.on("store",function(data){saved=data.value;});
+    ZionJS.on("probe",function(n){ZionJS.call("ping",[n,saved,getComputedStyle(document.body,null).color]);});
     ZionJS.on("end",function(){ZionJS.call("destroy");});
     """)
     subprocess.run([sys.executable,str(Path(__file__).resolve()),"--abi",str(home)],check=True,cwd=home.parent,timeout=15)

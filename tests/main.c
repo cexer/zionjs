@@ -17,8 +17,8 @@ typedef struct Host {
     char* reply;
 } Host;
 
-static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* transparent) {
-    Host* host=(Host*)transparent;
+static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* opaque) {
+    Host* host=(Host*)opaque;
     if (!strcmp(method,"host.info")) {
         /* Use our own state in the same lua51.dll used by ZUT. No evaluation of JS input. */
         if (luaL_dostring(host->lua,"return 6 * 7")) return NULL;
@@ -30,7 +30,7 @@ static const char* __cdecl handle(ZionJSWindow* window, const char* method, cons
     }
     if (!strcmp(method,"demo.checked") && host->smoke) {
         if (!strcmp(args,"{\"ok\":true}")) ++host->verified;
-        zionjsClose(window);
+        zionjsCloseWindow(window);
         return "{}";
     }
     return NULL;
@@ -56,8 +56,8 @@ static int runPair(ZionJSWindow* a,ZionJSWindowOptions opts,Host* host) {
         zionjsShowWindow(a);
         zionjsShowWindow(b);
         if (host->smoke) {
-            zionjsPost(a,"verify","{}");
-            zionjsPost(b,"verify","{}");
+            zionjsPostMessage(a,"verify","{}");
+            zionjsPostMessage(b,"verify","{}");
         }
         code=zionjsRunLoop();
         if (!code && host->smoke && host->verified!=2) code=4;
@@ -78,7 +78,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     char entry[sizeof(file)+8];
     opts.entry=entry;
     opts.onMessage=handle;
-    opts.transparent=&host;
+    opts.opaque=&host;
     for (int i=1;i<argc;++i) {
         if (!wcscmp(argv[i],L"--alternate")) host.alternate=1;
         else if (!wcscmp(argv[i],L"--multi")) multi=1;
@@ -88,7 +88,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     LocalFree(argv);
     sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
-    if ((zionjsGetVersion() >> 16) != 2 || !wkeVersion()) return 5;
+    if ((zionjsGetVersion() >> 16) != 3 || !wkeVersion()) return 5;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
     /* The callback lends this buffer to ZionJS. The host still owns it. */
@@ -98,7 +98,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     int code=1;
     if (window && multi) code=runPair(window,opts,&host);
     else if (window) {
-        if (host.smoke) zionjsPost(window,"verify","{}");
+        if (host.smoke) zionjsPostMessage(window,"verify","{}");
         code=zionjsRunWindow(window);
         if (!code && host.smoke && !host.verified) code=4;
     }
