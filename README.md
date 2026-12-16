@@ -4,7 +4,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 
 ## 运行
 
-解压 dist/ZionJS-x64.zip 或从源码构建后，直接双击 bin\tests.exe 打开问候示例，或者在解压目录或项目根目录运行以下命令。每个示例底部都能切换样式。
+解压 dist/ZionJS-<版本>-x64.zip 或从源码构建后，直接双击 bin\tests.exe 打开问候示例，或者在解压目录或项目根目录运行以下命令。每个示例底部都能切换样式。
 
 ```powershell
 .\bin\tests.exe hello.xml
@@ -47,6 +47,10 @@ ZionJSWindowOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作
 
 最小用法见 [C 接口与模板说明](docs/api.md)。只使用窗口 API 的宿主包含 zionjs.h 并链接 zionjs.lib 即可。框架和示例通过 lua51.lib 动态链接同一个 lua51.dll；宿主不需要访问框架内部状态。
 
+## 包版本
+
+运行 python -B tools/package.py 即可构建、验证和打包。每次打包都递增 src/version.h 的四段文件版本，即使仅修改脚本或资源也会重新链接 DLL。脚本从 bin/zionjs.dll 的 Windows 文件版本资源读取版本号，生成例如 ZionJS-1.0.0.1-x64.zip，并核对包内 DLL。普通 build.bat 不升版。版本预留后如果构建或测试失败，不发布 ZIP，下一次允许跳号。提交发行改动时包含 src/version.h。首次发布之前 C ABI 始终保持 1.0。
+
 ## 从源码构建
 
 使用 Windows x64、VS 2022 桌面 C++ 工作负载、Windows SDK。将 zmake 的 bin 目录加入 PATH，确保 zmake.bat 和 premake5.exe 可用。项目配置在 zmake.lua。VS 工程由 zmake 生成，无需手改。build.bat 默认调用 zmake.bat vs2022 后构建 dll-release|x64。独立 SDK 包只供使用，重建框架请用源码仓库。
@@ -58,7 +62,7 @@ python -B tests/desktop.py
 python -B tools/package.py
 ```
 
-smoke 仅用标准库，覆盖独立部署、三份示例、缓存失效、错误配置、C ABI 和事件。desktop 需 pywin32 及 Pillow，使用可交互桌面，只捕获自己启动的示例客户区，截图在 build/screens。package 只生成 dist/ZionJS-x64.zip，包含运行库、框架资源、头文件、导入库、示例、测试程序及测试源码。打包脚本解压后运行包内 tests/smoke.py，验证通过才替换输出。日志、调试符号和 HTML 缓存不入包。
+smoke 仅用标准库，覆盖独立部署、三份示例、缓存失效、错误配置、C ABI 和事件。desktop 需 pywin32 及 Pillow，使用可交互桌面，只捕获自己启动的示例客户区，截图在 build/screens。package 只生成 dist/ZionJS-<版本>-x64.zip，包含运行库、框架资源、头文件、导入库、示例、测试程序及测试源码。打包脚本解压后运行包内 tests/smoke.py，验证通过才发布新文件，已有版本不覆盖。日志、调试符号和 HTML 缓存不入包。
 
 LuaJIT 的头文件、导入库和运行库随仓库提供。需要从随附源码重新生成时，在没有占用 lua51.dll 的进程时执行 .\tools\zluajit.cmd build\luajit x64，再构建框架。第三方来源见 [清单](docs/dependencies.md)。
 

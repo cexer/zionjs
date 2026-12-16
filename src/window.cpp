@@ -1,5 +1,6 @@
 #include "base/error.h"
 #include "base/log.h"
+#include "base/json.h"
 #include "window.h"
 #include "i18n/translate.h"
 #include <objbase.h>
@@ -13,7 +14,7 @@ ZionJSWindow::Apartment::Apartment() {
 ZionJSWindow::Apartment::~Apartment() { CoUninitialize(); }
 
 ZionJSWindow::ZionJSWindow(const ZionJSWindowOptions& options)
-    : callback_(options.onWebCall), opaque_(options.opaque), document_(options.entry) {}
+    : callback_(options.onWebCall), console_(options.onConsole), opaque_(options.opaque), document_(options.entry) {}
 ZionJSWindow::~ZionJSWindow() = default;
 
 void ZionJSWindow::create() {
@@ -46,6 +47,18 @@ void ZionJSWindow::post(const char* event, const char* json) {
 
 std::string ZionJSWindow::dispatch(const std::string& method, const std::string& args) {
     if (closing()) return "{}";
+    if (method == "zionjs.console") {
+        if (!console_) return "false";
+        auto data = ZJsonOwned::parse(args);
+        auto level = data.intValue("level",-1);
+        auto source = data.stringValue("source");
+        auto message = data.stringValue("message");
+        if (level < ZIONJS_LOG_DEBUG || level > ZIONJS_LOG_ERROR || !source || !message ||
+            std::strpbrk(source,"\r\n")) return "false";
+        console_(this,level,source,0,message,opaque_);
+        return "true";
+    }
+    if (method == "zionjs.log") return ZionJSLogger::writeWeb(args) ? "true" : "false";
     if (method == "zionjs.error") { pageError_ = args; return "{}"; }
     if (method == "window.readTheme") return document_.themeCss(args);
     std::string result;

@@ -83,6 +83,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     char entry[sizeof(file)+8];
     opts.entry=entry;
     opts.onWebCall=handle;
+    opts.onConsole=onConsole;
     opts.opaque=&host;
     for (int i=1;i<argc;++i) {
         if (!wcscmp(argv[i],L"--alternate")) host.alternate=1;

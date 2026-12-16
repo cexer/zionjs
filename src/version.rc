@@ -1,0 +1,33 @@
+#include <windows.h>
+#include "version.h"
+
+1 VERSIONINFO
+FILEVERSION ZIONJS_FILE_VERSION
+PRODUCTVERSION ZIONJS_FILE_VERSION
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+FILEFLAGS VS_FF_DEBUG
+#else
+FILEFLAGS 0
+#endif
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "ZionJS Desktop UI Framework"
+            VALUE "FileVersion", ZIONJS_FILE_VERSION_STRING
+            VALUE "InternalName", "zionjs"
+            VALUE "OriginalFilename", "zionjs.dll"
+            VALUE "ProductName", "ZionJS"
+            VALUE "ProductVersion", ZIONJS_FILE_VERSION_STRING
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

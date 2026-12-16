@@ -56,6 +56,14 @@ static void __cdecl onLog(int level, const char* source, int line, const char* m
     ReleaseSRWLockExclusive(&lock);
 }
 
+void __cdecl onConsole(ZionJSWindow* window, int level, const char* source, int line,
+                        const char* message, void* opaque) {
+    (void)opaque;
+    char label[96];
+    sprintf_s(label,sizeof(label),"[Web %p] %.48s",zionjsGetHwnd(window),source);
+    onLog(level,label,line,message,NULL);
+}
+
 static void stopLogging(void) {
     zionjsSetLogOptions(NULL);
     AcquireSRWLockExclusive(&lock);

@@ -26,11 +26,15 @@ typedef struct ZionJSWindow ZionJSWindow;
 typedef const char* (__cdecl *ZionjsOnWebCall)(ZionJSWindow* window, const char* method,
                                           const char* args_json, void* opaque);
 typedef ZionjsOnWebCall ZionJSWindowHandler; /* compatible callback spelling */
+/* Per-window JS console. source is the console method; line is 0 when unknown. */
+typedef void (__cdecl *ZionJSOnConsole)(ZionJSWindow* window, int level, const char* source,
+                                       int line, const char* message, void* opaque);
 typedef struct ZionJSWindowOptions {
     uint32_t size;             /* sizeof(ZionJSWindowOptions); zero-initialize the rest */
     const char* entry;         /* trusted XML file relative to the directory containing zionjs.dll */
     ZionjsOnWebCall onWebCall;
-    void* opaque;         /* Passed unchanged to onWebCall. Never dereferenced or freed by ZionJS. */
+    void* opaque;         /* Passed unchanged to both window callbacks. */
+    ZionJSOnConsole onConsole; /* optional; independent of the process-wide log sink */
 } ZionJSWindowOptions;
 
 /* Keep ABI 1.0 until the first public release. High 16 bits: major, low 16: minor. */

@@ -18,6 +18,10 @@ public:
         auto item=cJSON_GetObjectItemCaseSensitive(value.get(),name);
         return cJSON_IsString(item) ? item->valuestring : nullptr;
     }
+    int intValue(const char* name,int fallback) const {
+        auto item=cJSON_GetObjectItemCaseSensitive(value.get(),name);
+        return cJSON_IsNumber(item) && item->valuedouble == item->valueint ? item->valueint : fallback;
+    }
     void setString(const std::string& name,const std::string& text) {
         if (!cJSON_AddStringToObject(value.get(),name.c_str(),text.c_str())) throw std::bad_alloc();
     }

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <title>{{title}}</title>
 <link rel="stylesheet" href="zionjs/zui.css">
-<link rel="stylesheet" href="zionjs/themes/{{theme or 'win98'}}.css">
+<link rel="stylesheet" href="zionjs/zui-themes/zui-{{theme or 'win98'}}.css">
 <link if="#{stylesheet}" rel="stylesheet" href="{{stylesheet}}">
 </head>
 <body class="{{theme or 'win98'}}">

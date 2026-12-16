@@ -22,8 +22,9 @@ def abi(bin_dir):
     LogHandler = c.CFUNCTYPE(None,c.c_int,string,c.c_int,string,ptr)
     class LogOptions(c.Structure):
         _fields_ = [("level",c.c_int),("callback",LogHandler),("opaque",ptr)]
+    ConsoleHandler=c.CFUNCTYPE(None,ptr,c.c_int,string,c.c_int,string,ptr)
     class Options(c.Structure):
-        _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr)]
+        _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr),("onConsole",ConsoleHandler)]
     for name, result, args in [
         ("zionjsSetLogOptions",c.c_int,[c.POINTER(LogOptions)]),
         ("zionjsLoadTranslateTable",c.c_int,[string]),("zionjsSetTranslateLanuage",c.c_int,[string]),
@@ -85,10 +86,10 @@ def abi(bin_dir):
     assert logs[-1][0:2]==(3,b"template.cpp") and logs[-1][3]==z.zionjsGetLastError(),logs[-1]
     assert not z.zionjsParseTemplateFile(b"../bad.xml")
     assert b"A &amp; B" in z.zionjsParseTemplate(b"<zui-label>A &amp; B</zui-label>")
-    assert b"themes/ink.css" in z.zionjsParseTemplateFile(b"app/standalone.xml")
+    assert b"zui-themes/zui-ink.css" in z.zionjsParseTemplateFile(b"app/standalone.xml")
     assert not (bin_dir/"app/standalone.html").exists()
     default=z.zionjsParseTemplate(b"<zui-window/>")
-    assert default and b"zionjs/themes/win98.css" in default
+    assert default and b"zionjs/zui-themes/zui-win98.css" in default
     assert default==z.zionjsParseTemplate(b'<zui-window theme="win98"/>')
     for attr in ['size="0x400"','size="400x"','size="500x300x200"','max="600x500" min="610x310"',
                  'size="820x510" max="800x600"','min="400x-1"','width="300"','size="9999999999999x500"']:
@@ -148,8 +149,12 @@ def abi(bin_dir):
         if method == b"destroy":
             z.zionjsDestroyWindow(window)
         return c.addressof(reply)
+    console_records=[]
+    @ConsoleHandler
+    def console(window,level,source,line,message,opaque):
+        console_records.append((window,opaque,level,source,line,message.decode("utf8")))
     def create(name,ctx):
-        options=Options(c.sizeof(Options),name,callback,ctx)
+        options=Options(c.sizeof(Options),name,callback,ctx,console)
         return z.zionjsCreateWindow(c.byref(options))
     assert not create(b"../outside.xml",1)
     assert not create(b"app/badsize.xml",1)
@@ -208,6 +213,17 @@ def abi(bin_dir):
     assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
     assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
     assert methods==[b"ping",b"ping"],methods
+    for win,context in [(a,pa),(b,pb)]:
+        actual=[r[2:] for r in console_records if r[:2]==(win,context)]
+        assert actual==[(0,b"console.debug",0,"debug"),(1,b"console.log",0,'中文 {"a":1}'),
+                        (1,b"console.info",0,"info"),(2,b"console.warn",0,"warning"),
+                        (3,b"console.error",0,"error"),(3,b"console.assert",0,"failed")],actual
+    assert not any(b"console." in src for _,src,_,_,_ in logs)
+    print("per-window console levels, UTF-8 and delivery without duplicates passed",flush=True)
+    web=[(level,line,text.decode("utf8")) for level,src,line,text,_ in logs if src==b"check.js"]
+    assert web==[(0,12,"progress 100% %s"),(1,13,"中文"),(2,14,"notice"),(3,15,"test error")]*2,web
+    assert sum(src==b"web" and level==1 and text==b"short" for level,src,_,text,_ in logs)==2
+    print("ZionJS.log levels, source, line, UTF-8 and one-way delivery passed",flush=True)
     print("Event name and JSON copied; only explicit JS calls reached onWebCall",flush=True)
     assert sorted(records,key=lambda row:row[1])==[(a,pa,[1,17,"rgb(11, 22, 33)"]),(b,pb,[2,17,"rgb(11, 22, 33)"])],records
     assert z.zionjsPostToWeb(a,b"switch",b"{}")
@@ -241,7 +257,9 @@ def abi(bin_dir):
     assert list(contexts)==[101,202]
     print("opaque pointers preserved for both windows",flush=True)
     assert not z.zionjsQuitLoop()
-    again=create(b"app/standalone.xml",3)
+    # Validate the old ABI 1.0 prefix, which has no console callback.
+    old=Options(Options.onConsole.offset,b"app/standalone.xml",callback,3)
+    again=z.zionjsCreateWindow(c.byref(old))
     assert again,z.zionjsGetLastError()
     assert z.zionjsCloseWindow(again)
     assert z.zionjsRunWindow(again)==0
@@ -285,6 +303,9 @@ def run(root):
             assert ("[ERROR]" in added.decode("utf8")) == (not ok)
             assert not (test/"log").exists()
             if ok:
+                expected=2 if "--multi" in extra else 1
+                assert added.count(b"console.info:0 Page ready:")==expected,added[-500:]
+                assert added.count(b"demo.js:0 Demo ready:")==expected
                 assert b"[INFO]" in p.stderr and b"[DEBUG]" in p.stderr and b"[ERROR]" not in p.stderr,p.stderr
             else:
                 assert b"[ERROR]" in p.stderr,p.stderr
@@ -321,13 +342,22 @@ def standalone(home):
     """Exercise just the runtime in a temporary copy, without tests.exe."""
     ui=home/"app"
     ui.mkdir()
-    (home/"zionjs/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
+    (home/"zionjs/zui-themes/zui-ink.css").write_text("body {color:rgb(11,22,33)}")
     (ui/"badsize.xml").write_text('<zui-window size="22%" />')
     (ui/"standalone.xml").write_text('<zui-window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink" scripts="standalone.js"><zui-label id="greeting" label="greet"/><zui-input id="draft" placeholder="greet"/></zui-window>')
     (ui/"standalone.js").write_text("""
     var saved=null,initial;
     ZionJS.ready(function(){
         initial=ZI18N.t("greet");
+        console.debug("debug"); console.log("中文",{a:1}); console.info("info");
+        console.warn("warning"); console.error("error");
+        console.assert(true,"not sent"); console.assert(false,"failed");
+        ZionJS.log("short");
+        ZionJS.log("debug","progress 100% %s","check.js",12);
+        ZionJS.log(1,"中文","check.js",13);
+        ZionJS.log("WARNING","notice","check.js",14);
+        ZionJS.log("error","test error","check.js",15);
+        if (ZionJS.log("invalid","discard","check.js",16)) throw Error("bad log level");
         document.getElementById("draft").value="draft";
     });
     ZionJS.on("switch",function(){
@@ -344,7 +374,7 @@ def standalone(home):
     ZionJS.on("store",function(data){saved=data.value;});
     ZionJS.on("probe",function(n){ZionJS.call("ping",[n,saved,getComputedStyle(document.body,null).color]);});
     ZionJS.on("end",function(){ZionJS.call("destroy");});
-    """)
+    """,encoding="utf8")
     subprocess.run([sys.executable,str(Path(__file__).resolve()),"--abi",str(home)],check=True,cwd=home.parent,timeout=15)
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")

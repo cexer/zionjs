@@ -1,4 +1,5 @@
 #include "log.h"
+#include "json.h"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <atomic>
@@ -35,6 +36,20 @@ bool ZionJSLogger::inCallback() noexcept { return reporting; }
 
 bool ZionJSLogger::enabled(int level) noexcept {
     return !reporting && level >= threshold.load();
+}
+
+bool ZionJSLogger::writeWeb(const std::string& json) {
+    auto args = ZJsonOwned::parse(json);
+    int level = args.intValue("level",-1);
+    int line = args.intValue("line",0);
+    auto source = args.stringValue("source");
+    auto message = args.stringValue("message");
+    if (level < ZIONJS_LOG_DEBUG || level > ZIONJS_LOG_ERROR || line < 0 || !message)
+        return false;
+    if (source && std::strpbrk(source,"\r\n")) return false;
+    // Web text (including '%') is data, never a printf format.
+    write(level,source && *source ? source : "web",line,"%s",message);
+    return true;
 }
 
 void ZionJSLogger::write(int level, const char* source, int line, const char* format, ...) noexcept {

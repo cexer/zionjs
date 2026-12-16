@@ -3,6 +3,7 @@
 #include "runtime.h"
 #include "base/log.h"
 #include "document.h"
+#include <cstring>
 #include "base/resources.h"
 
 namespace {
@@ -55,9 +56,13 @@ const char* zionjsParseTemplate(const char* xml) { return parseOnly(xml,false); 
 const char* zionjsParseTemplateFile(const char* entry) { return parseOnly(entry,true); }
 ZionJSWindow* zionjsCreateWindow(const ZionJSWindowOptions* opt) {
     return invoke<ZionJSWindow*>(nullptr,[&] {
-        if (!opt || opt->size!=sizeof(*opt) || !opt->entry)
+        const auto originalSize = offsetof(ZionJSWindowOptions,onConsole);
+        if (!opt || (opt->size!=sizeof(*opt) && opt->size!=originalSize) || !opt->entry)
             throw ZionJSError("Invalid ZionJSWindowOptions");
-        return runtime().create(*opt);
+        // Older 1.0 hosts pass the prefix without the optional console callback.
+        ZionJSWindowOptions options{};
+        std::memcpy(&options,opt,opt->size);
+        return runtime().create(options);
     });
 }
 void* zionjsGetHwnd(ZionJSWindow* w) {

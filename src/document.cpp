@@ -35,7 +35,7 @@ std::string inlineAssets(const fs::path& bin,const fs::path& app,const std::stri
         if (lower.find(close)!=std::string::npos || result.size()+bytes.size()>16*1024*1024)
             throw ZionJSError("Unsafe inline asset or document too large: "+file.u8string());
         result.append(html,pos,at-pos);
-        bool theme=!script && name.rfind("zionjs/themes/",0)==0;
+        bool theme=!script && name.rfind("zionjs/zui-themes/zui-",0)==0;
         result+="<"+std::string(tag)+(theme?" id=\"zionjs-theme\"":"")+">\n"+bytes+"\n"+close+">";
         pos=quote+end.size();
     }
@@ -78,7 +78,7 @@ ZionJSHostConfig windowConfig(const fs::path& bin,pugi::xml_node el) {
 std::string ZionJSDocument::themeCss(const std::string& name) const {
     if (name.empty() || name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=std::string::npos)
         throw ZionJSError("Invalid theme name");
-    return read(localFile(bin_,"zionjs/themes/"+name+".css",".css"));
+    return read(localFile(bin_,"zionjs/zui-themes/zui-"+name+".css",".css"));
 }
 
 ZionJSDocument::ZionJSDocument(const std::string& entry)

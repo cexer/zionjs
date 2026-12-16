@@ -32,6 +32,7 @@ private:
         ~Apartment();
     } apartment_;
     ZionjsOnWebCall const callback_;
+    ZionJSOnConsole const console_;
     void* const opaque_;
     Phase phase_ = Phase::Created;
     ULONGLONG started_ = 0;

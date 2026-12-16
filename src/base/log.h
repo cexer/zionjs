@@ -1,11 +1,13 @@
 #pragma once
 #include "zionjs.h"
+#include <string>
 
 class ZionJSLogger final {
 public:
     static bool configure(const ZionJSLogOptions* options) noexcept;
     static bool enabled(int level) noexcept;
     static void write(int level, const char* source, int line, const char* format, ...) noexcept;
+    static bool writeWeb(const std::string& json);
     static bool inCallback() noexcept;
 };
 
