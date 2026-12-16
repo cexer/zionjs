@@ -22,6 +22,7 @@ def abi(bin_dir):
     class Options(c.Structure):
         _fields_ = [("size",c.c_uint32),("entry",string),("onMessage",Handler),("user",ptr)]
     for name, result, args in [
+        ("zionjsAlloc",ptr,[c.c_size_t]),("zionjsFree",None,[ptr]),
         ("zionjsCreateWindow",ptr,[c.POINTER(Options)]),("zionjsGetVersion",c.c_uint32,[]),
         ("zionjsGetCacheState",string,[ptr]),("zionjsGetLastError",string,[]),
         ("zionjsGetHwnd",ptr,[ptr]),("zionjsClose",c.c_int,[ptr]),
@@ -32,7 +33,25 @@ def abi(bin_dir):
         ("zionjsPost",c.c_int,[ptr,string,string])]:
         fn=getattr(z,name)
         fn.restype,fn.argtypes=result,args
-    assert z.zionjsGetVersion()==0x20000
+    assert z.zionjsGetVersion()==0x20001
+    z.zionjsFree(None)
+    assert not z.zionjsAlloc(0) and z.zionjsGetLastError()
+    assert not z.zionjsAlloc(c.c_size_t(-1).value) and z.zionjsGetLastError()
+    for n in (1, 17, 4096, 1024*1024):
+        buf=z.zionjsAlloc(n)
+        assert buf and buf%16==0
+        c.memset(buf,0xA5,n)
+        assert c.string_at(buf+n-1,1)==b"\xa5"
+        z.zionjsFree(buf)
+    data=b"<zui-label>cross-thread</zui-label>\0"
+    buf=z.zionjsAlloc(len(data))
+    assert buf
+    c.memmove(buf,data,len(data))
+    assert b"cross-thread" in z.zionjsParseTemplate(c.cast(buf,string))
+    free_thread=threading.Thread(target=z.zionjsFree,args=(buf,))
+    free_thread.start()
+    free_thread.join()
+    print("Shared buffer, alignment, zero/oversize and cross-thread free passed",flush=True)
     assert not z.zionjsCreateWindow(None) and z.zionjsGetLastError()
     assert not z.zionjsParseTemplate(b"<bad") and z.zionjsGetLastError()
     assert not z.zionjsParseTemplateFile(b"../bad.xml")
@@ -89,7 +108,14 @@ def abi(bin_dir):
     assert wa and wb and wa!=wb
     assert wke.wkeWidth(wa)>0 and wke.wkeWidth(wb)>0
     print("two HWNDs, two WKE views and two live Lua states",flush=True)
-    assert z.zionjsPost(a,b"probe",b"1") and z.zionjsPost(b,b"probe",b"2")
+    payload=z.zionjsAlloc(2)
+    assert payload
+    try:
+        for win,value in ((a,b"1"),(b,b"2")):
+            c.memmove(payload,value+b"\0",2)
+            assert z.zionjsPost(win,b"probe",c.cast(payload,string))
+    finally:
+        z.zionjsFree(payload)  # Both posts copy their input before returning.
     assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
     assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
     assert sorted(records,key=lambda row:row[1])==[(a,1,[1,"rgb(11, 22, 33)"]),(b,2,[2,"rgb(11, 22, 33)"])],records

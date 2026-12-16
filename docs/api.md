@@ -35,9 +35,28 @@ int main(void) {
 cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 ```
 
-## C ABI 2.0
+## C ABI 2.1
 
-导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。旧版导出已移除，需使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onMessage（ZionJSOnMessage 类型）和 user。回调上下文由宿主管理。
+导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。2.1 保留 2.0 的导出。使用新增接口时请使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onMessage（ZionJSOnMessage 类型）和 user。回调上下文由宿主管理。
+
+### 跨 DLL 内存
+
+- `void* zionjsAlloc(size_t bytes)` 从进程堆申请未初始化的字节缓冲区，调用方持有。大小为 0 或申请失败时返回 NULL，可读 zionjsGetLastError()。
+- `void zionjsFree(void* memory)` 仅用于释放上面函数返回的原始指针，NULL 可安全传入。允许跨线程申请和释放，不依赖窗口或消息循环。调用方负责同步，确保没有读写者后再释放一次。不可用 free、delete 或其他分配器混用。
+- zionjsPost 返回前已复制输入。ZionJSOnMessage 的返回字符串由宿主保管到下次回调，示例 tests/main.c 在宿主退出时统一释放。框架不会自动接管调用方提供的指针。
+- 模板解析结果、错误文本、缓存状态、窗口和 LuaJIT/WKE 句柄都是借用值，不能传给 zionjsFree。
+
+```c
+char *payload = zionjsAlloc(3);
+if (payload) {
+    payload[0] = '{';
+    payload[1] = '}';
+    payload[2] = 0;
+    int queued = zionjsPost(w, "refresh", payload);
+    zionjsFree(payload);
+    if (!queued) fprintf(stderr, "%s\n", zionjsGetLastError());
+}
+```
 
 ### 窗口声明
 
@@ -51,7 +70,7 @@ cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 
 | 接口 | 行为 |
 | --- | --- |
-| zionjsGetVersion | 当前 0x00020000，高 16 位为主版本 |
+| zionjsGetVersion | 当前 0x00020001，高 16 位为主版本 |
 | zionjsCreateWindow | 创建隐藏窗口。失败返回 NULL |
 | zionjsShowWindow | 请求显示指定窗口，首次在页面就绪后显示，不启动循环 |
 | zionjsRunWindow | 请求显示指定窗口并处理整个 UI 线程的消息。目标窗口关闭时自动释放并返回 0。不要重复销毁 |

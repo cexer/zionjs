@@ -191,7 +191,20 @@ const char* parseOnly(const char* input,bool file) {
 }
 }
 
-uint32_t zionjsGetVersion(void) {return 0x00020000;}
+uint32_t zionjsGetVersion(void) {return 0x00020001;}
+void* zionjsAlloc(size_t bytes) {
+    if (!bytes || bytes > PTRDIFF_MAX) {
+        fail("Invalid allocation size");
+        return nullptr;
+    }
+    void* memory = HeapAlloc(GetProcessHeap(), 0, bytes);
+    if (!memory) fail("Memory allocation failed");
+    return memory;
+}
+void zionjsFree(void* memory) {
+    if (memory && !HeapFree(GetProcessHeap(), 0, memory))
+        fail("Memory release failed");
+}
 const char* zionjsGetLastError(void) {return last;}
 const char* zionjsParseTemplate(const char* xml) {return parseOnly(xml,false);}
 const char* zionjsParseTemplateFile(const char* entry) {return parseOnly(entry,true);}

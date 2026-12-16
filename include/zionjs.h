@@ -1,6 +1,7 @@
 #ifndef ZIONJS_H
 #define ZIONJS_H
 #include <stdint.h>
+#include <stddef.h>
 #ifdef ZIONJS_BUILD
 #define ZIONJS_API __declspec(dllexport)
 #else
@@ -15,7 +16,7 @@ extern "C" {
 typedef void* ZionJSWebView;
 #endif
 
-/* Windows x64, UTF-8, all windows share one STA thread. Only zionjsQuitLoop is thread-safe.
+/* Windows x64, UTF-8, all windows share one STA thread. zionjsQuitLoop, zionjsAlloc and zionjsFree may run on any thread.
    A callback returns borrowed JSON, valid until the next call. No cross-CRT free. */
 typedef struct ZionJSWindow ZionJSWindow;
 typedef const char* (__cdecl *ZionJSOnMessage)(ZionJSWindow* window, const char* method,
@@ -29,6 +30,12 @@ typedef struct ZionJSWindowOptions {
 } ZionJSWindowOptions;
 
 ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
+
+/* Caller-owned, uninitialized bytes. Zero size or failure returns NULL.
+   Free exactly once with zionjsFree, never pass borrowed results or handles. */
+ZIONJS_API void* __cdecl zionjsAlloc(size_t bytes);
+ZIONJS_API void __cdecl zionjsFree(void* memory); /* NULL is a no-op */
+
 ZIONJS_API ZionJSWindow* __cdecl zionjsCreateWindow(const ZionJSWindowOptions* options);
 ZIONJS_API int __cdecl zionjsShowWindow(ZionJSWindow* window);
 ZIONJS_API int __cdecl zionjsRunWindow(ZionJSWindow* window); /* show and pump until this window closes */

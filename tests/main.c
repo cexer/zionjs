@@ -9,10 +9,12 @@
 #include <wchar.h>
 #include "wke.h"
 
+enum { REPLY_BYTES = 256 };
+
 typedef struct Host {
     lua_State* lua;
     int smoke, verified, alternate;
-    char reply[256];
+    char* reply;
 } Host;
 
 static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* context) {
@@ -22,7 +24,7 @@ static const char* __cdecl handle(ZionJSWindow* window, const char* method, cons
         if (luaL_dostring(host->lua,"return 6 * 7")) return NULL;
         int answer=(int)lua_tointeger(host->lua,-1);
         lua_pop(host->lua,1);
-        sprintf_s(host->reply,sizeof(host->reply),
+        sprintf_s(host->reply,REPLY_BYTES,
             "{\"answer\":%d,\"pid\":%lu,\"cache\":\"%s\",\"theme\":\"%s\"}",answer,GetCurrentProcessId(),zionjsGetCacheState(window),host->alternate?"default":"");
         return host->reply;
     }
@@ -89,6 +91,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     if ((zionjsGetVersion() >> 16) != 2 || !wkeVersion()) return 5;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
+    /* The callback lends this buffer to ZionJS. The host still owns it. */
+    host.reply=zionjsAlloc(REPLY_BYTES);
+    if (!host.reply) { lua_close(host.lua); return 6; }
     ZionJSWindow* window=zionjsCreateWindow(&opts);
     int code=1;
     if (window && multi) code=runPair(window,opts,&host);
@@ -107,6 +112,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
             MessageBoxW(NULL,msg,L"ZionJS",MB_ICONERROR);
         }
     }
+    zionjsFree(host.reply);
     lua_close(host.lua);
     return code?1:0;
 }
