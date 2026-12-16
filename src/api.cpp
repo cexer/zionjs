@@ -1,14 +1,16 @@
+#include "base/error.h"
 #include "zionjs.h"
 #include "runtime.h"
+#include "base/log.h"
 #include "document.h"
 #include "base/resources.h"
-#include <stdexcept>
 
 namespace {
 // Single exception boundary for the C ABI. No C++ exceptions cross the DLL.
 template<class T, class Action>
 T invoke(T failure, Action action) noexcept {
     try { return action(); }
+    catch (const ZionJSError& e) { ZionJSRuntime::fail(e.what(),e.source,e.line); }
     catch (const std::exception& e) { ZionJSRuntime::fail(e.what()); }
     catch (...) { ZionJSRuntime::fail("Unexpected ZionJS failure"); }
     return failure;
@@ -25,6 +27,12 @@ const char* parseOnly(const char* input, bool file) {
         return parsed.c_str();
     });
 }
+}
+
+int zionjsSetLogOptions(ZionJSLogOptions* options) {
+    if (ZionJSLogger::configure(options)) return 1;
+    ZionJSRuntime::fail("Invalid log level");
+    return 0;
 }
 
 uint32_t zionjsGetVersion(void) { return ZIONJS_ABI_VERSION; }
@@ -48,7 +56,7 @@ const char* zionjsParseTemplateFile(const char* entry) { return parseOnly(entry,
 ZionJSWindow* zionjsCreateWindow(const ZionJSWindowOptions* opt) {
     return invoke<ZionJSWindow*>(nullptr,[&] {
         if (!opt || opt->size!=sizeof(*opt) || !opt->entry)
-            throw std::invalid_argument("Invalid ZionJSWindowOptions");
+            throw ZionJSError("Invalid ZionJSWindowOptions");
         return runtime().create(*opt);
     });
 }
@@ -78,7 +86,7 @@ int zionjsQuitLoop(void) { return execute([]{ ZionJSRuntime::quitLoop(); }); }
 
 int zionjsLoadTranslateTable(const char* path) {
     return execute([&] {
-        if (!path || !*path) throw std::invalid_argument("Missing language path");
+        if (!path || !*path) throw ZionJSError("Missing language path");
         auto file = std::filesystem::u8path(path);
         if (!file.is_absolute()) file=ZResources::localFile(ZResources::moduleDir(),path,".xml");
         runtime().languages().load(ZResources::read(file),file.stem().u8string());
@@ -90,13 +98,13 @@ int zionjsSetTranslateLanuage(const char* lang) {
 const char* zionjsGetTranslateTable(const char* lang) {
     return invoke<const char*>(nullptr,[&] {
         auto table = runtime().languages().table(lang);
-        if (!table) throw std::runtime_error("Translation table not loaded");
+        if (!table) throw ZionJSError("Translation table not loaded");
         return table->c_str();
     });
 }
 const char* zionjsGetTranslateString(const char* key,const char* fallback,const char* lang) {
     return invoke<const char*>(nullptr,[&] {
-        if (!key) throw std::invalid_argument("Missing translation key");
+        if (!key) throw ZionJSError("Missing translation key");
         if (auto text = runtime().languages().lookup(key,lang)) return text->c_str();
         thread_local std::string missing;
         missing = fallback ? fallback : key;

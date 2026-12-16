@@ -39,6 +39,38 @@ cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 
 导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。首次正式发布前，ZIONJS_ABI_VERSION 固定为 1.0。开发版本之间仍可能有接口差异，请配套使用同一次构建的头文件、导入库和 DLL。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onWebCall（ZionjsOnWebCall 类型）和 opaque。opaque 是宿主管理的透传指针，可为 NULL。框架只把指针原值传给对应窗口的回调，不解引用、不释放。宿主应保证所指对象在回调期间有效。
 
+### 日志
+
+`zionjsSetLogOptions` 配置进程内所有窗口和独立模板解析的日志，默认关闭。返回 1 表示设置成功。非法级别返回 0 并保留原设置。传 NULL 或把 callback 设为 NULL 可关闭日志。
+
+```c
+#include "zionjs.h"
+#include <stdio.h>
+
+static void __cdecl onLog(int level, const char* source, int line,
+                          const char* message, void* opaque) {
+    fprintf((FILE*)opaque, "[%d] %s:%d %s\n", level, source, line, message);
+}
+
+void enableLogs(void) {
+    ZionJSLogOptions opt = { ZIONJS_LOG_INFO, onLog, stderr };
+    zionjsSetLogOptions(&opt);
+}
+```
+
+level 为最低输出级别。例如 INFO 会收到 INFO、WARNING、ERROR。
+
+| 常量 | 值 | 典型消息 |
+| --- | --- | --- |
+| ZIONJS_LOG_DEBUG | 0 | 组件加载、模板渲染、缓存读写、资源大小与耗时、语言查询、消息入队与投递 |
+| ZIONJS_LOG_INFO | 1 | 语言包加载与切换、窗口创建与销毁、WKE 启停及页面就绪、消息循环进入和退出 |
+| ZIONJS_LOG_WARNING | 2 | 缓存过期或损坏、写缓存失败、未处理的 Web 调用、被拒的桥接请求 |
+| ZIONJS_LOG_ERROR | 3 | 无效参数、解析失败、缺少资源、窗口创建失败、页面错误、消息循环异常 |
+
+回调在产生日志的线程上同步执行。source 是源文件名，line 是行号，message 是未附加换行的 UTF-8 文本。框架抛出的异常保留抛出位置。字符串仅在调用期间有效。异步处理时宿主要先复制。框架不会自动写文件。常规消息收发只记录名称和长度，错误文本可能包含路径和应用提供的错误信息。
+
+配置按值复制，opaque 原样作为第五个参数传回。回调在锁外执行，可以从回调内关闭日志；同一线程的递归日志会被抑制。宿主须保证回调函数与 opaque 在所有在途调用结束前有效。请勿在日志回调里操作窗口、嵌套消息循环或执行耗时任务。
+
 ### 跨 DLL 内存
 
 - `void* zionjsAlloc(size_t bytes)` 从进程堆申请未初始化的字节缓冲区，调用方持有。大小为 0 或申请失败时返回 NULL，可读 zionjsGetLastError()。

@@ -19,9 +19,13 @@ def abi(bin_dir):
     with os.add_dll_directory(str(bin_dir)):
         z = c.CDLL(str(bin_dir / "zionjs.dll"))
     Handler = c.CFUNCTYPE(ptr,ptr,string,string,ptr)
+    LogHandler = c.CFUNCTYPE(None,c.c_int,string,c.c_int,string,ptr)
+    class LogOptions(c.Structure):
+        _fields_ = [("level",c.c_int),("callback",LogHandler),("opaque",ptr)]
     class Options(c.Structure):
         _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr)]
     for name, result, args in [
+        ("zionjsSetLogOptions",c.c_int,[c.POINTER(LogOptions)]),
         ("zionjsLoadTranslateTable",c.c_int,[string]),("zionjsSetTranslateLanuage",c.c_int,[string]),
         ("zionjsGetTranslateTable",string,[string]),("zionjsGetTranslateString",string,[string,string,string]),
         ("zionjsAlloc",ptr,[c.c_size_t]),("zionjsFree",None,[ptr]),
@@ -36,6 +40,28 @@ def abi(bin_dir):
         fn=getattr(z,name)
         fn.restype,fn.argtypes=result,args
     assert z.zionjsGetVersion()==0x00010000  # ABI 1.0 until first release
+    logs=[]
+    marker=c.c_int(17)
+    @LogHandler
+    def on_log(level,source,line,message,opaque):
+        logs.append((level,source,line,message,opaque))
+    def log_level(level):
+        opts=LogOptions(level,on_log,c.addressof(marker))
+        assert z.zionjsSetLogOptions(c.byref(opts))
+        opts.level=3
+        opts.opaque=None  # caller storage must not be retained
+    @LogHandler
+    def reconfigure(level,source,line,message,opaque):
+        logs.append((level,source,line,message,opaque))
+        z.zionjsAlloc(0)  # nested failures must not recursively log
+        z.zionjsSetLogOptions(None)
+    assert z.zionjsSetLogOptions(c.byref(LogOptions(0,reconfigure,None)))
+    assert not z.zionjsParseTemplate(b"<invalid")
+    assert not z.zionjsAlloc(0) and len(logs)==1
+    assert z.zionjsSetLogOptions(c.byref(LogOptions(0,LogHandler(),None)))
+    assert not z.zionjsAlloc(0) and len(logs)==1
+    logs.clear()
+    log_level(0)
     z.zionjsFree(None)
     assert not z.zionjsAlloc(0) and z.zionjsGetLastError()
     assert not z.zionjsAlloc(c.c_size_t(-1).value) and z.zionjsGetLastError()
@@ -56,6 +82,7 @@ def abi(bin_dir):
     print("Shared buffer, alignment, zero/oversize and cross-thread free passed",flush=True)
     assert not z.zionjsCreateWindow(None) and z.zionjsGetLastError()
     assert not z.zionjsParseTemplate(b"<bad") and z.zionjsGetLastError()
+    assert logs[-1][0:2]==(3,b"template.cpp") and logs[-1][3]==z.zionjsGetLastError(),logs[-1]
     assert not z.zionjsParseTemplateFile(b"../bad.xml")
     assert b"A &amp; B" in z.zionjsParseTemplate(b"<zui-label>A &amp; B</zui-label>")
     assert b"themes/ink.css" in z.zionjsParseTemplateFile(b"app/standalone.xml")
@@ -74,8 +101,24 @@ def abi(bin_dir):
     zh,en=bin_dir/"app/zh_CN.xml",bin_dir/"app/en_US.xml"
     zh.write_text('<Lang name="zh-CN"><Strings><S key="greet">你好</S><S key="blank"/><S key="literal">A &amp; &quot;B&quot;&#10;C</S></Strings></Lang>',encoding="utf8")
     en.write_text('<Lang><Strings><S key="greet">Hello</S><S key="blank"/></Strings></Lang>',encoding="utf8")
+    for level in range(4):
+        logs.clear()
+        log_level(level)
+        assert z.zionjsParseTemplate(b"<zui-label>private-content</zui-label>")
+        assert load(b"app/zh_CN.xml")
+        assert not select(b"unavailable")
+        assert not z.zionjsSetLogOptions(c.byref(LogOptions(4,on_log,None)))
+        assert not z.zionjsSetLogOptions(c.byref(LogOptions(-1,on_log,None)))
+        assert not z.zionjsAlloc(0)
+        assert {row[0] for row in logs}==({0,1,3} & set(range(level,4))),logs
+        assert all(src.endswith(b".cpp") and line>0 and msg and arg==c.addressof(marker)
+                   for _,src,line,msg,arg in logs)
+        assert all(b"private-content" not in row[3] for row in logs)
+    log_level(0)
     assert load(b"app/zh_CN.xml") and load(str(en).encode())
     assert not select(b"absent") and select(b"zh_CN")
+    long_id=b"absent"+b"x"*1024
+    assert not select(long_id) and logs[-1][3].endswith(long_id)
     assert json.loads(table(None))=={"greet":"你好","blank":"","literal":'A & "B"\nC'}
     assert json.loads(table(b"en-US"))=={"greet":"Hello","blank":""}
     assert text(b"greet",None,b"en_US")==b"Hello" and text(b"greet",None,None)=="你好".encode()
@@ -83,6 +126,7 @@ def abi(bin_dir):
     assert text(b"blank",b"x",None)==b"" and not table(b"absent")
     zh.write_text('<Lang><Strings><S key="greet">1</S><S key="greet">2</S></Strings></Lang>')
     assert not load(str(zh).encode()) and not select(b"unknown")
+    assert logs[-1][0:2]==(3,b"lang_service.cpp"), logs[-1]
     zh.rename(zh.with_suffix(".unused"))
     en.rename(en.with_suffix(".unused"))
     assert text(b"greet",None,None)=="你好".encode()
@@ -111,7 +155,13 @@ def abi(bin_dir):
     assert not create(b"app/badsize.xml",1)
     contexts=(c.c_uint64*2)(101,202)
     pa,pb=c.addressof(contexts),c.addressof(contexts)+c.sizeof(c.c_uint64)
+    cache=bin_dir/"app/standalone.html"
+    cache.write_bytes(b"invalid cache")
+    log_level(2)
+    logs.clear()
     a=create(b"app/standalone.xml",pa)
+    assert len(logs)==1 and logs[0][0]==2 and b"cache" in logs[0][3],logs
+    log_level(0)
     assert a,z.zionjsGetLastError()
     b=create(b"app/standalone.xml",pb)
     assert b and b!=a,z.zionjsGetLastError()
@@ -202,6 +252,13 @@ def abi(bin_dir):
     assert z.zionjsRunLoop()==0
     thread.join()
     print("multi-window, custom theme, close and cross-thread quit passed",flush=True)
+    assert z.zionjsSetLogOptions(None)
+    output=b"\n".join(r[3] for r in logs)
+    for token in (b"Window created",b"cache hit",b"WKE document ready",b"Web call",b"Queued web event",
+                  b"Dispatch event",b"Language selected",b"Message loop ended",b"WKE shutdown"):
+        assert token in output,token
+    assert b"draft" not in output
+    print("logging: filtering, source, line, opaque, recursion, unregister and lifecycle passed",flush=True)
 
 def run(root):
     with tempfile.TemporaryDirectory(prefix="ZionJS 移动测试 ") as directory:
@@ -214,6 +271,10 @@ def run(root):
             p=subprocess.run([str(home/"tests.exe"),name+".xml","--smoke",*extra],
                               capture_output=True,timeout=15,cwd=test)
             assert p.returncode==(0 if ok else 1),(name,p.returncode,p.stderr)
+            if ok:
+                assert b"[INFO]" in p.stderr and b"[DEBUG]" in p.stderr and b"[ERROR]" not in p.stderr,p.stderr
+            else:
+                assert b"[ERROR]" in p.stderr,p.stderr
         for name in ("hello","controls","layout"):
             demo(name)
             cache=ui/(name+".html")

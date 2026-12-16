@@ -1,3 +1,4 @@
+#include "base/log.h"
 #include "translate.h"
 #include "lang_service.h"
 #include "base/json.h"
@@ -16,6 +17,7 @@ bool ZTranslate::dispatch(const std::string& method,const std::string& args,std:
         return true;
     }
     if (method!="zionjs.translateTable" && method!="zionjs.translateString") return false;
+    ZIONJS_DEBUG("Translation request method=%s",method.c_str());
     auto request=ZJsonOwned::parse(args);
     const char* lang=request.stringValue("lang");
     if (method=="zionjs.translateTable") {

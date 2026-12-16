@@ -1,9 +1,10 @@
+#include "base/error.h"
+#include "base/log.h"
 #include "document.h"
 #include "base/resources.h"
 #include "pugixml.hpp"
 #include <algorithm>
 #include <charconv>
-#include <stdexcept>
 
 namespace fs = std::filesystem;
 using namespace ZResources;
@@ -21,17 +22,18 @@ std::string inlineAssets(const fs::path& bin,const fs::path& app,const std::stri
         auto quote=html.find('"',begin);
         std::string end=script?"\"></script>":"\">";
         if (quote==std::string::npos || html.compare(quote,end.size(),end)!=0)
-            throw std::runtime_error("Malformed local asset tag");
+            throw ZionJSError("Malformed local asset tag");
         auto name=html.substr(begin,quote-begin);
         // zionjs/ is reserved for the runtime. User assets are relative to the XML.
         auto file=localFile(name.rfind("zionjs/",0)==0 ? bin : app,name,script?".js":".css");
         auto bytes=read(file);
+        ZIONJS_DEBUG("Inline asset %s bytes=%zu",name.c_str(),bytes.size());
         auto tag=script?"script":"style";
         std::string close=std::string("</")+tag;
         std::string lower=bytes;
         for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
         if (lower.find(close)!=std::string::npos || result.size()+bytes.size()>16*1024*1024)
-            throw std::runtime_error("Unsafe inline asset or document too large: "+file.u8string());
+            throw ZionJSError("Unsafe inline asset or document too large: "+file.u8string());
         result.append(html,pos,at-pos);
         bool theme=!script && name.rfind("zionjs/themes/",0)==0;
         result+="<"+std::string(tag)+(theme?" id=\"zionjs-theme\"":"")+">\n"+bytes+"\n"+close+">";
@@ -48,26 +50,26 @@ Extent dimensions(pugi::xml_node el,const wchar_t* attr,Extent fallback) {
         int n=0;
         auto result=std::from_chars(first,last,n);
         if (result.ec!=std::errc{} || result.ptr!=last || n<1 || n>8192)
-            throw std::runtime_error("Invalid zui-window "+pugi::as_utf8(attr)+": expected WxH");
+            throw ZionJSError("Invalid zui-window "+pugi::as_utf8(attr)+": expected WxH");
         return n;
     };
     auto sep=text.find_first_of("xX");
     if (sep==std::string::npos)
-        throw std::runtime_error("Invalid zui-window "+pugi::as_utf8(attr)+": expected WxH");
+        throw ZionJSError("Invalid zui-window "+pugi::as_utf8(attr)+": expected WxH");
     return {number(text.data(),text.data()+sep),number(text.data()+sep+1,end)};
 }
 ZionJSHostConfig windowConfig(const fs::path& bin,pugi::xml_node el) {
     for (auto old:{L"width",L"height",L"min-width",L"min-height",L"max-width",L"max-height"})
-        if (el.attribute(old)) throw std::runtime_error("Use size/min/max on zui-window");
+        if (el.attribute(old)) throw ZionJSError("Use size/min/max on zui-window");
     auto lo=dimensions(el,L"min",{400,300});
     auto hi=dimensions(el,L"max",{0,0});
     if (hi.width && (hi.width<lo.width || hi.height<lo.height))
-        throw std::runtime_error("zui-window max is smaller than min");
+        throw ZionJSError("zui-window max is smaller than min");
     auto initial=dimensions(el,L"size",{std::clamp(840,lo.width,hi.width?hi.width:8192),
                                         std::clamp(560,lo.height,hi.height?hi.height:8192)});
     if (initial.width<lo.width || initial.height<lo.height ||
         (hi.width && (initial.width>hi.width || initial.height>hi.height)))
-        throw std::runtime_error("zui-window size is outside min/max");
+        throw ZionJSError("zui-window size is outside min/max");
     return {(bin/L"wke.dll").wstring(),el.attribute(L"title").as_string(L"ZionJS"),
             initial.width,initial.height,lo.width,lo.height,hi.width,hi.height};
 }
@@ -75,27 +77,30 @@ ZionJSHostConfig windowConfig(const fs::path& bin,pugi::xml_node el) {
 
 std::string ZionJSDocument::themeCss(const std::string& name) const {
     if (name.empty() || name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=std::string::npos)
-        throw std::runtime_error("Invalid theme name");
+        throw ZionJSError("Invalid theme name");
     return read(localFile(bin_,"zionjs/themes/"+name+".css",".css"));
 }
 
 ZionJSDocument::ZionJSDocument(const std::string& entry)
     : bin_(moduleDir()), renderer_(bin_/L"zionjs") {
     auto path = localFile(bin_,entry,".xml");
+    auto start = GetTickCount64();
     auto xml = read(path);
     pugi::xml_document doc;
     auto parsed = doc.load_buffer(xml.data(),xml.size(),pugi::parse_default,pugi::encoding_utf8);
-    if (!parsed) throw std::runtime_error(parsed.description());
+    if (!parsed) throw ZionJSError(parsed.description());
     auto window = doc.child(L"zui-window");
-    if (!window) throw std::runtime_error("Expected a zui-window root");
+    if (!window) throw ZionJSError("Expected a zui-window root");
     config_ = windowConfig(bin_,window);
     auto cache = path;
     cache.replace_extension(L".html");
     html_ = inlineAssets(bin_,path.parent_path(),renderer_.renderCached(xml,cache));
+    ZIONJS_DEBUG("Document %s size=%dx%d bytes=%zu elapsed=%llums",entry.c_str(),
+                 config_.width,config_.height,html_.size(),GetTickCount64()-start);
 }
 
 std::string ZionJSDocument::parseTemplate(const char* input, bool file) {
-    if (!input || !*input) throw std::runtime_error("Empty template");
+    if (!input || !*input) throw ZionJSError("Empty template");
     auto bin = moduleDir();
     auto xml = file ? read(localFile(bin,input,".xml")) : std::string(input);
     pugi::xml_document doc;

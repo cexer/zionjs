@@ -7,7 +7,7 @@
 class ZionJSRuntime final {
 public:
     static ZionJSRuntime& instance();
-    static void fail(const char* reason);
+    static void fail(const char* reason, const char* source=__builtin_FILE(), int line=__builtin_LINE());
     static const char* lastError();
     static void quitLoop();
     ZionJSWindow* create(const ZionJSWindowOptions& options);

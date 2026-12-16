@@ -37,6 +37,27 @@ typedef struct ZionJSWindowOptions {
 #define ZIONJS_ABI_VERSION 0x00010000u
 ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
 
+/* Process-wide minimum level. Called synchronously on the emitting thread.
+   source and message are borrowed UTF-8 strings, valid only during the call. */
+typedef enum ZionJSLogLevel {
+    ZIONJS_LOG_DEBUG   = 0,
+    ZIONJS_LOG_INFO    = 1,
+    ZIONJS_LOG_WARNING = 2,
+    ZIONJS_LOG_ERROR   = 3
+} ZionJSLogLevel;
+
+typedef void (__cdecl *ZionJSOnLog)(int level, const char* source, int line,
+                                    const char* message, void* opaque);
+typedef struct ZionJSLogOptions {
+    int level;
+    ZionJSOnLog callback;
+    void* opaque;
+} ZionJSLogOptions;
+
+/* Copies the options, not the pointed-to context. NULL disables logging.
+   Returns 1 on success, 0 for an invalid level. */
+ZIONJS_API int __cdecl zionjsSetLogOptions(ZionJSLogOptions* options);
+
 /* UI thread. UTF-8 XML path relative to the DLL or absolute.
    Load keeps other languages resident and does not change the selection.
    NULL/empty lang selects the current table. Returned UTF-8 is borrowed:

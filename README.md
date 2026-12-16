@@ -37,6 +37,8 @@ ZionJSWindowOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作
 
 ## 接入
 
+通过 [zionjsSetLogOptions](docs/api.md#日志) 注册分级日志回调。默认关闭。测试程序的 --smoke 模式将日志输出到 stderr。
+
 [框架结构](docs/architecture.md) · [多语言接口](docs/api.md#多语言)。问候示例可在简体中文和英文间切换，词表位于 bin/tests/zh_CN.xml 和 en_US.xml。
 
 首次正式发布前，C ABI 固定为 1.0。开发期调整接口时不递增版本号。头文件、导入库和 DLL 应使用同一次构建的配套文件。

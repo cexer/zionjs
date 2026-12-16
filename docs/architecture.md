@@ -11,6 +11,7 @@
 | template.h / template.cpp | ZionJSTemplate 持有 LuaJIT 状态、组件源快照、模板引擎与缓存状态，负责渲染和完整性校验 |
 | wke_host.h / wke_host.cpp | ZionJSWkeHost 封装 Win32、WKE 视图、绘制、输入、窗口消息和桥接身份检查 |
 | base/resources.h / resources.cpp | 解析相对 DLL 的路径，限制本地资源范围及读取长度，校验 UTF-8 |
+| base/log.h、base/log.cpp 和 base/error.h | ZionJSLogger 过滤并同步分发日志，ZionJSError 保存异常来源及行号 |
 | base/json.h | 以 ZJsonOwned 管理 cJSON 对象及输出字节的所有权 |
 | i18n/lang_service.h / lang_service.cpp | ZLangService 管理常驻词表、当前语言、预先序列化的整表 JSON 及变更通知 |
 | i18n/translate.h / translate.cpp | 翻译桥接协议及语言事件序列化 |

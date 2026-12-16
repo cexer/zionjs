@@ -1,6 +1,7 @@
+#include "base/error.h"
+#include "base/log.h"
 #include "wke_host.h"
 #include "wke.h"
-#include <stdexcept>
 #include <windowsx.h>
 #include <objbase.h>
 #include <algorithm>
@@ -29,9 +30,9 @@ struct Api
     {
         dll = LoadLibraryExW(path.c_str(), nullptr,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
-        if (!dll) throw std::runtime_error("Cannot load wke.dll or its dependencies. Win32 error " + std::to_string(GetLastError()));
+        if (!dll) throw ZionJSError("Cannot load wke.dll or its dependencies. Win32 error " + std::to_string(GetLastError()));
 #define LOAD_API(f) f = reinterpret_cast<decltype(f)>(GetProcAddress(dll, #f)); \
-        if (!f) { throw std::runtime_error("Missing WKE export: " #f); }
+        if (!f) { throw ZionJSError("Missing WKE export: " #f); }
         WKE_SYMBOLS(LOAD_API)
 #undef LOAD_API
         // WKE threads can still return into the DLL after wkeShutdown.
@@ -39,7 +40,7 @@ struct Api
         HMODULE pinned = nullptr;
         if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
                 reinterpret_cast<LPCWSTR>(dll), &pinned))
-            throw std::runtime_error("Cannot pin wke.dll");
+            throw ZionJSError("Cannot pin wke.dll");
     }
     ~Api() { if (dll) FreeLibrary(dll); }
 };
@@ -83,6 +84,7 @@ struct ZionJSWkeHost::State
             if (windows.empty()) {
                 UnregisterClassW(hostClass,GetModuleHandleW(nullptr));
                 api.wkeShutdown();
+                ZIONJS_INFO("WKE shutdown complete");
             }
         }
     }
@@ -97,10 +99,12 @@ struct ZionJSWkeHost::State
         if (!self.blocked && !self.trusted && value && !*value)
         {
             self.trusted = true;
+            ZIONJS_DEBUG("WKE document committed hwnd=%p",self.window);
 
             return;
         }
         // This ABI reports commits, not requests. Revoke before the new document runs.
+        ZIONJS_ERROR("WKE unexpected navigation; bridge revoked hwnd=%p", self.window);
         self.blocked = true;
         self.ready = self.trusted = false;
         self.pending.clear();
@@ -121,8 +125,10 @@ struct ZionJSWkeHost::State
             || a.jsGlobalObject(es) != a.jsGlobalObject(a.wkeGlobalExec(self.view))
             || a.jsArgCount(es) != 3 || a.jsArgType(es, 0) != JSTYPE_STRING
             || a.jsArgType(es, 1) != JSTYPE_STRING || a.jsArgType(es, 2) != JSTYPE_STRING
-            || self.token != a.jsToString(es, a.jsArg(es, 0)))
+            || self.token != a.jsToString(es, a.jsArg(es, 0))) {
+            ZIONJS_WARNING("WKE rejected bridge call hwnd=%p", self.window);
             return a.jsString(es, "{\"ok\":false}");
+        }
         try {
             std::string method = a.jsToString(es, a.jsArg(es, 1));
             std::string args = a.jsToString(es, a.jsArg(es, 2));
@@ -152,6 +158,7 @@ struct ZionJSWkeHost::State
             return a.jsString(es, result.c_str());
         } catch (...) {
             self.inCall = false;
+            ZIONJS_ERROR("Native callback failed hwnd=%p", self.window);
             return a.jsString(es, "{\"ok\":false,\"error\":\"native callback failed\"}");
         }
     }
@@ -176,6 +183,7 @@ struct ZionJSWkeHost::State
         {
             auto es = api.wkeGlobalExec(view);
             ready = api.jsIsTrue(api.jsGetGlobal(es, "__zionjsReady"));
+            if (ready) ZIONJS_INFO("WKE document ready hwnd=%p",window);
             if (ready && requested && !closed) ShowWindow(window, SW_SHOW);
         }
         if (ready && !pending.empty())
@@ -187,7 +195,11 @@ struct ZionJSWkeHost::State
                 if (!trusted || closed) break;
                 auto es = api.wkeGlobalExec(view);
                 auto fn = api.jsGetGlobal(es, "__zionjsEvent");
-                if (!api.jsIsFunction(fn)) continue;
+                if (!api.jsIsFunction(fn)) {
+                    ZIONJS_WARNING("No JS event dispatcher hwnd=%p",window);
+                    continue;
+                }
+                ZIONJS_DEBUG("Dispatch event hwnd=%p event=%s bytes=%zu",window,item.first.c_str(),item.second.size());
                 jsValue args[] = {api.jsString(es,item.first.c_str()), api.jsString(es,item.second.c_str())};
                 api.jsCallGlobal(es, fn, args, 2);
             }
@@ -269,6 +281,7 @@ struct ZionJSWkeHost::State
             SetWindowLongPtrW(h,GWLP_USERDATA,0);
         }
         if (self && msg == WM_CLOSE) {
+            ZIONJS_DEBUG("WM_CLOSE hwnd=%p",h);
             self->closed=true;
             return 0;
         }
@@ -403,6 +416,7 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     State::windows.push_back(s.get());
     s->registered = true;
     if (State::windows.size()==1) {
+        ZIONJS_INFO("Initializing WKE");
         s->api.wkeInit();
         s->api.jsBindFunction("__zionjsDispatch", State::call, 3);
         WNDCLASSW wc{};
@@ -425,6 +439,7 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     s->api.wkeSetZoomFactor(s->view, GetDpiForWindow(s->window) / 96.f);
     s->api.wkeSetClientHandler(s->view, &s->handler);
     if (!SetTimer(s->window, timer, 16, nullptr)) return false;
+    ZIONJS_DEBUG("Load WKE document hwnd=%p bytes=%zu",s->window,html.size());
     s->api.wkeLoadHTML(s->view, html.c_str());
 
     return true;

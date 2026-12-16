@@ -1,3 +1,5 @@
+#include "base/error.h"
+#include "base/log.h"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <wincrypt.h>
@@ -5,7 +7,6 @@
 #pragma comment(lib, "advapi32.lib")
 #include "template.h"
 #include "base/resources.h"
-#include <stdexcept>
 #include "pugixml.hpp"
 #include <memory>
 #include <filesystem>
@@ -92,39 +93,40 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
         auto size = fs::file_size(path);
         if (size > 4194304 || result.size() + size > 4194304) {
             error = name + ": template limit exceeded";
-            throw std::runtime_error(error);
+            throw ZionJSError(error);
         }
         std::string source(static_cast<size_t>(size), '\0');
         std::ifstream file(path, std::ios::binary);
         if (!file.read(source.data(), source.size())) {
             error = name + ": could not read component";
-            throw std::runtime_error(error);
+            throw ZionJSError(error);
         }
         pugi::xml_document doc;
-        if (!parse(doc, source, name.c_str(), error)) throw std::runtime_error(error);
+        if (!parse(doc, source, name.c_str(), error)) throw ZionJSError(error);
         auto tag = pugi::as_utf8(doc.document_element().name());
         if (tag.compare(0, 4, "zui-") != 0 || !doc.document_element().child(L"template")) {
             error = name + ": expected zui-* with template";
-            throw std::runtime_error(error);
+            throw ZionJSError(error);
         }
         if (name != tag + ".zut") {
             error = name + ": component name mismatch";
-            throw std::runtime_error(error);
+            throw ZionJSError(error);
         }
         if (source.compare(0, 3, "\xef\xbb\xbf") == 0) source.erase(0,3);
         result += source;
     }
     components_ = result + "</zui-components>";
+    ZIONJS_DEBUG("Loaded %zu component templates", paths.size());
 }
 
 ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory)
     : state_(luaL_newstate(),lua_close), engine_(ZResources::read(directory/L"zui-template.lua")) {
     auto state = state_.get();
-    if (!state) throw std::runtime_error("LuaJIT state allocation failed");
+    if (!state) throw ZionJSError("LuaJIT state allocation failed");
     loadComponents(directory/L"zui-components");
     for (lua_CFunction open : {luaopen_base, luaopen_string, luaopen_table, luaopen_jit}) {
         lua_pushcfunction(state, open);
-        if (lua_pcall(state, 0, 0, 0) != 0) throw std::runtime_error("LuaJIT initialization failed");
+        if (lua_pcall(state, 0, 0, 0) != 0) throw ZionJSError("LuaJIT initialization failed");
     }
 }
 ZionJSTemplate::~ZionJSTemplate() = default;
@@ -136,11 +138,12 @@ const char* ZionJSTemplate::cacheState() const {
 std::string ZionJSTemplate::render(const std::string& layout)
 {
     status_ = CacheStatus::Memory;
+    ZIONJS_DEBUG("Template render started xmlBytes=%zu",layout.size());
     auto state = state_.get();
     std::string error;
     pugi::xml_document definitions, tree;
     if (!parse(definitions, components_, "zui-components", error) ||
-        !parse(tree, layout, "window XML", error)) throw std::runtime_error(error);
+        !parse(tree, layout, "window XML", error)) throw ZionJSError(error);
     struct Restore {
         lua_State* L;
         int top;
@@ -161,11 +164,12 @@ std::string ZionJSTemplate::render(const std::string& layout)
     }
     if (result != LUA_OK || lua_type(state, -1) != LUA_TSTRING) {
         const char* detail = lua_tostring(state, -1);
-        throw std::runtime_error(detail ? detail : "expected HTML");
+        throw ZionJSError(detail ? detail : "expected HTML");
     }
     size_t size = 0;
     const char* bytes = lua_tolstring(state, -1, &size);
-    if (!size) throw std::runtime_error("Empty template output");
+    if (!size) throw ZionJSError("Empty template output");
+    ZIONJS_DEBUG("Template render complete htmlBytes=%zu",size);
     return std::string(bytes, size);
 }
 namespace {
@@ -242,13 +246,18 @@ std::string ZionJSTemplate::renderCached(const std::string& layout, const std::f
                 if (end != std::string::npos && end > 0 &&
                     bytes.substr(end) == footer(std::string_view(bytes.data(), end))) {
                     status_ = CacheStatus::Hit;
+                    ZIONJS_DEBUG("HTML cache hit bytes=%zu",end);
                     return bytes.substr(0,end);
                 }
             }
         }
+        if (len >= 0) ZIONJS_WARNING("HTML cache stale or damaged, regenerating");
+        else ZIONJS_DEBUG("HTML cache miss");
     }
     auto html = render(layout);
     auto stamp = footer(html);
     if (!key.empty() && !stamp.empty() && publish(path, html + stamp)) status_ = CacheStatus::Written;
+    if (status_ == CacheStatus::Memory) ZIONJS_WARNING("HTML not cached; using in-memory document");
+    else ZIONJS_DEBUG("HTML cache written bytes=%zu",html.size());
     return html;
 }

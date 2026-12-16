@@ -17,6 +17,12 @@ typedef struct Host {
     char* reply;
 } Host;
 
+static void __cdecl onLog(int level, const char* source, int line, const char* message, void* opaque) {
+    FILE* out = (FILE*)opaque;
+    const char* labels[] = {"DEBUG","INFO","WARNING","ERROR"};
+    fprintf(out, "[%s] %s:%d %s\n",labels[level],source,line,message);
+}
+
 static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* opaque) {
     Host* host=(Host*)opaque;
     if (!strcmp(method,"demo.language")) {
@@ -93,6 +99,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
     if (zionjsGetVersion() != ZIONJS_ABI_VERSION || !wkeVersion()) return 5;
+    if (host.smoke) {
+        ZionJSLogOptions logs = {ZIONJS_LOG_DEBUG, onLog, stderr};
+        if (!zionjsSetLogOptions(&logs)) return 8;
+    }
     if (!zionjsLoadTranslateTable("tests/zh_CN.xml") ||
         !zionjsLoadTranslateTable("tests/en_US.xml") ||
         !zionjsSetTranslateLanuage("zh_CN") ||
@@ -121,6 +131,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
             MessageBoxW(NULL,msg,L"ZionJS",MB_ICONERROR);
         }
     }
+    zionjsSetLogOptions(NULL);
     zionjsFree(host.reply);
     lua_close(host.lua);
     return code?1:0;
