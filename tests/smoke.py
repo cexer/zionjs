@@ -8,37 +8,110 @@ import tempfile
 import shutil
 
 def abi(bin_dir):
-    # A third-party client using only the C ABI, without WKE or LuaJIT headers.
+    import threading
+    import json
+    ptr = c.c_void_p
+    string = c.c_char_p
+    user = c.windll.user32
+    user.IsWindow.argtypes = user.IsWindowVisible.argtypes = [ptr]
+    kernel = c.windll.kernel32
+    kernel.GetModuleHandleW.restype = ptr
     with os.add_dll_directory(str(bin_dir)):
         z = c.CDLL(str(bin_dir / "zionjs.dll"))
+    Handler = c.CFUNCTYPE(ptr,ptr,string,string,ptr)
     class Options(c.Structure):
-        _fields_ = [("size", c.c_uint32), ("entry", c.c_char_p),
-                    ("width", c.c_int), ("height", c.c_int), ("mw", c.c_int),
-                    ("mh", c.c_int), ("classic", c.c_int),
-                    ("callback", c.c_void_p), ("user", c.c_void_p)]
-    ptr = c.c_void_p
+        _fields_ = [("size",c.c_uint32),("entry",string),("onMessage",Handler),("user",ptr)]
     for name, result, args in [
-        ("ZionCreate", ptr, [c.POINTER(Options)]), ("ZionVersion", c.c_uint32, []),
-        ("ZionCacheState", c.c_char_p, [ptr]), ("ZionLastError", c.c_char_p, []),
-        ("ZionGetHWND", ptr, [ptr]), ("ZionClose", c.c_int, [ptr]),
-        ("ZionDestroy", c.c_int, [ptr]), ("ZionRun", c.c_int, [ptr]),
-        ("ZionPost", c.c_int, [ptr,c.c_char_p,c.c_char_p])]:
-        fn = getattr(z,name)
-        fn.restype, fn.argtypes = result, args
-    assert z.ZionVersion()==0x10000
-    assert not z.ZionCreate(None) and z.ZionLastError()
-    opts=Options(c.sizeof(Options),b"../outside.xml")
-    assert not z.ZionCreate(c.byref(opts)) and z.ZionLastError()
-    opts.entry=b"app/standalone.xml"
-    h=z.ZionCreate(c.byref(opts))
-    assert h, z.ZionLastError()
-    assert z.ZionGetHWND(h) and z.ZionCacheState(h)==b"written"
-    assert not z.ZionCreate(c.byref(opts))
-    assert z.ZionPost(h,b"finish",b'{"close":true}')
-    assert z.ZionRun(h)==0,z.ZionLastError()
-    assert z.ZionDestroy(h)==1
-    assert not z.ZionDestroy(h)
-    print("C ABI and native event passed")
+        ("zionCreateWindow",ptr,[c.POINTER(Options)]),("zionGetVersion",c.c_uint32,[]),
+        ("zionGetCacheState",string,[ptr]),("zionGetLastError",string,[]),
+        ("zionGetHwnd",ptr,[ptr]),("zionClose",c.c_int,[ptr]),
+        ("zionGetLuaState",ptr,[ptr]),("zionGetWebView",ptr,[ptr]),
+        ("zionDestroyWindow",c.c_int,[ptr]),("zionRunWindow",c.c_int,[ptr]),
+        ("zionShowWindow",c.c_int,[ptr]),("zionRunLoop",c.c_int,[]),("zionQuitLoop",c.c_int,[]),
+        ("zionParseTemplate",string,[string]),("zionParseTemplateFile",string,[string]),
+        ("zionPost",c.c_int,[ptr,string,string])]:
+        fn=getattr(z,name)
+        fn.restype,fn.argtypes=result,args
+    assert z.zionGetVersion()==0x20000
+    assert not z.zionCreateWindow(None) and z.zionGetLastError()
+    assert not z.zionParseTemplate(b"<bad") and z.zionGetLastError()
+    assert not z.zionParseTemplateFile(b"../bad.xml")
+    assert b"A &amp; B" in z.zionParseTemplate(b"<zui-label>A &amp; B</zui-label>")
+    assert b"themes/ink.css" in z.zionParseTemplateFile(b"app/standalone.xml")
+    assert not (bin_dir/"app/standalone.html").exists()
+    assert not kernel.GetModuleHandleW("wke.dll")
+    print("parse only: WKE not loaded",flush=True)
+    records=[]
+    reply=c.create_string_buffer(b'{"ok":true}')
+    @Handler
+    def callback(window,method,args,context):
+        if method == b"ping":
+            records.append((window,context,json.loads(args)))
+            if len(records) in (2,3): z.zionQuitLoop()
+        if method == b"destroy":
+            z.zionDestroyWindow(window)
+        return c.addressof(reply)
+    def create(name,ctx):
+        options=Options(c.sizeof(Options),name,callback,ctx)
+        return z.zionCreateWindow(c.byref(options))
+    assert not create(b"../outside.xml",1)
+    assert not create(b"app/badsize.xml",1)
+    a=create(b"app/standalone.xml",1)
+    assert a,z.zionGetLastError()
+    b=create(b"app/standalone.xml",2)
+    assert b and b!=a,z.zionGetLastError()
+    assert z.zionGetCacheState(a)==b"written" and z.zionGetCacheState(b)==b"hit"
+    ha,hb=map(z.zionGetHwnd,(a,b))
+    assert ha and hb and ha!=hb
+    from ctypes.wintypes import RECT
+    rect=RECT()
+    assert user.GetClientRect(ptr(ha),c.byref(rect))
+    dpi=user.GetDpiForWindow(ptr(ha))
+    assert abs(rect.right-632*dpi/96)<1 and abs(rect.bottom-414*dpi/96)<1,(rect.right,rect.bottom,dpi)
+    assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
+    lua=c.CDLL(str(bin_dir/"lua51.dll"))
+    lua.lua_gettop.argtypes=[ptr]
+    lua.lua_pushnumber.argtypes=[ptr,c.c_double]
+    la,lb=map(z.zionGetLuaState,(a,b))
+    assert la and lb and la!=lb
+    assert lua.lua_gettop(la)==lua.lua_gettop(lb)==0
+    lua.lua_pushnumber(la,10)
+    assert lua.lua_gettop(la)==1 and lua.lua_gettop(lb)==0
+    wke=c.CDLL(str(bin_dir/"wke.dll"))
+    wke.wkeWidth.argtypes=[ptr]
+    wa,wb=map(z.zionGetWebView,(a,b))
+    assert wa and wb and wa!=wb
+    assert wke.wkeWidth(wa)>0 and wke.wkeWidth(wb)>0
+    print("two HWNDs, two WKE views and two live Lua states",flush=True)
+    assert z.zionPost(a,b"probe",b"1") and z.zionPost(b,b"probe",b"2")
+    assert z.zionRunLoop()==0,z.zionGetLastError()
+    assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
+    assert sorted(records,key=lambda row:row[1])==[(a,1,[1,"rgb(11, 22, 33)"]),(b,2,[2,"rgb(11, 22, 33)"])],records
+    assert z.zionShowWindow(a) and z.zionShowWindow(b)
+    assert user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
+    assert user.SetWindowPos(ptr(ha),None,0,0,20,20,0x16)
+    assert user.GetClientRect(ptr(ha),c.byref(rect))
+    assert abs(rect.right-400*dpi/96)<1 and abs(rect.bottom-300*dpi/96)<1
+    assert z.zionPost(a,b"end",b"{}")
+    assert z.zionRunWindow(a)==0,z.zionGetLastError()
+    assert not user.IsWindow(ha) and user.IsWindow(hb)
+    assert not z.zionGetLuaState(a) and not z.zionDestroyWindow(a)
+    assert z.zionPost(b,b"probe",b"3")
+    assert z.zionRunLoop()==0 and records[-1][0:2]==(b,2)
+    assert z.zionGetWebView(b)==wb and lua.lua_gettop(lb)==0
+    assert z.zionDestroyWindow(b) and not user.IsWindow(hb)
+    assert not z.zionQuitLoop()
+    again=create(b"app/standalone.xml",3)
+    assert again,z.zionGetLastError()
+    assert z.zionClose(again)
+    assert z.zionRunWindow(again)==0
+    assert not z.zionGetHwnd(again)
+    print("Recreated and destroyed after final window",flush=True)
+    thread=threading.Timer(.08,z.zionQuitLoop)
+    thread.start()
+    assert z.zionRunLoop()==0
+    thread.join()
+    print("multi-window, custom theme, close and cross-thread quit passed",flush=True)
 
 def run(root):
     with tempfile.TemporaryDirectory(prefix="ZionJS 移动测试 ") as directory:
@@ -61,6 +134,7 @@ def run(root):
             demo(name,["--classic"])
             assert cache.stat().st_mtime_ns==stamp and cache.read_bytes()==data
             print(name,"cold + warm passed")
+        demo("hello",["--multi"])
         cache=ui/"hello.html"
         original=cache.read_bytes()
         cache.write_bytes(b"corrupt")
@@ -82,8 +156,13 @@ def standalone(home):
     """Exercise just the runtime in a temporary copy, without tests.exe."""
     ui=home/"app"
     ui.mkdir()
-    (ui/"standalone.xml").write_text('<zui-window title="ABI" scripts="standalone.js"><zui-label>Hello</zui-label></zui-window>')
-    (ui/"standalone.js").write_text('Zion.on("finish",function(x){if(x.close)Zion.call("windowCommand",{command:"close"});});')
+    (home/"zion/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
+    (ui/"badsize.xml").write_text('<zui-window width="22%" />')
+    (ui/"standalone.xml").write_text('<zui-window title="ABI" width="632" height="414" min-width="400" theme="ink" scripts="standalone.js"><zui-label>Hello</zui-label></zui-window>')
+    (ui/"standalone.js").write_text("""
+    Zion.on("probe",function(n){Zion.call("ping",[n,getComputedStyle(document.body,null).color]);});
+    Zion.on("end",function(){Zion.call("destroy");});
+    """)
     subprocess.run([sys.executable,str(Path(__file__).resolve()),"--abi",str(home)],check=True,cwd=home.parent,timeout=15)
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")

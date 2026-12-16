@@ -1,4 +1,4 @@
-<zui-window title="ZionJS · Hello" stylesheet="demo.css" scripts="hello.js demo.js">
+<zui-window width="820" height="510" min-width="580" min-height="390" theme="default" title="ZionJS · Hello" stylesheet="demo.css" scripts="hello.js demo.js">
   <zui-vlayout padding="18" spacing="9">
     <zui-label class="kicker" height="20">01    /    NATIVE BRIDGE</zui-label>
     <zui-label class="heading" height="46">你好，ZionJS</zui-label>

@@ -8,7 +8,6 @@
 struct HostConfig {
     std::wstring dll, title;
     int width, height, minWidth, minHeight;
-    bool classic;
 };
 class WkeHost {
 public:
@@ -17,6 +16,8 @@ public:
     ~WkeHost();
     bool create(const HostConfig&, std::string html, Dispatch dispatch);
     HWND hwnd() const;
+    void* webView() const;
+    void show();
     void push(const char* name, const std::string& json);
     bool failed() const;
     bool ready() const;

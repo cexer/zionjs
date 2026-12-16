@@ -121,7 +121,22 @@ bool ZuiTemplate::loadComponents(const std::wstring& directory, std::string& def
     }
 }
 
-bool ZuiTemplate::render(const std::string& engine, const std::string& templates,
+lua_State* ZuiTemplate::createState()
+{
+    std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
+    auto state = vm.get();
+    if (!state) return nullptr;
+    // Only the compiler sees the base environment. Template instances get a fresh table.
+    for (lua_CFunction open : {luaopen_base, luaopen_string, luaopen_table, luaopen_jit}) {
+        lua_pushcfunction(state, open);
+        if (lua_pcall(state, 0, 0, 0) != 0) {
+            return nullptr;
+        }
+    }
+    return vm.release();
+}
+
+bool ZuiTemplate::render(lua_State* state, const std::string& engine, const std::string& templates,
                        const std::string& layout, std::string& html, std::string& error)
 {
     html.clear();
@@ -129,17 +144,11 @@ bool ZuiTemplate::render(const std::string& engine, const std::string& templates
     pugi::xml_document definitions, tree;
     if (!parse(definitions, templates, "zui-components", error) ||
         !parse(tree, layout, "window XML", error)) return false;
-    std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
-    auto state = vm.get();
-    if (!state) { error = "Lua allocation failed"; return false; }
-    // Only the compiler sees the base environment. Template instances get a fresh table.
-    for (lua_CFunction open : {luaopen_base, luaopen_string, luaopen_table, luaopen_jit}) {
-        lua_pushcfunction(state, open);
-        if (lua_pcall(state, 0, 0, 0) != 0) {
-            error = lua_tostring(state, -1);
-            return false;
-        }
-    }
+    struct Restore {
+        lua_State* L;
+        int top;
+        ~Restore() { lua_sethook(L,nullptr,0,0); lua_settop(L,top); }
+    } restore{state,lua_gettop(state)};
     lua_sethook(state, [](lua_State* L, lua_Debug*) {
         luaL_error(L, "template instruction budget exceeded");
     }, LUA_MASKCOUNT, 2000000);
@@ -216,7 +225,7 @@ bool publish(const std::wstring& path, const std::string& bytes)
 }
 }
 
-bool ZuiTemplate::document(const std::wstring& cacheFile, const std::string& engine,
+bool ZuiTemplate::document(lua_State* state, const std::wstring& cacheFile, const std::string& engine,
     const std::string& controls, const std::string& layout,
     std::string& html, CacheStatus& status, std::string& error)
 {
@@ -246,7 +255,7 @@ bool ZuiTemplate::document(const std::wstring& cacheFile, const std::string& eng
             }
         }
     }
-    if (!render(engine, controls, layout, html, error)) return false;
+    if (!render(state, engine, controls, layout, html, error)) return false;
     auto stamp = footer(html);
     if (!key.empty() && !stamp.empty() && publish(path, html + stamp)) status = CacheStatus::Written;
     return true;

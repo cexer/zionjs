@@ -5,6 +5,7 @@
 #include <objbase.h>
 #include <algorithm>
 #include <vector>
+#include <cstdio>
 
 namespace {
 #define WKE_SYMBOLS(X) \
@@ -49,7 +50,7 @@ constexpr UINT timer = 1;
 
 struct WkeHost::State
 {
-    static State* active;
+    static std::vector<State*> windows;
     Api api;
     HWND window = nullptr;
     wkeWebView view = nullptr;
@@ -57,8 +58,9 @@ struct WkeHost::State
     Dispatch dispatch;
     HostConfig config;
     std::string token;
-    bool closed = false, classRegistered = false;
-    bool initialized = false, trusted = false, blocked = false, ready = false;
+    bool closed = false, requested = false, registered = false;
+    bool trusted = false, blocked = false, ready = false;
+    int captionBottom = 0, buttonsLeft = 0;
     bool inCall = false, pumping = false;
     bool trackingMouse = false, releasingLeft = false, pasteRequested = false;
     int width = 0, height = 0;
@@ -76,16 +78,21 @@ struct WkeHost::State
             view = nullptr;
         }
         if (window) DestroyWindow(window);
-        if (classRegistered) UnregisterClassW(hostClass, GetModuleHandleW(nullptr));
-        if (initialized) api.wkeShutdown();
-        if (active == this) active = nullptr;
+        if (registered) {
+            windows.erase(std::find(windows.begin(),windows.end(),this));
+            if (windows.empty()) {
+                UnregisterClassW(hostClass,GetModuleHandleW(nullptr));
+                api.wkeShutdown();
+            }
+        }
     }
 
     static void urlChanged(const wkeClientHandler* client, wkeString url)
     {
-        if (!active) return;
-        auto& self = *active;
-        if (client != &self.handler) return;
+        auto it = std::find_if(windows.begin(), windows.end(),
+            [client](State* state) { return &state->handler == client; });
+        if (it == windows.end()) return;
+        auto& self = **it;
         const wchar_t* value = self.api.wkeToStringW(url);
         if (!self.blocked && !self.trusted && value && !*value)
         {
@@ -103,9 +110,14 @@ struct WkeHost::State
 
     static jsValue JS_CALL call(jsExecState es)
     {
-        auto& self = *active;
+        if (windows.empty()) return 0;
+        auto view = windows.front()->api.jsGetWebView(es);
+        auto it = std::find_if(windows.begin(), windows.end(),
+            [view](State* state) { return state->view == view; });
+        if (it == windows.end()) return windows.front()->api.jsString(es, "{}");
+        auto& self = **it;
         auto& a = self.api;
-        if (!self.trusted || self.inCall || a.jsGetWebView(es) != self.view
+        if (!self.trusted || self.inCall || self.closed
             || a.jsGlobalObject(es) != a.jsGlobalObject(a.wkeGlobalExec(self.view))
             || a.jsArgCount(es) != 3 || a.jsArgType(es, 0) != JSTYPE_STRING
             || a.jsArgType(es, 1) != JSTYPE_STRING || a.jsArgType(es, 2) != JSTYPE_STRING
@@ -120,8 +132,12 @@ struct WkeHost::State
             }
             if (method == "getWindowState")
                 return a.jsString(es, IsZoomed(self.window) ? "{\"maximized\":true}" : "{\"maximized\":false}");
-            if (method == "window.classic" || method == "window.default") {
-                self.config.classic = method == "window.classic";
+            if (method == "window.frame") {
+                int bottom=0,left=0;
+                if (sscanf_s(args.c_str(),"[%d,%d]",&bottom,&left)==2 && bottom>=0 && left>=0) {
+                    self.captionBottom=bottom;
+                    self.buttonsLeft=left;
+                }
                 return a.jsString(es, "{\"ok\":true}");
             }
             if (method == "window.close" || method == "window.minimize" || method == "window.toggleMaximize") {
@@ -160,7 +176,7 @@ struct WkeHost::State
         {
             auto es = api.wkeGlobalExec(view);
             ready = api.jsIsTrue(api.jsGetGlobal(es, "__zionReady"));
-            if (ready) ShowWindow(window, SW_SHOW);
+            if (ready && requested && !closed) ShowWindow(window, SW_SHOW);
         }
         if (ready && !pending.empty())
         {
@@ -168,7 +184,7 @@ struct WkeHost::State
             batch.swap(pending);
             for (const auto& item : batch)
             {
-                if (!trusted) break;
+                if (!trusted || closed) break;
                 auto es = api.wkeGlobalExec(view);
                 auto fn = api.jsGetGlobal(es, "__zionEvent");
                 if (!api.jsIsFunction(fn)) continue;
@@ -230,8 +246,7 @@ struct WkeHost::State
             if (pt.y >= r.bottom - edge) return left ? HTBOTTOMLEFT : right ? HTBOTTOMRIGHT : HTBOTTOM;
             if (left || right) return left ? HTLEFT : HTRIGHT;
         }
-        const bool classic = config.classic;
-        if (pt.y < px(classic ? 25 : 39) && pt.x < r.right - px(classic ? 61 : 139))
+        if (pt.y < px(captionBottom) && pt.x < px(buttonsLeft))
             return HTCAPTION;
         return HTCLIENT;
     }
@@ -248,7 +263,15 @@ struct WkeHost::State
         if (msg == WM_NCCALCSIZE) return 0;
         if (msg == WM_NCHITTEST && self) return self->hitTest(h, lp);
         if (msg == WM_NCACTIVATE) return DefWindowProcW(h, msg, wp, -1);
-        if (self && self->inCall && msg == WM_CLOSE) return 0;
+        if (self && msg == WM_NCDESTROY) {
+            self->closed=true;
+            self->window=nullptr;
+            SetWindowLongPtrW(h,GWLP_USERDATA,0);
+        }
+        if (self && msg == WM_CLOSE) {
+            self->closed=true;
+            return 0;
+        }
         if (!self || !self->view || self->inCall)
             return DefWindowProcW(h, msg, wp, lp);
         auto& a = self->api;
@@ -267,10 +290,6 @@ struct WkeHost::State
                 mm->ptMaxSize = {mi.rcWork.right-mi.rcWork.left, mi.rcWork.bottom-mi.rcWork.top};
             }
         }
-            return 0;
-        case WM_CLOSE:
-            self->closed = true;
-            ShowWindow(h, SW_HIDE);
             return 0;
         case WM_TIMER:
             if (wp == timer && !self->pumping)
@@ -348,7 +367,7 @@ struct WkeHost::State
     }
 };
 
-WkeHost::State* WkeHost::State::active = nullptr;
+std::vector<WkeHost::State*> WkeHost::State::windows;
 WkeHost::WkeHost() : s(new State) {}
 WkeHost::~WkeHost() = default;
 
@@ -359,7 +378,7 @@ bool WkeHost::create(const HostConfig& config, std::string html, Dispatch dispat
     GUID id{};
     wchar_t guid[40];
     auto head = html.find("<head>");
-    if (State::active || head == std::string::npos || FAILED(CoCreateGuid(&id))
+    if (head == std::string::npos || FAILED(CoCreateGuid(&id))
         || !StringFromGUID2(id, guid, _countof(guid))) return false;
     s->api.load(config.dll);
     for (auto c = guid; *c; ++c) s->token.push_back(static_cast<char>(*c));
@@ -372,29 +391,31 @@ bool WkeHost::create(const HostConfig& config, std::string html, Dispatch dispat
         "window.open=function(){return null;};"
         "var tag=document.getElementsByTagName('script')[0];tag.parentNode.removeChild(tag);"
         "})(window.__zionDispatch,'" + s->token + "');</script>");
-    if (config.classic) html.insert(head+6, "<script>window.__zionClassic=true;</script>");
     s->dispatch = std::move(dispatch);
     s->config = config;
-    State::active = s.get();
-    s->api.wkeInit();
-    s->initialized = true;
-    s->api.jsBindFunction("__zionDispatch", State::call, 3);
+    auto instance = GetModuleHandleW(nullptr);
+    // Only the first window installs WKE's process-wide hooks.
+    State::windows.push_back(s.get());
+    s->registered = true;
+    if (State::windows.size()==1) {
+        s->api.wkeInit();
+        s->api.jsBindFunction("__zionDispatch", State::call, 3);
+        WNDCLASSW wc{};
+        wc.style = CS_DBLCLKS;
+        wc.hInstance = instance;
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.lpfnWndProc = State::proc;
+        wc.lpszClassName = hostClass;
+        if (!RegisterClassW(&wc)) return false;
+    }
     s->view = s->api.wkeCreateWebView();
     if (!s->view) return false;
-    WNDCLASSW wc{};
-    wc.style = CS_DBLCLKS;
-    wc.hInstance = GetModuleHandleW(nullptr);
-    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    wc.lpfnWndProc = State::proc;
-    wc.lpszClassName = hostClass;
-    if (!RegisterClassW(&wc)) return false;
-    s->classRegistered = true;
     auto dpi = GetDpiForSystem();
     int w = MulDiv(config.width, dpi, 96), h = MulDiv(config.height, dpi, 96);
     int x = (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
     int y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
     if (!CreateWindowExW(0, hostClass, config.title.c_str(), WS_POPUP | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
-        x, y, w, h, nullptr, nullptr, wc.hInstance, s.get())) return false;
+        x, y, w, h, nullptr, nullptr, instance, s.get())) return false;
     s->resize();
     s->api.wkeSetZoomFactor(s->view, GetDpiForWindow(s->window) / 96.f);
     s->api.wkeSetClientHandler(s->view, &s->handler);
@@ -408,6 +429,13 @@ HWND WkeHost::hwnd() const { return s->window; }
 bool WkeHost::ready() const { return s->ready; }
 bool WkeHost::closed() const { return s->closed; }
 bool WkeHost::failed() const { return s->blocked; }
+void* WkeHost::webView() const { return s->view; }
+void WkeHost::show()
+{
+    s->requested=true;
+    if (s->ready && !s->closed)
+        ShowWindow(s->window,IsIconic(s->window) ? SW_RESTORE : SW_SHOW);
+}
 void WkeHost::push(const char* name, const std::string& json)
 {
     if (!s->blocked) s->pending.emplace_back(name, json);

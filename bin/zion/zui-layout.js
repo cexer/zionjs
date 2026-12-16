@@ -205,6 +205,11 @@ var ZuiLayout = (function () {
         });
         sizeTiles(root);
         fillRows.forEach(function (resize) { resize(); });
+        var title = root.querySelector(".zui-titlebar"), controls = root.querySelector(".zui-controls");
+        if (title && controls && window.callNative) {
+            window.callNative("window.frame",[Math.round(title.getBoundingClientRect().bottom),
+                Math.round(controls.getBoundingClientRect().left)]);
+        }
     }
     return {refresh:refresh,pixels:pixels};
 }());

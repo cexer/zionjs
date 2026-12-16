@@ -1,8 +1,9 @@
 Zion.ready(function () {
     ZI18N.init({"edit.cut":"剪切","edit.copy":"复制","edit.paste":"粘贴","edit.select-all":"全选"});
     var info = Zion.call("host.info");
+    if (info.theme) Zion.theme(info.theme);
     document.getElementById("theme").onclick = function () {
-        Zion.theme(document.body.className !== "classic");
+        Zion.theme(document.body.className === "classic" ? "default" : "classic");
     };
     document.getElementById("status").textContent = "ZionJS     /     WKE + LuaJIT     /     HTML cache: " + info.cache;
     Zion.on("verify", function () {

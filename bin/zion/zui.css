@@ -1,6 +1,11 @@
 * { -webkit-box-sizing:border-box; box-sizing:border-box }
 html,body { margin:0; height:100%; overflow:hidden }
-body { -webkit-user-select:none }
+body { -webkit-user-select:none; font:11px/1.35 "Microsoft YaHei UI","Segoe UI",sans-serif }
+button,input,select,textarea { font:inherit; color:inherit }
+.zui-titlebar { color:white; font-weight:bold }
+[aria-label="Minimize"] i { background:currentColor }
+[aria-label="Maximize"] i { border:1px solid; border-top-width:2px }
+.zui-menu i { font-style:normal }
 button,input,select,textarea { vertical-align:middle }
 button,select,input[type=text],input[type=number] { padding:4px 8px; height:28px }
 button { margin:0; cursor:pointer; white-space:nowrap; padding:0 12px }

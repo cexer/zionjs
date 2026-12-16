@@ -1,4 +1,4 @@
-<zui-window title="ZionJS · 表格与编辑" stylesheet="demo.css" scripts="controls.js demo.js">
+<zui-window width="820" height="510" min-width="580" min-height="390" theme="default" title="ZionJS · 表格与编辑" stylesheet="demo.css" scripts="controls.js demo.js">
   <zui-vlayout padding="18" spacing="12">
     <zui-label class="kicker" height="20">02    /    TABLE &amp; EVENTS</zui-label>
     <zui-hlayout height="32" spacing="8">

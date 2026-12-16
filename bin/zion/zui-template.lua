@@ -236,6 +236,11 @@ local function render(node, name)
                    name..": invalid attribute "..attr)
             assert(attr~="classic" and not attr:match("^classic%-"), name..": theme-specific attribute "..attr)
         end
+        if name=="zui-window" and node.attrs.theme then
+            local theme = node.attrs.theme:gsub("%.css$", "")
+            assert(theme:match("^[%w_-]+$"), "invalid window theme")
+            node.attrs.theme = theme
+        end
         assert(name~="zui-titlebar", "zui-window already provides its title bar")
         if name=="zui-panel" then
             for _,key in ipairs({"axis","spacing","distribute","flow","justify","row-gap","column-gap","column-width","columns"}) do

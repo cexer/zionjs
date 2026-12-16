@@ -5,11 +5,10 @@
 <meta charset="utf-8">
 <title>{{title}}</title>
 <link rel="stylesheet" href="zion/zui.css">
-<link rel="stylesheet" href="zion/zuidefault.css">
-<link rel="stylesheet" href="zion/zui98.css">
+<link rel="stylesheet" href="zion/themes/{{theme or 'default'}}.css">
 <link if="#{stylesheet}" rel="stylesheet" href="{{stylesheet}}">
 </head>
-<body>
+<body class="{{theme or 'default'}}">
 {% this.axis="vertical" %}<div class="zui-window"{{include zui-attributes}} role="application" aria-label="{{title}}">{{include zui-titlebar}}{{children()}}</div>
 <div id="ZuiTemplates" hidden>{{placeholder templates}}</div>
 {{placeholder popups}}

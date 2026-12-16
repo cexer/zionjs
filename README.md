@@ -10,6 +10,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 .\bin\tests.exe hello.xml
 .\bin\tests.exe controls.xml --classic
 .\bin\tests.exe layout.xml
+.\bin\tests.exe --multi
 ```
 
 - hello 展示 JS 调 C、C 调宿主自有 Lua 状态、返回 JSON。修改名字后回车或点击发送。
@@ -36,6 +37,8 @@ ZionOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作目录�
 
 ## 接入
 
+C ABI 已升级到 2.0，旧宿主需要重新编译。使用 ZionWindowOptions 和 ZionOnMessage。单窗口用 zionRunWindow，多窗口用 zionShowWindow、zionRunLoop 和 zionQuitLoop。窗口尺寸和主题在 zui-window 上配置。独立渲染可用 zionParseTemplate 和 zionParseTemplateFile。
+
 最小用法见 [C 接口与模板说明](docs/api.md)。只使用窗口 API 的宿主包含 zionjs.h 并链接 zionjs.lib 即可。框架和示例通过 lua51.lib 动态链接同一个 lua51.dll；宿主不需要访问框架内部状态。
 
 ## 从源码构建
@@ -55,4 +58,4 @@ LuaJIT 的头文件、导入库和运行库随仓库提供。需要从随附源�
 
 ## 边界
 
-首版为单进程单活动窗口、主线程 STA、同步 JS 调用。请仅运行自己信任的 XML、模板、脚本和资源。WKE 是老版本 WebKit，不依赖 WebView2，也不提供现代浏览器的进程隔离或对网络请求的全面拦截。请勿把不可信网页接到原生桥。
+支持同一 STA 线程上的多窗口和同步 JS 调用。请仅运行自己信任的 XML、模板、脚本和资源。WKE 是老版本 WebKit，不依赖 WebView2，也不提供现代浏览器的进程隔离或对网络请求的全面拦截。请勿把不可信网页接到原生桥。
