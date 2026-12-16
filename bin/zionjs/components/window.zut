@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <title>{{title}}</title>
-<link rel="stylesheet" href="zionjs/zui.css">
-<link rel="stylesheet" href="zionjs/zui-themes/zui-{{theme or 'win98'}}.css">
+<link rel="stylesheet" href="zionjs/ui.css">
+<link rel="stylesheet" href="zionjs/themes/{{theme or 'win98'}}.css">
 {{placeholder styles}}
 </head>
 <body class="{{theme or 'win98'}}">
@@ -21,13 +21,13 @@
   <button type="button" invoke="select-all"><span class="edit-shortcut">Ctrl+A</span></button>
 </div>
 {{include zui-tooltip}}
-<script src="zionjs/zi18n.js"></script>
-<script src="zionjs/znative.js"></script>
-<script src="zionjs/zui-template.js"></script>
-<script src="zionjs/zui-layout.js"></script>
+<script src="zionjs/i18n.js"></script>
+<script src="zionjs/native.js"></script>
+<script src="zionjs/controls.js"></script>
+<script src="zionjs/layout.js"></script>
 {% if used["zui-autolayout"] then %}
 <script src="zionjs/autolayout/solver.js"></script>
-<script src="zionjs/zui-autolayout.js"></script>
+<script src="zionjs/autolayout.js"></script>
 {% end %}
 {{placeholder scripts}}
 </body>

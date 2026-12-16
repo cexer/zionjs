@@ -86,15 +86,15 @@ def abi(bin_dir):
     assert logs[-1][0:2]==(3,b"template.cpp") and logs[-1][3]==z.zionjsGetLastError(),logs[-1]
     assert not z.zionjsParseTemplateFile(b"../bad.xml")
     assert b"A &amp; B" in z.zionjsParseTemplate(b"<zui-label>A &amp; B</zui-label>")
-    assert b"zui-themes/zui-ink.css" in z.zionjsParseTemplateFile(b"app/standalone.xml")
+    assert b"themes/ink.css" in z.zionjsParseTemplateFile(b"app/standalone.xml")
     assert not (bin_dir/"app/standalone.html").exists()
     mixed=z.zionjsParseTemplate(b'<zui-window><style src="a.css"/><style>.x{color:red}</style><script src="a.js"/><script><![CDATA[if(a<b) ok()]]></script></zui-window>')
     assert mixed.index(b'a.css') < mixed.index(b'.x{color:red}') < mixed.index(b'</head>')
-    assert mixed.index(b'zui-layout.js') < mixed.index(b'a.js') < mixed.index(b'if(a<b) ok()')
+    assert mixed.index(b'layout.js') < mixed.index(b'a.js') < mixed.index(b'if(a<b) ok()')
     for child in [b'<script src="../file.js"/>',b'<style src="x.js"/>',b'<script src="a.js">bad</script>']:
         assert not z.zionjsParseTemplate(b'<zui-window>'+child+b'</zui-window>')
     default=z.zionjsParseTemplate(b"<zui-window/>")
-    assert default and b"zionjs/zui-themes/zui-win98.css" in default
+    assert default and b"zionjs/themes/win98.css" in default
     assert default==z.zionjsParseTemplate(b'<zui-window theme="win98"/>')
     for attr in ['size="0x400"','size="400x"','size="500x300x200"','max="600x500" min="610x310"',
                  'size="820x510" max="800x600"','min="400x-1"','width="300"','size="9999999999999x500"']:
@@ -347,7 +347,7 @@ def standalone(home):
     """Exercise just the runtime in a temporary copy, without tests.exe."""
     ui=home/"app"
     ui.mkdir()
-    (home/"zionjs/zui-themes/zui-ink.css").write_text("body {color:rgb(11,22,33)}")
+    (home/"zionjs/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
     (ui/"badsize.xml").write_text('<zui-window size="22%" />')
     (ui/"standalone.xml").write_text('<zui-window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink"><script src="standalone.js"/><zui-label id="greeting" label="greet"/><zui-input id="draft" placeholder="greet"/></zui-window>')
     (ui/"standalone.js").write_text("""

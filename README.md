@@ -26,7 +26,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 | bin/ | tests.exe、zionjs.dll、lua51.dll、wke.dll 和 3 个 VC 运行库 |
 | bin/zionjs/ | 框架脚本、主题和 Lua 模板编译器 |
 | bin/tests/ | 示例 XML、JS、CSS 和同名 HTML 缓存 |
-| bin/zionjs/zui-components/ | 34 个 .zut 组件模板，文件名和根标签对应 |
+| bin/zionjs/components/ | 34 个 .zut 组件模板，文件名和根标签对应 |
 | bin/zionjs/autolayout/ | 本地 VFL 求解器 |
 | include/zionjs.h、lib/zionjs.lib | C 头文件和 Release 导入库 |
 | include/luajit/、lib/lua51.lib | 宿主直接使用 LuaJIT 的可选开发文件 |

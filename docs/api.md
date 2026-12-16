@@ -81,7 +81,7 @@ console.info("当前页", {page: "hello"});
 
 - `ZionJS.log(level, message, source?, line?)` 通过框架日志回调输出，遵守 zionjsSetLogOptions 的最低级别。level 可传 0–3 或大小写均可的 DEBUG、INFO、WARNING、ERROR。返回 true 仅表示参数有效并提交给框架，未启用或被过滤时不会写文件。
 - `ZionJSWindowOptions.onConsole` 是可选的窗口级回调，类型为 `ZionJSOnConsole`。回调签名为 `void (ZionJSWindow* window, int level, const char* source, int line, const char* message, void* opaque)`。opaque 和 onWebCall 使用相同的窗口上下文，字符串只在回调期间有效。请将选项结构体清零后设置 size。
-- WKE 的公开 ABI 没有提供内核控制台监听，znative.js 在页面层保留并转发 console.debug、log、info、warn、error 和失败的 assert。来源为相应的方法名，行号不可用时为 0。多参数按空格分隔，对象尽量转成 JSON。此接口不涵盖 WKE 内部网络、CSS 诊断或框架脚本执行前的消息。
+- WKE 的公开 ABI 没有提供内核控制台监听，native.js 在页面层保留并转发 console.debug、log、info、warn、error 和失败的 assert。来源为相应的方法名，行号不可用时为 0。多参数按空格分隔，对象尽量转成 JSON。此接口不涵盖 WKE 内部网络、CSS 诊断或框架脚本执行前的消息。
 - 两个通道独立，不触发 onWebCall，也不自动互相转发。测试宿主把它们写到同一个按日期追加的日志，控制台消息附带窗口句柄。
 
 ### 跨 DLL 内存
@@ -107,7 +107,7 @@ if (payload) {
 
 窗口的 size、min、max 使用两个正整数表示逻辑像素，宽高之间用 x 分隔。省略时初始尺寸为 840×560，最小尺寸为 400×300，不设额外的最大尺寸。各维声明值上限为 8192；显式初始尺寸须在上下限之间，省略 size 时按上下限调整默认尺寸。最大化还受显示器工作区限制。子控件仍使用 width、height。
 
-省略 theme 时加载 bin/zionjs/zui-themes/zui-win98.css，与 theme="win98" 相同。theme="default" 加载同目录的 zui-default.css。自定义主题如 theme="ink" 对应 zui-ink.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 zui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZionJS.theme("win98") 或 ZionJS.theme("default")。标题栏命中区域随实际 DOM 位置同步。
+省略 theme 时加载 bin/zionjs/themes/win98.css，与 theme="win98" 相同。theme="default" 加载同目录的 default.css。自定义主题如 theme="ink" 对应 ink.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 ui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZionJS.theme("win98") 或 ZionJS.theme("default")。标题栏命中区域随实际 DOM 位置同步。
 
 ### 生命周期
 

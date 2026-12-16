@@ -83,7 +83,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
     std::vector<fs::path> paths;
     for (const auto& entry : fs::directory_iterator(directory)) {
         const auto& path = entry.path();
-        if (path.extension() == L".zut" && path.filename().wstring().find(L"zui-") == 0
+        if (path.extension() == L".zut"
             && !entry.is_symlink() && entry.is_regular_file()) paths.push_back(path);
     }
     std::sort(paths.begin(), paths.end());
@@ -108,7 +108,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             error = name + ": expected zui-* with template";
             throw ZionJSError(error);
         }
-        if (name != tag + ".zut") {
+        if (name != tag.substr(4) + ".zut") {
             error = name + ": component name mismatch";
             throw ZionJSError(error);
         }
@@ -120,10 +120,10 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
 }
 
 ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory)
-    : state_(luaL_newstate(),lua_close), engine_(ZResources::read(directory/L"zui-template.lua")) {
+    : state_(luaL_newstate(),lua_close), engine_(ZResources::read(directory/L"compiler.lua")) {
     auto state = state_.get();
     if (!state) throw ZionJSError("LuaJIT state allocation failed");
-    loadComponents(directory/L"zui-components");
+    loadComponents(directory/L"components");
     for (lua_CFunction open : {luaopen_base, luaopen_string, luaopen_table, luaopen_jit}) {
         lua_pushcfunction(state, open);
         if (lua_pcall(state, 0, 0, 0) != 0) throw ZionJSError("LuaJIT initialization failed");
@@ -152,7 +152,7 @@ std::string ZionJSTemplate::render(const std::string& layout)
     lua_sethook(state, [](lua_State* L, lua_Debug*) {
         luaL_error(L, "template instruction budget exceeded");
     }, LUA_MASKCOUNT, 2000000);
-    int result = luaL_loadbufferx(state, engine_.data(), engine_.size(), "@zui-template.lua", "t");
+    int result = luaL_loadbufferx(state, engine_.data(), engine_.size(), "@compiler.lua", "t");
     if (result == LUA_OK) {
         lua_pushcfunction(state, arguments);
         lua_pushlightuserdata(state, &definitions);
