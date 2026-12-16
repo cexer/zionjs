@@ -38,6 +38,6 @@ solution("zionjs", function()
         filter "system:windows"
             entrypoint "wWinMainCRTStartup"
         filter {}
-        links {"zionjs","lua51","wke","Shell32","User32"}
+        links {"zionjs","lua51","wke","Shell32","User32","Comctl32"}
     end)
 end)

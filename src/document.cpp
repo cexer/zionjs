@@ -141,20 +141,33 @@ std::string ZionJSDocument::themeCss(const std::string& name) const {
     return read(localFile(bin_,"zionjs/themes/"+name+".css",".css"));
 }
 
-ZionJSDocument::ZionJSDocument(const std::string& entry)
+ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
     : bin_(moduleDir()), renderer_(bin_/L"zionjs") {
-    auto path = localFile(bin_,entry,".xml");
+    fs::path path;
+    if (preview) {
+        auto input=fs::u8path(entry);
+        auto drive=input.root_name().native();
+        auto ext=input.extension().native();
+        if (!input.is_absolute() || drive.size()!=2 || drive[1]!=L':' ||
+            _wcsicmp(ext.c_str(),L".xml") || input.relative_path().native().find(L':')!=std::wstring::npos ||
+            GetDriveTypeW(input.root_path().c_str())==DRIVE_REMOTE)
+            throw ZionJSError("Expected a local .xml preview");
+        path=localFile(input.root_path(),input.relative_path().u8string(),input.extension().u8string().c_str());
+    } else {
+        path=localFile(bin_,entry,".xml");
+    }
     auto start = GetTickCount64();
     auto xml = read(path);
     pugi::xml_document doc;
     auto parsed = doc.load_buffer(xml.data(),xml.size(),pugi::parse_default,pugi::encoding_utf8);
     if (!parsed) throw ZionJSError(parsed.description());
-    auto window = doc.child(L"zui-window");
-    if (!window) throw ZionJSError("Expected a zui-window root");
+    auto window = doc.document_element();
+    if (!window || std::wstring(window.name())!=L"zui-window" || window.next_sibling())
+        throw ZionJSError("Expected one zui-window root");
     config_ = windowConfig(bin_,window);
     auto cache = path;
     cache.replace_extension(L".html");
-    html_ = inlineAssets(bin_,path.parent_path(),renderer_.renderCached(xml,cache));
+    html_ = inlineAssets(bin_,path.parent_path(),preview ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
     loadIcon(config_,path.parent_path(),pugi::as_utf8(window.attribute(L"icon").value()),html_);
     ZIONJS_DEBUG("Document %s size=%dx%d bytes=%zu elapsed=%llums",entry.c_str(),
                  config_.width,config_.height,html_.size(),GetTickCount64()-start);

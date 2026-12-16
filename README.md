@@ -31,6 +31,8 @@ Use trusted local files and ES5. This legacy WebKit shares the host process and 
 
 For a complete application, see [ZTrayIt](https://github.com/cexer/ztrayit). Follow [the host adapter](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp) into [the window declaration](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml). The tray owns the loop and hides the window on close.
 
+**Preview an XML file.** Drag a trusted local .xml file onto any tests.exe window. Each document with a single `<zui-window>` root opens in a separate window. Scripts, styles and icons resolve beside that XML. Preview renders in memory and leaves existing HTML untouched. Errors are logged under bin/log. Only preview files you trust, since their scripts run with the native bridge.
+
 ## One click, end to end
 
 **Define** `zionjs/components/counter.zut`. The filename omits the tag prefix. The shared attributes include forwards the ID and height. Lua escapes the button text.

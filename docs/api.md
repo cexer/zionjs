@@ -226,3 +226,7 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 ## Windows 显示语言
 
 `const char* zionjsGetOSLanguage(void)` 返回当前用户的 Windows 显示语言，使用下划线分隔，如 zh_CN、zh_TW 或 fr_FR。查询失败返回 en_US。返回值借用至本线程下次调用，不能释放。它不会修改应用的翻译表。示例将中文映射到 zh_CN，其余使用 en_US。
+
+### 本地预览
+
+ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显式设置为 1 时，entry 必须是可信本地 XML 的绝对路径，依赖资源仍限制在 XML 所在目录及其子目录内，框架资源继续使用 DLL 旁的 zionjs 目录。此模式不会读取或写入 HTML 缓存。tests.exe 在收到拖放时使用这个模式，每份有效文档创建独立窗口，最后一个窗口关闭时退出。

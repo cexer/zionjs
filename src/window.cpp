@@ -14,7 +14,7 @@ ZionJSWindow::Apartment::Apartment() {
 ZionJSWindow::Apartment::~Apartment() { CoUninitialize(); }
 
 ZionJSWindow::ZionJSWindow(const ZionJSWindowOptions& options)
-    : callback_(options.onWebCall), console_(options.onConsole), opaque_(options.opaque), document_(options.entry) {}
+    : callback_(options.onWebCall), console_(options.onConsole), opaque_(options.opaque), document_(options.entry,options.preview!=0) {}
 ZionJSWindow::~ZionJSWindow() = default;
 
 void ZionJSWindow::create() {

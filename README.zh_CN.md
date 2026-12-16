@@ -31,6 +31,8 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 完整项目见 [ZTrayIt](https://github.com/cexer/ztrayit)。从[宿主适配器](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)到[窗口声明](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)，可以看到托盘程序如何保留自己的消息循环并在关闭窗口时隐藏界面。
 
+**拖放预览。** 把可信的本地 XML 文件拖到任意 tests.exe 窗口。根节点为 `<zui-window>` 的文档会在独立窗口打开，脚本、样式和图标相对 XML 所在目录解析。预览只在内存生成，不改写同名 HTML。错误记录在 bin/log 下。脚本可以调用原生桥，只打开可信文件。
+
 ## 一次点击如何走完整个流程
 
 **定义组件** `zionjs/components/counter.zut`。文件名省略标签前缀。通用属性模板转发 ID 和高度，Lua 转义按钮文字。

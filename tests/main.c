@@ -1,10 +1,11 @@
 /* C consumer exercising all three public import libraries. */
+#include <windows.h>
 #include "zionjs.h"
 #include "log_file.h"
 #include "lua.h"
 #include "lauxlib.h"
-#include <windows.h>
 #include <shellapi.h>
+#include <commctrl.h>
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
@@ -14,7 +15,8 @@ enum { REPLY_BYTES = 256 };
 
 typedef struct Host {
     lua_State* lua;
-    int smoke, verified, alternate;
+    int smoke, verified, alternate, live, running, dropping;
+    unsigned released;
     char* reply;
 } Host;
 
@@ -41,36 +43,105 @@ static const char* __cdecl handle(ZionJSWindow* window, const char* method, cons
     return NULL;
 }
 
-/* The host owns its exit policy. This example quits when both HWNDs are gone. */
-static HWND first,second;
-static void CALLBACK checkClosed(HWND hwnd,UINT msg,UINT_PTR id,DWORD now) {
-    if (!IsWindow(first) && !IsWindow(second)) zionjsQuitLoop();
+/* Interactive previews share the UI thread and the translation tables.
+   Bind the drop target to the document HWND, including every preview. */
+static int showInteractive(ZionJSWindow* window, Host* host);
+
+static void openDrop(HDROP drop, Host* host) {
+    UINT count=DragQueryFileW(drop,0xffffffff,NULL,0);
+    for (UINT i=0; i<count; ++i) {
+        UINT length=DragQueryFileW(drop,i,NULL,0);
+        if (length<5 || length>=32768) continue;
+        wchar_t* path=zionjsAlloc((length+1)*sizeof(*path));
+        if (!path) break;
+        if (DragQueryFileW(drop,i,path,length+1)==length && !_wcsicmp(path+length-4,L".xml")) {
+            int size=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,path,-1,NULL,0,NULL,NULL);
+            char* file=size ? zionjsAlloc(size) : NULL;
+            if (file && WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,path,-1,file,size,NULL,NULL)) {
+                ZionJSWindowOptions options={0};
+                options.size=sizeof(options);
+                options.entry=file;
+                options.preview=1;
+                options.opaque=host;
+                options.onWebCall=handle;
+                options.onConsole=onConsole;
+                /* Creation checks the parsed document root before running any template. */
+                ZionJSWindow* preview=zionjsCreateWindow(&options);
+                if (preview) showInteractive(preview,host);
+            }
+            zionjsFree(file);
+        }
+        zionjsFree(path);
+    }
 }
+
+static LRESULT CALLBACK dropProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
+                                 UINT_PTR id, DWORD_PTR data) {
+    Host* host=(Host*)data;
+    if (msg==WM_DROPFILES) {
+        if (!host->smoke && !host->dropping) {
+            host->dropping=1;
+            openDrop((HDROP)wp,host);
+            host->dropping=0;
+        }
+        DragFinish((HDROP)wp);
+        return 0;
+    }
+    if (msg==WM_NCDESTROY) {
+        RemoveWindowSubclass(hwnd,dropProc,id);
+        ++host->released;
+        if (--host->live==0 && host->running) zionjsQuitLoop();
+    }
+    return DefSubclassProc(hwnd,msg,wp,lp);
+}
+
+static int showInteractive(ZionJSWindow* window, Host* host) {
+    HWND hwnd=(HWND)zionjsGetHwnd(window);
+    if (!hwnd || !SetWindowSubclass(hwnd,dropProc,1,(DWORD_PTR)host)) {
+        zionjsDestroyWindow(window);
+        return 0;
+    }
+    ++host->live;
+    if (!host->smoke) DragAcceptFiles(hwnd,TRUE);
+    if (zionjsShowWindow(window)) return 1;
+    zionjsDestroyWindow(window);
+    return 0;
+}
+
+static int interactiveLoop(Host* host) {
+    int result=0;
+    host->running=1;
+    while (host->live) {
+        unsigned released=host->released;
+        result=zionjsRunLoop();
+        /* A failed page is released by the framework. Keep other windows live. */
+        if (!result || !host->live || released==host->released) break;
+    }
+    host->running=0;
+    return result;
+}
+
 static int runPair(ZionJSWindow* a,ZionJSWindowOptions opts,Host* host) {
     opts.entry="tests/layout.xml";
     ZionJSWindow* b=zionjsCreateWindow(&opts);
     if (!b) { zionjsDestroyWindow(a); return 1; }
-    first=(HWND)zionjsGetHwnd(a);
-    second=(HWND)zionjsGetHwnd(b);
-    RECT r;
-    GetWindowRect(first,&r);
-    SetWindowPos(second,NULL,r.left+52,r.top+44,0,0,SWP_NOZORDER|SWP_NOSIZE|SWP_NOACTIVATE);
-    UINT_PTR timer=SetTimer(NULL,0,75,checkClosed);
-    int code=1;
-    if (timer && zionjsGetLuaState(a)!=zionjsGetLuaState(b) && zionjsGetWebView(a)!=zionjsGetWebView(b)) {
-        zionjsShowWindow(a);
-        zionjsShowWindow(b);
-        if (host->smoke) {
-            zionjsPostToWeb(a,"verify","{}");
-            zionjsPostToWeb(b,"verify","{}");
-        }
-        code=zionjsRunLoop();
-        if (!code && host->smoke && host->verified!=2) code=4;
+    if (zionjsGetLuaState(a)==zionjsGetLuaState(b) || zionjsGetWebView(a)==zionjsGetWebView(b)) {
+        zionjsDestroyWindow(b);
+        zionjsDestroyWindow(a);
+        return 1;
     }
-    if (timer) KillTimer(NULL,timer);
-    if (IsWindow(first)) zionjsDestroyWindow(a);
-    if (IsWindow(second)) zionjsDestroyWindow(b);
-    return code;
+    RECT r;
+    GetWindowRect((HWND)zionjsGetHwnd(a),&r);
+    SetWindowPos((HWND)zionjsGetHwnd(b),NULL,r.left+52,r.top+44,0,0,SWP_NOZORDER|SWP_NOSIZE|SWP_NOACTIVATE);
+    if (host->smoke) {
+        zionjsPostToWeb(a,"verify","{}");
+        zionjsPostToWeb(b,"verify","{}");
+    }
+    int shownA=showInteractive(a,host);
+    int shownB=showInteractive(b,host);
+    int result=(shownA || shownB) ? interactiveLoop(host) : 1;
+    if (!result && host->smoke && host->verified!=2) result=4;
+    return result;
 }
 
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
@@ -123,7 +194,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     else if (window) {
         if (previewTip) zionjsPostToWeb(window,"demo.hover","{}");
         if (host.smoke) zionjsPostToWeb(window,"verify","{}");
-        code=zionjsRunWindow(window);
+        code=host.smoke ? zionjsRunWindow(window) : (showInteractive(window,&host) ? interactiveLoop(&host) : 1);
         if (!code && host.smoke && !host.verified) code=4;
     }
     if (code) {

@@ -31,10 +31,11 @@ typedef void (__cdecl *ZionJSOnConsole)(ZionJSWindow* window, int level, const c
                                        int line, const char* message, void* opaque);
 typedef struct ZionJSWindowOptions {
     uint32_t size;             /* sizeof(ZionJSWindowOptions); zero-initialize the rest */
-    const char* entry;         /* trusted XML file relative to the directory containing zionjs.dll */
+    const char* entry;         /* trusted XML file relative to zionjs.dll unless preview is enabled */
     ZionjsOnWebCall onWebCall;
     void* opaque;         /* Passed unchanged to both window callbacks. */
     ZionJSOnConsole onConsole; /* optional; independent of the process-wide log sink */
+    int32_t preview; /* 1: trusted local absolute XML entry, no disk cache */
 } ZionJSWindowOptions;
 
 /* Keep ABI 1.0 until the first public release. High 16 bits: major, low 16: minor. */

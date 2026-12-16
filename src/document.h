@@ -5,7 +5,7 @@
 // Owns one template VM and its source snapshot. Native handles belong to the host.
 class ZionJSDocument final {
 public:
-    explicit ZionJSDocument(const std::string& entry);
+    explicit ZionJSDocument(const std::string& entry, bool preview);
     const ZionJSHostConfig& config() const { return config_; }
     std::string takeHtml() { return std::move(html_); }
     const char* cacheState() const { return renderer_.cacheState(); }
