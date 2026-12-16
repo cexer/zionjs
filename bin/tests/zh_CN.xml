@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Lang name="zh_CN">
+  <Strings>
+    <S key="edit.cut">剪切</S>
+    <S key="edit.copy">复制</S>
+    <S key="edit.paste">粘贴</S>
+    <S key="edit.select-all">全选</S>
+    <S key="window.minimize">最小化</S>
+    <S key="window.maximize">最大化</S>
+    <S key="window.restore">还原</S>
+    <S key="window.close">关闭</S>
+    <S key="hello.title">你好，ZionJS</S>
+    <S key="hello.about">输入名字，点击问候。C 宿主会用自己的 LuaJIT 状态计算并返回结果。</S>
+    <S key="hello.name">你的名字</S>
+    <S key="hello.greet">发送问候</S>
+    <S key="hello.theme">切换界面风格</S>
+    <S key="hello.switch">English</S>
+    <S key="hello.note">输入框支持右键操作和常用快捷键。</S>
+    <S key="hello.world">世界</S>
+    <S key="hello.prefix">你好，</S>
+    <S key="hello.next">en_US</S>
+  </Strings>
+</Lang>

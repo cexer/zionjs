@@ -1,5 +1,5 @@
 // WKE's legacy WebKit has no HTMLTemplateElement. Detach before any id lookup.
-var ZuiTemplate = (function (bank) {
+var ZionJSTemplate = (function (bank) {
     "use strict";
     // The off-screen WKE paint path does not display the browser's title popup.
     // Resolve text at hover time, including labels and newly cloned rows.
@@ -134,11 +134,11 @@ var ZuiTemplate = (function (bank) {
     }
     function syncWindow(locale) {
         if (locale) language = locale;
-        var state = window.callNative("getWindowState",{}), zh = language !== "en";
+        var state = window.callNative("getWindowState",{}), zh = /^zh(?:[-_]|$)/i.test(language);
         maximize.className = state.maximized ? "restore" : "";
-        minimize.title = zh ? "最小化" : "Minimize";
-        maximize.title = state.maximized ? (zh ? "还原" : "Restore") : (zh ? "最大化" : "Maximize");
-        close.title = zh ? "关闭" : "Close";
+        minimize.title = ZI18N.t("window.minimize", zh ? "最小化" : "Minimize");
+        maximize.title = state.maximized ? ZI18N.t("window.restore",zh ? "还原" : "Restore") : ZI18N.t("window.maximize",zh ? "最大化" : "Maximize");
+        close.title = ZI18N.t("window.close",zh ? "关闭" : "Close");
     }
     [minimize,maximize,close].forEach(function (button) {
         button.onclick = function () {
@@ -292,7 +292,7 @@ var ZuiTemplate = (function (bank) {
             if (readonly && (command === "paste" || command === "cut")) return;
             var text = {"cut":"Cut","copy":"Copy","paste":"Paste","select-all":"Select all"};
             var token = "edit." + command;
-            button.appendChild(document.createTextNode(ZI18N.has(token) ? ZI18N.t(token) : text[command]));
+            button.appendChild(document.createTextNode(ZI18N.t(token,text[command])));
             button.disabled = !selected && (command === "copy" || command === "cut");
             button.onmousedown = function (e) { e.preventDefault(); };
             button.onclick = function () {

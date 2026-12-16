@@ -18,7 +18,7 @@ user.SetProcessDPIAware()
 def window(pid):
     found = []
     def visit(hwnd, unused):
-        if (gui.GetClassName(hwnd) == "ZionJS.WkeHost" and
+        if (gui.GetClassName(hwnd) == "ZionJSWkeHost" and
                 win32process.GetWindowThreadProcessId(hwnd)[1] == pid):
             found.append(hwnd)
     gui.EnumWindows(visit, None)
@@ -64,6 +64,19 @@ for name in ["hello", "controls", "layout"]:
             gui.SetWindowPos(h, 0, 0, 0, 640, 410, 0x16)
             time.sleep(.18)
             capture(h, key+"-small.png")
+            if name=="hello" and user.GetDpiForWindow(h)==96:
+                # Toggle the language via the actual sample button on our own window.
+                for suffix in ("en","zh"):
+                    assert window(p.pid)==h
+                    pos=180 | ((348 if alternate else 355)<<16)
+                    for message,flags in ((0x200,0),(0x201,1),(0x202,0)):
+                        gui.PostMessage(h,message,flags,pos)
+                    time.sleep(.2)
+                    capture(h,key+"-"+suffix+".png")
+                with Image.open(shots/(key+"-small.png")) as zh, Image.open(shots/(key+"-en.png")) as en, Image.open(shots/(key+"-zh.png")) as back:
+                    area=(15,61,395,117)
+                    assert zh.crop(area).tobytes()!=en.crop(area).tobytes()
+                    assert zh.crop(area).tobytes()==back.crop(area).tobytes()
             print(key, p.pid, gui.GetWindowText(h))
         finally:
             h = window(p.pid)

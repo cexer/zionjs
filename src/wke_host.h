@@ -5,16 +5,16 @@
 #include <memory>
 #include <string>
 
-struct HostConfig {
+struct ZionJSHostConfig {
     std::wstring dll, title;
     int width, height, minWidth, minHeight, maxWidth, maxHeight;
 };
-class WkeHost {
+class ZionJSWkeHost {
 public:
     using Dispatch = std::function<std::string(const std::string&, const std::string&)>;
-    WkeHost();
-    ~WkeHost();
-    bool create(const HostConfig&, std::string html, Dispatch dispatch);
+    ZionJSWkeHost();
+    ~ZionJSWkeHost();
+    bool create(const ZionJSHostConfig&, std::string html, Dispatch dispatch);
     HWND hwnd() const;
     void* webView() const;
     void show();

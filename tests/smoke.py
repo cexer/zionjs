@@ -22,6 +22,8 @@ def abi(bin_dir):
     class Options(c.Structure):
         _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr)]
     for name, result, args in [
+        ("zionjsLoadTranslateTable",c.c_int,[string]),("zionjsSetTranslateLanuage",c.c_int,[string]),
+        ("zionjsGetTranslateTable",string,[string]),("zionjsGetTranslateString",string,[string,string,string]),
         ("zionjsAlloc",ptr,[c.c_size_t]),("zionjsFree",None,[ptr]),
         ("zionjsCreateWindow",ptr,[c.POINTER(Options)]),("zionjsGetVersion",c.c_uint32,[]),
         ("zionjsGetCacheState",string,[ptr]),("zionjsGetLastError",string,[]),
@@ -66,7 +68,26 @@ def abi(bin_dir):
         assert not z.zionjsParseTemplate(("<zui-window "+attr+"/>").encode()),attr
     assert not kernel.GetModuleHandleW("wke.dll")
     print("parse only: WKE not loaded",flush=True)
+    # The catalogue must outlive the source files. Test only our temporary copy.
+    load,select=z.zionjsLoadTranslateTable,z.zionjsSetTranslateLanuage
+    table,text=z.zionjsGetTranslateTable,z.zionjsGetTranslateString
+    zh,en=bin_dir/"app/zh_CN.xml",bin_dir/"app/en_US.xml"
+    zh.write_text('<Lang name="zh-CN"><Strings><S key="greet">你好</S><S key="blank"/><S key="literal">A &amp; &quot;B&quot;&#10;C</S></Strings></Lang>',encoding="utf8")
+    en.write_text('<Lang><Strings><S key="greet">Hello</S><S key="blank"/></Strings></Lang>',encoding="utf8")
+    assert load(b"app/zh_CN.xml") and load(str(en).encode())
+    assert not select(b"absent") and select(b"zh_CN")
+    assert json.loads(table(None))=={"greet":"你好","blank":"","literal":'A & "B"\nC'}
+    assert json.loads(table(b"en-US"))=={"greet":"Hello","blank":""}
+    assert text(b"greet",None,b"en_US")==b"Hello" and text(b"greet",None,None)=="你好".encode()
+    assert text(b"missing",b"fallback",None)==b"fallback" and text(b"missing",None,b"")==b"missing"
+    assert text(b"blank",b"x",None)==b"" and not table(b"absent")
+    zh.write_text('<Lang><Strings><S key="greet">1</S><S key="greet">2</S></Strings></Lang>')
+    assert not load(str(zh).encode()) and not select(b"unknown")
+    zh.rename(zh.with_suffix(".unused"))
+    en.rename(en.with_suffix(".unused"))
+    assert text(b"greet",None,None)=="你好".encode()
     records=[]
+    languages=[]
     methods=[]
     reply=c.create_string_buffer(b'{"ok":true}')
     @Handler
@@ -75,6 +96,11 @@ def abi(bin_dir):
         if method == b"ping":
             records.append((window,opaque,json.loads(args)))
             if len(records) in (2,3): z.zionjsQuitLoop()
+        if method==b"switch":
+            return c.addressof(reply) if select(b"en_US") else None
+        if method==b"language":
+            languages.append((opaque,json.loads(args)))
+            if len(languages)==3: z.zionjsQuitLoop()
         if method == b"destroy":
             z.zionjsDestroyWindow(window)
         return c.addressof(reply)
@@ -134,6 +160,13 @@ def abi(bin_dir):
     assert methods==[b"ping",b"ping"],methods
     print("Event name and JSON copied; only explicit JS calls reached onWebCall",flush=True)
     assert sorted(records,key=lambda row:row[1])==[(a,pa,[1,17,"rgb(11, 22, 33)"]),(b,pb,[2,17,"rgb(11, 22, 33)"])],records
+    assert z.zionjsPostToWeb(a,b"switch",b"{}")
+    assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
+    assert (pa,["before","Hello","你好","Hello","fallback","","你好"]) in languages,languages
+    for ctx in (pa,pb):
+        assert (ctx,["en_US","Hello","Hello","Hello","Hello","draft"]) in languages,languages
+    assert len(languages)==3 and text(b"greet",None,None)==b"Hello"
+    print("resident tables, live native lookup, JS cache and both translated windows passed",flush=True)
     assert z.zionjsShowWindow(a) and z.zionjsShowWindow(b)
     assert user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
     assert user.SetWindowPos(ptr(ha),None,0,0,20,20,0x16)
@@ -215,9 +248,24 @@ def standalone(home):
     ui.mkdir()
     (home/"zionjs/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
     (ui/"badsize.xml").write_text('<zui-window size="22%" />')
-    (ui/"standalone.xml").write_text('<zui-window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink" scripts="standalone.js"><zui-label>Hello</zui-label></zui-window>')
+    (ui/"standalone.xml").write_text('<zui-window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink" scripts="standalone.js"><zui-label id="greeting" label="greet"/><zui-input id="draft" placeholder="greet"/></zui-window>')
     (ui/"standalone.js").write_text("""
-    var saved=null;
+    var saved=null,initial;
+    ZionJS.ready(function(){
+        initial=ZI18N.t("greet");
+        document.getElementById("draft").value="draft";
+    });
+    ZionJS.on("switch",function(){
+        ZionJS.call("switch",{});
+        ZionJS.call("language",["before",ZionJS.i18n("greet"),ZI18N.t("greet"),
+            ZionJS.translateTable("en_US").greet,ZionJS.i18n("missing","fallback"),
+            ZionJS.i18n("blank","wrong"),initial]);
+    });
+    ZionJS.on("languageChanged",function(lang){
+        var input=document.getElementById("draft");
+        ZionJS.call("language",[lang,ZionJS.i18n("greet"),ZI18N.t("greet"),
+            document.getElementById("greeting").textContent,input.placeholder,input.value]);
+    });
     ZionJS.on("store",function(data){saved=data.value;});
     ZionJS.on("probe",function(n){ZionJS.call("ping",[n,saved,getComputedStyle(document.body,null).color]);});
     ZionJS.on("end",function(){ZionJS.call("destroy");});

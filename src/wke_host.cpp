@@ -44,11 +44,11 @@ struct Api
     ~Api() { if (dll) FreeLibrary(dll); }
 };
 #undef WKE_SYMBOLS
-constexpr wchar_t hostClass[] = L"ZionJS.WkeHost";
+constexpr wchar_t hostClass[] = L"ZionJSWkeHost";
 constexpr UINT timer = 1;
 }
 
-struct WkeHost::State
+struct ZionJSWkeHost::State
 {
     static std::vector<State*> windows;
     Api api;
@@ -56,7 +56,7 @@ struct WkeHost::State
     wkeWebView view = nullptr;
     wkeClientHandler handler = { nullptr, urlChanged };
     Dispatch dispatch;
-    HostConfig config;
+    ZionJSHostConfig config;
     std::string token;
     bool closed = false, requested = false, registered = false;
     bool trusted = false, blocked = false, ready = false;
@@ -372,11 +372,11 @@ struct WkeHost::State
     }
 };
 
-std::vector<WkeHost::State*> WkeHost::State::windows;
-WkeHost::WkeHost() : s(new State) {}
-WkeHost::~WkeHost() = default;
+std::vector<ZionJSWkeHost::State*> ZionJSWkeHost::State::windows;
+ZionJSWkeHost::ZionJSWkeHost() : s(new State) {}
+ZionJSWkeHost::~ZionJSWkeHost() = default;
 
-bool WkeHost::create(const HostConfig& config, std::string html, Dispatch dispatch)
+bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dispatch dispatch)
 {
     // jsBindFunction is process-wide. Only this main document receives the
     // per-load capability. A new frame/global cannot invoke the dispatcher.
@@ -430,18 +430,18 @@ bool WkeHost::create(const HostConfig& config, std::string html, Dispatch dispat
     return true;
 }
 
-HWND WkeHost::hwnd() const { return s->window; }
-bool WkeHost::ready() const { return s->ready; }
-bool WkeHost::closed() const { return s->closed; }
-bool WkeHost::failed() const { return s->blocked; }
-void* WkeHost::webView() const { return s->view; }
-void WkeHost::show()
+HWND ZionJSWkeHost::hwnd() const { return s->window; }
+bool ZionJSWkeHost::ready() const { return s->ready; }
+bool ZionJSWkeHost::closed() const { return s->closed; }
+bool ZionJSWkeHost::failed() const { return s->blocked; }
+void* ZionJSWkeHost::webView() const { return s->view; }
+void ZionJSWkeHost::show()
 {
     s->requested=true;
     if (s->ready && !s->closed)
         ShowWindow(s->window,IsIconic(s->window) ? SW_RESTORE : SW_SHOW);
 }
-void WkeHost::push(const char* name, const std::string& json)
+void ZionJSWkeHost::push(const char* name, const std::string& json)
 {
     if (!s->blocked) s->pending.emplace_back(name, json);
 }

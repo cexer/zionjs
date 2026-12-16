@@ -1,0 +1,29 @@
+#pragma once
+#include <filesystem>
+#include <memory>
+#include <string>
+
+struct lua_State;
+
+// One compiled-source snapshot and one VM per template instance.
+// Parsing without a window uses a short-lived instance of the same class.
+class ZionJSTemplate final {
+public:
+    enum class CacheStatus { Memory, Written, Hit };
+    explicit ZionJSTemplate(const std::filesystem::path& directory);
+    ~ZionJSTemplate();
+    ZionJSTemplate(const ZionJSTemplate&) = delete;
+    ZionJSTemplate& operator=(const ZionJSTemplate&) = delete;
+
+    std::string render(const std::string& xml);
+    std::string renderCached(const std::string& xml, const std::filesystem::path& cache);
+    CacheStatus cacheStatus() const { return status_; }
+    const char* cacheState() const;
+    lua_State* luaState() const { return state_.get(); }
+
+private:
+    void loadComponents(const std::filesystem::path& directory);
+    std::unique_ptr<lua_State,void(*)(lua_State*)> state_;
+    std::string engine_, components_;
+    CacheStatus status_ = CacheStatus::Memory;
+};

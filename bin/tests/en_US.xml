@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Lang name="en_US">
+  <Strings>
+    <S key="edit.cut">Cut</S>
+    <S key="edit.copy">Copy</S>
+    <S key="edit.paste">Paste</S>
+    <S key="edit.select-all">Select all</S>
+    <S key="window.minimize">Minimize</S>
+    <S key="window.maximize">Maximize</S>
+    <S key="window.restore">Restore</S>
+    <S key="window.close">Close</S>
+    <S key="hello.title">Hello, ZionJS</S>
+    <S key="hello.about">Enter a name. The C host computes the answer using its own LuaJIT state.</S>
+    <S key="hello.name">Your name</S>
+    <S key="hello.greet">Greet</S>
+    <S key="hello.theme">Theme</S>
+    <S key="hello.switch">简体中文</S>
+    <S key="hello.note">Right click for editing commands.</S>
+    <S key="hello.world">world</S>
+    <S key="hello.prefix">Hello, </S>
+    <S key="hello.next">zh_CN</S>
+  </Strings>
+</Lang>

@@ -3,7 +3,9 @@
 #include <wincrypt.h>
 #include <string_view>
 #pragma comment(lib, "advapi32.lib")
-#include "zui-template.h"
+#include "template.h"
+#include "base/resources.h"
+#include <stdexcept>
 #include "pugixml.hpp"
 #include <memory>
 #include <filesystem>
@@ -73,77 +75,72 @@ int arguments(lua_State* state)
 }
 }
 
-bool ZuiTemplate::loadComponents(const std::wstring& directory, std::string& definitions, std::string& error)
+void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
 {
     namespace fs = std::filesystem;
-    definitions.clear();
-    try {
-        std::vector<fs::path> paths;
-        for (const auto& entry : fs::directory_iterator(directory)) {
-            const auto& path = entry.path();
-            if (path.extension() == L".zut" && path.filename().wstring().find(L"zui-") == 0
-                && !entry.is_symlink() && entry.is_regular_file()) paths.push_back(path);
-        }
-        std::sort(paths.begin(), paths.end());
-        std::string result = "<zui-components>";
-        for (const auto& path : paths) {
-            auto name = path.filename().u8string();
-            auto size = fs::file_size(path);
-            if (size > 4194304 || result.size() + size > 4194304) {
-                error = name + ": template limit exceeded";
-                return false;
-            }
-            std::string source(static_cast<size_t>(size), '\0');
-            std::ifstream file(path, std::ios::binary);
-            if (!file.read(source.data(), source.size())) {
-                error = name + ": could not read component";
-                return false;
-            }
-            pugi::xml_document doc;
-            if (!parse(doc, source, name.c_str(), error)) return false;
-            auto tag = pugi::as_utf8(doc.document_element().name());
-            if (tag.compare(0, 4, "zui-") != 0 || !doc.document_element().child(L"template")) {
-                error = name + ": expected zui-* with template";
-                return false;
-            }
-            if (name != tag + ".zut") {
-                error = name + ": component name mismatch";
-                return false;
-            }
-            if (source.compare(0, 3, "\xef\xbb\xbf") == 0) source.erase(0,3);
-            result += source;
-        }
-        definitions = result + "</zui-components>";
-        return true;
-    } catch (const fs::filesystem_error& ex) {
-        error = ex.what();
-        return false;
+    std::string error;
+    std::vector<fs::path> paths;
+    for (const auto& entry : fs::directory_iterator(directory)) {
+        const auto& path = entry.path();
+        if (path.extension() == L".zut" && path.filename().wstring().find(L"zui-") == 0
+            && !entry.is_symlink() && entry.is_regular_file()) paths.push_back(path);
     }
+    std::sort(paths.begin(), paths.end());
+    std::string result = "<zui-components>";
+    for (const auto& path : paths) {
+        auto name = path.filename().u8string();
+        auto size = fs::file_size(path);
+        if (size > 4194304 || result.size() + size > 4194304) {
+            error = name + ": template limit exceeded";
+            throw std::runtime_error(error);
+        }
+        std::string source(static_cast<size_t>(size), '\0');
+        std::ifstream file(path, std::ios::binary);
+        if (!file.read(source.data(), source.size())) {
+            error = name + ": could not read component";
+            throw std::runtime_error(error);
+        }
+        pugi::xml_document doc;
+        if (!parse(doc, source, name.c_str(), error)) throw std::runtime_error(error);
+        auto tag = pugi::as_utf8(doc.document_element().name());
+        if (tag.compare(0, 4, "zui-") != 0 || !doc.document_element().child(L"template")) {
+            error = name + ": expected zui-* with template";
+            throw std::runtime_error(error);
+        }
+        if (name != tag + ".zut") {
+            error = name + ": component name mismatch";
+            throw std::runtime_error(error);
+        }
+        if (source.compare(0, 3, "\xef\xbb\xbf") == 0) source.erase(0,3);
+        result += source;
+    }
+    components_ = result + "</zui-components>";
 }
 
-lua_State* ZuiTemplate::createState()
-{
-    std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
-    auto state = vm.get();
-    if (!state) return nullptr;
-    // Only the compiler sees the base environment. Template instances get a fresh table.
+ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory)
+    : state_(luaL_newstate(),lua_close), engine_(ZResources::read(directory/L"zui-template.lua")) {
+    auto state = state_.get();
+    if (!state) throw std::runtime_error("LuaJIT state allocation failed");
+    loadComponents(directory/L"zui-components");
     for (lua_CFunction open : {luaopen_base, luaopen_string, luaopen_table, luaopen_jit}) {
         lua_pushcfunction(state, open);
-        if (lua_pcall(state, 0, 0, 0) != 0) {
-            return nullptr;
-        }
+        if (lua_pcall(state, 0, 0, 0) != 0) throw std::runtime_error("LuaJIT initialization failed");
     }
-    return vm.release();
+}
+ZionJSTemplate::~ZionJSTemplate() = default;
+
+const char* ZionJSTemplate::cacheState() const {
+    return status_ == CacheStatus::Hit ? "hit" : status_ == CacheStatus::Written ? "written" : "memory";
 }
 
-bool ZuiTemplate::render(lua_State* state, const std::string& engine, const std::string& templates,
-                       const std::string& layout, std::string& html, std::string& error)
+std::string ZionJSTemplate::render(const std::string& layout)
 {
-    html.clear();
-    error.clear();
+    status_ = CacheStatus::Memory;
+    auto state = state_.get();
+    std::string error;
     pugi::xml_document definitions, tree;
-    if (!parse(definitions, templates, "zui-components", error) ||
-        !parse(tree, layout, "window XML", error)) return false;
+    if (!parse(definitions, components_, "zui-components", error) ||
+        !parse(tree, layout, "window XML", error)) throw std::runtime_error(error);
     struct Restore {
         lua_State* L;
         int top;
@@ -152,7 +149,7 @@ bool ZuiTemplate::render(lua_State* state, const std::string& engine, const std:
     lua_sethook(state, [](lua_State* L, lua_Debug*) {
         luaL_error(L, "template instruction budget exceeded");
     }, LUA_MASKCOUNT, 2000000);
-    int result = luaL_loadbufferx(state, engine.data(), engine.size(), "@zui-template.lua", "t");
+    int result = luaL_loadbufferx(state, engine_.data(), engine_.size(), "@zui-template.lua", "t");
     if (result == LUA_OK) {
         lua_pushcfunction(state, arguments);
         lua_pushlightuserdata(state, &definitions);
@@ -164,13 +161,12 @@ bool ZuiTemplate::render(lua_State* state, const std::string& engine, const std:
     }
     if (result != LUA_OK || lua_type(state, -1) != LUA_TSTRING) {
         const char* detail = lua_tostring(state, -1);
-        error = detail ? detail : "expected HTML";
-        return false;
+        throw std::runtime_error(detail ? detail : "expected HTML");
     }
     size_t size = 0;
     const char* bytes = lua_tolstring(state, -1, &size);
-    html.assign(bytes, size);
-    return !html.empty();
+    if (!size) throw std::runtime_error("Empty template output");
+    return std::string(bytes, size);
 }
 namespace {
 // One digest binds the complete source snapshot to the resulting document.
@@ -225,20 +221,17 @@ bool publish(const std::wstring& path, const std::string& bytes)
 }
 }
 
-bool ZuiTemplate::document(lua_State* state, const std::wstring& cacheFile, const std::string& engine,
-    const std::string& controls, const std::string& layout,
-    std::string& html, CacheStatus& status, std::string& error)
+std::string ZionJSTemplate::renderCached(const std::string& layout, const std::filesystem::path& cacheFile)
 {
     // Cache the generated HTML before JS/CSS inlining and per-host bridge injection.
-    const auto& path = cacheFile;
-    const auto key = fingerprint({"ZuiTemplate-v5", engine, controls, layout});
-    const std::string prefix = "\n<!-- ZuiTemplate sha256=";
+    auto path = cacheFile.wstring();
+    const auto key = fingerprint({"ZionJSTemplate-v6", engine_, components_, layout});
+    const std::string prefix = "\n<!-- ZionJSTemplate sha256=";
     auto footer = [&](std::string_view page) {
         auto digest = fingerprint({key, page});
         return digest.empty() ? std::string() : prefix + digest + " -->\n";
     };
-    error.clear();
-    status = CacheStatus::Memory;
+    status_ = CacheStatus::Memory;
     if (!key.empty()) {
         std::ifstream file(path, std::ios::binary | std::ios::ate);
         auto len = file.tellg();
@@ -248,15 +241,14 @@ bool ZuiTemplate::document(lua_State* state, const std::wstring& cacheFile, cons
                 auto end = bytes.rfind(prefix);
                 if (end != std::string::npos && end > 0 &&
                     bytes.substr(end) == footer(std::string_view(bytes.data(), end))) {
-                    html.assign(bytes, 0, end);
-                    status = CacheStatus::Hit;
-                    return true;
+                    status_ = CacheStatus::Hit;
+                    return bytes.substr(0,end);
                 }
             }
         }
     }
-    if (!render(state, engine, controls, layout, html, error)) return false;
+    auto html = render(layout);
     auto stamp = footer(html);
-    if (!key.empty() && !stamp.empty() && publish(path, html + stamp)) status = CacheStatus::Written;
-    return true;
+    if (!key.empty() && !stamp.empty() && publish(path, html + stamp)) status_ = CacheStatus::Written;
+    return html;
 }

@@ -13,7 +13,7 @@ ZionJS.ready(function () {
     }
     function render() {
         var rows = items.filter(function (item) { return item.title.indexOf(query.value) !== -1; });
-        ZuiTemplate.rows(grid, rows, {selectable:true, command:choose, choose:choose, widths:widths,
+        ZionJSTemplate.rows(grid, rows, {selectable:true, command:choose, choose:choose, widths:widths,
             onColumnResize:function (id,next) { widths=next; }});
         ZuiLayout.refresh();
     }

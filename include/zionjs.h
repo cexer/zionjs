@@ -18,7 +18,11 @@ typedef void* ZionJSWebView;
 
 /* Windows x64, UTF-8, all windows share one STA thread. zionjsQuitLoop, zionjsAlloc and zionjsFree may run on any thread.
    A callback returns borrowed JSON, valid until the next call. No cross-CRT free. */
+#ifdef __cplusplus
+class ZionJSWindow;
+#else
 typedef struct ZionJSWindow ZionJSWindow;
+#endif
 typedef const char* (__cdecl *ZionjsOnWebCall)(ZionJSWindow* window, const char* method,
                                           const char* args_json, void* opaque);
 typedef ZionjsOnWebCall ZionJSWindowHandler; /* compatible callback spelling */
@@ -32,6 +36,19 @@ typedef struct ZionJSWindowOptions {
 /* Keep ABI 1.0 until the first public release. High 16 bits: major, low 16: minor. */
 #define ZIONJS_ABI_VERSION 0x00010000u
 ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
+
+/* UI thread. UTF-8 XML path relative to the DLL or absolute.
+   Load keeps other languages resident and does not change the selection.
+   NULL/empty lang selects the current table. Returned UTF-8 is borrowed:
+   copy before reloading a table or making another lookup. */
+ZIONJS_API int __cdecl zionjsLoadTranslateTable(const char* path);
+ZIONJS_API int __cdecl zionjsSetTranslateLanuage(const char* lang);
+ZIONJS_API const char* __cdecl zionjsGetTranslateTable(const char* lang);
+#ifdef __cplusplus
+ZIONJS_API const char* __cdecl zionjsGetTranslateString(const char* key, const char* fallback, const char* lang = nullptr);
+#else
+ZIONJS_API const char* __cdecl zionjsGetTranslateString(const char* key, const char* fallback, const char* lang);
+#endif
 
 /* Caller-owned, uninitialized bytes. Zero size or failure returns NULL.
    Free exactly once with zionjsFree, never pass borrowed results or handles. */

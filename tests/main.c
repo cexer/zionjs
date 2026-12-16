@@ -19,6 +19,10 @@ typedef struct Host {
 
 static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* opaque) {
     Host* host=(Host*)opaque;
+    if (!strcmp(method,"demo.language")) {
+        const char* language=!strcmp(args,"\"en_US\"")?"en_US":"zh_CN";
+        return zionjsSetTranslateLanuage(language)?"true":"false";
+    }
     if (!strcmp(method,"host.info")) {
         /* Use our own state in the same lua51.dll used by ZUT. No evaluation of JS input. */
         if (luaL_dostring(host->lua,"return 6 * 7")) return NULL;
@@ -89,6 +93,11 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
     if (zionjsGetVersion() != ZIONJS_ABI_VERSION || !wkeVersion()) return 5;
+    if (!zionjsLoadTranslateTable("tests/zh_CN.xml") ||
+        !zionjsLoadTranslateTable("tests/en_US.xml") ||
+        !zionjsSetTranslateLanuage("zh_CN") ||
+        !zionjsGetTranslateTable("en_US") ||
+        strcmp(zionjsGetTranslateString("hello.greet","",NULL),"发送问候")) return 7;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
     /* The callback lends this buffer to ZionJS. The host still owns it. */

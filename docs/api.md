@@ -96,6 +96,49 @@ if (html) puts(html);
 else fprintf(stderr, "%s\n", zionjsGetLastError());
 ```
 
+## 多语言
+
+在应用 UI 线程加载并选择语言。语言表保留在运行时内，关闭窗口也不会卸载它们。相对路径以 zionjs.dll 所在目录为基准，亦可传入 UTF-8 绝对路径。下面是示例宿主的调用顺序。
+
+```c
+if (!zionjsLoadTranslateTable("tests/zh_CN.xml") ||
+    !zionjsLoadTranslateTable("tests/en_US.xml") ||
+    !zionjsSetTranslateLanuage("zh_CN")) {
+    fprintf(stderr, "%s\n", zionjsGetLastError());
+    return 1;
+}
+const char *current = zionjsGetTranslateString("hello.greet", "Greet", NULL);
+const char *english = zionjsGetTranslateTable("en_US");
+```
+
+- `zionjsLoadTranslateTable(path)` 读取一张语言表。加载和切换成功返回 1，失败返回 0。加载不会自动选中。已加载的同名表被整表替换，解析失败则保留原表。
+- `zionjsSetTranslateLanuage(lang)` 按此拼写导出。切换到未加载的语言会失败并保留当前语言。重复选择相同语言不重复通知。
+- `zionjsGetTranslateTable(lang)` 返回完整的 UTF-8 JSON 键值对象，例如 `{"hello.greet":"Greet"}`，未加载时返回 NULL。NULL 或空语言名使用当前表。
+- `zionjsGetTranslateString(key, fallback, lang)` 查指定语言，不改变当前选择。C 传 NULL 表示当前语言，C++ 可以省略最后一个参数。未命中则返回 fallback，fallback 为 NULL 时返回 key。空译文有效。两种查询的返回值均为借用字符串，需要长期使用请及时复制，不得用 zionjsFree 释放。
+
+语言文件沿用 Lang/Strings/S。语言标识优先取 Lang 的 name，缺省取文件名。zh-CN 和 zh_CN 等价。重复键、空表和无效 XML 会报错。文本支持 XML 实体、CDATA 和换行。
+
+```xml
+<Lang name="zh_CN">
+  <Strings>
+    <S key="hello.greet">发送问候</S>
+  </Strings>
+</Lang>
+```
+
+```js
+ZionJS.ready(function () {
+    var live = ZionJS.i18n("hello.greet", "Greet");       // 每次访问原生 C 接口
+    var local = ZI18N.t("hello.greet", "Greet");          // 只读 JS 缓存
+    var english = ZionJS.translateTable("en_US");         // 独立 JS 对象或 null
+    ZionJS.on("languageChanged", function (lang) {
+        // 更新脚本生成的动态文案。此时当前词表和声明式控件已同步。
+    });
+});
+```
+
+ZionJS.i18n 的第三个参数也可指定语言。实时查询和整表查询都是框架内置桥接方法，不触发宿主的 onWebCall。语言切换立即改变原生查询结果，再通过窗口消息队列通知页面。每个窗口在 ready 前及切换时各取一次当前表，重新翻译 i18n、placeholder、tooltip 和窗口按钮，再触发 languageChanged 和排版。不会重新加载文档。ZI18N.init 可提供页面本地缺省词条，原生表优先；JS 本地词条不影响原生实时查询。
+
 ## 页面与宿主
 
 给 zui-window 加 scripts="first.js"，多个脚本用空格分隔。自定义 CSS 用 stylesheet="first.css"。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。

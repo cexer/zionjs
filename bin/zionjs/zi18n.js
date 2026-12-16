@@ -1,19 +1,26 @@
 /* 通用 i18n 能力：翻译表存储 + 静态文案应用（title/placeholder/text）。
-   业务只提供翻译数据（ZI18N.init）与调用（ZI18N.t / ZI18N.apply），不再处理细节。
+   ZI18N.t 仅读页面缓存。宿主词表由 install 更新，init 可单独提供脚本缺省值。
    语义化声明：title="key" / placeholder="key" 声明文案与占位符的本地化键；
    仅当 key 命中翻译表才改写 textContent/title/placeholder，未命中视为字面量保留，
    故套件生成的真实提示（窗口按钮符号）与字面 placeholder 不受影响。 */
 (function (global) {
     "use strict";
 
-    var strings = {};
+    // The host owns the active dictionary. init() supplies optional JS defaults.
+    var strings = {}, nativeStrings = {}, own = Object.prototype.hasOwnProperty;
 
-    function t(key) {
-        return (strings && strings[key]) ? strings[key] : key;
+    function t(key, fallback) {
+        if (own.call(nativeStrings,key)) return nativeStrings[key];
+        if (own.call(strings,key)) return strings[key];
+        return fallback == null ? key : fallback;
     }
 
     function has(key) {
-        return !!(key && strings && Object.prototype.hasOwnProperty.call(strings, key));
+        return own.call(nativeStrings,key) || own.call(strings,key);
+    }
+
+    function install(next) {
+        nativeStrings = next || {};
     }
 
     function init(next) {
@@ -44,6 +51,6 @@
         }
     }
 
-    global.ZI18N = { init: init, t: t, has: has, apply: apply };
+    global.ZI18N = { install: install, init: init, t: t, has: has, apply: apply };
     global.T = t;
 })(window);

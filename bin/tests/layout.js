@@ -13,7 +13,7 @@ ZionJS.ready(function () {
     }
     input.oninput=update;
     caps.onchange=update;
-    ZuiTemplate.bindValue(slider,65,update);
+    ZionJSTemplate.bindValue(slider,65,update);
     update();
     window.addEventListener("resize",measure,false);
     setTimeout(measure,0);
