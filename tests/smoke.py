@@ -133,17 +133,23 @@ def abi(bin_dir):
                    for _,src,line,msg,arg in logs)
         assert all(b"private-content" not in row[3] for row in logs)
     log_level(0)
-    assert load(b"app/zh_CN.xml") and load(str(en).encode())
-    assert not select(b"absent") and select(b"zh_CN")
     long_id=b"absent"+b"x"*1024
     assert not select(long_id) and logs[-1][3].endswith(long_id)
+    assert load(b"app/zh_CN.xml") and load(str(en).encode())
+    assert select(b"zh_CN")
+    assert table(b"fr_FR")==table(b"en_US")
+    assert text(b"greet",b"default",b"fr_FR")==b"Hello"
+    assert text(b"greet",None,None)=="你好".encode()
+    assert select(b"absent") and table(None)==table(b"en_US")
+    assert select(b"zh_CN")
+    assert not select(long_id+b"/") and table(None)==table(b"zh_CN")
     assert json.loads(table(None))=={"greet":"你好","blank":"","literal":'A & "B"\nC'}
     assert json.loads(table(b"en-US"))=={"greet":"Hello","blank":""}
     assert text(b"greet",None,b"en_US")==b"Hello" and text(b"greet",None,None)=="你好".encode()
     assert text(b"missing",b"fallback",None)==b"fallback" and text(b"missing",None,b"")==b"missing"
-    assert text(b"blank",b"x",None)==b"" and not table(b"absent")
+    assert text(b"blank",b"x",None)==b"" and table(b"absent")==table(b"en_US")
     zh.write_text('<Lang><Strings><S key="greet">1</S><S key="greet">2</S></Strings></Lang>')
-    assert not load(str(zh).encode()) and not select(b"unknown")
+    assert not load(str(zh).encode())
     assert logs[-1][0:2]==(3,b"lang_service.cpp"), logs[-1]
     zh.rename(zh.with_suffix(".unused"))
     en.rename(en.with_suffix(".unused"))
@@ -344,7 +350,15 @@ def run(root):
         assert cache.read_bytes()==original
         for sample in ("hello","controls","layout","gallary"):
             demo(sample,["--lang=en_US"])
-        print("English sample smoke passed")
+        demo("hello",["--lang=fr_FR"])
+        missing = ui/"zh_CN.xml"
+        missing.rename(ui/"zh_CN.disabled")
+        try:
+            p=subprocess.run([str(home/"tests.exe"),"hello.xml","--lang=zh_CN","--smoke"],cwd=test,capture_output=True,timeout=15)
+            assert p.returncode==0 and b"using en_US" in p.stderr,p.stderr
+        finally:
+            (ui/"zh_CN.disabled").rename(missing)
+        print("English sample and unavailable language fallback passed")
         xml=ui/"hello.xml"
         xml.write_bytes(xml.read_bytes().replace(b"Hello",b"Changed"))
         demo("hello")

@@ -169,9 +169,9 @@ const char *english = zionjsGetTranslateTable("en_US");
 ```
 
 - `zionjsLoadTranslateTable(path)` 读取一张语言表。加载和切换成功返回 1，失败返回 0。加载不会自动选中。已加载的同名表被整表替换，解析失败则保留原表。
-- `zionjsSetTranslateLanuage(lang)` 按此拼写导出。切换到未加载的语言会失败并保留当前语言。重复选择相同语言不重复通知。
-- `zionjsGetTranslateTable(lang)` 返回完整的 UTF-8 JSON 键值对象，例如 `{"hello.greet":"Greet"}`，未加载时返回 NULL。NULL 或空语言名使用当前表。
-- `zionjsGetTranslateString(key, fallback, lang)` 查指定语言，不改变当前选择。C 传 NULL 表示当前语言，C++ 可以省略最后一个参数。未命中则返回 fallback，fallback 为 NULL 时返回 key。空译文有效。两种查询的返回值均为借用字符串，需要长期使用请及时复制，不得用 zionjsFree 释放。
+- `zionjsSetTranslateLanuage(lang)` 按此拼写导出。切换到未加载的语言时使用已加载的 en_US。两者均不可用则返回失败并保留当前语言。重复选择相同语言不重复通知。
+- `zionjsGetTranslateTable(lang)` 返回完整的 UTF-8 JSON 键值对象，例如 `{"hello.greet":"Greet"}`，指定语言未加载则使用 en_US，两者均不可用才返回 NULL。NULL 或空语言名使用当前表。
+- `zionjsGetTranslateString(key, fallback, lang)` 指定语言未加载时查 en_US，不改变当前选择。C 传 NULL 表示当前语言，C++ 可以省略最后一个参数。未命中则返回 fallback，fallback 为 NULL 时返回 key。空译文有效。两种查询的返回值均为借用字符串，需要长期使用请及时复制，不得用 zionjsFree 释放。
 
 语言文件沿用 Lang/Strings/S。语言标识优先取 Lang 的 name，缺省取文件名。zh-CN 和 zh_CN 等价。重复键、空表和无效 XML 会报错。文本支持 XML 实体、CDATA 和换行。
 

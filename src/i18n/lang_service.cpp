@@ -57,12 +57,17 @@ void ZLangService::load(const std::string& xml,const std::string& fileStem) {
     // Publish only after the complete replacement has been parsed and serialized.
     tables.insert_or_assign(language,std::move(next));
     ZIONJS_INFO("Translation table loaded lang=%s keys=%zu",language.c_str(),tables.at(language).entries.size());
+    if (current.empty() && language=="en_US") current=language;
     if (language==current) notify(current);
 }
 
 void ZLangService::setLanguage(const std::string& language) {
     auto id=normalize(language);
-    if (!tables.count(id)) throw ZionJSError("Language not loaded: "+id);
+    if (!tables.count(id)) {
+        if (!tables.count("en_US")) throw ZionJSError("Language not loaded: "+id);
+        ZIONJS_WARNING("Language %s unavailable, using en_US",id.c_str());
+        id="en_US";
+    }
     if (current==id) { ZIONJS_DEBUG("Language already active: %s",id.c_str()); return; }
     current.swap(id);
     ZIONJS_INFO("Language selected: %s",current.c_str());
@@ -71,6 +76,7 @@ void ZLangService::setLanguage(const std::string& language) {
 
 const ZLangService::Table* ZLangService::find(const char* language) const {
     auto it=tables.find(language && *language?normalize(language):current);
+    if (it==tables.end()) it=tables.find("en_US");
     return it==tables.end()?nullptr:&it->second;
 }
 const std::string* ZLangService::table(const char* language) const {

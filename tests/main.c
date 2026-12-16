@@ -146,7 +146,7 @@ static int runPair(ZionJSWindow* a,ZionJSWindowOptions opts,Host* host) {
 
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     int argc, multi=0, previewTip=0;
-    const char* requested=NULL;
+    char requested[LOCALE_NAME_MAX_LENGTH]={0};
     wchar_t** argv=CommandLineToArgvW(GetCommandLineW(),&argc);
     Host host={0};
     ZionJSWindowOptions opts={0};
@@ -158,8 +158,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     opts.onConsole=onConsole;
     opts.opaque=&host;
     for (int i=1;i<argc;++i) {
-        if (!wcscmp(argv[i],L"--lang=en_US")) requested="en_US";
-        else if (!wcscmp(argv[i],L"--lang=zh_CN")) requested="zh_CN";
+        if (!wcsncmp(argv[i],L"--lang=",7)) {
+            if (!WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,argv[i]+7,-1,requested,sizeof(requested),NULL,NULL)) return 2;
+        }
         else if (!wcscmp(argv[i],L"--preview-tip")) previewTip=1;
         else if (!wcscmp(argv[i],L"--alternate")) host.alternate=1;
         else if (!wcscmp(argv[i],L"--multi")) multi=1;
@@ -177,12 +178,12 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     }
     const char* os = zionjsGetOSLanguage();
     const char* language = !strncmp(os,"zh_",3) || !strcmp(os,"zh") ? "zh_CN" : "en_US";
-    if (requested) language=requested;
-    if (!zionjsLoadTranslateTable("tests/zh_CN.xml") ||
-        !zionjsLoadTranslateTable("tests/en_US.xml") ||
-        !zionjsSetTranslateLanuage(language) ||
-        !zionjsGetTranslateTable("en_US") ||
-        strcmp(zionjsGetTranslateString("hello.greet","",NULL), !strcmp(language,"en_US") ? "Greet" : "发送问候")) return 7;
+    if (*requested) language=requested;
+    int english=zionjsLoadTranslateTable("tests/en_US.xml");
+    int chinese=zionjsLoadTranslateTable("tests/zh_CN.xml");
+    if ((!english && !chinese) || !zionjsSetTranslateLanuage(language)) return 7;
+    if (host.smoke && strcmp(zionjsGetTranslateString("hello.greet","",NULL),
+            chinese && (!_stricmp(language,"zh_CN") || !_stricmp(language,"zh-CN")) ? "发送问候" : "Greet")) return 7;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
     /* The callback lends this buffer to ZionJS. The host still owns it. */

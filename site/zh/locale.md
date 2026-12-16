@@ -1,11 +1,13 @@
+请求的语言未加载时，切换语言、查询译表和读取文本均使用已加载的 en_US。两张表均缺失时切换失败，当前语言不变。已加载表中缺少单个键时，返回调用者的默认值或键名。
+
 ## 选择显示语言
 
 ```c
 const char* os = zionjsGetOSLanguage();
 const char* lang = strncmp(os, "zh", 2) == 0 ? "zh_CN" : "en_US";
-if (!zionjsLoadTranslateTable("app/zh_CN.xml") ||
-    !zionjsLoadTranslateTable("app/en_US.xml") ||
-    !zionjsSetTranslateLanuage(lang)) return 1;
+if (!zionjsLoadTranslateTable("app/en_US.xml")) return 1;
+zionjsLoadTranslateTable("app/zh_CN.xml");
+if (!zionjsSetTranslateLanuage(lang)) return 1;
 ```
 
 strncmp 需要 string.h。当前 ABI 设置函数拼作 Lanuage。创建窗口前可以加载多份语言表。已保存的语言选择应优先。系统显示语言返回借用字符串，如 zh_TW、fr_FR，与当前选中的译表独立。

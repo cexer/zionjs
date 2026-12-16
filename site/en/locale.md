@@ -1,11 +1,13 @@
+Language selection, table lookup and string lookup fall back to the loaded en_US table when a language is unavailable. Without either table, selection fails and the previous language stays active. Missing individual keys use the supplied default or the key itself.
+
 ## Pick a display language
 
 ```c
 const char* os = zionjsGetOSLanguage();
 const char* lang = strncmp(os, "zh", 2) == 0 ? "zh_CN" : "en_US";
-if (!zionjsLoadTranslateTable("app/zh_CN.xml") ||
-    !zionjsLoadTranslateTable("app/en_US.xml") ||
-    !zionjsSetTranslateLanuage(lang)) return 1;
+if (!zionjsLoadTranslateTable("app/en_US.xml")) return 1;
+zionjsLoadTranslateTable("app/zh_CN.xml");
+if (!zionjsSetTranslateLanuage(lang)) return 1;
 ```
 
 Include string.h for strncmp. The current ABI spells the setter Lanuage. Load tables before creating windows. A saved user choice should take precedence. OS language is a borrowed string such as zh_TW or fr_FR, independent of the selected table.
