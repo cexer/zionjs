@@ -8,6 +8,12 @@ python -B tests/smoke.py
 python -B tools/package.py</span></pre><p>打包会递增 DLL 文件版本，并解压到新位置验证 SDK。ABI 1.0 独立管理。SDK 包含 include、lib、bin/tests.exe 和示例资源。产品分发时，在 EXE 旁放六个运行库 DLL、zionjs 资源目录和自己的 app 目录，附上许可说明。排除生成的 HTML、日志和个人设置。</p><h2>故障排查</h2><ul><li>entry 相对 zionjs.dll 解析。缺 DLL 时 Windows 可能在进入 main 前就终止程序。</li><li>zionjsGetCacheState 返回 written、hit 或 memory，分别表示写入、命中或只在内存生成。</li><li>用 zionjsSetLogOptions 传入级别、回调和 opaque。JS 可调用 ZionJS.log(&quot;warning&quot;, &quot;Missing value&quot;)。分级为 DEBUG、INFO、WARNING、ERROR。示例日志按天追加在 bin/log 下。</li><li>只加载可信本地内容。再分发前核对 <a href="https://github.com/cexer/zionjs/blob/master/licenses/wke/NOTICE.txt">WKE 许可</a> 和微软运行库条款。Windows 构建未启用 SwinX。</li></ul>
 <footer><span><a href="locale.html">← 多语言与主题</a></span><a href="window.html">窗口 →</a></footer></main></div>
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();

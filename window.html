@@ -3,7 +3,11 @@
 <title>zui-window · ZionJS</title><link rel="stylesheet" href="site.css">
 <header><button id="toggle" aria-label="Menu">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>Windows x64 / ABI 1.0</small><a href="zh/window.html">简体中文</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
 <div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a component…"><nav><section><b>Guides</b><a data-key="index" href="index.html">Get started</a><a data-key="templates" href="templates.html">Templates & XML</a><a data-key="bridge" href="bridge.html">C API & events</a><a data-key="locale" href="locale.html">Languages & themes</a><a data-key="release" href="release.html">Build & deploy</a></section><section><b>Window</b><a aria-current="page" data-key="window" href="window.html">Window</a><a data-key="panel" href="panel.html">Panel</a><a data-key="groupbox" href="groupbox.html">Group box</a><a data-key="statusbar" href="statusbar.html">Status bar</a></section><section><b>Layout</b><a data-key="hlayout" href="hlayout.html">Horizontal layout</a><a data-key="vlayout" href="vlayout.html">Vertical layout</a><a data-key="tilelayout" href="tilelayout.html">Tile layout</a><a data-key="autolayout" href="autolayout.html">Auto Layout</a><a data-key="splitter" href="splitter.html">Splitter</a></section><section><b>Forms</b><a data-key="label" href="label.html">Label</a><a data-key="button" href="button.html">Button</a><a data-key="input" href="input.html">Input</a><a data-key="check" href="check.html">Checkbox</a><a data-key="select" href="select.html">Select</a><a data-key="slider" href="slider.html">Slider</a><a data-key="textbox" href="textbox.html">Text display</a></section><section><b>Data</b><a data-key="grid" href="grid.html">Grid</a><a data-key="column" href="column.html">Column</a><a data-key="listbox" href="listbox.html">List box</a><a data-key="listitem" href="listitem.html">List item</a></section><section><b>Navigation</b><a data-key="tabstrip" href="tabstrip.html">Tab strip</a><a data-key="tablayout" href="tablayout.html">Page host</a><a data-key="tab" href="tab.html">Tab</a></section><section><b>Dialogs and menus</b><a data-key="confirm" href="confirm.html">Confirmation</a><a data-key="menu" href="menu.html">Context menu</a><a data-key="menuitem" href="menuitem.html">Menu command</a><a data-key="menusep" href="menusep.html">Menu separator</a></section><section><b>Framework parts</b><a data-key="attributes" href="attributes.html">Attribute forwarding</a><a data-key="titlebar" href="titlebar.html">Title bar</a><a data-key="tooltip" href="tooltip.html">Tooltip</a><a data-key="cell" href="cell.html">Cell fragment</a><a data-key="row" href="row.html">Row fragment</a><a data-key="image" href="image.html">Image slot</a><a data-key="option" href="option.html">Option fragment</a></section></nav></aside>
-<main><div class="eyebrow">Window / Window</div><h1>zui-window</h1><p class="lead">One root creates a document, a Win32 window and its title bar. Specify dimensions as WxH. The initial size must fit the bounds. Omit theme for win98.</p><h2>Parameters</h2><p><code>title</code> <code>size</code> <code>min</code> <code>max</code> <code>theme</code> </p><div class="detail">Direct style and script children accept a local src or inline text. Paths start beside the XML. Use CDATA for JS comparisons. Styles precede content and scripts follow framework code.</div><h2>Example</h2><pre><button>Copy</button><span>&lt;zui-window title=&quot;Notes&quot; size=&quot;640x420&quot; min=&quot;400x300&quot;&gt;
+<main><div class="eyebrow">Window / Window</div><h1>zui-window</h1><p class="lead">One root creates a document, a Win32 window and an optional title bar. Specify dimensions as WxH. The initial size must fit the bounds. Omit theme for win98.</p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-main.png" class="sample" style="max-width:760px;aspect-ratio:760/470">
+<img src="gallery/en_US/win98-main.png" alt="Window · Win98" style="width:100.0%;left:0.0%;top:0.0%"></a><a hidden href="gallery/en_US/default-main.png" class="sample" style="max-width:760px;aspect-ratio:760/470">
+<img src="gallery/en_US/default-main.png" alt="Window · Modern" style="width:100.0%;left:0.0%;top:0.0%"></a><small>Open full window</small></div><h2>Frame and theme</h2><ul><li><code>buttons=&quot;min|max|close&quot;</code> shows all three buttons. Use any subset, such as <code>buttons=&quot;close&quot;</code>. Omit buttons or set it to an empty string for a panel without a title bar.</li><li><code>draggable</code> defaults to true. A panel reserves an 8 px drag strip at the top. Set false to remove the strip and turn off title dragging.</li><li><code>resizable</code> defaults to true. Set false to disable border resizing. Maximizing is controlled separately by max.</li><li><code>icon=&quot;gallery.png&quot;</code> resolves a local .png or .ico beside the XML, up to 1 MiB. Empty means no custom icon.</li><li><code>theme=&quot;win98&quot;</code> is the default. Use <code>theme=&quot;default&quot;</code> for Modern, or call <code>ZionJS.theme(&quot;default&quot;)</code> after loading.</li></ul><pre><button>Copy</button><span>&lt;zui-window theme=&quot;default&quot; draggable=&quot;true&quot; resizable=&quot;false&quot; buttons=&quot;&quot;&gt;
+  &lt;zui-label&gt;Drag the top strip. Alt+F4 closes this panel.&lt;/zui-label&gt;
+&lt;/zui-window&gt;</span></pre><h2>Parameters</h2><p><code>title</code> <code>size</code> <code>min</code> <code>max</code> <code>theme</code> <code>resizable</code> <code>draggable</code> <code>icon</code> <code>buttons</code> </p><div class="detail">Direct style and script children accept a local src or inline text. Paths start beside the XML. Use CDATA for JS comparisons. Styles precede content and scripts follow framework code.</div><h2>Example</h2><pre><button>Copy</button><span>&lt;zui-window title=&quot;Notes&quot; buttons=&quot;min|max|close&quot; size=&quot;640x420&quot; min=&quot;400x300&quot;&gt;
   &lt;zui-label&gt;Ready&lt;/zui-label&gt;
 &lt;/zui-window&gt;</span></pre><h2>Template</h2><details><summary>window.zut</summary><pre><button>Copy</button><span>&lt;zui-window&gt;
   &lt;template&gt;&lt;![CDATA[&lt;!doctype html&gt;
@@ -18,7 +22,12 @@
 &lt;body class=&quot;{{theme or &#x27;win98&#x27;}}&quot;&gt;
 {% this.axis=&quot;vertical&quot; %}
 &lt;div class=&quot;zui-window&quot;{{include zui-attributes}} role=&quot;application&quot; aria-label=&quot;{{title}}&quot;&gt;
-{{include zui-titlebar}}{{children()}}
+{% if buttons and buttons ~= &quot;&quot; then %}
+  {{include zui-titlebar}}
+{% elseif draggable ~= &quot;false&quot; and draggable ~= &quot;0&quot; then %}
+  &lt;div class=&quot;zui-dragstrip&quot; height=&quot;8&quot;&gt;&lt;/div&gt;
+{% end %}
+{{children()}}
 &lt;/div&gt;
 &lt;div id=&quot;ZuiTemplates&quot; hidden&gt;{{placeholder templates}}&lt;/div&gt;
 {{placeholder popups}}
@@ -45,6 +54,12 @@
 &lt;/zui-window&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a>
 <footer><span><a href="release.html">← Build & deploy</a></span><a href="panel.html">Panel →</a></footer></main></div>
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();

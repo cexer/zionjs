@@ -11,6 +11,12 @@
 });</span></pre><p>A call invokes onWebCall synchronously. Inspect method and args, validate JSON and return a borrowed UTF-8 JSON string valid through the return. Return NULL for an unhandled command. Keep slow work out of the handler. Post the result on the UI thread.</p><pre><button>Copy</button><span>zionjsPostToWeb(window, &quot;progress&quot;, &quot;{\&quot;percent\&quot;:50}&quot;);</span></pre><p>The post copies both strings. A successful return means queued. It does not invoke onWebCall. One listener per name is retained. Register handlers before sending work.</p><h2>Lifetime and diagnostics</h2><p>The HWND, WKE view and Lua state returned by zionjsGetHwnd, zionjsGetWebView and zionjsGetLuaState belong to the window. Do not close them or retain them after destruction. Pair zionjsAlloc with zionjsFree for shared buffers. Read <a href="https://github.com/cexer/zionjs/blob/master/include/zionjs.h">the C header</a> for callback signatures and <a href="https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp">ZTrayIt</a> for an external message pump.</p>
 <footer><span><a href="templates.html">← Templates & XML</a></span><a href="locale.html">Languages & themes →</a></footer></main></div>
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();

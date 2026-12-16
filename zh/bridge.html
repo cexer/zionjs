@@ -11,6 +11,12 @@
 });</span></pre><p>调用会同步进入 onWebCall。检查方法名及 JSON 参数，返回借用的 UTF-8 JSON 字符串，保证回调返回后仍可读取。未处理的命令返回 NULL。耗时工作移到后台，完成后回到 UI 线程投递结果。</p><pre><button>复制</button><span>zionjsPostToWeb(window, &quot;progress&quot;, &quot;{\&quot;percent\&quot;:50}&quot;);</span></pre><p>投递时会复制两个字符串。返回成功只表示进入队列，不会触发 onWebCall。同一事件名保留一个监听函数，发起工作前先注册监听。</p><h2>生命周期与诊断</h2><p>zionjsGetHwnd、zionjsGetWebView 和 zionjsGetLuaState 返回的句柄归窗口所有，不要自行关闭，窗口销毁后失效。共享内存使用 zionjsAlloc 和 zionjsFree 配对。回调签名见 <a href="https://github.com/cexer/zionjs/blob/master/include/zionjs.h">C 头文件</a>，外部消息循环见 <a href="https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp">ZTrayIt 的宿主</a>。</p>
 <footer><span><a href="templates.html">← 模板与 XML</a></span><a href="locale.html">多语言与主题 →</a></footer></main></div>
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();

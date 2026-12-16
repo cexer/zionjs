@@ -8,6 +8,12 @@ python -B tests/smoke.py
 python -B tools/package.py</span></pre><p>Packaging increments the DLL file version and checks a relocated SDK. ABI 1.0 is independent. The SDK contains include, lib, bin/tests.exe and the demo resources. For a product ship your EXE next to the six runtime DLLs, the zionjs resource tree, your app folder and license notices. Keep generated HTML, logs and personal settings out of the package.</p><h2>Troubleshooting</h2><ul><li>Check entry relative to zionjs.dll. A missing dependency can stop Windows before main.</li><li>Inspect zionjsGetCacheState for written, hit or memory. The last value means no on-disk cache was used for the rendered result.</li><li>Install zionjsSetLogOptions with a level, callback and opaque. Use ZionJS.log(&quot;warning&quot;, &quot;Missing value&quot;) in JS. Levels are DEBUG, INFO, WARNING and ERROR. The demo appends logs under bin/log.</li><li>Use trusted local content only. Check <a href="https://github.com/cexer/zionjs/blob/master/licenses/wke/NOTICE.txt">WKE notices</a> and Microsoft runtime terms before redistributing. SwinX is disabled on Windows.</li></ul>
 <footer><span><a href="locale.html">← Languages & themes</a></span><a href="window.html">Window →</a></footer></main></div>
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();

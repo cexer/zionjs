@@ -12,6 +12,12 @@ if (!zionjsLoadTranslateTable(&quot;app/zh_CN.xml&quot;) ||
 &lt;/Strings&gt;&lt;/Lang&gt;</span></pre><p>Bind a caption with <code>&lt;zui-button label=&quot;save&quot;/&gt;</code>. Use zionjsGetTranslateString(key, fallback, NULL) in C or ZionJS.i18n(key, fallback) for live lookup. Pass an explicit locale for a different table. ZionJS.translateTable(lang) returns an object. ZI18N.t reads the local cache. Rebuild dynamic rows in a languageChanged handler.</p><h2>Themes</h2><p>Omit theme for win98. Declare theme=&quot;default&quot; or call ZionJS.theme(&quot;default&quot;). Put custom CSS such as ink.css in zionjs/themes and select ink. Use ES5 and test hover, DPI, fonts, long labels and scrolling in the actual WKE build.</p>
 <footer><span><a href="bridge.html">← C API & events</a></span><a href="release.html">Build & deploy →</a></footer></main></div>
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();

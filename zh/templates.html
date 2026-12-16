@@ -14,6 +14,12 @@
 &lt;/zui-note&gt;</span></pre><p>窗口中写 <code>&lt;zui-note title=&quot;提示&quot;&gt;保存成功&lt;/zui-note&gt;</code>。双大括号转义 HTML 文本。完整属性表达式返回 false 或 nil 时省略整个属性，元素条件不成立时跳过整棵子树。Lua 中数字零和空字符串都为真。XML 传入字符串，布尔标志需要显式比较。带连字符的属性用 <code>this[&quot;row-gap&quot;]</code> 读取。不要将业务数据拼入脚本。</p><h2>选择布局</h2><p>单行或单列使用 <a href="hlayout.html">横排</a> 或 <a href="vlayout.html">竖排</a>，省略尺寸的子项平分剩余空间。列数随宽度变化时使用 <a href="tilelayout.html">平铺</a>，控件间有尺寸依赖时用 <a href="autolayout.html">VFL</a>。内容变化后调用 ZuiLayout.refresh()。隐藏面板应在取得有效尺寸后再测量。</p><h2>排查错误</h2><p>创建窗口之前可用 zionjsParseTemplateFile(&quot;app/app.xml&quot;) 检查输出，这一步不加载 WKE。下一次解析前复制返回值。模板语法错误或文件名和根标签不符时查看 zionjsGetLastError()。</p>
 <footer><span><a href="index.html">← 快速开始</a></span><a href="bridge.html">C 接口与事件 →</a></footer></main></div>
 <script>
+document.querySelectorAll('.preview').forEach(box=>{
+ const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
+ });
+});
 const aside=document.querySelector('aside'),input=document.querySelector('input');
 function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
 reveal();
