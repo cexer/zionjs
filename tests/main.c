@@ -56,8 +56,8 @@ static int runPair(ZionJSWindow* a,ZionJSWindowOptions opts,Host* host) {
         zionjsShowWindow(a);
         zionjsShowWindow(b);
         if (host->smoke) {
-            zionjsPostMessage(a,"verify","{}");
-            zionjsPostMessage(b,"verify","{}");
+            zionjsPostToWeb(a,"verify","{}");
+            zionjsPostToWeb(b,"verify","{}");
         }
         code=zionjsRunLoop();
         if (!code && host->smoke && host->verified!=2) code=4;
@@ -77,7 +77,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     opts.size=sizeof(opts);
     char entry[sizeof(file)+8];
     opts.entry=entry;
-    opts.onMessage=handle;
+    opts.onWebCall=handle;
     opts.opaque=&host;
     for (int i=1;i<argc;++i) {
         if (!wcscmp(argv[i],L"--alternate")) host.alternate=1;
@@ -88,7 +88,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     LocalFree(argv);
     sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
-    if ((zionjsGetVersion() >> 16) != 3 || !wkeVersion()) return 5;
+    if ((zionjsGetVersion() >> 16) != 4 || !wkeVersion()) return 5;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
     /* The callback lends this buffer to ZionJS. The host still owns it. */
@@ -98,7 +98,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     int code=1;
     if (window && multi) code=runPair(window,opts,&host);
     else if (window) {
-        if (host.smoke) zionjsPostMessage(window,"verify","{}");
+        if (host.smoke) zionjsPostToWeb(window,"verify","{}");
         code=zionjsRunWindow(window);
         if (!code && host.smoke && !host.verified) code=4;
     }

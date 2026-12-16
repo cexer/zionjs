@@ -35,15 +35,15 @@ int main(void) {
 cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 ```
 
-## C ABI 3.0
+## C ABI 4.0
 
-导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。投递与关闭函数已改名，不再导出 2.x 的旧名称。请使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onMessage（ZionJSOnMessage 类型）和 opaque。opaque 是宿主管理的透传指针，可为 NULL。框架只把指针原值传给对应窗口的回调，不解引用、不释放。宿主应保证所指对象在回调期间有效。
+导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。向页面投递事件的导出函数改名为 zionjsPostToWeb，旧的投递函数名不再导出。请使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onWebCall（ZionjsOnWebCall 类型）和 opaque。opaque 是宿主管理的透传指针，可为 NULL。框架只把指针原值传给对应窗口的回调，不解引用、不释放。宿主应保证所指对象在回调期间有效。
 
 ### 跨 DLL 内存
 
 - `void* zionjsAlloc(size_t bytes)` 从进程堆申请未初始化的字节缓冲区，调用方持有。大小为 0 或申请失败时返回 NULL，可读 zionjsGetLastError()。
 - `void zionjsFree(void* memory)` 仅用于释放上面函数返回的原始指针，NULL 可安全传入。允许跨线程申请和释放，不依赖窗口或消息循环。调用方负责同步，确保没有读写者后再释放一次。不可用 free、delete 或其他分配器混用。
-- zionjsPostMessage 返回前已复制输入。ZionJSOnMessage 的返回字符串由宿主保管到下次回调，示例 tests/main.c 在宿主退出时统一释放。框架不会自动接管调用方提供的指针。
+- zionjsPostToWeb 返回前已复制输入。ZionjsOnWebCall 的返回字符串由宿主保管到下次回调，示例 tests/main.c 在宿主退出时统一释放。框架不会自动接管调用方提供的指针。
 - 模板解析结果、错误文本、缓存状态、窗口和 LuaJIT/WKE 句柄都是借用值，不能传给 zionjsFree。
 
 ```c
@@ -52,7 +52,7 @@ if (payload) {
     payload[0] = '{';
     payload[1] = '}';
     payload[2] = 0;
-    int queued = zionjsPostMessage(w, "refresh", payload);
+    int queued = zionjsPostToWeb(w, "refresh", payload);
     zionjsFree(payload);
     if (!queued) fprintf(stderr, "%s\n", zionjsGetLastError());
 }
@@ -70,7 +70,7 @@ if (payload) {
 
 | 接口 | 行为 |
 | --- | --- |
-| zionjsGetVersion | 当前 0x00030000，高 16 位为主版本 |
+| zionjsGetVersion | 当前 0x00040000，高 16 位为主版本 |
 | zionjsCreateWindow | 创建隐藏窗口。失败返回 NULL |
 | zionjsShowWindow | 请求显示指定窗口，首次在页面就绪后显示，不启动循环 |
 | zionjsRunWindow | 请求显示指定窗口并处理整个 UI 线程的消息。目标窗口关闭时自动释放并返回 0。不要重复销毁 |
@@ -78,7 +78,7 @@ if (payload) {
 | zionjsQuitLoop | 退出当前循环，唤醒等待线程，不销毁仍在使用的窗口。没有运行中的循环返回 0 |
 | zionjsCloseWindow | 异步向窗口投递关闭请求 |
 | zionjsDestroyWindow | 主动销毁。若在原生消息回调中调用，则等回调退栈再释放。不可复用销毁后的指针 |
-| zionjsPostMessage | 入队复制事件名和 JSON，页面就绪后执行，成功返回 1 |
+| zionjsPostToWeb | 入队复制事件名和 JSON，页面就绪后执行，成功返回 1 |
 | zionjsGetCacheState | 返回 hit、written 或 memory，窗口销毁前查询 |
 | zionjsGetLastError | 线程局部借用的错误文本，及时复制 |
 
@@ -109,11 +109,11 @@ ZionJS.ready(function () {
 });
 ```
 
-ZionJS.call 会同步调用 opt.onMessage(window, method, args_json, opaque)，将其返回的 JSON 解析为 JS 值。method 和 args_json 只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
+ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，将其返回的 JSON 解析为 JS 值。method 和 args_json 只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
 
-宿主调用 zionjsPostMessage 时，事件名和 JSON 字符串均在返回前按内容复制，可立即修改、复用或释放调用方缓冲区。只在 UI 线程调用。返回 1 只表示已入队，窗口在投递前销毁或页面没有监听器时不会收到。投递由页面 ZionJS.on 处理，不直接触发宿主 onMessage。只有页面显式调用 ZionJS.call 请求宿主命令时才会回调，框架内部命令由框架自己处理。opaque 是原样传递的指针，所指对象不会被复制。
+宿主调用 zionjsPostToWeb 时，事件名和 JSON 字符串均在返回前按内容复制，可立即修改、复用或释放调用方缓冲区。只在 UI 线程调用。返回 1 只表示已入队，窗口在投递前销毁或页面没有监听器时不会收到。投递由页面 ZionJS.on 处理，不直接触发宿主 onWebCall。只有页面显式调用 ZionJS.call 请求宿主命令时才会回调，框架内部命令由框架自己处理。opaque 是原样传递的指针，所指对象不会被复制。
 
-原生端调用 zionjsPostMessage(w, "progress", "{\"message\":\"OK\"}")。ZionJS.theme("win98") 切换经典主题，ZionJS.theme("default") 切回普通主题。修改内容后可调用 ZuiLayout.refresh()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见三个示例的 XML 和脚本。
+原生端调用 zionjsPostToWeb(w, "progress", "{\"message\":\"OK\"}")。ZionJS.theme("win98") 切换经典主题，ZionJS.theme("default") 切回普通主题。修改内容后可调用 ZuiLayout.refresh()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见三个示例的 XML 和脚本。
 
 ## 模板与布局
 

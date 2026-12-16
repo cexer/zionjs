@@ -20,7 +20,7 @@ def abi(bin_dir):
         z = c.CDLL(str(bin_dir / "zionjs.dll"))
     Handler = c.CFUNCTYPE(ptr,ptr,string,string,ptr)
     class Options(c.Structure):
-        _fields_ = [("size",c.c_uint32),("entry",string),("onMessage",Handler),("opaque",ptr)]
+        _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr)]
     for name, result, args in [
         ("zionjsAlloc",ptr,[c.c_size_t]),("zionjsFree",None,[ptr]),
         ("zionjsCreateWindow",ptr,[c.POINTER(Options)]),("zionjsGetVersion",c.c_uint32,[]),
@@ -30,10 +30,10 @@ def abi(bin_dir):
         ("zionjsDestroyWindow",c.c_int,[ptr]),("zionjsRunWindow",c.c_int,[ptr]),
         ("zionjsShowWindow",c.c_int,[ptr]),("zionjsRunLoop",c.c_int,[]),("zionjsQuitLoop",c.c_int,[]),
         ("zionjsParseTemplate",string,[string]),("zionjsParseTemplateFile",string,[string]),
-        ("zionjsPostMessage",c.c_int,[ptr,string,string])]:
+        ("zionjsPostToWeb",c.c_int,[ptr,string,string])]:
         fn=getattr(z,name)
         fn.restype,fn.argtypes=result,args
-    assert z.zionjsGetVersion()==0x30000
+    assert z.zionjsGetVersion()==0x40000
     z.zionjsFree(None)
     assert not z.zionjsAlloc(0) and z.zionjsGetLastError()
     assert not z.zionjsAlloc(c.c_size_t(-1).value) and z.zionjsGetLastError()
@@ -116,23 +116,23 @@ def abi(bin_dir):
     event=c.create_string_buffer(b"store")
     body=c.create_string_buffer(b'{"value":17}')
     for win in (a,b):
-        assert z.zionjsPostMessage(win,event,body)
+        assert z.zionjsPostToWeb(win,event,body)
     event.value=b"other"
     body.value=b'{"value":99}'
-    assert z.zionjsPostMessage(a,b"no-listener",b"{}")
+    assert z.zionjsPostToWeb(a,b"no-listener",b"{}")
     assert not methods
     payload=z.zionjsAlloc(2)
     assert payload
     try:
         for win,value in ((a,b"1"),(b,b"2")):
             c.memmove(payload,value+b"\0",2)
-            assert z.zionjsPostMessage(win,b"probe",c.cast(payload,string))
+            assert z.zionjsPostToWeb(win,b"probe",c.cast(payload,string))
     finally:
         z.zionjsFree(payload)  # Both posts copy their input before returning.
     assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
     assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
     assert methods==[b"ping",b"ping"],methods
-    print("Event name and JSON copied; only explicit JS calls reached onMessage",flush=True)
+    print("Event name and JSON copied; only explicit JS calls reached onWebCall",flush=True)
     assert sorted(records,key=lambda row:row[1])==[(a,pa,[1,17,"rgb(11, 22, 33)"]),(b,pb,[2,17,"rgb(11, 22, 33)"])],records
     assert z.zionjsShowWindow(a) and z.zionjsShowWindow(b)
     assert user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
@@ -147,11 +147,11 @@ def abi(bin_dir):
     assert rect.right<=750*dpi/96+1 and rect.bottom<=480*dpi/96+1,(rect.right,rect.bottom)
     user.ShowWindow(ptr(ha),9)
     print("size/min/max and Win98 default passed",flush=True)
-    assert z.zionjsPostMessage(a,b"end",b"{}")
+    assert z.zionjsPostToWeb(a,b"end",b"{}")
     assert z.zionjsRunWindow(a)==0,z.zionjsGetLastError()
     assert not user.IsWindow(ha) and user.IsWindow(hb)
     assert not z.zionjsGetLuaState(a) and not z.zionjsDestroyWindow(a)
-    assert z.zionjsPostMessage(b,b"probe",b"3")
+    assert z.zionjsPostToWeb(b,b"probe",b"3")
     assert z.zionjsRunLoop()==0 and records[-1][0:2]==(b,pb)
     assert z.zionjsGetWebView(b)==wb and lua.lua_gettop(lb)==0
     assert z.zionjsDestroyWindow(b) and not user.IsWindow(hb)

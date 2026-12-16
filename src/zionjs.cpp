@@ -191,7 +191,7 @@ const char* parseOnly(const char* input,bool file) {
 }
 }
 
-uint32_t zionjsGetVersion(void) {return 0x00030000;}
+uint32_t zionjsGetVersion(void) {return 0x00040000;}
 void* zionjsAlloc(size_t bytes) {
     if (!bytes || bytes > PTRDIFF_MAX) {
         fail("Invalid allocation size");
@@ -233,7 +233,7 @@ ZionJSWindow* zionjsCreateWindow(const ZionJSWindowOptions* opt) {
         auto cache=xml;
         cache.replace_extension(L".html");
         auto html=parse(bin,layout,w->lua.get(),&cache,&w->cache);
-        auto dispatch=[win=w.get(),bin,cb=opt->onMessage,opaque=opt->opaque](const std::string& method,const std::string& args)->std::string {
+        auto dispatch=[win=w.get(),bin,cb=opt->onWebCall,opaque=opt->opaque](const std::string& method,const std::string& args)->std::string {
             if (method=="zionjs.error") {win->pageError=args;return "{}";}
             if (method=="window.readTheme") return themeCss(bin,args);
             if (win->closing) return "{}";
@@ -269,7 +269,7 @@ int zionjsShowWindow(ZionJSWindow* w) {
     w->host.show();
     return 1;
 }
-int zionjsPostMessage(ZionJSWindow* w,const char* event,const char* json) {
+int zionjsPostToWeb(ZionJSWindow* w,const char* event,const char* json) {
     if (!valid(w)) return 0;
     if (!event || !*event || !json || w->host.failed()) {fail("Invalid event or closed document");return 0;}
     try {w->host.push(event,json);return 1;} catch(...) {fail("Cannot queue event");return 0;}

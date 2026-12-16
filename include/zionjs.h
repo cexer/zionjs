@@ -19,14 +19,14 @@ typedef void* ZionJSWebView;
 /* Windows x64, UTF-8, all windows share one STA thread. zionjsQuitLoop, zionjsAlloc and zionjsFree may run on any thread.
    A callback returns borrowed JSON, valid until the next call. No cross-CRT free. */
 typedef struct ZionJSWindow ZionJSWindow;
-typedef const char* (__cdecl *ZionJSOnMessage)(ZionJSWindow* window, const char* method,
+typedef const char* (__cdecl *ZionjsOnWebCall)(ZionJSWindow* window, const char* method,
                                           const char* args_json, void* opaque);
-typedef ZionJSOnMessage ZionJSWindowHandler; /* compatible callback spelling */
+typedef ZionjsOnWebCall ZionJSWindowHandler; /* compatible callback spelling */
 typedef struct ZionJSWindowOptions {
     uint32_t size;             /* sizeof(ZionJSWindowOptions); zero-initialize the rest */
     const char* entry;         /* trusted XML file relative to the directory containing zionjs.dll */
-    ZionJSOnMessage onMessage;
-    void* opaque;         /* Passed unchanged to onMessage. Never dereferenced or freed by ZionJS. */
+    ZionjsOnWebCall onWebCall;
+    void* opaque;         /* Passed unchanged to onWebCall. Never dereferenced or freed by ZionJS. */
 } ZionJSWindowOptions;
 
 ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
@@ -43,8 +43,8 @@ ZIONJS_API int __cdecl zionjsRunLoop(void); /* pump only; does not show windows 
 ZIONJS_API int __cdecl zionjsQuitLoop(void); /* wake the current loop, leaving live windows intact */
 ZIONJS_API int __cdecl zionjsDestroyWindow(ZionJSWindow* window);
 /* UI thread: copy the UTF-8 event and JSON into the window queue for ZionJS.on.
-   1 means queued, not delivered. This does not invoke onMessage. */
-ZIONJS_API int __cdecl zionjsPostMessage(ZionJSWindow* window, const char* event, const char* json);
+   1 means queued, not delivered. This does not invoke onWebCall. */
+ZIONJS_API int __cdecl zionjsPostToWeb(ZionJSWindow* window, const char* event, const char* json);
 ZIONJS_API int __cdecl zionjsCloseWindow(ZionJSWindow* window); /* request WM_CLOSE */
 
 /* Borrowed. Do not close, destroy, or retain beyond the window lifetime. */
