@@ -45,6 +45,7 @@ td img { width:16px; height:16px; margin-right:4px; vertical-align:middle }
 .zui-menu button[disabled],.zui-menu button[disabled]:hover { color:#808080; background:transparent }
 .zui-menu i { position:absolute; left:5px }
 .zui-menu hr { margin:3px 0 }
+.zui-grid tbody, .zui-listbox .zui-listitem, .zui-listbox .zui-listitem > button:first-child { cursor:default }
 .zui-listbox .zui-listitem { position:relative }
 .zui-listbox .zui-listitem button:first-child { padding-right:36px }
 .zui-listbox .zui-listitem .remove { position:absolute; right:4px; top:2px; width:29px; height:23px; padding:0; text-align:center }
