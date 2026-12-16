@@ -80,10 +80,12 @@ typedef struct _wkeClientHandler {
     ON_URL_CHANGED onURLChanged;
 } wkeClientHandler;
 
+#ifdef __cplusplus
 typedef struct _wkeBufHandler
 {
 	virtual void onBufUpdated (const HDC hdc,int x, int y, int cx, int cy) = 0;
 }wkeBufHandler;
+#endif
 
 /*
  *c++ interface
@@ -197,7 +199,7 @@ typedef wke::IWebView* wkeWebView;
 
 typedef void* wkeWebView;
 
-#ifndef HAVE_WCHAR_T
+#if !defined(HAVE_WCHAR_T) && !defined(_WCHAR_T_DEFINED)
 typedef unsigned short wchar_t;
 #endif
 

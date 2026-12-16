@@ -2,7 +2,7 @@
 
 ## 第一个窗口
 
-在 bin/zion 下放入 first.xml：
+在 bin/app 下放入 first.xml：
 
 ```xml
 <zui-window title="第一个窗口">
@@ -21,7 +21,7 @@
 int main(void) {
     ZionOptions opt = {0};
     opt.size = sizeof opt;
-    opt.entry = "first.xml";
+    opt.entry = "app/first.xml";
     ZionWindow *w = ZionCreate(&opt);
     if (!w) { fprintf(stderr, "%s\n", ZionLastError()); return 1; }
     int rc = ZionRun(w);
@@ -54,7 +54,7 @@ cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 
 ## 页面与宿主
 
-给 zui-window 加 scripts="first.js"，多个脚本用空格分隔。自定义 CSS 用 stylesheet="first.css"。文件路径相对 bin/zion，使用简单本地文件名，不要使用远程地址或上级路径。
+给 zui-window 加 scripts="first.js"，多个脚本用空格分隔。自定义 CSS 用 stylesheet="first.css"。应用脚本和样式相对 XML 文件，框架资源使用保留的 zion/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
 
 ```js
 Zion.ready(function () {
@@ -65,7 +65,7 @@ Zion.ready(function () {
 });
 ```
 
-Zion.call 会同步调用 opt.on_message(window, method, args_json, user)，将其返回的 JSON 解析为 JS 值。参数只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 demo.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
+Zion.call 会同步调用 opt.on_message(window, method, args_json, user)，将其返回的 JSON 解析为 JS 值。参数只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
 
 原生端调用 ZionPost(w, "progress", "{\"message\":\"OK\"}")。Zion.theme(true) 切换经典主题，false 切回普通主题。修改内容后可调用 ZuiLayout.refresh()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见三个示例的 XML 和脚本。
 

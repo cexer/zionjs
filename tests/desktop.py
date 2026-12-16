@@ -47,7 +47,7 @@ def capture(h, filename):
 
 for name in ["hello", "controls", "layout"]:
     for classic in [False, True]:
-        args = [str(root/"bin/demo.exe"), name+".xml"] + (["--classic"] if classic else [])
+        args = [str(root/"bin/tests.exe"), name+".xml"] + (["--classic"] if classic else [])
         p = subprocess.Popen(args, cwd=root/"build")
         key = name + ("-classic" if classic else "")
         try:

@@ -1,4 +1,4 @@
-"""Assemble a relocatable release SDK and exercise its extracted files."""
+"""Build runtime and C SDK archives. Neither includes the test host or its data."""
 from pathlib import Path
 import hashlib
 import subprocess
@@ -7,23 +7,40 @@ import tempfile
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-output = root/"dist"/"ZionJS-x64.zip"
-output.parent.mkdir(exist_ok=True)
-files = [root/p for p in ("README.md","examples/demo.c","lib/zionjs.lib","lib/lua51.lib",
-                          "3rdparty/LuaJIT/COPYRIGHT","3rdparty/wke.h","tests/smoke.py",
-                          "tests/desktop.py","bin/demo.exe","bin/zionjs.dll","bin/lua51.dll",
-                          "bin/wke.dll","bin/msvcp140.dll","bin/vcruntime140.dll","bin/vcruntime140_1.dll")]
-for name in ("docs","include","bin/zion"):
-    files.extend(p for p in (root/name).rglob("*") if p.is_file() and p.suffix not in (".html",".tmp"))
-with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-    candidate=Path(tmp)/output.name
-    with zipfile.ZipFile(candidate,"w",zipfile.ZIP_DEFLATED) as z:
-        for p in sorted(files):
-            z.write(p,p.relative_to(root))
-    with zipfile.ZipFile(candidate) as z:
-        if z.testzip() is not None:
-            raise ValueError("Archive failed integrity check")
-        z.extractall(tmp)
-    subprocess.run([sys.executable,"-B","tests/smoke.py"],cwd=tmp,check=True)
-    candidate.replace(output)
-print(output, output.stat().st_size, hashlib.sha256(output.read_bytes()).hexdigest())
+dist = root / "dist"
+dist.mkdir(exist_ok=True)
+dlls = ("zionjs.dll", "lua51.dll", "wke.dll", "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+runtime = [root / "bin" / name for name in dlls]
+runtime.extend(p for p in (root/"bin/zion").rglob("*") if p.is_file()
+               and p.suffix in (".css", ".js", ".lua", ".zut", ".txt"))
+sdk = [root / name for name in ("README.md", "lib/zionjs.lib", "lib/lua51.lib", "lib/wke.lib",
+                                 "3rdparty/LuaJIT/COPYRIGHT")]
+for name in ("docs", "include"):
+    sdk.extend(p for p in (root/name).rglob("*") if p.is_file())
+
+
+def package(name, files, base):
+    output = dist/name
+    with tempfile.TemporaryDirectory(dir=dist) as tmp:
+        candidate = Path(tmp)/name
+        with zipfile.ZipFile(candidate, "w", zipfile.ZIP_DEFLATED) as z:
+            for p in sorted(files):
+                if "tests" in p.relative_to(root).parts or p.suffix in (".exe",".html",".pdb"):
+                    raise ValueError(p)
+                z.write(p,p.relative_to(base))
+        with zipfile.ZipFile(candidate) as z:
+            if z.testzip() is not None:
+                raise ValueError("Archive failed integrity check")
+            location = Path(tmp)/"extracted"
+            z.extractall(location)
+        home = location if base==root/"bin" else location/"bin"
+        if {f.name for f in home.iterdir()} != set(dlls) | {"zion"}:
+            raise ValueError("Unexpected runtime files")
+        subprocess.run([sys.executable,"-B",str(root/"tests/smoke.py"),"--runtime",str(home)],
+                       cwd=tmp,check=True,timeout=20)
+        candidate.replace(output)
+    print(output, output.stat().st_size, hashlib.sha256(output.read_bytes()).hexdigest())
+
+
+package("ZionJS-runtime-x64.zip", runtime, root/"bin")
+package("ZionJS-x64.zip", runtime+sdk, root)

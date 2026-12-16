@@ -1,10 +1,13 @@
 /build/
 /lib/*
 !/lib/lua51.lib
+!/lib/wke.lib
 /dist/
 /.vs/
 /*.sln
 /bin/*.exe
+/bin/tests/*.html
+/bin/tests/*.tmp
 /bin/*.pdb
 /bin/*.ilk
 /bin/zion/*.html

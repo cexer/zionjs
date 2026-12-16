@@ -17,7 +17,7 @@ typedef const char* (__cdecl *ZionHandler)(ZionWindow* window, const char* metho
                                           const char* args_json, void* user);
 typedef struct ZionOptions {
     uint32_t size;             /* sizeof(ZionOptions); zero-initialize the rest */
-    const char* entry;         /* trusted XML file relative to the zion/ resource directory beside zionjs.dll */
+    const char* entry;         /* trusted XML file relative to the directory containing zionjs.dll */
     int32_t width, height;     /* logical pixels; zero selects a default */
     int32_t min_width, min_height;
     int32_t classic;

@@ -58,11 +58,11 @@ fs::path localFile(const fs::path& root,const std::string& name,const char* suff
             throw std::runtime_error("Invalid resource path: "+name);
     }
     auto resolved=fs::weakly_canonical(path).lexically_relative(fs::canonical(root));
-    if (resolved.empty() || *resolved.begin()=="..") throw std::runtime_error("Resource outside zion");
+    if (resolved.empty() || *resolved.begin()=="..") throw std::runtime_error("Resource outside its directory");
     return path;
 }
 // Only expand ZUT's local script and stylesheet tags. Never scan injected bytes again.
-std::string inlineAssets(const fs::path& root,const std::string& html) {
+std::string inlineAssets(const fs::path& bin,const fs::path& app,const std::string& html) {
     const std::string js="<script src=\"", css="<link rel=\"stylesheet\" href=\"";
     std::string result;
     size_t pos=0;
@@ -75,7 +75,9 @@ std::string inlineAssets(const fs::path& root,const std::string& html) {
         std::string end=script?"\"></script>":"\">";
         if (quote==std::string::npos || html.compare(quote,end.size(),end)!=0)
             throw std::runtime_error("Malformed local asset tag");
-        auto file=localFile(root,html.substr(begin,quote-begin),script?".js":".css");
+        auto name=html.substr(begin,quote-begin);
+        // zion/ is reserved for the runtime. User assets are relative to the XML.
+        auto file=localFile(name.rfind("zion/",0)==0 ? bin : app,name,script?".js":".css");
         auto bytes=read(file);
         auto tag=script?"script":"style";
         std::string close=std::string("</")+tag;
@@ -105,7 +107,7 @@ ZionWindow* ZionCreate(const ZionOptions* opt) {
         reserved=true;
         auto bin=moduleDir();
         auto root=bin/L"zion";
-        auto xml=localFile(root,opt->entry,".xml");
+        auto xml=localFile(bin,opt->entry,".xml");
         auto layout=read(xml);
         auto cache=xml;
         cache.replace_extension(L".html");
@@ -127,7 +129,7 @@ ZionWindow* ZionCreate(const ZionOptions* opt) {
             const char* reply=cb?cb(win,method.c_str(),args.c_str(),user):nullptr;
             return reply?reply:"{\"ok\":false,\"error\":\"Unknown command\"}";
         };
-        if (!w->host.create(cfg,inlineAssets(root,html),dispatch)) throw std::runtime_error("WKE initialization failed");
+        if (!w->host.create(cfg,inlineAssets(bin,xml.parent_path(),html),dispatch)) throw std::runtime_error("WKE initialization failed");
         w->creating=false;
         return w.release();
     } catch(const std::exception& e) {fail(e.what());}

@@ -26,18 +26,18 @@ solution("zionjs", function()
     project("zionjs", function()
         windows("SharedLib", "src", "zionjs")
         cppdialect("C++17")
-        files {"include/zionjs.h", "3rdparty/wke.h", "3rdparty/pugixml/pugixml.cpp"}
+        files {"include/zionjs.h", "include/wke.h", "3rdparty/pugixml/pugixml.cpp"}
         includedirs {"3rdparty","3rdparty/pugixml"}
         defines {"PUGIXML_WCHAR_MODE"}
         links {"lua51","Ole32","User32","Gdi32","Advapi32"}
         implibdir("lib")
         postbuildcmds {} -- already emitted directly to bin
     end)
-    project("demo", function()
-        windows("WindowedApp", "examples", "demo")
+    project("tests", function()
+        windows("WindowedApp", "tests", "tests")
         filter "system:windows"
             entrypoint "wWinMainCRTStartup"
         filter {}
-        links {"zionjs","lua51","Shell32","User32"}
+        links {"zionjs","lua51","wke","Shell32","User32"}
     end)
 end)

@@ -1,4 +1,4 @@
-/* Example C host. No WKE, C++ or template-engine headers. */
+/* C consumer exercising all three public import libraries. */
 #include "zionjs.h"
 #include "lua.h"
 #include "lauxlib.h"
@@ -6,6 +6,8 @@
 #include <shellapi.h>
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
+#include "wke.h"
 
 typedef struct Host {
     lua_State* lua;
@@ -39,7 +41,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     ZionOptions opts={0};
     char file[512]="hello.xml";
     opts.size=sizeof(opts);
-    opts.entry=file;
+    char entry[sizeof(file)+8];
+    opts.entry=entry;
     opts.on_message=handle;
     opts.user=&host;
     opts.width=820; opts.height=510;
@@ -50,8 +53,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
         else if (!WideCharToMultiByte(CP_UTF8,0,argv[i],-1,file,sizeof(file),NULL,NULL)) return 2;
     }
     LocalFree(argv);
+    sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
-    if ((ZionVersion() >> 16) != 1) return 5;
+    if ((ZionVersion() >> 16) != 1 || !wkeVersion()) return 5;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
     ZionWindow* window=ZionCreate(&opts);

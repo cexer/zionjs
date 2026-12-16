@@ -29,7 +29,7 @@ def abi(bin_dir):
     assert not z.ZionCreate(None) and z.ZionLastError()
     opts=Options(c.sizeof(Options),b"../outside.xml")
     assert not z.ZionCreate(c.byref(opts)) and z.ZionLastError()
-    opts.entry=b"standalone.xml"
+    opts.entry=b"app/standalone.xml"
     h=z.ZionCreate(c.byref(opts))
     assert h, z.ZionLastError()
     assert z.ZionGetHWND(h) and z.ZionCacheState(h)==b"written"
@@ -45,10 +45,10 @@ def run(root):
         test = Path(directory)
         home = test / "bin"
         shutil.copytree(root / "bin",home,ignore=shutil.ignore_patterns("*.html","*.pdb","*-d.*"))
-        assert all(f.suffix.lower() in (".exe",".dll") or f.name=="zion" for f in home.iterdir())
-        ui=home/"zion"
+        assert all(f.suffix.lower()==".dll" or f.name in ("zion","tests","tests.exe") for f in home.iterdir())
+        ui=home/"tests"
         def demo(name,extra=(),ok=True):
-            p=subprocess.run([str(home/"demo.exe"),name+".xml","--smoke",*extra],
+            p=subprocess.run([str(home/"tests.exe"),name+".xml","--smoke",*extra],
                               capture_output=True,timeout=15,cwd=test)
             assert p.returncode==(0 if ok else 1),(name,p.returncode,p.stderr)
         for name in ("hello","controls","layout"):
@@ -75,11 +75,18 @@ def run(root):
             (ui/"bad.xml").write_text(xml)
             demo("bad",ok=False)
         print("Invalidation and error cases passed")
-        (ui/"standalone.xml").write_text('<zui-window title="ABI" scripts="standalone.js"><zui-label>Hello</zui-label></zui-window>')
-        (ui/"standalone.js").write_text('Zion.on("finish",function(x){if(x.close)Zion.call("windowCommand",{command:"close"});});')
-        subprocess.run([sys.executable,str(Path(__file__).resolve()),"--abi",str(home)],check=True,cwd=test,timeout=15)
+        standalone(home)
 
+
+def standalone(home):
+    """Exercise just the runtime in a temporary copy, without tests.exe."""
+    ui=home/"app"
+    ui.mkdir()
+    (ui/"standalone.xml").write_text('<zui-window title="ABI" scripts="standalone.js"><zui-label>Hello</zui-label></zui-window>')
+    (ui/"standalone.js").write_text('Zion.on("finish",function(x){if(x.close)Zion.call("windowCommand",{command:"close"});});')
+    subprocess.run([sys.executable,str(Path(__file__).resolve()),"--abi",str(home)],check=True,cwd=home.parent,timeout=15)
 if __name__=="__main__":
     if not __debug__: raise RuntimeError("Assertions required")
     if sys.argv[1:2]==["--abi"]: abi(Path(sys.argv[2]))
+    elif sys.argv[1:2]==["--runtime"]: standalone(Path(sys.argv[2]).resolve())
     else: run(Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parents[1])
