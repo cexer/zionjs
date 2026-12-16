@@ -6,7 +6,7 @@
 <title>{{title}}</title>
 <link rel="stylesheet" href="zionjs/zui.css">
 <link rel="stylesheet" href="zionjs/zui-themes/zui-{{theme or 'win98'}}.css">
-<link if="#{stylesheet}" rel="stylesheet" href="{{stylesheet}}">
+{{placeholder styles}}
 </head>
 <body class="{{theme or 'win98'}}">
 {% this.axis="vertical" %}<div class="zui-window"{{include zui-attributes}} role="application" aria-label="{{title}}">{{include zui-titlebar}}{{children()}}</div>
@@ -29,8 +29,7 @@
 <script src="zionjs/autolayout/solver.js"></script>
 <script src="zionjs/zui-autolayout.js"></script>
 {% end %}
-{% for file in (scripts or ""):gmatch("%S+") do %}<script src="{{file}}"></script>
-{% end %}
+{{placeholder scripts}}
 </body>
 </html>]]></template>
 </zui-window>

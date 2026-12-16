@@ -16,6 +16,17 @@ std::string inlineAssets(const fs::path& bin,const fs::path& app,const std::stri
     size_t pos=0;
     for (;;) {
         auto at=std::min(html.find(js,pos),html.find(css,pos));
+        // Inline CDATA may contain examples of external resource tags.
+        auto raw=std::min(html.find("<script>",pos),html.find("<style>",pos));
+        if (raw<at) {
+            const std::string end=html.compare(raw,8,"<script>")==0?"</script>":"</style>";
+            auto stop=html.find(end,raw);
+            if (stop==std::string::npos) throw ZionJSError("Unclosed inline resource");
+            stop+=end.size();
+            result.append(html,pos,stop-pos);
+            pos=stop;
+            continue;
+        }
         if (at==std::string::npos) return result+html.substr(pos);
         bool script=html.compare(at,js.size(),js)==0;
         auto begin=at+(script?js:css).size();

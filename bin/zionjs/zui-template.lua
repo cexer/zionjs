@@ -229,6 +229,23 @@ local function place(key, id, fn)
     fn()
     out = parent
 end
+-- Window resources are emitted once, in declaration order within each slot.
+local function resource(child)
+    local tag, src = child.tag, child.attrs.src
+    assert(#child.children == 0, tag..": use text or CDATA")
+    for key in pairs(child.attrs) do assert(key=="src", tag..": unsupported "..key) end
+    place(tag=="style" and "styles" or "scripts", "", function()
+        if src then
+            assert(child.text:match("^%s*$") and src:match("^[%w_./%-]+$") and
+                not src:find("..",1,true) and not src:match("^/") and not src:match("^zionjs/") and
+                src:match(tag=="style" and "%.css$" or "%.js$"), "invalid "..tag.." source")
+            emit(tag=="style" and '<link rel="stylesheet" href="'..src..'">' or '<script src="'..src..'"></script>')
+        else
+            assert(not child.text:lower():find("</"..tag,1,true), "unsafe closing "..tag)
+            emit("<"..tag..">"..child.text.."</"..tag..">")
+        end
+    end)
+end
 local function render(node, name)
     if name == node.tag then
         for attr in pairs(node.attrs) do
@@ -236,6 +253,7 @@ local function render(node, name)
                    name..": invalid attribute "..attr)
             assert(attr~="win98" and not attr:match("^win98%-"), name..": theme-specific attribute "..attr)
         end
+        assert(name~="zui-window" or not (node.attrs.stylesheet or node.attrs.scripts), "use style/script children")
         if name=="zui-window" and node.attrs.theme then
             local theme = node.attrs.theme:gsub("%.css$", "")
             assert(theme:match("^[%w_-]+$"), "invalid window theme")
@@ -262,7 +280,9 @@ local function render(node, name)
     setfenv(fn(), env)(emit, write, function(part) render(node,part) end,
         function(filter, asTemplate)
             for _,child in ipairs(node.children) do
-                if (not filter or child.tag==filter) and not (node.tag=="zui-autolayout" and child.tag=="script" and child.attrs.language=="vfl") then
+                if node.tag=="zui-window" and (child.tag=="style" or child.tag=="script") then
+                    resource(child)
+                elseif (not filter or child.tag==filter) and not (node.tag=="zui-autolayout" and child.tag=="script" and child.attrs.language=="vfl") then
                     render(child,asTemplate or child.tag)
                 end
             end

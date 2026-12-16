@@ -186,7 +186,7 @@ ZionJS.i18n 的第三个参数也可指定语言。实时查询和整表查询�
 
 ## 页面与宿主
 
-给 zui-window 加 scripts="first.js"，多个脚本用空格分隔。自定义 CSS 用 stylesheet="first.css"。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
+在 zui-window 下直接声明 `<style src="first.css"/>` 和 `<script src="first.js"/>`，也可在节点内写文本或 CDATA。样式按声明顺序置于 head，脚本按声明顺序放在框架脚本之后。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
 
 ```js
 ZionJS.ready(function () {
