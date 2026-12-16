@@ -233,12 +233,12 @@ ZionJSWindow* zionjsCreateWindow(const ZionJSWindowOptions* opt) {
         auto cache=xml;
         cache.replace_extension(L".html");
         auto html=parse(bin,layout,w->lua.get(),&cache,&w->cache);
-        auto dispatch=[win=w.get(),bin,cb=opt->onMessage,user=opt->user](const std::string& method,const std::string& args)->std::string {
+        auto dispatch=[win=w.get(),bin,cb=opt->onMessage,transparent=opt->transparent](const std::string& method,const std::string& args)->std::string {
             if (method=="zionjs.error") {win->pageError=args;return "{}";}
             if (method=="window.readTheme") return themeCss(bin,args);
             if (win->closing) return "{}";
             struct Guard {Guard(){++callbacks;} ~Guard(){--callbacks;}} guard;
-            const char* reply=cb?cb(win,method.c_str(),args.c_str(),user):nullptr;
+            const char* reply=cb?cb(win,method.c_str(),args.c_str(),transparent):nullptr;
             return reply?reply:"{\"ok\":false,\"error\":\"Unknown command\"}";
         };
         auto page=inlineAssets(bin,xml.parent_path(),html);

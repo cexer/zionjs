@@ -17,8 +17,8 @@ typedef struct Host {
     char* reply;
 } Host;
 
-static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* context) {
-    Host* host=(Host*)context;
+static const char* __cdecl handle(ZionJSWindow* window, const char* method, const char* args, void* transparent) {
+    Host* host=(Host*)transparent;
     if (!strcmp(method,"host.info")) {
         /* Use our own state in the same lua51.dll used by ZUT. No evaluation of JS input. */
         if (luaL_dostring(host->lua,"return 6 * 7")) return NULL;
@@ -78,7 +78,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     char entry[sizeof(file)+8];
     opts.entry=entry;
     opts.onMessage=handle;
-    opts.user=&host;
+    opts.transparent=&host;
     for (int i=1;i<argc;++i) {
         if (!wcscmp(argv[i],L"--alternate")) host.alternate=1;
         else if (!wcscmp(argv[i],L"--multi")) multi=1;

@@ -20,13 +20,13 @@ typedef void* ZionJSWebView;
    A callback returns borrowed JSON, valid until the next call. No cross-CRT free. */
 typedef struct ZionJSWindow ZionJSWindow;
 typedef const char* (__cdecl *ZionJSOnMessage)(ZionJSWindow* window, const char* method,
-                                          const char* args_json, void* user);
+                                          const char* args_json, void* transparent);
 typedef ZionJSOnMessage ZionJSWindowHandler; /* compatible callback spelling */
 typedef struct ZionJSWindowOptions {
     uint32_t size;             /* sizeof(ZionJSWindowOptions); zero-initialize the rest */
     const char* entry;         /* trusted XML file relative to the directory containing zionjs.dll */
     ZionJSOnMessage onMessage;
-    void* user;
+    void* transparent;         /* Passed unchanged to onMessage. Never dereferenced or freed by ZionJS. */
 } ZionJSWindowOptions;
 
 ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);

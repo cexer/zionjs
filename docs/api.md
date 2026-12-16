@@ -37,7 +37,7 @@ cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 
 ## C ABI 2.1
 
-导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。2.1 保留 2.0 的导出。使用新增接口时请使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onMessage（ZionJSOnMessage 类型）和 user。回调上下文由宿主管理。
+导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。2.1 保留 2.0 的导出。使用新增接口时请使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onMessage（ZionJSOnMessage 类型）和 transparent。transparent 是宿主管理的透传指针，可为 NULL。框架只把指针原值传给对应窗口的回调，不解引用、不释放。宿主应保证所指对象在回调期间有效。
 
 ### 跨 DLL 内存
 
@@ -109,7 +109,7 @@ ZionJS.ready(function () {
 });
 ```
 
-ZionJS.call 会同步调用 opt.onMessage(window, method, args_json, user)，将其返回的 JSON 解析为 JS 值。参数只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
+ZionJS.call 会同步调用 opt.onMessage(window, method, args_json, transparent)，将其返回的 JSON 解析为 JS 值。method 和 args_json 只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
 
 原生端调用 zionjsPost(w, "progress", "{\"message\":\"OK\"}")。ZionJS.theme("win98") 切换经典主题，ZionJS.theme("default") 切回普通主题。修改内容后可调用 ZuiLayout.refresh()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见三个示例的 XML 和脚本。
 

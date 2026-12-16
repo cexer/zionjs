@@ -20,7 +20,7 @@ def abi(bin_dir):
         z = c.CDLL(str(bin_dir / "zionjs.dll"))
     Handler = c.CFUNCTYPE(ptr,ptr,string,string,ptr)
     class Options(c.Structure):
-        _fields_ = [("size",c.c_uint32),("entry",string),("onMessage",Handler),("user",ptr)]
+        _fields_ = [("size",c.c_uint32),("entry",string),("onMessage",Handler),("transparent",ptr)]
     for name, result, args in [
         ("zionjsAlloc",ptr,[c.c_size_t]),("zionjsFree",None,[ptr]),
         ("zionjsCreateWindow",ptr,[c.POINTER(Options)]),("zionjsGetVersion",c.c_uint32,[]),
@@ -69,9 +69,9 @@ def abi(bin_dir):
     records=[]
     reply=c.create_string_buffer(b'{"ok":true}')
     @Handler
-    def callback(window,method,args,context):
+    def callback(window,method,args,transparent):
         if method == b"ping":
-            records.append((window,context,json.loads(args)))
+            records.append((window,transparent,json.loads(args)))
             if len(records) in (2,3): z.zionjsQuitLoop()
         if method == b"destroy":
             z.zionjsDestroyWindow(window)
@@ -81,9 +81,11 @@ def abi(bin_dir):
         return z.zionjsCreateWindow(c.byref(options))
     assert not create(b"../outside.xml",1)
     assert not create(b"app/badsize.xml",1)
-    a=create(b"app/standalone.xml",1)
+    contexts=(c.c_uint64*2)(101,202)
+    pa,pb=c.addressof(contexts),c.addressof(contexts)+c.sizeof(c.c_uint64)
+    a=create(b"app/standalone.xml",pa)
     assert a,z.zionjsGetLastError()
-    b=create(b"app/standalone.xml",2)
+    b=create(b"app/standalone.xml",pb)
     assert b and b!=a,z.zionjsGetLastError()
     assert z.zionjsGetCacheState(a)==b"written" and z.zionjsGetCacheState(b)==b"hit"
     ha,hb=map(z.zionjsGetHwnd,(a,b))
@@ -118,7 +120,7 @@ def abi(bin_dir):
         z.zionjsFree(payload)  # Both posts copy their input before returning.
     assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
     assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
-    assert sorted(records,key=lambda row:row[1])==[(a,1,[1,"rgb(11, 22, 33)"]),(b,2,[2,"rgb(11, 22, 33)"])],records
+    assert sorted(records,key=lambda row:row[1])==[(a,pa,[1,"rgb(11, 22, 33)"]),(b,pb,[2,"rgb(11, 22, 33)"])],records
     assert z.zionjsShowWindow(a) and z.zionjsShowWindow(b)
     assert user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
     assert user.SetWindowPos(ptr(ha),None,0,0,20,20,0x16)
@@ -137,9 +139,11 @@ def abi(bin_dir):
     assert not user.IsWindow(ha) and user.IsWindow(hb)
     assert not z.zionjsGetLuaState(a) and not z.zionjsDestroyWindow(a)
     assert z.zionjsPost(b,b"probe",b"3")
-    assert z.zionjsRunLoop()==0 and records[-1][0:2]==(b,2)
+    assert z.zionjsRunLoop()==0 and records[-1][0:2]==(b,pb)
     assert z.zionjsGetWebView(b)==wb and lua.lua_gettop(lb)==0
     assert z.zionjsDestroyWindow(b) and not user.IsWindow(hb)
+    assert list(contexts)==[101,202]
+    print("transparent pointers preserved for both windows",flush=True)
     assert not z.zionjsQuitLoop()
     again=create(b"app/standalone.xml",3)
     assert again,z.zionjsGetLastError()
