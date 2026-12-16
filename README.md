@@ -37,7 +37,9 @@ ZionJSWindowOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作
 
 ## 接入
 
-C ABI 4.0 中，宿主用 zionjsPostToWeb 向页面投递事件，页面通过 ZionJS.call 调用宿主的 ZionJSWindowOptions.onWebCall（类型 ZionjsOnWebCall）。投递函数的导出名已更改，旧宿主请同步更新头文件、导入库和 DLL，重新编译链接。单窗口用 zionjsRunWindow，多窗口用 zionjsShowWindow、zionjsRunLoop 和 zionjsQuitLoop。窗口尺寸用 size、min、max 声明，如 size="820x510"。默认主题为 win98，不必写 theme。测试程序的 --alternate 切换到另一套样式。独立渲染可用 zionjsParseTemplate 和 zionjsParseTemplateFile。
+首次正式发布前，C ABI 固定为 1.0。开发期调整接口时不递增版本号。头文件、导入库和 DLL 应使用同一次构建的配套文件。
+
+宿主用 zionjsPostToWeb 向页面投递事件，页面通过 ZionJS.call 调用宿主的 ZionJSWindowOptions.onWebCall（类型 ZionjsOnWebCall）。单窗口用 zionjsRunWindow，多窗口用 zionjsShowWindow、zionjsRunLoop 和 zionjsQuitLoop。窗口尺寸用 size、min、max 声明，如 size="820x510"。默认主题为 win98，不必写 theme。测试程序的 --alternate 切换到另一套样式。独立渲染可用 zionjsParseTemplate 和 zionjsParseTemplateFile。
 
 最小用法见 [C 接口与模板说明](docs/api.md)。只使用窗口 API 的宿主包含 zionjs.h 并链接 zionjs.lib 即可。框架和示例通过 lua51.lib 动态链接同一个 lua51.dll；宿主不需要访问框架内部状态。
 

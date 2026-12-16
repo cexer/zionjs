@@ -35,9 +35,9 @@ int main(void) {
 cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 ```
 
-## C ABI 4.0
+## C ABI 1.0
 
-导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。向页面投递事件的导出函数改名为 zionjsPostToWeb，旧的投递函数名不再导出。请使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onWebCall（ZionjsOnWebCall 类型）和 opaque。opaque 是宿主管理的透传指针，可为 NULL。框架只把指针原值传给对应窗口的回调，不解引用、不释放。宿主应保证所指对象在回调期间有效。
+导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。首次正式发布前，ZIONJS_ABI_VERSION 固定为 1.0。开发版本之间仍可能有接口差异，请配套使用同一次构建的头文件、导入库和 DLL。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onWebCall（ZionjsOnWebCall 类型）和 opaque。opaque 是宿主管理的透传指针，可为 NULL。框架只把指针原值传给对应窗口的回调，不解引用、不释放。宿主应保证所指对象在回调期间有效。
 
 ### 跨 DLL 内存
 
@@ -70,7 +70,7 @@ if (payload) {
 
 | 接口 | 行为 |
 | --- | --- |
-| zionjsGetVersion | 当前 0x00040000，高 16 位为主版本 |
+| zionjsGetVersion | 返回 ZIONJS_ABI_VERSION（0x00010000），高 16 位为主版本，低 16 位为次版本 |
 | zionjsCreateWindow | 创建隐藏窗口。失败返回 NULL |
 | zionjsShowWindow | 请求显示指定窗口，首次在页面就绪后显示，不启动循环 |
 | zionjsRunWindow | 请求显示指定窗口并处理整个 UI 线程的消息。目标窗口关闭时自动释放并返回 0。不要重复销毁 |

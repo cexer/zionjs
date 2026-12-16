@@ -29,6 +29,8 @@ typedef struct ZionJSWindowOptions {
     void* opaque;         /* Passed unchanged to onWebCall. Never dereferenced or freed by ZionJS. */
 } ZionJSWindowOptions;
 
+/* Keep ABI 1.0 until the first public release. High 16 bits: major, low 16: minor. */
+#define ZIONJS_ABI_VERSION 0x00010000u
 ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
 
 /* Caller-owned, uninitialized bytes. Zero size or failure returns NULL.

@@ -88,7 +88,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     LocalFree(argv);
     sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
-    if ((zionjsGetVersion() >> 16) != 4 || !wkeVersion()) return 5;
+    if (zionjsGetVersion() != ZIONJS_ABI_VERSION || !wkeVersion()) return 5;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
     /* The callback lends this buffer to ZionJS. The host still owns it. */

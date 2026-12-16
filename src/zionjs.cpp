@@ -191,7 +191,7 @@ const char* parseOnly(const char* input,bool file) {
 }
 }
 
-uint32_t zionjsGetVersion(void) {return 0x00040000;}
+uint32_t zionjsGetVersion(void) {return ZIONJS_ABI_VERSION;}
 void* zionjsAlloc(size_t bytes) {
     if (!bytes || bytes > PTRDIFF_MAX) {
         fail("Invalid allocation size");

@@ -33,7 +33,7 @@ def abi(bin_dir):
         ("zionjsPostToWeb",c.c_int,[ptr,string,string])]:
         fn=getattr(z,name)
         fn.restype,fn.argtypes=result,args
-    assert z.zionjsGetVersion()==0x40000
+    assert z.zionjsGetVersion()==0x00010000  # ABI 1.0 until first release
     z.zionjsFree(None)
     assert not z.zionjsAlloc(0) and z.zionjsGetLastError()
     assert not z.zionjsAlloc(c.c_size_t(-1).value) and z.zionjsGetLastError()
