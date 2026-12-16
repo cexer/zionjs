@@ -14,12 +14,15 @@ dist.mkdir(exist_ok=True)
 dlls = ("zionjs.dll", "lua51.dll", "wke.dll", "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 files = [root/"bin"/name for name in dlls]
 files.extend(root/name for name in ("README.md", "lib/zionjs.lib", "lib/lua51.lib", "lib/wke.lib",
-                                    "3rdparty/LuaJIT/COPYRIGHT", "bin/tests.exe"))
+                                    "LICENSE", "bin/tests.exe"))
+licences = [root/"licences"/(name+".LICENSE.txt")
+            for name in ("autolayout", "kiwi", "luajit", "cjson", "pugixml")]
+files.extend(licences)
 # Keep release inputs explicit. Never walk bin/log or include a local HTML cache.
 folders = {
-    "bin/zionjs": {".css", ".js", ".lua", ".zut", ".txt"},
+    "bin/zionjs": {".css", ".js", ".lua", ".zut"},
     "bin/tests": {".css", ".js", ".xml"},
-    "docs": {".md", ".txt"},
+    "docs": {".md"},
     "include": {".h", ".hpp"},
 }
 for directory, extensions in folders.items():

@@ -27,7 +27,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 | bin/zionjs/ | 框架脚本、主题和 Lua 模板编译器 |
 | bin/tests/ | 示例 XML、JS、CSS 和同名 HTML 缓存 |
 | bin/zionjs/zui-components/ | 34 个 .zut 组件模板，文件名和根标签对应 |
-| bin/zionjs/autolayout/ | 本地 VFL 求解器及许可证 |
+| bin/zionjs/autolayout/ | 本地 VFL 求解器 |
 | include/zionjs.h、lib/zionjs.lib | C 头文件和 Release 导入库 |
 | include/luajit/、lib/lua51.lib | 宿主直接使用 LuaJIT 的可选开发文件 |
 | include/wke.h、lib/wke.lib | 宿主直接使用 WKE 的可选开发文件 |
@@ -64,6 +64,10 @@ python -B tools/package.py
 smoke 仅用标准库，覆盖独立部署、三份示例、缓存失效、错误配置、C ABI 和事件。desktop 需 pywin32 及 Pillow，使用可交互桌面，只捕获自己启动的示例客户区，截图在 build/screens。package 只生成 dist/ZionJS-<版本>-x64.zip，包含运行库、框架资源、头文件、导入库、示例资源和 tests.exe。测试源码与自动化脚本仅保留在源码仓库。打包脚本从仓库调用 tests/smoke.py 对解压后的 SDK 运行测试，验证通过才发布新文件，已有版本不覆盖。日志、调试符号和 HTML 缓存不入包。
 
 LuaJIT 的头文件、导入库和运行库随仓库提供。需要从随附源码重新生成时，在没有占用 lua51.dll 的进程时执行 .\tools\zluajit.cmd build\luajit x64，再构建框架。第三方来源见 [清单](docs/dependencies.md)。
+
+## 许可
+
+ZionJS 自有代码采用 [Zero-Clause BSD（0BSD）](LICENSE)，允许商用、修改、闭源和再分发，无需署名或保留许可文本。第三方组件仍适用各自条款，见 [licences](licences/) 和 [依赖清单](docs/dependencies.md)。
 
 ## 边界
 
