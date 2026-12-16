@@ -4,11 +4,11 @@
 <head>
 <meta charset="utf-8">
 <title>{{title}}</title>
-<link rel="stylesheet" href="zion/zui.css">
-<link rel="stylesheet" href="zion/themes/{{theme or 'default'}}.css">
+<link rel="stylesheet" href="zionjs/zui.css">
+<link rel="stylesheet" href="zionjs/themes/{{theme or 'win98'}}.css">
 <link if="#{stylesheet}" rel="stylesheet" href="{{stylesheet}}">
 </head>
-<body class="{{theme or 'default'}}">
+<body class="{{theme or 'win98'}}">
 {% this.axis="vertical" %}<div class="zui-window"{{include zui-attributes}} role="application" aria-label="{{title}}">{{include zui-titlebar}}{{children()}}</div>
 <div id="ZuiTemplates" hidden>{{placeholder templates}}</div>
 {{placeholder popups}}
@@ -21,13 +21,13 @@
   <button type="button" invoke="select-all"><span class="edit-shortcut">Ctrl+A</span></button>
 </div>
 {{include zui-tooltip}}
-<script src="zion/zi18n.js"></script>
-<script src="zion/znative.js"></script>
-<script src="zion/zui-template.js"></script>
-<script src="zion/zui-layout.js"></script>
+<script src="zionjs/zi18n.js"></script>
+<script src="zionjs/znative.js"></script>
+<script src="zionjs/zui-template.js"></script>
+<script src="zionjs/zui-layout.js"></script>
 {% if used["zui-autolayout"] then %}
-<script src="zion/autolayout/solver.js"></script>
-<script src="zion/zui-autolayout.js"></script>
+<script src="zionjs/autolayout/solver.js"></script>
+<script src="zionjs/zui-autolayout.js"></script>
 {% end %}
 {% for file in (scripts or ""):gmatch("%S+") do %}<script src="{{file}}"></script>
 {% end %}

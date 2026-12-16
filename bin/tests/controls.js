@@ -1,4 +1,4 @@
-Zion.ready(function () {
+ZionJS.ready(function () {
     var grid = document.getElementById("tasks"), query = document.getElementById("query");
     var items = ["搭建原生窗口", "加载 XML 模板", "初始化表格", "绑定右键菜单", "调整列宽", "验证空列表"].map(function (title,i) {
         return {title:title,state:i < 3 ? "已完成" : "待处理"};

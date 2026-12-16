@@ -13,7 +13,7 @@
     global.defineJsCall = function (name, fn) {
         listeners["$" + name] = fn;
     };
-    global.__zionEvent = function (key, json) {
+    global.__zionjsEvent = function (key, json) {
         var handler = listeners["$" + key];
         if (handler) handler(JSON.parse(json));
     };
@@ -22,14 +22,14 @@
         if (!/^[a-zA-Z0-9_-]+$/.test(name)) throw Error("Invalid theme name");
         var css = global.wkeCallNative("window.readTheme",name);
         if (!css || css.indexOf('{"ok":false')===0) throw Error("Cannot load theme "+name);
-        document.getElementById("zion-theme").textContent = css;
+        document.getElementById("zionjs-theme").textContent = css;
         document.body.className = name;
         if (ready) ZuiLayout.refresh();
     }
-    global.Zion = {ready:global.onAllReady, call:call, on:global.defineJsCall, theme:theme};
+    global.ZionJS = {ready:global.onAllReady, call:call, on:global.defineJsCall, theme:theme};
     function report(error) {
-        global.__zionError = String(error);
-        call("zion.error",{message:global.__zionError});
+        global.__zionjsError = String(error);
+        call("zionjs.error",{message:global.__zionjsError});
     }
     global.onerror = function (message,source,line) { report(message+" (line "+line+")"); };
     document.addEventListener("DOMContentLoaded",function () {
@@ -41,7 +41,7 @@
             ZuiTemplate.translateTree(document, ZI18N.t);
             ZuiTemplate.syncWindow();
             ZuiLayout.refresh();
-            global.__zionReady = !global.__zionError;
+            global.__zionjsReady = !global.__zionjsError;
         } catch (e) { report(e); }
     },false);
 }(window));

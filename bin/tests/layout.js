@@ -1,4 +1,4 @@
-Zion.ready(function () {
+ZionJS.ready(function () {
     function el(id) { return document.getElementById(id); }
     var input=el("message"), caps=el("caps"), slider=el("level"), preview=el("preview");
     function update() {

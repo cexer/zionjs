@@ -1,7 +1,7 @@
-Zion.ready(function () {
+ZionJS.ready(function () {
     var input = document.getElementById("name"), out = document.getElementById("answer");
     function greet() {
-        var info = Zion.call("host.info");
+        var info = ZionJS.call("host.info");
         out.textContent = "你好，" + (input.value || "世界") + "！\n" +
             "JavaScript  →  C  →  LuaJIT  →  JavaScript\n6 × 7 = " + info.answer +
             "        /        宿主 PID  " + info.pid;

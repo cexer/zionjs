@@ -8,7 +8,7 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 
 ```powershell
 .\bin\tests.exe hello.xml
-.\bin\tests.exe controls.xml --classic
+.\bin\tests.exe controls.xml --alternate
 .\bin\tests.exe layout.xml
 .\bin\tests.exe --multi
 ```
@@ -19,25 +19,25 @@ Windows x64 桌面 UI 框架。程序调用 zionjs.dll 的 C 接口。LuaJIT 展
 
 ## 布局与部署
 
-应用发布只取 bin 根目录的 6 个 Release DLL 和 bin/zion 目录。tests.exe 和 bin/tests 仅用于开发，两个发行包均排除它们。把自己的宿主放在 DLL 同级，应用 XML、脚本可放在独立的 app 子目录。
+应用发布只取 bin 根目录的 6 个 Release DLL 和 bin/zionjs 目录。tests.exe 和 bin/tests 仅用于开发，两个发行包均排除它们。把自己的宿主放在 DLL 同级，应用 XML、脚本可放在独立的 app 子目录。
 
 | 位置 | 用途 |
 | --- | --- |
 | bin/ | tests.exe、zionjs.dll、lua51.dll、wke.dll 和 3 个 VC 运行库 |
-| bin/zion/ | 框架脚本、主题和 Lua 模板编译器 |
+| bin/zionjs/ | 框架脚本、主题和 Lua 模板编译器 |
 | bin/tests/ | 示例 XML、JS、CSS 和同名 HTML 缓存 |
-| bin/zion/zui-components/ | 34 个 .zut 组件模板，文件名和根标签对应 |
-| bin/zion/autolayout/ | 本地 VFL 求解器及许可证 |
+| bin/zionjs/zui-components/ | 34 个 .zut 组件模板，文件名和根标签对应 |
+| bin/zionjs/autolayout/ | 本地 VFL 求解器及许可证 |
 | include/zionjs.h、lib/zionjs.lib | C 头文件和 Release 导入库 |
 | include/luajit/、lib/lua51.lib | 宿主直接使用 LuaJIT 的可选开发文件 |
 | include/wke.h、lib/wke.lib | 宿主直接使用 WKE 的可选开发文件 |
 | tests/main.c | tests.exe 的纯 C 宿主源码 |
 
-ZionOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作目录无关。tests.exe 为文件名补上 tests/ 前缀。例如 tests/hello.xml 对应 tests/hello.html。应用脚本和样式相对入口 XML 解析，zion/ 前缀保留给框架资源。XML、Lua 或组件变化会使缓存失效。脚本、样式在启动时内联，修改后重启即可。目录不可写时使用内存。不要分发运行时生成的缓存。
+ZionJSWindowOptions.entry 相对 zionjs.dll 所在目录解析，和进程工作目录无关。tests.exe 为文件名补上 tests/ 前缀。例如 tests/hello.xml 对应 tests/hello.html。应用脚本和样式相对入口 XML 解析，zionjs/ 前缀保留给框架资源。XML、Lua 或组件变化会使缓存失效。脚本、样式在启动时内联，修改后重启即可。目录不可写时使用内存。不要分发运行时生成的缓存。
 
 ## 接入
 
-C ABI 已升级到 2.0，旧宿主需要重新编译。使用 ZionWindowOptions 和 ZionOnMessage。单窗口用 zionRunWindow，多窗口用 zionShowWindow、zionRunLoop 和 zionQuitLoop。窗口尺寸和主题在 zui-window 上配置。独立渲染可用 zionParseTemplate 和 zionParseTemplateFile。
+C ABI 已升级到 2.0，旧宿主需要重新编译。使用 ZionJSWindowOptions 和 ZionJSOnMessage。单窗口用 zionjsRunWindow，多窗口用 zionjsShowWindow、zionjsRunLoop 和 zionjsQuitLoop。窗口尺寸用 size、min、max 声明，如 size="820x510"。默认主题为 win98，不必写 theme。测试程序的 --alternate 切换到另一套样式。独立渲染可用 zionjsParseTemplate 和 zionjsParseTemplateFile。
 
 最小用法见 [C 接口与模板说明](docs/api.md)。只使用窗口 API 的宿主包含 zionjs.h 并链接 zionjs.lib 即可。框架和示例通过 lua51.lib 动态链接同一个 lua51.dll；宿主不需要访问框架内部状态。
 

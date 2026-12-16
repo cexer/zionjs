@@ -46,10 +46,10 @@ def capture(h, filename):
 
 
 for name in ["hello", "controls", "layout"]:
-    for classic in [False, True]:
-        args = [str(root/"bin/tests.exe"), name+".xml"] + (["--classic"] if classic else [])
+    for alternate in [False, True]:
+        args = [str(root/"bin/tests.exe"), name+".xml"] + (["--alternate"] if alternate else [])
         p = subprocess.Popen(args, cwd=root/"build")
-        key = name + ("-classic" if classic else "")
+        key = name + ("-default" if alternate else "-win98")
         try:
             for i in range(100):
                 h = window(p.pid)

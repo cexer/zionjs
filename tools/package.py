@@ -11,7 +11,7 @@ dist = root / "dist"
 dist.mkdir(exist_ok=True)
 dlls = ("zionjs.dll", "lua51.dll", "wke.dll", "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 runtime = [root / "bin" / name for name in dlls]
-runtime.extend(p for p in (root/"bin/zion").rglob("*") if p.is_file()
+runtime.extend(p for p in (root/"bin/zionjs").rglob("*") if p.is_file()
                and p.suffix in (".css", ".js", ".lua", ".zut", ".txt"))
 sdk = [root / name for name in ("README.md", "lib/zionjs.lib", "lib/lua51.lib", "lib/wke.lib",
                                  "3rdparty/LuaJIT/COPYRIGHT")]
@@ -34,7 +34,7 @@ def package(name, files, base):
             location = Path(tmp)/"extracted"
             z.extractall(location)
         home = location if base==root/"bin" else location/"bin"
-        if {f.name for f in home.iterdir()} != set(dlls) | {"zion"}:
+        if {f.name for f in home.iterdir()} != set(dlls) | {"zionjs"}:
             raise ValueError("Unexpected runtime files")
         subprocess.run([sys.executable,"-B",str(root/"tests/smoke.py"),"--runtime",str(home)],
                        cwd=tmp,check=True,timeout=20)

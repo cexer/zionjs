@@ -7,7 +7,7 @@
 
 struct HostConfig {
     std::wstring dll, title;
-    int width, height, minWidth, minHeight;
+    int width, height, minWidth, minHeight, maxWidth, maxHeight;
 };
 class WkeHost {
 public:

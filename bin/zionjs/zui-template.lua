@@ -234,7 +234,7 @@ local function render(node, name)
         for attr in pairs(node.attrs) do
             assert(attr:match("^[a-z][a-z0-9%-]*$") and not attr:find("%-%-") and not attr:match("%-$"),
                    name..": invalid attribute "..attr)
-            assert(attr~="classic" and not attr:match("^classic%-"), name..": theme-specific attribute "..attr)
+            assert(attr~="win98" and not attr:match("^win98%-"), name..": theme-specific attribute "..attr)
         end
         if name=="zui-window" and node.attrs.theme then
             local theme = node.attrs.theme:gsub("%.css$", "")

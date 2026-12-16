@@ -5,7 +5,7 @@
 在 bin/app 下放入 first.xml：
 
 ```xml
-<zui-window title="第一个窗口" width="820" height="510" min-width="580" min-height="390" theme="default">
+<zui-window title="第一个窗口" size="820x510" min="580x390" max="1200x900">
   <zui-vlayout padding="16" spacing="8">
     <zui-label height="24">Hello, ZionJS</zui-label>
     <zui-input placeholder="输入文字" height="28" />
@@ -19,13 +19,13 @@
 #include "zionjs.h"
 #include <stdio.h>
 int main(void) {
-    ZionWindowOptions opt = {0};
+    ZionJSWindowOptions opt = {0};
     opt.size = sizeof opt;
     opt.entry = "app/first.xml";
-    ZionWindow *w = zionCreateWindow(&opt);
-    if (!w) { fprintf(stderr, "%s\n", zionGetLastError()); return 1; }
-    int rc = zionRunWindow(w);
-    if (rc) fprintf(stderr, "%s\n", zionGetLastError());
+    ZionJSWindow *w = zionjsCreateWindow(&opt);
+    if (!w) { fprintf(stderr, "%s\n", zionjsGetLastError()); return 1; }
+    int rc = zionjsRunWindow(w);
+    if (rc) fprintf(stderr, "%s\n", zionjsGetLastError());
     return rc != 0;
 }
 ```
@@ -37,62 +37,62 @@ cl /nologo /utf-8 /Iinclude first.c lib\zionjs.lib /Fe:bin\first.exe
 
 ## C ABI 2.0
 
-导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。旧版导出已移除，需使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onMessage（ZionOnMessage 类型）和 user。回调上下文由宿主管理。
+导出函数使用小驼峰，类型使用大驼峰。所有接口为 C 链接、__cdecl、UTF-8。旧版导出已移除，需使用新版 include/zionjs.h 重新编译并链接 lib/zionjs.lib。ZionJSWindowOptions 仅含 size（传 sizeof）、entry（相对 DLL 目录）、onMessage（ZionJSOnMessage 类型）和 user。回调上下文由宿主管理。
 
 ### 窗口声明
 
-窗口尺寸和主题由 XML 根元素声明。width、height、min-width、min-height 是逻辑像素，支持正整数或带 px 的正整数。默认 840×560，最小 400×300。最大声明值为 8192，初始窗口不得小于最小尺寸。属性省略时采用默认值。
+窗口的 size、min、max 使用两个正整数表示逻辑像素，宽高之间用 x 分隔。省略时初始尺寸为 840×560，最小尺寸为 400×300，不设额外的最大尺寸。各维声明值上限为 8192；显式初始尺寸须在上下限之间，省略 size 时按上下限调整默认尺寸。最大化还受显示器工作区限制。子控件仍使用 width、height。
 
-theme="classic" 加载 bin/zion/themes/classic.css，省略时加载 default.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 zui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 Zion.theme("classic") 或 Zion.theme("default")。标题栏命中区域随实际 DOM 位置同步。
+省略 theme 时加载 bin/zionjs/themes/win98.css，与 theme="win98" 相同。theme="default" 显式选择另一套浅色主题。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 zui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZionJS.theme("win98") 或 ZionJS.theme("default")。标题栏命中区域随实际 DOM 位置同步。
 
 ### 生命周期
 
-所有窗口都在同一个 STA 线程上操作。zionQuitLoop 可由其他线程调用。循环不可嵌套。宿主应持有 DLL 直到所有窗口销毁。不要在应用回调里手动泵消息。
+所有窗口都在同一个 STA 线程上操作。zionjsQuitLoop 可由其他线程调用。循环不可嵌套。宿主应持有 DLL 直到所有窗口销毁。不要在应用回调里手动泵消息。
 
 | 接口 | 行为 |
 | --- | --- |
-| zionGetVersion | 当前 0x00020000，高 16 位为主版本 |
-| zionCreateWindow | 创建隐藏窗口。失败返回 NULL |
-| zionShowWindow | 请求显示指定窗口，首次在页面就绪后显示，不启动循环 |
-| zionRunWindow | 请求显示指定窗口并处理整个 UI 线程的消息。目标窗口关闭时自动释放并返回 0。不要重复销毁 |
-| zionRunLoop | 只运行共享消息循环，不主动显示窗口，支持零个或多个窗口 |
-| zionQuitLoop | 退出当前循环，唤醒等待线程，不销毁仍在使用的窗口。没有运行中的循环返回 0 |
-| zionClose | 异步向窗口投递关闭请求 |
-| zionDestroyWindow | 主动销毁。若在原生消息回调中调用，则等回调退栈再释放。不可复用销毁后的指针 |
-| zionPost | 入队复制事件名和 JSON，页面就绪后执行，成功返回 1 |
-| zionGetCacheState | 返回 hit、written 或 memory，窗口销毁前查询 |
-| zionGetLastError | 线程局部借用的错误文本，及时复制 |
+| zionjsGetVersion | 当前 0x00020000，高 16 位为主版本 |
+| zionjsCreateWindow | 创建隐藏窗口。失败返回 NULL |
+| zionjsShowWindow | 请求显示指定窗口，首次在页面就绪后显示，不启动循环 |
+| zionjsRunWindow | 请求显示指定窗口并处理整个 UI 线程的消息。目标窗口关闭时自动释放并返回 0。不要重复销毁 |
+| zionjsRunLoop | 只运行共享消息循环，不主动显示窗口，支持零个或多个窗口 |
+| zionjsQuitLoop | 退出当前循环，唤醒等待线程，不销毁仍在使用的窗口。没有运行中的循环返回 0 |
+| zionjsClose | 异步向窗口投递关闭请求 |
+| zionjsDestroyWindow | 主动销毁。若在原生消息回调中调用，则等回调退栈再释放。不可复用销毁后的指针 |
+| zionjsPost | 入队复制事件名和 JSON，页面就绪后执行，成功返回 1 |
+| zionjsGetCacheState | 返回 hit、written 或 memory，窗口销毁前查询 |
+| zionjsGetLastError | 线程局部借用的错误文本，及时复制 |
 
 两个 run 函数正常返回 0，错误返回 -1。显式退出循环或收到 WM_QUIT 后，仍存活的窗口由宿主负责销毁。共享循环不会因为最后一个窗口关闭而自动停止。tests/main.c 的 --multi 演示了宿主如何制定最后一个窗口关闭时退出的策略。若只需一个窗口，直接用上面的单窗口示例。
 
 ### 句柄与模板
 
-- zionGetHwnd(w) 返回借用的 HWND，zionGetWebView(w) 返回对应的 wkeWebView，可配合 include/wke.h 和 lib/wke.lib 使用。不要替换框架的客户端回调或自行初始化、关闭 WKE。
-- zionGetLuaState(w) 返回真实 lua_State*。不同窗口各持有一个。未命中缓存时，该状态用于执行模板；命中时也会初始化相同的基础库。框架使用 base、string、table 和 jit。调用者恢复自己使用的 Lua 栈，不得 lua_close 借用的状态。三个借用句柄都只在窗口存活时有效。
-- zionParseTemplate(xml) 接收单个 XML 根元素，支持传入窗口或组件。zionParseTemplateFile(entry) 从相对 DLL 的文件读取。两者使用独立的临时 Lua 环境和本地组件，返回 UTF-8 HTML（保留资源引用），不加载 WKE，不创建窗口，不写缓存。失败返回 NULL，成功返回值在同线程下次解析前有效，不得 free。
+- zionjsGetHwnd(w) 返回借用的 HWND，zionjsGetWebView(w) 返回对应的 wkeWebView，可配合 include/wke.h 和 lib/wke.lib 使用。不要替换框架的客户端回调或自行初始化、关闭 WKE。
+- zionjsGetLuaState(w) 返回真实 lua_State*。不同窗口各持有一个。未命中缓存时，该状态用于执行模板；命中时也会初始化相同的基础库。框架使用 base、string、table 和 jit。调用者恢复自己使用的 Lua 栈，不得 lua_close 借用的状态。三个借用句柄都只在窗口存活时有效。
+- zionjsParseTemplate(xml) 接收单个 XML 根元素，支持传入窗口或组件。zionjsParseTemplateFile(entry) 从相对 DLL 的文件读取。两者使用独立的临时 Lua 环境和本地组件，返回 UTF-8 HTML（保留资源引用），不加载 WKE，不创建窗口，不写缓存。失败返回 NULL，成功返回值在同线程下次解析前有效，不得 free。
 
 ```c
-const char *html = zionParseTemplate("<zui-label>Hello</zui-label>");
+const char *html = zionjsParseTemplate("<zui-label>Hello</zui-label>");
 if (html) puts(html);
-else fprintf(stderr, "%s\n", zionGetLastError());
+else fprintf(stderr, "%s\n", zionjsGetLastError());
 ```
 
 ## 页面与宿主
 
-给 zui-window 加 scripts="first.js"，多个脚本用空格分隔。自定义 CSS 用 stylesheet="first.css"。应用脚本和样式相对 XML 文件，框架资源使用保留的 zion/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
+给 zui-window 加 scripts="first.js"，多个脚本用空格分隔。自定义 CSS 用 stylesheet="first.css"。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
 
 ```js
-Zion.ready(function () {
-    var info = Zion.call("host.info", {});
-    Zion.on("progress", function (data) {
+ZionJS.ready(function () {
+    var info = ZionJS.call("host.info", {});
+    ZionJS.on("progress", function (data) {
         document.getElementById("status").textContent = data.message;
     });
 });
 ```
 
-Zion.call 会同步调用 opt.onMessage(window, method, args_json, user)，将其返回的 JSON 解析为 JS 值。参数只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
+ZionJS.call 会同步调用 opt.onMessage(window, method, args_json, user)，将其返回的 JSON 解析为 JS 值。参数只在回调期间有效。返回值由宿主持有，至少保留至下一次回调，不能返回栈指针。未知方法可返回 NULL，框架返回错误对象。避免阻塞 UI 线程。示例中的 host.info 由 tests/main.c 提供。如果自己的页面使用上面的 progress 监听，需声明 id="status" 的控件。
 
-原生端调用 zionPost(w, "progress", "{\"message\":\"OK\"}")。Zion.theme("classic") 切换经典主题，Zion.theme("default") 切回普通主题。修改内容后可调用 ZuiLayout.refresh()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见三个示例的 XML 和脚本。
+原生端调用 zionjsPost(w, "progress", "{\"message\":\"OK\"}")。ZionJS.theme("win98") 切换经典主题，ZionJS.theme("default") 切回普通主题。修改内容后可调用 ZuiLayout.refresh()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见三个示例的 XML 和脚本。
 
 ## 模板与布局
 

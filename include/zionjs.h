@@ -2,53 +2,53 @@
 #define ZIONJS_H
 #include <stdint.h>
 #ifdef ZIONJS_BUILD
-#define ZION_API __declspec(dllexport)
+#define ZIONJS_API __declspec(dllexport)
 #else
-#define ZION_API __declspec(dllimport)
+#define ZIONJS_API __declspec(dllimport)
 #endif
-typedef struct lua_State ZionLuaState;
+typedef struct lua_State ZionJSLuaState;
 #ifdef __cplusplus
 namespace wke { class IWebView; }
-typedef wke::IWebView* ZionWebView;
+typedef wke::IWebView* ZionJSWebView;
 extern "C" {
 #else
-typedef void* ZionWebView;
+typedef void* ZionJSWebView;
 #endif
 
-/* Windows x64, UTF-8, all windows share one STA thread. Only zionQuitLoop is thread-safe.
+/* Windows x64, UTF-8, all windows share one STA thread. Only zionjsQuitLoop is thread-safe.
    A callback returns borrowed JSON, valid until the next call. No cross-CRT free. */
-typedef struct ZionWindow ZionWindow;
-typedef const char* (__cdecl *ZionOnMessage)(ZionWindow* window, const char* method,
+typedef struct ZionJSWindow ZionJSWindow;
+typedef const char* (__cdecl *ZionJSOnMessage)(ZionJSWindow* window, const char* method,
                                           const char* args_json, void* user);
-typedef ZionOnMessage ZionWindowHandler; /* compatible callback spelling */
-typedef struct ZionWindowOptions {
-    uint32_t size;             /* sizeof(ZionWindowOptions); zero-initialize the rest */
+typedef ZionJSOnMessage ZionJSWindowHandler; /* compatible callback spelling */
+typedef struct ZionJSWindowOptions {
+    uint32_t size;             /* sizeof(ZionJSWindowOptions); zero-initialize the rest */
     const char* entry;         /* trusted XML file relative to the directory containing zionjs.dll */
-    ZionOnMessage onMessage;
+    ZionJSOnMessage onMessage;
     void* user;
-} ZionWindowOptions;
+} ZionJSWindowOptions;
 
-ZION_API uint32_t __cdecl zionGetVersion(void);
-ZION_API ZionWindow* __cdecl zionCreateWindow(const ZionWindowOptions* options);
-ZION_API int __cdecl zionShowWindow(ZionWindow* window);
-ZION_API int __cdecl zionRunWindow(ZionWindow* window); /* show and pump until this window closes */
-ZION_API int __cdecl zionRunLoop(void); /* pump only; does not show windows */
-ZION_API int __cdecl zionQuitLoop(void); /* wake the current loop, leaving live windows intact */
-ZION_API int __cdecl zionDestroyWindow(ZionWindow* window);
-ZION_API int __cdecl zionPost(ZionWindow* window, const char* event, const char* json);
-ZION_API int __cdecl zionClose(ZionWindow* window); /* request WM_CLOSE */
+ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
+ZIONJS_API ZionJSWindow* __cdecl zionjsCreateWindow(const ZionJSWindowOptions* options);
+ZIONJS_API int __cdecl zionjsShowWindow(ZionJSWindow* window);
+ZIONJS_API int __cdecl zionjsRunWindow(ZionJSWindow* window); /* show and pump until this window closes */
+ZIONJS_API int __cdecl zionjsRunLoop(void); /* pump only; does not show windows */
+ZIONJS_API int __cdecl zionjsQuitLoop(void); /* wake the current loop, leaving live windows intact */
+ZIONJS_API int __cdecl zionjsDestroyWindow(ZionJSWindow* window);
+ZIONJS_API int __cdecl zionjsPost(ZionJSWindow* window, const char* event, const char* json);
+ZIONJS_API int __cdecl zionjsClose(ZionJSWindow* window); /* request WM_CLOSE */
 
 /* Borrowed. Do not close, destroy, or retain beyond the window lifetime. */
-ZION_API void* __cdecl zionGetHwnd(ZionWindow* window);
-ZION_API ZionWebView __cdecl zionGetWebView(ZionWindow* window);
-ZION_API ZionLuaState* __cdecl zionGetLuaState(ZionWindow* window);
-ZION_API const char* __cdecl zionGetCacheState(ZionWindow* window); /* hit/written/memory */
-ZION_API const char* __cdecl zionGetLastError(void); /* UTF-8, thread-local */
+ZIONJS_API void* __cdecl zionjsGetHwnd(ZionJSWindow* window);
+ZIONJS_API ZionJSWebView __cdecl zionjsGetWebView(ZionJSWindow* window);
+ZIONJS_API ZionJSLuaState* __cdecl zionjsGetLuaState(ZionJSWindow* window);
+ZIONJS_API const char* __cdecl zionjsGetCacheState(ZionJSWindow* window); /* hit/written/memory */
+ZIONJS_API const char* __cdecl zionjsGetLastError(void); /* UTF-8, thread-local */
 
 /* Render without WKE. Result is borrowed until this thread's next parse.
    XML file names are relative to the DLL directory. No cache is written. */
-ZION_API const char* __cdecl zionParseTemplate(const char* xml);
-ZION_API const char* __cdecl zionParseTemplateFile(const char* entry);
+ZIONJS_API const char* __cdecl zionjsParseTemplate(const char* xml);
+ZIONJS_API const char* __cdecl zionjsParseTemplateFile(const char* entry);
 
 #ifdef __cplusplus
 }

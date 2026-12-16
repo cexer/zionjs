@@ -158,7 +158,7 @@ struct WkeHost::State
 
     void tick()
     {
-        // ZionRun dispatches the thread's WebKit TimerWindow messages.
+        // ZionJSRun dispatches the thread's WebKit TimerWindow messages.
         // wkeUpdate would additionally look up an unscoped TimerWindow by class.
         if (blocked || api.wkeIsLoadFailed(view))
         {
@@ -175,7 +175,7 @@ struct WkeHost::State
         if (!ready && api.wkeIsDocumentReady(view))
         {
             auto es = api.wkeGlobalExec(view);
-            ready = api.jsIsTrue(api.jsGetGlobal(es, "__zionReady"));
+            ready = api.jsIsTrue(api.jsGetGlobal(es, "__zionjsReady"));
             if (ready && requested && !closed) ShowWindow(window, SW_SHOW);
         }
         if (ready && !pending.empty())
@@ -186,7 +186,7 @@ struct WkeHost::State
             {
                 if (!trusted || closed) break;
                 auto es = api.wkeGlobalExec(view);
-                auto fn = api.jsGetGlobal(es, "__zionEvent");
+                auto fn = api.jsGetGlobal(es, "__zionjsEvent");
                 if (!api.jsIsFunction(fn)) continue;
                 jsValue args[] = {api.jsString(es,item.first.c_str()), api.jsString(es,item.second.c_str())};
                 api.jsCallGlobal(es, fn, args, 2);
@@ -289,6 +289,11 @@ struct WkeHost::State
                 mm->ptMaxPosition = {mi.rcWork.left-mi.rcMonitor.left, mi.rcWork.top-mi.rcMonitor.top};
                 mm->ptMaxSize = {mi.rcWork.right-mi.rcWork.left, mi.rcWork.bottom-mi.rcWork.top};
             }
+            if (self->config.maxWidth) {
+                mm->ptMaxTrackSize = { MulDiv(self->config.maxWidth,dpi,96), MulDiv(self->config.maxHeight,dpi,96) };
+                mm->ptMaxSize.x = std::min(mm->ptMaxSize.x,mm->ptMaxTrackSize.x);
+                mm->ptMaxSize.y = std::min(mm->ptMaxSize.y,mm->ptMaxTrackSize.y);
+            }
         }
             return 0;
         case WM_TIMER:
@@ -390,7 +395,7 @@ bool WkeHost::create(const HostConfig& config, std::string html, Dispatch dispat
         "document.addEventListener('submit',function(e){e.preventDefault();},true);"
         "window.open=function(){return null;};"
         "var tag=document.getElementsByTagName('script')[0];tag.parentNode.removeChild(tag);"
-        "})(window.__zionDispatch,'" + s->token + "');</script>");
+        "})(window.__zionjsDispatch,'" + s->token + "');</script>");
     s->dispatch = std::move(dispatch);
     s->config = config;
     auto instance = GetModuleHandleW(nullptr);
@@ -399,7 +404,7 @@ bool WkeHost::create(const HostConfig& config, std::string html, Dispatch dispat
     s->registered = true;
     if (State::windows.size()==1) {
         s->api.wkeInit();
-        s->api.jsBindFunction("__zionDispatch", State::call, 3);
+        s->api.jsBindFunction("__zionjsDispatch", State::call, 3);
         WNDCLASSW wc{};
         wc.style = CS_DBLCLKS;
         wc.hInstance = instance;

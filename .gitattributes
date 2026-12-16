@@ -7,4 +7,4 @@
 3rdparty/** -text
 include/wke.h -text
 include/luajit/** -text
-bin/zion/autolayout/** -text
+bin/zionjs/autolayout/** -text
