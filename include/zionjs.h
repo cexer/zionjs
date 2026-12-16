@@ -62,6 +62,10 @@ typedef struct ZionJSLogOptions {
    Returns 1 on success, 0 for an invalid level. */
 ZIONJS_API int __cdecl zionjsSetLogOptions(ZionJSLogOptions* options);
 
+/* Current Windows display language, e.g. zh_CN, zh_TW, fr_FR. Borrowed
+   until the next call on this thread. Falls back to en_US on lookup failure. */
+ZIONJS_API const char* __cdecl zionjsGetOSLanguage(void);
+
 /* UI thread. UTF-8 XML path relative to the DLL or absolute.
    Load keeps other languages resident and does not change the selection.
    NULL/empty lang selects the current table. Returned UTF-8 is borrowed:

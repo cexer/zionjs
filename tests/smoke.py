@@ -26,6 +26,7 @@ def abi(bin_dir):
     class Options(c.Structure):
         _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr),("onConsole",ConsoleHandler)]
     for name, result, args in [
+        ("zionjsGetOSLanguage",string,[]),
         ("zionjsSetLogOptions",c.c_int,[c.POINTER(LogOptions)]),
         ("zionjsLoadTranslateTable",c.c_int,[string]),("zionjsSetTranslateLanuage",c.c_int,[string]),
         ("zionjsGetTranslateTable",string,[string]),("zionjsGetTranslateString",string,[string,string,string]),
@@ -41,6 +42,10 @@ def abi(bin_dir):
         fn=getattr(z,name)
         fn.restype,fn.argtypes=result,args
     assert z.zionjsGetVersion()==0x00010000  # ABI 1.0 until first release
+    locale=c.create_unicode_buffer(85)
+    assert kernel.LCIDToLocaleName(kernel.GetUserDefaultUILanguage(),locale,len(locale),0)
+    assert z.zionjsGetOSLanguage()==locale.value.replace("-","_").encode()
+    print("OS language", z.zionjsGetOSLanguage(),flush=True)
     logs=[]
     marker=c.c_int(17)
     @LogHandler
@@ -330,6 +335,13 @@ def run(root):
         cache.write_bytes(b"corrupt")
         demo("hello")
         assert cache.read_bytes()==original
+        os.environ["ZIONJS_TEST_ENGLISH"]="1"
+        try:
+            for sample in ("hello","controls","layout"):
+                demo(sample)
+        finally:
+            os.environ.pop("ZIONJS_TEST_ENGLISH")
+        print("English sample smoke passed")
         xml=ui/"hello.xml"
         xml.write_bytes(xml.read_bytes().replace(b"Hello",b"Changed"))
         demo("hello")

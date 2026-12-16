@@ -10,22 +10,22 @@
         V:|[left]|
         V:|[right]|
       </script>
-      <zui-groupbox name="left" label="输入" axis="vertical" padding="32 16 16" spacing="12">
-        <zui-label height="24">调整数值或输入文字</zui-label>
-        <zui-input height="32" id="message" placeholder="预览文字" />
+      <zui-groupbox name="left" label="demo.input" axis="vertical" padding="32 16 16" spacing="12">
+        <zui-label height="24" label="demo.adjust"/>
+        <zui-input height="32" id="message" placeholder="demo.message" />
         <zui-hlayout height="30" flow="row" spacing="8">
           <zui-slider id="level" min="10" max="100" step="5" output="level-output" />
         </zui-hlayout>
-        <zui-check id="caps" title="转换为大写字母" height="24" />
+        <zui-check id="caps" title="demo.caps" height="24" />
       </zui-groupbox>
-      <zui-groupbox name="right" label="实时预览" axis="vertical" padding="32 16 16" spacing="12">
+      <zui-groupbox name="right" label="demo.preview" axis="vertical" padding="32 16 16" spacing="12">
         <zui-textbox id="preview" mode="help"/>
         <zui-label id="geometry" height="24"/>
       </zui-groupbox>
     </zui-autolayout>
     <zui-hlayout height="32" spacing="12">
-      <zui-label>调整窗口大小，两栏保持等宽，间距固定为 12px。</zui-label>
-      <zui-button id="theme" width="120">切换界面风格</zui-button>
+      <zui-label label="demo.resize"/>
+      <zui-button id="theme" width="120" label="hello.theme"/>
     </zui-hlayout>
   </zui-vlayout>
   <zui-statusbar id="status" height="auto"/>

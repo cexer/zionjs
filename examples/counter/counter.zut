@@ -1,0 +1,5 @@
+<zui-counter>
+  <template><![CDATA[
+    <button type="button"{{include zui-attributes}}>{{text()}}</button>
+  ]]></template>
+</zui-counter>

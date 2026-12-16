@@ -8,4 +8,4 @@
 include/wke.h -text
 include/luajit/** -text
 bin/zionjs/autolayout/** -text
-licences/** -text
+licenses/** -text

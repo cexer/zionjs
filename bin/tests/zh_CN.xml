@@ -19,5 +19,28 @@
     <S key="hello.world">世界</S>
     <S key="hello.prefix">你好，</S>
     <S key="hello.next">en_US</S>
+    <S key="demo.query">按任务名称筛选</S>
+    <S key="demo.clear">清除</S>
+    <S key="demo.empty">无匹配结果</S>
+    <S key="demo.task">任务</S>
+    <S key="demo.state">状态</S>
+    <S key="demo.action">操作</S>
+    <S key="demo.toggle">切换状态</S>
+    <S key="demo.details">查看任务</S>
+    <S key="demo.hint">点击行内按钮，或用右键菜单查看任务。拖动表头可调整列宽。</S>
+    <S key="demo.input">输入</S>
+    <S key="demo.adjust">调整数值或输入文字</S>
+    <S key="demo.message">预览文字</S>
+    <S key="demo.caps">转换为大写字母</S>
+    <S key="demo.preview">实时预览</S>
+    <S key="demo.resize">调整窗口大小，两栏保持等宽，间距固定为 12px。</S>
+    <S key="demo.done">已完成</S>
+    <S key="demo.pending">待处理</S>
+    <S key="demo.task0">搭建原生窗口</S>
+    <S key="demo.task1">加载 XML 模板</S>
+    <S key="demo.task2">初始化表格</S>
+    <S key="demo.task3">绑定右键菜单</S>
+    <S key="demo.task4">调整列宽</S>
+    <S key="demo.task5">验证空列表</S>
   </Strings>
 </Lang>

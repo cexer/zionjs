@@ -1,0 +1,132 @@
+# ZionJS
+
+[English](README.md) · [中文文档]('+base+
+
+ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
+
+## 为什么这样设计
+
+- **单进程。** [WKE](https://github.com/cexer/wke) 将 WKE / WebKit 嵌入宿主，打开设置窗口无需另起浏览器进程。
+- **快速启动。** [pugixml](https://pugixml.org/) 读取 XML，[LuaJIT](https://luajit.org/) 编译 ZUT 模板，生成的 HTML 缓存在 XML 旁边。再次启动命中缓存即可跳过模板展开。[cJSON](https://github.com/DaveGamble/cJSON) 处理桥接数据。
+- **模板复用。** 同一份组件可以在多个窗口声明。普通表单使用横排和竖排，需要跨控件约束时用 [AutoLayout](https://github.com/lume/autolayout) 与 Kiwi，只有使用 VFL 的页面才加载求解器。
+
+只加载可信的本地资源，脚本使用 ES5。老版 WebKit 与宿主共用进程，无法隔离不可信网页，渲染器崩溃也会影响宿主。
+
+## 三步运行
+
+1. 克隆仓库，运行 `bin\tests.exe` 看问候示例，或运行 `bin\tests.exe controls.xml` 查看带行操作的表格。仓库含 Release 文件，无需构建前端。
+2. 在仓库根目录打开 **VS 2022 x64 本机工具命令提示符**，执行 `examples\counter\build.cmd`，再运行 `build\counter\counter.exe`。点击 **+1**，原生计数值会更新。
+3. 自己接入时包含 [zionjs.h](include/zionjs.h)，链接 `lib/zionjs.lib`，将 bin 的六个 DLL 和完整的 `zionjs/` 目录放到 EXE 旁边，业务 XML 和 JS 放到同级的 `app/`。入口路径相对 DLL 解析。
+
+完整项目见 [ZTrayIt](https://github.com/cexer/ztrayit)。从[宿主适配器](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)到[窗口声明](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)，可以看到托盘程序如何保留自己的消息循环并在关闭窗口时隐藏界面。
+
+## 一次点击如何走完整个流程
+
+**定义组件** `zionjs/components/counter.zut`。文件名省略标签前缀。通用属性模板转发 ID 和高度，Lua 转义按钮文字。
+
+```xml
+<zui-counter>
+  <template><![CDATA[
+    <button type="button"{{include zui-attributes}}>{{text()}}</button>
+  ]]></template>
+</zui-counter>
+```
+
+在 `app/app.xml` **声明实例**。窗口生成整份 HTML 和标题栏，标签占用剩余高度。
+
+```xml
+<zui-window title="Counter" size="480x320">
+  <script src="app.js"/>
+  <zui-vlayout padding="16" spacing="10">
+    <zui-counter id="add" height="32">+1</zui-counter>
+    <zui-label id="total">0</zui-label>
+  </zui-vlayout>
+</zui-window>
+```
+
+在 `app/app.js` **绑定事件**。调用同步返回 JSON 布尔值，计数值由另一条排队事件送达。
+
+```js
+ZionJS.ready(function () {
+    var add = document.getElementById("add");
+    var total = document.getElementById("total");
+    add.onclick = function () {
+        if (!ZionJS.call("increment", {})) ZionJS.log("error", "Post failed");
+    };
+    ZionJS.on("count", function (value) {
+        total.textContent = String(value);
+    });
+});
+```
+
+用 C **加载窗口**。回调收到原样传入的指针。投递事件时框架复制 JSON 字节，局部缓冲区可以安全离开作用域。窗口关闭后循环结束。
+
+```c
+#include <zionjs.h>
+#include <stdio.h>
+#include <string.h>
+
+static const char* __cdecl receive(ZionJSWindow* window, const char* method,
+                                   const char* args, void* opaque) {
+    if (strcmp(method, "increment")) return NULL;
+    unsigned* count = (unsigned*)opaque;
+    char json[32];
+    snprintf(json, sizeof json, "%u", ++*count);
+    return zionjsPostToWeb(window, "count", json) ? "true" : "false";
+}
+
+int main(void) {
+    unsigned count = 0;
+    ZionJSWindowOptions opts = {0};
+    opts.size = sizeof opts;
+    opts.entry = "app/app.xml";
+    opts.onWebCall = receive;
+    opts.opaque = &count;
+    ZionJSWindow* window = zionjsCreateWindow(&opts);
+    if (!window || zionjsRunWindow(window) != 0) {
+        fprintf(stderr, "%s\n", zionjsGetLastError());
+        return 1;
+    }
+    return 0;
+}
+```
+
+## 多语言与部署
+
+用 `zionjsLoadTranslateTable` 加载多份[语言表](bin/tests/zh_CN.xml)，再用 `zionjsSetTranslateLanuage`（现有 ABI 拼写）选择语言。`zionjsGetOSLanguage()` 返回 Windows 显示语言。示例在中文系统选 zh_CN，其余选 en_US。XML 写 `label="hello.greet"`。实时查宿主用 `ZionJS.i18n(key, fallback)`，读 JS 缓存用 `ZI18N.t(key)`，动态文案可监听 `ZionJS.on("languageChanged", fn)`。
+
+安装 VS 2022 并把 zmake 加入 PATH，执行 `build.bat r` 构建，`python -B tests/smoke.py` 验证，`python -B tools/package.py` 打带版本号的 SDK。失败时读 `zionjsGetLastError()`。示例日志追加到 `bin/log/tests-YYYY-MM-DD.log`。
+
+自有代码使用 [0BSD](LICENSE)。[第三方许可](licenses/)包含 [WKE](licenses/wke/NOTICE.txt)。分发应用前请核对 LGPL 对应源码及再分发要求和微软运行库条款。
+
+[WKE 文件头](licenses/wke/wke.LICENSE.txt) 声明 LGPL，未指定版本。[SwinX](https://gitee.com/setoutsoft/swinx/blob/3b4d72c3358f253e90bac79339b4889a928e4d23/license_CN.txt) 非商用免费，商用需联系作者付费。当前 Windows 构建未启用 SwinX。
+
+## 组件索引
+
+**窗口**
+
+[zui-window](https://cexer.github.io/zionjs/zh/window.html) · [zui-panel](https://cexer.github.io/zionjs/zh/panel.html) · [zui-groupbox](https://cexer.github.io/zionjs/zh/groupbox.html) · [zui-statusbar](https://cexer.github.io/zionjs/zh/statusbar.html)
+
+**排版**
+
+[zui-hlayout](https://cexer.github.io/zionjs/zh/hlayout.html) · [zui-vlayout](https://cexer.github.io/zionjs/zh/vlayout.html) · [zui-tilelayout](https://cexer.github.io/zionjs/zh/tilelayout.html) · [zui-autolayout](https://cexer.github.io/zionjs/zh/autolayout.html) · [zui-splitter](https://cexer.github.io/zionjs/zh/splitter.html)
+
+**表单**
+
+[zui-label](https://cexer.github.io/zionjs/zh/label.html) · [zui-button](https://cexer.github.io/zionjs/zh/button.html) · [zui-input](https://cexer.github.io/zionjs/zh/input.html) · [zui-check](https://cexer.github.io/zionjs/zh/check.html) · [zui-select](https://cexer.github.io/zionjs/zh/select.html) · [zui-slider](https://cexer.github.io/zionjs/zh/slider.html) · [zui-textbox](https://cexer.github.io/zionjs/zh/textbox.html)
+
+**数据**
+
+[zui-grid](https://cexer.github.io/zionjs/zh/grid.html) · [zui-column](https://cexer.github.io/zionjs/zh/column.html) · [zui-listbox](https://cexer.github.io/zionjs/zh/listbox.html) · [zui-listitem](https://cexer.github.io/zionjs/zh/listitem.html)
+
+**导航**
+
+[zui-tabstrip](https://cexer.github.io/zionjs/zh/tabstrip.html) · [zui-tablayout](https://cexer.github.io/zionjs/zh/tablayout.html) · [zui-tab](https://cexer.github.io/zionjs/zh/tab.html)
+
+**对话框与菜单**
+
+[zui-confirm](https://cexer.github.io/zionjs/zh/confirm.html) · [zui-menu](https://cexer.github.io/zionjs/zh/menu.html) · [zui-menuitem](https://cexer.github.io/zionjs/zh/menuitem.html) · [zui-menusep](https://cexer.github.io/zionjs/zh/menusep.html)
+
+**内部模板**
+
+[zui-attributes](https://cexer.github.io/zionjs/zh/attributes.html) · [zui-titlebar](https://cexer.github.io/zionjs/zh/titlebar.html) · [zui-tooltip](https://cexer.github.io/zionjs/zh/tooltip.html) · [zui-cell](https://cexer.github.io/zionjs/zh/cell.html) · [zui-row](https://cexer.github.io/zionjs/zh/row.html) · [zui-image](https://cexer.github.io/zionjs/zh/image.html) · [zui-option](https://cexer.github.io/zionjs/zh/option.html)

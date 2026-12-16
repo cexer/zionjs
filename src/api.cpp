@@ -4,6 +4,7 @@
 #include "base/log.h"
 #include "document.h"
 #include <cstring>
+#include <windows.h>
 #include "base/resources.h"
 
 namespace {
@@ -34,6 +35,17 @@ int zionjsSetLogOptions(ZionJSLogOptions* options) {
     if (ZionJSLogger::configure(options)) return 1;
     ZionJSRuntime::fail("Invalid log level");
     return 0;
+}
+
+const char* zionjsGetOSLanguage(void) {
+    thread_local char name[LOCALE_NAME_MAX_LENGTH];
+    wchar_t locale[LOCALE_NAME_MAX_LENGTH]{};
+    const auto id = MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT);
+    if (!LCIDToLocaleName(id,locale,LOCALE_NAME_MAX_LENGTH,0) || !*locale ||
+        !WideCharToMultiByte(CP_UTF8,0,locale,-1,name,sizeof(name),nullptr,nullptr))
+        return "en_US";
+    for (char* p = name; *p; ++p) if (*p == '-') *p = '_';
+    return name;
 }
 
 uint32_t zionjsGetVersion(void) { return ZIONJS_ABI_VERSION; }

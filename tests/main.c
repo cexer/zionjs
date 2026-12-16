@@ -100,11 +100,15 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
         else MessageBoxW(NULL,L"Cannot open the log file in the log folder beside tests.exe.",L"ZionJS",MB_ICONERROR);
         return 8;
     }
+    const char* os = zionjsGetOSLanguage();
+    const char* language = !strncmp(os,"zh_",3) || !strcmp(os,"zh") ? "zh_CN" : "en_US";
+    /* Exercise the other locale without changing Windows settings. */
+    if (host.smoke && GetEnvironmentVariableW(L"ZIONJS_TEST_ENGLISH",NULL,0)) language="en_US";
     if (!zionjsLoadTranslateTable("tests/zh_CN.xml") ||
         !zionjsLoadTranslateTable("tests/en_US.xml") ||
-        !zionjsSetTranslateLanuage("zh_CN") ||
+        !zionjsSetTranslateLanuage(language) ||
         !zionjsGetTranslateTable("en_US") ||
-        strcmp(zionjsGetTranslateString("hello.greet","",NULL),"发送问候")) return 7;
+        strcmp(zionjsGetTranslateString("hello.greet","",NULL), !strcmp(language,"en_US") ? "Greet" : "发送问候")) return 7;
     host.lua=luaL_newstate();
     if (!host.lua) return 3;
     /* The callback lends this buffer to ZionJS. The host still owns it. */

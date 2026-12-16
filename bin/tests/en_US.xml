@@ -19,5 +19,28 @@
     <S key="hello.world">world</S>
     <S key="hello.prefix">Hello, </S>
     <S key="hello.next">zh_CN</S>
+    <S key="demo.query">Filter by task</S>
+    <S key="demo.clear">Clear</S>
+    <S key="demo.empty">No matching tasks</S>
+    <S key="demo.task">Task</S>
+    <S key="demo.state">Status</S>
+    <S key="demo.action">Action</S>
+    <S key="demo.toggle">Toggle status</S>
+    <S key="demo.details">View task</S>
+    <S key="demo.hint">Click a row button or right-click for details. Drag column edges to resize.</S>
+    <S key="demo.input">Input</S>
+    <S key="demo.adjust">Adjust the value or type below</S>
+    <S key="demo.message">Preview text</S>
+    <S key="demo.caps">Uppercase</S>
+    <S key="demo.preview">Live preview</S>
+    <S key="demo.resize">Resize the window. Both columns stay equal with a 12 px gap.</S>
+    <S key="demo.done">Done</S>
+    <S key="demo.pending">Pending</S>
+    <S key="demo.task0">Create a window</S>
+    <S key="demo.task1">Load XML</S>
+    <S key="demo.task2">Initialize the grid</S>
+    <S key="demo.task3">Bind a menu</S>
+    <S key="demo.task4">Resize columns</S>
+    <S key="demo.task5">Test an empty grid</S>
   </Strings>
 </Lang>

@@ -210,3 +210,7 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 - ZUT 在 template 的 CDATA 中写 HTML。{{expr}} 转义输出，{% ... %} 执行 Lua 控制流，{{children()}} 展开子节点，{{include zui-attributes}} 转发公共属性。
 - 整个属性值为 ${expr} 时，Lua 结果为 false 或 nil 则省略属性；if="#{expr}" 为假时省略整个元素及子树。0 和空字符串保留。只支持受信任的本地模板；HTML 转义不等同于 JS 或 CSS 转义。
 - 宿主可以自行 luaL_newstate，使用独立 Lua 状态。不要把宿主的任意 Lua 求值能力暴露到 JS。示例只在宿主中执行固定算式。
+
+## Windows 显示语言
+
+`const char* zionjsGetOSLanguage(void)` 返回当前用户的 Windows 显示语言，使用下划线分隔，如 zh_CN、zh_TW 或 fr_FR。查询失败返回 en_US。返回值借用至本线程下次调用，不能释放。它不会修改应用的翻译表。示例将中文映射到 zh_CN，其余使用 en_US。

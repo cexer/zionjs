@@ -1,12 +1,13 @@
 ZionJS.ready(function () {
     var grid = document.getElementById("tasks"), query = document.getElementById("query");
-    var items = ["搭建原生窗口", "加载 XML 模板", "初始化表格", "绑定右键菜单", "调整列宽", "验证空列表"].map(function (title,i) {
-        return {title:title,state:i < 3 ? "已完成" : "待处理"};
+    var items = [0,1,2,3,4,5].map(function (i) {
+        var title=ZI18N.t("demo.task"+i);
+        return {title:title,state:i < 3 ? ZI18N.t("demo.done") : ZI18N.t("demo.pending")};
     });
     var widths = "";
     function choose(action, item) {
         if (action === "toggle") {
-            item.state = item.state === "待处理" ? "已完成" : "待处理";
+            item.state = item.state === ZI18N.t("demo.pending") ? ZI18N.t("demo.done") : ZI18N.t("demo.pending");
             render();
         }
         document.getElementById("detail").textContent = item.title + "    /    " + item.state;
@@ -22,10 +23,10 @@ ZionJS.ready(function () {
     render();
     window.verifyDemo = function () {
         grid.querySelector("tbody button").click();
-        var changed = items[0].state === "待处理";
-        query.value = "不存在";
+        var changed = items[0].state === ZI18N.t("demo.pending");
+        query.value = "__no_match__";
         render();
-        var empty = grid.querySelector("tbody").textContent === "无匹配结果";
+        var empty = grid.querySelector("tbody").textContent === ZI18N.t("demo.empty");
         document.getElementById("clear").click();
         return changed && empty && grid.querySelectorAll("tbody tr").length === items.length;
     };

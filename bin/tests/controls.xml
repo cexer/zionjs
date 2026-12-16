@@ -1,27 +1,27 @@
-<zui-window size="820x510" min="580x390" title="ZionJS · 表格与编辑">
+<zui-window size="820x510" min="580x390" title="ZionJS · Controls">
   <style src="demo.css"/>
   <script src="controls.js"/>
   <script src="demo.js"/>
   <zui-vlayout padding="18" spacing="12">
     <zui-label class="kicker" height="20">02    /    TABLE &amp; EVENTS</zui-label>
     <zui-hlayout height="32" spacing="8">
-      <zui-input id="query" placeholder="按任务名称筛选" />
-      <zui-button id="clear" width="75">清除</zui-button>
-      <zui-button id="theme" width="120">切换界面风格</zui-button>
+      <zui-input id="query" placeholder="demo.query" />
+      <zui-button id="clear" width="75" label="demo.clear"/>
+      <zui-button id="theme" width="120" label="hello.theme"/>
     </zui-hlayout>
-    <zui-grid id="tasks" empty="无匹配结果" resizable="true">
-      <zui-column width="46%" title="任务" field="title" />
-      <zui-column width="28%" title="状态" field="state" />
-      <zui-column width="26%" title="操作">
-        <zui-button command="toggle" label="切换状态" />
+    <zui-grid id="tasks" empty="demo.empty" resizable="true">
+      <zui-column width="46%" title="demo.task" field="title" />
+      <zui-column width="28%" title="demo.state" field="state" />
+      <zui-column width="26%" title="demo.action">
+        <zui-button command="toggle" label="demo.toggle" />
       </zui-column>
       <zui-menu>
-        <zui-menuitem command="toggle" title="切换状态" />
+        <zui-menuitem command="toggle" title="demo.toggle" />
         <zui-menusep />
-        <zui-menuitem command="details" title="查看任务" />
+        <zui-menuitem command="details" title="demo.details" />
       </zui-menu>
     </zui-grid>
-    <zui-label id="detail" height="24">点击行内按钮，或用右键菜单查看任务。拖动表头可调整列宽。</zui-label>
+    <zui-label id="detail" height="24" label="demo.hint"/>
   </zui-vlayout>
   <zui-statusbar id="status" height="auto"/>
 </zui-window>
