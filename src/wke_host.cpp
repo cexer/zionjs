@@ -11,15 +11,15 @@
 
 namespace {
 #define WKE_SYMBOLS(X) \
-    X(wkeInit) X(wkeShutdown) X(wkeCreateWebView) X(wkeDestroyWebView) \
-    X(wkeSetClientHandler) X(wkeToStringW) X(wkeLoadHTML) X(wkeStopLoading) \
-    X(wkeIsLoadFailed) X(wkeIsDocumentReady) X(wkeGlobalExec) \
+    X(wkeInitialize) X(wkeFinalize) X(wkeCreateWebView) X(wkeDestroyWebView) \
+    X(wkeOnURLChanged) X(wkeGetStringW) X(wkeLoadHTML) X(wkeStopLoading) \
+    X(wkeIsLoadingFailed) X(wkeIsDocumentReady) X(wkeGlobalExec) \
     X(wkeResize) X(wkeIsDirty) X(wkePaint2) X(wkeSetZoomFactor) \
-    X(wkeFocus) X(wkeUnfocus) X(wkePaste) X(wkeMouseEvent) X(wkeContextMenuEvent) X(wkeMouseWheel) \
-    X(wkeKeyDown) X(wkeKeyUp) X(wkeKeyPress) \
-    X(jsGetWebView) X(jsGlobalObject) X(jsBindFunction) X(jsArgCount) \
-    X(jsArgType) X(jsArg) X(jsToString) X(jsString) X(jsGetGlobal) \
-    X(jsIsFunction) X(jsCallGlobal) X(jsIsTrue)
+    X(wkeSetFocus) X(wkeKillFocus) X(wkeEditorPaste) X(wkeFireMouseEvent) X(wkeFireContextMenuEvent) X(wkeFireMouseWheelEvent) \
+    X(wkeFireKeyDownEvent) X(wkeFireKeyUpEvent) X(wkeFireKeyPressEvent) \
+    X(wkeJSGetWebView) X(wkeJSGlobalObject) X(wkeJSBindFunction) X(wkeJSParamCount) \
+    X(wkeJSParamType) X(wkeJSParam) X(wkeJSToTempString) X(wkeJSString) X(wkeJSGetGlobal) \
+    X(wkeJSIsFunction) X(wkeJSCallGlobal) X(wkeJSIsTrue)
 
 struct Api
 {
@@ -36,7 +36,7 @@ struct Api
         if (!f) { throw ZionJSError("Missing WKE export: " #f); }
         WKE_SYMBOLS(LOAD_API)
 #undef LOAD_API
-        // WKE threads can still return into the DLL after wkeShutdown.
+        // WKE threads can still return into the DLL after wkeFinalize.
         // Keep its code mapped until process exit, even after the host releases it.
         HMODULE pinned = nullptr;
         if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
@@ -55,8 +55,7 @@ struct ZionJSWkeHost::State
     static std::vector<State*> windows;
     Api api;
     HWND window = nullptr;
-    wkeWebView view = nullptr;
-    wkeClientHandler handler = { nullptr, urlChanged };
+    wkeWebView* view = nullptr;
     Dispatch dispatch;
     ZionJSHostConfig config;
     std::string token;
@@ -76,7 +75,7 @@ struct ZionJSWkeHost::State
         if (window) KillTimer(window, timer);
         if (view)
         {
-            api.wkeSetClientHandler(view, nullptr);
+            api.wkeOnURLChanged(view, nullptr, nullptr);
             api.wkeDestroyWebView(view);
             view = nullptr;
         }
@@ -86,27 +85,28 @@ struct ZionJSWkeHost::State
             windows.erase(std::find(windows.begin(),windows.end(),this));
             if (windows.empty()) {
                 UnregisterClassW(hostClass,GetModuleHandleW(nullptr));
-                api.wkeShutdown();
+                api.wkeFinalize();
                 ZIONJS_INFO("WKE shutdown complete");
             }
         }
     }
 
-    static void urlChanged(const wkeClientHandler* client, wkeString url)
+    static void WKE_CALL urlChanged(wkeWebView* view, void* client, const wkeString* url)
     {
         auto it = std::find_if(windows.begin(), windows.end(),
-            [client](State* state) { return &state->handler == client; });
+            [client,view](State* state) { return state == client && state->view == view; });
         if (it == windows.end()) return;
         auto& self = **it;
-        const wchar_t* value = self.api.wkeToStringW(url);
-        if (!self.blocked && !self.trusted && value && !*value)
+        const wchar_t* value = self.api.wkeGetStringW(url);
+        // cexer/wke gives the initial substitute document a fixed file URL.
+        if (!self.blocked && !self.trusted && value && !wcscmp(value,L"file:///dummy"))
         {
             self.trusted = true;
             ZIONJS_DEBUG("WKE document committed hwnd=%p",self.window);
 
             return;
         }
-        // This ABI reports commits, not requests. Revoke before the new document runs.
+        // The URL callback reports commits. Revoke before the new document runs.
         ZIONJS_ERROR("WKE unexpected navigation; bridge revoked hwnd=%p", self.window);
         self.blocked = true;
         self.ready = self.trusted = false;
@@ -115,54 +115,54 @@ struct ZionJSWkeHost::State
         InvalidateRect(self.window, nullptr, TRUE);
     }
 
-    static jsValue JS_CALL call(jsExecState es)
+    static wkeJSValue JS_CALL call(wkeJSState* es)
     {
         if (windows.empty()) return 0;
-        auto view = windows.front()->api.jsGetWebView(es);
+        auto view = windows.front()->api.wkeJSGetWebView(es);
         auto it = std::find_if(windows.begin(), windows.end(),
             [view](State* state) { return state->view == view; });
-        if (it == windows.end()) return windows.front()->api.jsString(es, "{}");
+        if (it == windows.end()) return windows.front()->api.wkeJSString(es, "{}");
         auto& self = **it;
         auto& a = self.api;
         if (!self.trusted || self.inCall || self.closed
-            || a.jsGlobalObject(es) != a.jsGlobalObject(a.wkeGlobalExec(self.view))
-            || a.jsArgCount(es) != 3 || a.jsArgType(es, 0) != JSTYPE_STRING
-            || a.jsArgType(es, 1) != JSTYPE_STRING || a.jsArgType(es, 2) != JSTYPE_STRING
-            || self.token != a.jsToString(es, a.jsArg(es, 0))) {
+            || a.wkeJSGlobalObject(es) != a.wkeJSGlobalObject(a.wkeGlobalExec(self.view))
+            || a.wkeJSParamCount(es) != 3 || a.wkeJSParamType(es, 0) != JSTYPE_STRING
+            || a.wkeJSParamType(es, 1) != JSTYPE_STRING || a.wkeJSParamType(es, 2) != JSTYPE_STRING
+            || self.token != a.wkeJSToTempString(es, a.wkeJSParam(es, 0))) {
             ZIONJS_WARNING("WKE rejected bridge call hwnd=%p", self.window);
-            return a.jsString(es, "{\"ok\":false}");
+            return a.wkeJSString(es, "{\"ok\":false}");
         }
         try {
-            std::string method = a.jsToString(es, a.jsArg(es, 1));
-            std::string args = a.jsToString(es, a.jsArg(es, 2));
+            std::string method = a.wkeJSToTempString(es, a.wkeJSParam(es, 1));
+            std::string args = a.wkeJSToTempString(es, a.wkeJSParam(es, 2));
             if (method == "editorPaste") {
                 self.pasteRequested = self.releasingLeft;
-                return a.jsString(es, self.pasteRequested ? "{\"ok\":true}" : "{\"ok\":false}");
+                return a.wkeJSString(es, self.pasteRequested ? "{\"ok\":true}" : "{\"ok\":false}");
             }
             if (method == "getWindowState")
-                return a.jsString(es, IsZoomed(self.window) ? "{\"maximized\":true}" : "{\"maximized\":false}");
+                return a.wkeJSString(es, IsZoomed(self.window) ? "{\"maximized\":true}" : "{\"maximized\":false}");
             if (method == "window.frame") {
                 int bottom=0,left=0;
                 if (sscanf_s(args.c_str(),"[%d,%d]",&bottom,&left)==2 && bottom>=0 && left>=0) {
                     self.captionBottom=bottom;
                     self.buttonsLeft=left;
                 }
-                return a.jsString(es, "{\"ok\":true}");
+                return a.wkeJSString(es, "{\"ok\":true}");
             }
             if (method == "window.close" || method == "window.minimize" || method == "window.toggleMaximize") {
                 auto cmd = method == "window.close" ? SC_CLOSE : method == "window.minimize" ?
                     SC_MINIMIZE : IsZoomed(self.window) ? SC_RESTORE : SC_MAXIMIZE;
                 PostMessageW(self.window, WM_SYSCOMMAND, cmd, 0);
-                return a.jsString(es, "{\"ok\":true}");
+                return a.wkeJSString(es, "{\"ok\":true}");
             }
             self.inCall = true;
             auto result = self.dispatch(method, args);
             self.inCall = false;
-            return a.jsString(es, result.c_str());
+            return a.wkeJSString(es, result.c_str());
         } catch (...) {
             self.inCall = false;
             ZIONJS_ERROR("Native callback failed hwnd=%p", self.window);
-            return a.jsString(es, "{\"ok\":false,\"error\":\"native callback failed\"}");
+            return a.wkeJSString(es, "{\"ok\":false,\"error\":\"native callback failed\"}");
         }
     }
 
@@ -170,7 +170,7 @@ struct ZionJSWkeHost::State
     {
         // ZionJSRun dispatches the thread's WebKit TimerWindow messages.
         // wkeUpdate would additionally look up an unscoped TimerWindow by class.
-        if (blocked || api.wkeIsLoadFailed(view))
+        if (blocked || api.wkeIsLoadingFailed(view))
         {
             blocked = true;
             trusted = ready = false;
@@ -185,7 +185,7 @@ struct ZionJSWkeHost::State
         if (!ready && api.wkeIsDocumentReady(view))
         {
             auto es = api.wkeGlobalExec(view);
-            ready = api.jsIsTrue(api.jsGetGlobal(es, "__zionjsReady"));
+            ready = api.wkeJSIsTrue(es,api.wkeJSGetGlobal(es, "__zionjsReady"));
             if (ready) ZIONJS_INFO("WKE document ready hwnd=%p",window);
             if (ready && requested && !closed) ShowWindow(window, SW_SHOW);
         }
@@ -197,14 +197,14 @@ struct ZionJSWkeHost::State
             {
                 if (!trusted || closed) break;
                 auto es = api.wkeGlobalExec(view);
-                auto fn = api.jsGetGlobal(es, "__zionjsEvent");
-                if (!api.jsIsFunction(fn)) {
+                auto fn = api.wkeJSGetGlobal(es, "__zionjsEvent");
+                if (!api.wkeJSIsFunction(es,fn)) {
                     ZIONJS_WARNING("No JS event dispatcher hwnd=%p",window);
                     continue;
                 }
                 ZIONJS_DEBUG("Dispatch event hwnd=%p event=%s bytes=%zu",window,item.first.c_str(),item.second.size());
-                jsValue args[] = {api.jsString(es,item.first.c_str()), api.jsString(es,item.second.c_str())};
-                api.jsCallGlobal(es, fn, args, 2);
+                wkeJSValue args[] = {api.wkeJSString(es,item.first.c_str()), api.wkeJSString(es,item.second.c_str())};
+                api.wkeJSCallGlobal(es, fn, args, 2);
             }
         }
         if (IsWindowVisible(window) && !IsIconic(window) && api.wkeIsDirty(view))
@@ -340,8 +340,8 @@ struct ZionJSWkeHost::State
                 SWP_NOACTIVATE | SWP_NOZORDER);
             return 0;
         }
-        case WM_SETFOCUS: a.wkeFocus(v); return 0;
-        case WM_KILLFOCUS: a.wkeUnfocus(v); return 0;
+        case WM_SETFOCUS: a.wkeSetFocus(v); return 0;
+        case WM_KILLFOCUS: a.wkeKillFocus(v); return 0;
         case WM_MOUSEMOVE:
             if (!self->trackingMouse)
             {
@@ -351,13 +351,13 @@ struct ZionJSWkeHost::State
             break;
         case WM_MOUSELEAVE:
             self->trackingMouse = false;
-            a.wkeMouseEvent(v, WM_MOUSELEAVE, 0, 0, 0);
+            a.wkeFireMouseEvent(v, WM_MOUSELEAVE, 0, 0, 0);
             return 0;
         case WM_MOUSEWHEEL:
         {
             POINT pt{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
             ScreenToClient(h, &pt);
-            a.wkeMouseWheel(v, pt.x, pt.y, GET_WHEEL_DELTA_WPARAM(wp), LOWORD(wp));
+            a.wkeFireMouseWheelEvent(v, pt.x, pt.y, GET_WHEEL_DELTA_WPARAM(wp), LOWORD(wp));
             return 0;
         }
         case WM_LBUTTONDOWN: case WM_RBUTTONDOWN: case WM_MBUTTONDOWN:
@@ -369,28 +369,28 @@ struct ZionJSWkeHost::State
             if (GetCapture() == h) ReleaseCapture();
             break;
         case WM_KEYDOWN: case WM_SYSKEYDOWN:
-            if (wp != VK_F4 && a.wkeKeyDown(v, UINT(wp), HIWORD(lp), msg == WM_SYSKEYDOWN)) return 0;
+            if (wp != VK_F4 && a.wkeFireKeyDownEvent(v, UINT(wp), HIWORD(lp), msg == WM_SYSKEYDOWN)) return 0;
             break;
         case WM_KEYUP: case WM_SYSKEYUP:
-            if (a.wkeKeyUp(v, UINT(wp), HIWORD(lp), msg == WM_SYSKEYUP)) return 0;
+            if (a.wkeFireKeyUpEvent(v, UINT(wp), HIWORD(lp), msg == WM_SYSKEYUP)) return 0;
             break;
         case WM_CHAR: case WM_SYSCHAR:
-            if (a.wkeKeyPress(v, UINT(wp), HIWORD(lp), msg == WM_SYSCHAR)) return 0;
+            if (a.wkeFireKeyPressEvent(v, UINT(wp), HIWORD(lp), msg == WM_SYSCHAR)) return 0;
             break;
         }
         if (msg >= WM_MOUSEMOVE && msg <= WM_MBUTTONDBLCLK)
         {
             self->releasingLeft = msg == WM_LBUTTONUP;
-            a.wkeMouseEvent(v, msg, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), UINT(wp));
+            a.wkeFireMouseEvent(v, msg, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), UINT(wp));
             self->releasingLeft = false;
             if (self->pasteRequested)
             {
                 self->pasteRequested = false;
-                if (self->trusted && GetFocus() == h) a.wkePaste(v);
+                if (self->trusted && GetFocus() == h) a.wkeEditorPaste(v);
             }
             // WKE exposes contextmenu separately from mouse press/release.
             if (msg == WM_RBUTTONUP)
-                a.wkeContextMenuEvent(v, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), UINT(wp));
+                a.wkeFireContextMenuEvent(v, GET_X_LPARAM(lp), GET_Y_LPARAM(lp), UINT(wp));
             return 0;
         }
         return DefWindowProcW(h, msg, wp, lp);
@@ -403,7 +403,7 @@ ZionJSWkeHost::~ZionJSWkeHost() = default;
 
 bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dispatch dispatch)
 {
-    // jsBindFunction is process-wide. Only this main document receives the
+    // wkeJSBindFunction is process-wide. Only this main document receives the
     // per-load capability. A new frame/global cannot invoke the dispatcher.
     GUID id{};
     wchar_t guid[40];
@@ -429,8 +429,8 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     s->registered = true;
     if (State::windows.size()==1) {
         ZIONJS_INFO("Initializing WKE");
-        s->api.wkeInit();
-        s->api.jsBindFunction("__zionjsDispatch", State::call, 3);
+        s->api.wkeInitialize();
+        s->api.wkeJSBindFunction("__zionjsDispatch", State::call, 3);
         WNDCLASSW wc{};
         wc.style = CS_DBLCLKS;
         wc.hInstance = instance;
@@ -469,7 +469,7 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     }
     s->resize();
     s->api.wkeSetZoomFactor(s->view, GetDpiForWindow(s->window) / 96.f);
-    s->api.wkeSetClientHandler(s->view, &s->handler);
+    s->api.wkeOnURLChanged(s->view, State::urlChanged, s.get());
     if (!SetTimer(s->window, timer, 16, nullptr)) return false;
     ZIONJS_DEBUG("Load WKE document hwnd=%p bytes=%zu",s->window,html.size());
     s->api.wkeLoadHTML(s->view, html.c_str());

@@ -170,7 +170,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     LocalFree(argv);
     sprintf_s(entry,sizeof(entry),"tests/%s",file);
     SetProcessDPIAware();
-    if (zionjsGetVersion() != ZIONJS_ABI_VERSION || !wkeVersion()) return 5;
+    if (zionjsGetVersion() != ZIONJS_ABI_VERSION || !wkeGetVersion()) return 5;
     if (!startLogging(host.smoke)) {
         if (host.smoke) fprintf(stderr,"Cannot open tests log beside tests.exe\n");
         else MessageBoxW(NULL,L"Cannot open the log file in the log folder beside tests.exe.",L"ZionJS",MB_ICONERROR);

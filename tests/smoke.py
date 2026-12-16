@@ -211,10 +211,14 @@ def abi(bin_dir):
     lua.lua_pushnumber(la,10)
     assert lua.lua_gettop(la)==1 and lua.lua_gettop(lb)==0
     wke=c.CDLL(str(bin_dir/"wke.dll"))
-    wke.wkeWidth.argtypes=[ptr]
+    wke.wkeGetWidth.argtypes=[ptr]
+    wke.wkeIsLoading.argtypes=[ptr]
+    wke.wkeIsLoading.restype=c.c_bool
+    wke.wkeGetVersionString.restype=string
+    assert b"webkit build 98096" in wke.wkeGetVersionString()
     wa,wb=map(z.zionjsGetWebView,(a,b))
     assert wa and wb and wa!=wb
-    assert wke.wkeWidth(wa)>0 and wke.wkeWidth(wb)>0
+    assert wke.wkeGetWidth(wa)>0 and wke.wkeGetWidth(wb)>0
     print("two HWNDs, two WKE views and two live Lua states",flush=True)
     # A one-way event changes JS state only. Mutate both inputs before pumping.
     event=c.create_string_buffer(b"store")
@@ -235,6 +239,7 @@ def abi(bin_dir):
         z.zionjsFree(payload)  # Both posts copy their input before returning.
     assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
     assert not user.IsWindowVisible(ha) and not user.IsWindowVisible(hb)
+    assert not wke.wkeIsLoading(wa) and not wke.wkeIsLoading(wb)
     assert methods==[b"ping",b"ping"],methods
     for win,context in [(a,pa),(b,pb)]:
         actual=[r[2:] for r in console_records if r[:2]==(win,context)]

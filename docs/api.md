@@ -81,7 +81,7 @@ console.info("当前页", {page: "hello"});
 
 - `ZionJS.log(level, message, source?, line?)` 通过框架日志回调输出，遵守 zionjsSetLogOptions 的最低级别。level 可传 0–3 或大小写均可的 DEBUG、INFO、WARNING、ERROR。返回 true 仅表示参数有效并提交给框架，未启用或被过滤时不会写文件。
 - `ZionJSWindowOptions.onConsole` 是可选的窗口级回调，类型为 `ZionJSOnConsole`。回调签名为 `void (ZionJSWindow* window, int level, const char* source, int line, const char* message, void* opaque)`。opaque 和 onWebCall 使用相同的窗口上下文，字符串只在回调期间有效。请将选项结构体清零后设置 size。
-- WKE 的公开 ABI 没有提供内核控制台监听，native.js 在页面层保留并转发 console.debug、log、info、warn、error 和失败的 assert。来源为相应的方法名，行号不可用时为 0。多参数按空格分隔，对象尽量转成 JSON。此接口不涵盖 WKE 内部网络、CSS 诊断或框架脚本执行前的消息。
+- 本版 WKE 提供 wkeOnConsoleMessage。为避免重复投递，框架仍由 native.js 在页面层保留并转发 console.debug、log、info、warn、error 和失败的 assert。来源为相应的方法名，行号不可用时为 0。多参数按空格分隔，对象尽量转成 JSON。此接口不涵盖 WKE 内部网络、CSS 诊断或框架脚本执行前的消息。
 - 两个通道独立，不触发 onWebCall，也不自动互相转发。测试宿主把它们写到同一个按日期追加的日志，控制台消息附带窗口句柄。
 
 ### 跨 DLL 内存
@@ -143,7 +143,7 @@ if (payload) {
 
 ### 句柄与模板
 
-- zionjsGetHwnd(w) 返回借用的 HWND，zionjsGetWebView(w) 返回对应的 wkeWebView，可配合 include/wke.h 和 lib/wke.lib 使用。不要替换框架的客户端回调或自行初始化、关闭 WKE。
+- zionjsGetHwnd(w) 返回借用的 HWND，zionjsGetWebView(w) 返回对应的 wkeWebView*，可配合 include/wke.h 和 lib/wke.lib 使用。不要替换框架的客户端回调或自行初始化、关闭 WKE。
 - zionjsGetLuaState(w) 返回真实 lua_State*。不同窗口各持有一个。未命中缓存时，该状态用于执行模板；命中时也会初始化相同的基础库。框架使用 base、string、table 和 jit。调用者恢复自己使用的 Lua 栈，不得 lua_close 借用的状态。三个借用句柄都只在窗口存活时有效。
 - zionjsParseTemplate(xml) 接收单个 XML 根元素，支持传入窗口或组件。zionjsParseTemplateFile(entry) 从相对 DLL 的文件读取。两者使用独立的临时 Lua 环境和本地组件，返回 UTF-8 HTML（保留资源引用），不加载 WKE，不创建窗口，不写缓存。失败返回 NULL，成功返回值在同线程下次解析前有效，不得 free。
 

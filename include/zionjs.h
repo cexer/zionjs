@@ -9,8 +9,8 @@
 #endif
 typedef struct lua_State ZionJSLuaState;
 #ifdef __cplusplus
-namespace wke { class IWebView; }
-typedef wke::IWebView* ZionJSWebView;
+namespace wke { class CWebView; }
+typedef wke::CWebView* ZionJSWebView;
 extern "C" {
 #else
 typedef void* ZionJSWebView;
