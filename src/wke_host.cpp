@@ -14,7 +14,7 @@ namespace {
     X(wkeInitialize) X(wkeFinalize) X(wkeCreateWebView) X(wkeDestroyWebView) \
     X(wkeOnURLChanged) X(wkeGetStringW) X(wkeLoadHTML) X(wkeStopLoading) \
     X(wkeIsLoadingFailed) X(wkeIsDocumentReady) X(wkeGlobalExec) \
-    X(wkeResize) X(wkeIsDirty) X(wkeOnRepaintRequested) X(wkeRepaintIfNeeded) X(wkeGetViewDC) X(wkeSetZoomFactor) \
+    X(wkeResize) X(wkeSetTransparent) X(wkeIsDirty) X(wkeOnRepaintRequested) X(wkeRepaintIfNeeded) X(wkeGetViewDC) X(wkeSetZoomFactor) \
     X(wkeSetFocus) X(wkeKillFocus) X(wkeEditorPaste) X(wkeFireMouseEvent) X(wkeFireContextMenuEvent) X(wkeFireMouseWheelEvent) \
     X(wkeFireKeyDownEvent) X(wkeFireKeyUpEvent) X(wkeFireKeyPressEvent) \
     X(wkeJSGetWebView) X(wkeJSGlobalObject) X(wkeJSBindFunction) X(wkeJSParamCount) \
@@ -64,7 +64,7 @@ struct ZionJSWkeHost::State
     bool trusted = false, blocked = false, ready = false;
     HICON icon = nullptr;
     int captionBottom = 0, buttonsLeft = 0;
-    int topRadius = 0, appliedRadius = 0, regionWidth = 0, regionHeight = 0;
+    bool wantsAlpha = false, layered = false;
     bool inCall = false, pumping = false, wakePosted = false;
     bool trackingMouse = false, releasingLeft = false, pasteRequested = false;
     int width = 0, height = 0;
@@ -148,8 +148,10 @@ struct ZionJSWkeHost::State
                 if (sscanf_s(args.c_str(),"[%d,%d,%d]",&bottom,&left,&radius)>=2 && bottom>=0 && left>=0) {
                     self.captionBottom=bottom;
                     self.buttonsLeft=left;
-                    self.topRadius=std::min(64,std::max(0,radius));
-                    self.syncRegion();
+                    if (self.wantsAlpha != (radius > 0)) {
+                        self.wantsAlpha = radius > 0;
+                        InvalidateRect(self.window, nullptr, FALSE);
+                    }
                 }
                 return a.wkeJSString(es, "{\"ok\":true}");
             }
@@ -237,32 +239,21 @@ struct ZionJSWkeHost::State
             InvalidateRect(window, nullptr, FALSE);
     }
 
-    // WKE blits an opaque bitmap. Clip the HWND too, leaving the bottom
-    // corners square and releasing the region on maximize or theme change.
-    void syncRegion()
+    // Change the backing store outside JS callbacks. WKE owns a premultiplied
+    // BGRA DIB, so the compositor can consume it without a second pixel copy.
+    void syncLayer()
     {
-        if (!window || width <= 0 || height <= 0 || IsIconic(window)) return;
-        int radius = IsZoomed(window) ? 0 : MulDiv(topRadius, GetDpiForWindow(window), 96);
-        if (radius == appliedRadius && (!radius || (width == regionWidth && height == regionHeight))) return;
-        HRGN shape = nullptr;
-        if (radius) {
-            shape = CreateRoundRectRgn(0, 0, width+1, height+radius+1, 2*radius, 2*radius);
-            if (!shape) return;
-            HRGN bounds = CreateRectRgn(0, 0, width, height);
-            bool ok = bounds && CombineRgn(shape, shape, bounds, RGN_AND) != ERROR;
-            if (bounds) DeleteObject(bounds);
-            if (!ok) { DeleteObject(shape); return; }
+        if (layered == wantsAlpha) return;
+        LONG_PTR style = GetWindowLongPtrW(window, GWL_EXSTYLE);
+        SetLastError(0);
+        if (!SetWindowLongPtrW(window, GWL_EXSTYLE,
+                wantsAlpha ? style | WS_EX_LAYERED : style & ~WS_EX_LAYERED) && GetLastError()) {
+            ZIONJS_ERROR("Cannot change window composition: %lu",GetLastError());
+            return;
         }
-        // SetWindowRgn can synchronously dispatch window position messages.
-        int previous = appliedRadius;
-        appliedRadius = radius;
-        regionWidth = width;
-        regionHeight = height;
-        if (!SetWindowRgn(window, shape, TRUE)) {
-            if (shape) DeleteObject(shape);
-            appliedRadius = previous;
-            regionWidth = 0;
-        }
+        layered = wantsAlpha;
+        api.wkeSetTransparent(view, layered);
+        InvalidateRect(window, nullptr, FALSE);
     }
 
     void resize()
@@ -278,6 +269,7 @@ struct ZionJSWkeHost::State
 
     void paint()
     {
+        if (trusted) syncLayer();
         PAINTSTRUCT ps{};
         HDC dc = BeginPaint(window, &ps);
         // WKE owns a persistent memory DC. Blit the invalid portion directly
@@ -287,7 +279,16 @@ struct ZionJSWkeHost::State
             api.wkeRepaintIfNeeded(view);
             HDC source = static_cast<HDC>(api.wkeGetViewDC(view));
             const RECT& r = ps.rcPaint;
-            if (source && !IsRectEmpty(&r))
+            if (source && layered && !IsIconic(window)) {
+                RECT rect{};
+                GetWindowRect(window, &rect);
+                POINT dest{rect.left, rect.top}, origin{};
+                SIZE extent{width,height};
+                BLENDFUNCTION blend{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+                if (!UpdateLayeredWindow(window, nullptr, &dest, &extent, source,
+                        &origin, 0, &blend, ULW_ALPHA))
+                    ZIONJS_ERROR("UpdateLayeredWindow failed: %lu",GetLastError());
+            } else if (source && !IsRectEmpty(&r))
                 BitBlt(dc, r.left, r.top, r.right-r.left, r.bottom-r.top,
                        source, r.left, r.top, SRCCOPY);
         }
@@ -388,8 +389,16 @@ struct ZionJSWkeHost::State
             }
             return 0;
         case WM_ERASEBKGND: return 1;
+        case WM_PRINT:
+        case WM_PRINTCLIENT:
+            if (self->layered && self->trusted) {
+                HDC source = static_cast<HDC>(a.wkeGetViewDC(v));
+                if (source) BitBlt(reinterpret_cast<HDC>(wp),0,0,self->width,self->height,source,0,0,SRCCOPY);
+                return 0;
+            }
+            break;
         case WM_PAINT: self->paint(); return 0;
-        case WM_SIZE: if (wp != SIZE_MINIMIZED) { self->resize(); self->syncRegion(); } return 0;
+        case WM_SIZE: if (wp != SIZE_MINIMIZED) self->resize(); return 0;
         case WM_DPICHANGED:
         {
             auto r = reinterpret_cast<RECT*>(lp);

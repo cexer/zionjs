@@ -1,7 +1,13 @@
 /* Luna Blue for the ZionJS WKE renderer. Visual reference: https://botoxparty.github.io/XP.css/ */
 body.winxp {
     font:11px/1.4 Tahoma,"Microsoft YaHei UI",sans-serif;
-    background:#ece9d8; color:#000; padding:0 3px 3px; border-radius:8px 8px 0 0;
+    color:#000; padding:0 3px 3px; border-radius:8px 8px 0 0;
+}
+/* Keep the canvas transparent. A background on body propagates to the
+   rectangular HTML canvas in this WebKit. */
+body.winxp:before {
+    content:""; position:absolute; left:0; right:0; top:0; bottom:0;
+    background:#ece9d8; border-radius:inherit;
     -webkit-box-shadow:inset 1px 0 #003dc0,inset -1px -1px #00138c,
         inset 2px 0 #298aff,inset -2px -2px #003fcb,
         inset 3px 0 #0453de,inset -3px -3px #0055ea;
@@ -11,7 +17,7 @@ body.winxp {
     font-family:"Trebuchet MS","Microsoft YaHei UI",sans-serif; font-size:13px;
     color:white; text-shadow:1px 1px #003080; background:#0055ed;
     background:-webkit-linear-gradient(top,#43abff,#0674fa 7%,#0054ed 16%,#0055ee 45%,#006bff 86%,#0048d7 96%,#00339e);
-    border-top:1px solid #003db7;
+    border-top:1px solid #003db7; border-radius:6px 6px 0 0;
 }
 .winxp .zui-brand {margin-right:5px}
 .winxp .zui-statusbar {
@@ -137,3 +143,4 @@ body.winxp {
 .winxp ::-webkit-scrollbar-button:vertical:increment { background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAECAQAAADoz+32AAAAFklEQVR4nGNg+I8CGRhQOQgBJADlAABr7A/xe+OdiwAAAABJRU5ErkJggg==") }
 .winxp ::-webkit-scrollbar-button:horizontal:decrement { background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAHCAQAAACFbCRbAAAAGUlEQVR4nGNggID/MOo/jPoPo5BFkNSAmQDacg/xCe7QCQAAAABJRU5ErkJggg==") }
 .winxp ::-webkit-scrollbar-button:horizontal:increment { background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAHCAQAAACFbCRbAAAAG0lEQVR4nGNg+M8ABf9hzP8w5n8YE0UEqgYMAAJZD/HM6KYuAAAAAElFTkSuQmCC") }
+html[maximized] body.winxp, html[maximized] .winxp .zui-titlebar {border-radius:0}

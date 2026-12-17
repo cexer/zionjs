@@ -68,12 +68,39 @@ def escape(h):
     time.sleep(.14)
 
 
+def layered_corners():
+    """96-DPI desktop probe. Test hit-through using only our own window."""
+    with opened(root/'bin','overview.xml','--lang=zh_CN') as h:
+        def check(layered):
+            time.sleep(.3)
+            assert bool(gui.GetWindowLong(h,-20) & 0x80000) == layered
+            if layered:
+                left,top,right,bottom = gui.GetWindowRect(h)
+                for x in (left,right-1):
+                    assert gui.WindowFromPoint((x,top)) != h
+                    assert gui.WindowFromPoint((x,bottom-1)) == h
+                assert gui.WindowFromPoint((left+10,top+10)) == h
+        gui.SetWindowPos(h,-1,0,0,0,0,0x13)
+        check(False)
+        mouse(h,675,47)
+        check(True)
+        gui.SetWindowPos(h,0,0,0,810,540,0x16)
+        check(True)
+        gui.ShowWindow(h,3)
+        check(False)
+        gui.ShowWindow(h,9)
+        check(True)
+        mouse(h,730,55)
+        check(False)
+        print("XP layered corners, resize, maximize, restore and theme switch passed")
+
+
 def gallery(lang,theme):
     dest=root/'build/pages/gallery'/lang
     dest.mkdir(parents=True,exist_ok=True)
     modern=theme=='default'
     args=['--lang='+lang]+(['--alternate'] if modern else [])
-    with opened(root/'bin','gallary.xml',*args,'--preview-tip') as h:
+    with opened(root/'bin','overview.xml',*args,'--preview-tip') as h:
         assert gui.GetClientRect(h)==(0,0,760,470)
         assert gui.SendMessage(h,0x7f,0,0) and gui.SendMessage(h,0x7f,1,0)
         def snap(key):
@@ -106,6 +133,7 @@ def gallery(lang,theme):
 
 if __name__=='__main__':
     frames()
+    layered_corners()
     for language in ('en_US','zh_CN'):
         for skin in ('win98','default'):
             gallery(language,skin)

@@ -372,18 +372,22 @@ def run(root):
                 assert b"[INFO]" in p.stderr and b"[DEBUG]" in p.stderr and b"[ERROR]" not in p.stderr,p.stderr
             else:
                 assert b"[ERROR]" in p.stderr,p.stderr
-        for name in ("hello","controls","layout","gallary"):
+        for name in ("hello","controls","layout","overview","gallary"):
             demo(name)
             cache=ui/(name+".html")
             data=cache.read_bytes()
             stamp=cache.stat().st_mtime_ns
-            assert (b"solver.js" in data)==(name in ("layout","gallary"))
+            assert (b"solver.js" in data)==(name in ("layout","overview","gallary"))
             assert b"__zionjsDispatch" not in data
             demo(name,["--alternate"])
             assert cache.stat().st_mtime_ns==stamp and cache.read_bytes()==data
             print(name,"cold + warm passed")
         # Start directly in Luna as well as switching to it from the default theme.
         source=(ui/"gallary.xml").read_text("utf8")
+        import re
+        components={f.stem for f in (home/"zionjs/components").glob("*.zut")}
+        targets=re.findall(r'<zui-tab target="sample-([a-z]+)"',source)
+        assert set(targets)==components and len(targets)==len(components)
         (ui/"xp.xml").write_text(source.replace("<zui-window ", '<zui-window theme="winxp" ', 1),"utf8")
         demo("xp")
         assert b"zionjs/themes/winxp.css" in (ui/"xp.html").read_bytes()
@@ -393,7 +397,7 @@ def run(root):
         cache.write_bytes(b"corrupt")
         demo("hello")
         assert cache.read_bytes()==original
-        for sample in ("hello","controls","layout","gallary"):
+        for sample in ("hello","controls","layout","overview","gallary"):
             demo(sample,["--lang=en_US"])
         demo("hello",["--lang=fr_FR"])
         missing = ui/"zh_CN.xml"

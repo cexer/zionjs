@@ -137,6 +137,8 @@ var ZionJSTemplate = (function (bank) {
         if (locale) language = locale;
         if (!titlebar) return;
         var state = window.callNative("getWindowState",{}), zh = /^zh(?:[-_]|$)/i.test(language);
+        if (state.maximized) document.documentElement.setAttribute("maximized", "");
+        else document.documentElement.removeAttribute("maximized");
         if (maximize) maximize.className = state.maximized ? "restore" : "";
         if (minimize) minimize.title = ZI18N.t("window.minimize", zh ? "最小化" : "Minimize");
         if (maximize) maximize.title = state.maximized ? ZI18N.t("window.restore",zh ? "还原" : "Restore") : ZI18N.t("window.maximize",zh ? "最大化" : "Maximize");
@@ -489,6 +491,6 @@ var ZionJSTemplate = (function (bank) {
         };
         return table.tBodies[0];
     }
-    return {translateTree:translateTree, windowBrand:windowBrand, syncWindow:syncWindow, closeMenu:closeMenu, tabStrip:tabStrip, confirmDialog:confirmDialog, bindValue:bindValue,
+    return {page:page, translateTree:translateTree, windowBrand:windowBrand, syncWindow:syncWindow, closeMenu:closeMenu, tabStrip:tabStrip, confirmDialog:confirmDialog, bindValue:bindValue,
         rows:rows, setOptions:setOptions, splitter:splitter};
 }(document.getElementById("ZuiTemplates")));

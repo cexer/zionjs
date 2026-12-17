@@ -6,6 +6,8 @@ ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScr
 
 同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `zui-window` 上写 `theme="winxp"` 或在运行时调用 `ZionJS.theme("winxp")`。现代主题用 `theme="default"`。
 
+左侧每个组件一个页签，中间可直接操作。右侧事件框跨页保留最近 200 条记录，支持复制和清空。运行 `bin\tests.exe overview.xml` 可打开下图所示的紧凑概览。
+
 | Win98 | 现代主题 |
 | --- | --- |
 | ![Win98](https://cexer.github.io/zionjs/gallery/zh_CN/win98-main.png) | ![现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/default-main.png) |

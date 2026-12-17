@@ -6,6 +6,8 @@ Build a Windows x64 desktop tool from a C host, an XML view and a few lines of J
 
 The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `zui-window` or call `ZionJS.theme("winxp")` at runtime. Modern uses `theme="default"`.
 
+Each component has its own tab. Choose one on the left and interact with it in the middle. The shared event log on the right keeps the latest 200 entries across tabs. Run `bin\tests.exe overview.xml` for the compact overview shown below.
+
 | Win98 | Modern |
 | --- | --- |
 | ![Win98](https://cexer.github.io/zionjs/gallery/en_US/win98-main.png) | ![Modern](https://cexer.github.io/zionjs/gallery/en_US/default-main.png) |

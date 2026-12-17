@@ -1,98 +1,199 @@
 ZionJS.ready(function () {
+    "use strict";
     function el(id) { return document.getElementById(id); }
-    function t(id) { return ZI18N.t("g."+id); }
-    var ui = ZionJSTemplate, active = "studio", release, folder = 0, paneWidth = 175;
-    var model = {name:"Atlas",format:"PNG",notify:true,quality:80};
+    var ui = ZionJSTemplate, t = ZI18N.t, strip = el("tabs"), page = el("page");
+    var log = el("events"), lines = [], sequence = 0, active, release, splitWidth = 150;
+    var tabs = ui.tabStrip(strip, page, t, show), dialog = ui.confirmDialog(el("ask"), t);
+    var clicks = 0, draft = "Atlas", quality = 80, format = "PNG", checked = true;
     var jobs = ["Cover.png","Atlas.png","Poster.jpg","Preview.png","Banner.jpg","Icon.png"].map(function (file,i) {
         return {file:file,done:i<2};
     });
-    var tabs = ui.tabStrip(el("tabs"), el("page"), ZI18N.t, show);
-    var dialog = ui.confirmDialog(el("ask"), ZI18N.t);
-    function action(cmd,item) {
-        if (cmd === "remove") {
-            dialog.show(t("confirm")+" "+item.file+"?",function () {
-                jobs.splice(jobs.indexOf(item),1);
-                render();
-            });
-            return;
-        }
-        if (cmd === "copy") jobs.push({file:item.file,done:false});
-        else item.done = !item.done;
-        render();
+
+    function record(event, detail, source) {
+        lines.push(++sequence + "  " + (source || active) + "." + event +
+            (detail == null ? "" : "  " + String(detail).replace(/[\r\n]+/g," ").slice(0,140)));
+        if (lines.length > 200) lines.shift();
+        log.textContent = lines.join("\n");
+        log.scrollTop = log.scrollHeight;
     }
-    function render() {
-        jobs.forEach(function (j) {
-            j.icon = el("brand").src;
-            j.state = ZI18N.t(j.done ? "demo.done" : "demo.pending");
-        });
-        ui.rows(el("jobs"),jobs,{command:action, choose:action, selectable:true});
-        ZuiLayout.refresh();
+    el("clear").onclick = function () {
+        log.textContent = "";
+        lines = [];
+        sequence = 0;
+    };
+    function describe(node) {
+        return node.id || node.name || node.getAttribute("invoke") || node.textContent.slice(0,28);
     }
-    function settings() {
-        el("project").value=model.name;
-        el("project").oninput=function () { model.name=this.value; };
-        el("notify").checked=model.notify;
-        el("notify").onchange=function () { model.notify=this.checked; };
-        ui.setOptions(el("preset"),["PNG","JPEG","WebP"],model.format,function (v) { model.format=v; });
-        ui.bindValue(el("quality"),model.quality,function (v) { model.quality=+v; });
-        el("reset").onclick=function () {
-            dialog.show(t("resetAsk"),function () {
-                model={name:"Atlas",format:"PNG",notify:true,quality:80};
-                settings();
-            });
-        };
-        el("add").onclick=function () {
-            if (!model.name) { el("project").focus(); return; }
-            var name=model.name+"."+model.format.toLowerCase();
-            jobs.unshift({file:name,done:false});
-            render();
-            el("notes").textContent=t("added")+" "+name+"   /   "+model.quality+"%";
-            if (model.notify) el("status").textContent=t("added")+" "+name;
-        };
-    }
-    function panes() {
-        var list=el("folders"), input=el("source");
-        function preview() { el("result").textContent=input.value.toUpperCase(); }
-        function select(i) { folder=i; input.value=t("folder"+i); preview(); }
-        input.oninput=preview;
-        function folders() {
-            ui.rows(list,[0,1,2,3,4].map(function (i) { return {i:i,name:t("folder"+i)}; }), {
-                selected:function (row) { return row.i===folder; },
-                command:function (cmd,row) { select(row.i); folders(); }
-            });
-        }
-        folders();
-        select(folder);
-        var checks=el("tiles").querySelectorAll("input");
-        for (var i=0;i<checks.length;i++) checks[i].checked=i%3!==2;
-        release=ui.splitter(el("split"),list,paneWidth,function (width) { paneWidth=width; });
-    }
-    function show(name) {
-        if (release) { release(); release=null; }
-        active=name;
-        tabs.select(name);
-        if (name==="studio") { settings(); render(); } else panes();
-        ZuiLayout.refresh();
-    }
-    el("language").onclick=function () { ZionJS.call("demo.language",ZI18N.t("hello.next")); };
-    ZionJS.on("languageChanged",function () { show(active); });
-    show(active);
-    // Trigger the tooltip timer without moving the desktop pointer.
-    ZionJS.on("demo.hover",function () {
-        var target=el("add"), r=target.getBoundingClientRect();
-        var event=document.createEvent("MouseEvents");
-        event.initMouseEvent("mousemove",true,true,window,0,0,0,
-            Math.round(r.left+20),Math.round(r.top+8),false,false,false,false,0,null);
-        target.dispatchEvent(event);
+    // The page host survives panel cloning. Observe once, never rebind the log itself.
+    ["click","dblclick","input","change","focus","blur","contextmenu","copy","scroll","keydown"].forEach(function (type) {
+        page.addEventListener(type,function (e) {
+            var node=e.target, detail=describe(node);
+            if (node===page) return;
+            if (type==="keydown") detail+=" keyCode="+e.keyCode;
+            if (type==="input" || type==="change") {
+                detail+=" = "+(node.type==="checkbox" ? node.checked : node.value);
+                if (node.tagName==="SELECT") detail+=" ["+node.selectedIndex+"]";
+            }
+            if (type==="scroll") detail+=" y="+node.scrollTop;
+            if (active==="attributes" && type==="click") {
+                ["name","height","tooltip","placeholder"].forEach(function (key) {
+                    if (node.hasAttribute(key)) detail+=" "+key+"="+node.getAttribute(key);
+                });
+            }
+            record(type,detail);
+        },true);
     });
+    function grid() {
+        jobs.forEach(function (item) {
+            item.icon=el("brand").src;
+            item.state=t(item.done ? "demo.done" : "demo.pending");
+        });
+        function command(cmd,item) {
+            record("command",cmd+" "+item.file);
+            if (cmd==="remove") {
+                dialog.show(t("g.confirm")+" "+item.file+"?",function () {
+                    jobs.splice(jobs.indexOf(item),1);
+                    grid();
+                });
+                return;
+            }
+            if (cmd==="copy") jobs.push({file:item.file,done:false});
+            else item.done=!item.done;
+            grid();
+        }
+        ui.rows(el("jobs"),jobs,{
+            selectable:true,command:command,choose:command,
+            onColumnResize:function (_,widths) {record("resize",widths);},
+            decorate:function (row,item) {
+                row.addEventListener("click",function (e) {
+                    var cell=e.target;
+                    while (cell!==row && cell.tagName!=="TD") cell=cell.parentNode;
+                    if (cell!==row) record("select",(row.sectionRowIndex+1)+" / "+
+                        (cell.getAttribute("field") || "action")+" / "+item.file+" / "+cell.textContent);
+                },true);
+            }
+        });
+    }
+    function folders() {
+        var rows=[0,1,2,3,4].map(function (i) {return {index:i,name:t("g.folder"+i)};});
+        ui.rows(el("folders"),rows,{selectable:true,command:function (cmd,item) {
+            el("preview").textContent=item.name;
+            record(cmd,item.index+" "+item.name);
+        }});
+        if (el("split")) release=ui.splitter(el("split"),el("folders"),splitWidth,function (width) {
+            splitWidth=width;
+            record("resize",width+" px");
+        });
+    }
+    function dimensions() {
+        var layout=page.querySelector("[axis],[vfl]");
+        if (!layout) return;
+        var sample=layout.firstElementChild;
+        var sizes=Array.prototype.map.call(sample.children,function (child) {
+            return child.offsetWidth+"×"+child.offsetHeight;
+        });
+        record("size",sizes.length ? sizes.join(", ") : page.clientWidth+"×"+page.clientHeight);
+    }
+    function show(target) {
+        if (release) {release(); release=null;}
+        ui.closeMenu();
+        dialog.dismiss();
+        active=target.slice(7);
+        tabs.select(target);
+        var context=el("context");
+        if (context) ui.page("sample-"+context.getAttribute("name"),context,t);
+        el("component").textContent="zui-"+active;
+        el("hint").textContent=t("hint."+active);
+        record("select",target,"tab");
+        if (el("jobs")) grid();
+        if (el("folders")) folders();
+        if (el("project")) {
+            el("project").value=draft;
+            el("project").oninput=function () {draft=this.value;};
+        }
+        if (el("notify")) {
+            el("notify").checked=checked;
+            el("notify").onchange=function () {checked=this.checked;};
+        }
+        if (el("quality")) ui.bindValue(el("quality"),quality,function (v) {quality=+v;});
+        if (el("preset")) ui.setOptions(el("preset"),["PNG","JPEG","WebP"],format,function (v) {format=v;});
+        if (el("lines")) {
+            var text=[];
+            for (var i=1;i<=60;i++) text.push(i+"   "+t("g.preview")+" — Atlas.png");
+            el("lines").textContent=text.join("\n");
+        }
+        if (el("counter")) {
+            el("counter").textContent=clicks;
+            el("zero").onclick=function () {clicks=0; el("counter").textContent=clicks;};
+            el("disable").onchange=function () {el("run").disabled=this.checked;};
+        }
+        if (el("run")) el("run").onclick=function () {
+            clicks++;
+            if (el("counter")) el("counter").textContent=clicks;
+            el("status").textContent="zui-"+active+"   /   "+clicks;
+            record("update",clicks,"statusbar");
+        };
+        if (el("reset")) el("reset").onclick=function () {
+            dialog.show(t("g.resetAsk"),function () {
+                draft="Atlas"; quality=80; format="PNG"; checked=true;
+            });
+            record("open",t("g.resetAsk"));
+        };
+        ZuiLayout.refresh();
+        if (/layout$/.test(active)) dimensions();
+    }
+    el("ask").addEventListener("click",function (e) {
+        var cmd=e.target.getAttribute("invoke");
+        if (cmd) record(cmd,null,"confirm");
+    },true);
+    document.addEventListener("keydown",function (e) {
+        if (e.keyCode===27 && !el("ask").hasAttribute("hidden")) record("cancel","Esc","confirm");
+    },true);
+    strip.onkeydown=function (e) {
+        if (e.keyCode!==38 && e.keyCode!==40) return;
+        e.preventDefault();
+        var next=e.keyCode===38 ? e.target.previousElementSibling : e.target.nextElementSibling;
+        if (next) {next.focus(); next.click();}
+    };
+    el("language").onclick=function () {ZionJS.call("demo.language",t("hello.next"));};
+    ZionJS.on("languageChanged",function () {show("sample-"+active);record("language",t("g.heading"),"window");});
+    // Read the applied theme after the button handler, not before it.
+    document.addEventListener("click",function (e) {
+        if (e.target === el("theme")) record("theme",document.body.className,"window");
+    },false);
+    page.addEventListener("mouseover",function (e) {
+        if (active==="tooltip" && e.target===el("run")) record("mouseover",e.target.title);
+    },true);
+    page.addEventListener("mouseout",function (e) {
+        if (active==="tooltip" && e.target===el("run")) record("mouseout",e.target.id);
+    },true);
+    el("controls").addEventListener("click",function (e) {
+        record("click",e.target.id || e.target.parentNode.id,"titlebar");
+    },true);
+    window.addEventListener("resize",function () {
+        record("resize",window.innerWidth+"×"+window.innerHeight,"window");
+        if (/layout$/.test(active)) dimensions();
+    },false);
+    show("sample-button");
     window.verifyDemo=function () {
-        var before=jobs.length;
-        el("add").click();
-        if (jobs.length!==before+1 || el("jobs").querySelector("tbody img").src.indexOf("data:image/png;base64,")!==0) return false;
-        show("panes");
-        var ok=el("folders").querySelectorAll("button").length===5 &&
-            el("pair").children[0].offsetWidth>0 && el("tiles").querySelectorAll("input").length===6;
-        show("studio");
-        return ok && el("preset").value===model.format;
+        var before=clicks, valid=true;
+        function visit(name) {el("tab-sample-"+name).click();}
+        el("run").click();
+        Array.prototype.forEach.call(strip.children,function (tab) {
+            tab.click();
+            if (!page.firstElementChild || !page.firstElementChild.offsetWidth || el("events")!==log) valid=false;
+            if (el("jobs") && !el("jobs").querySelector("tbody img").src.match(/^data:image/)) valid=false;
+            if (el("folders") && el("folders").querySelectorAll("button").length!==5) valid=false;
+        });
+        visit("check");
+        el("notify").click();
+        visit("confirm");
+        el("reset").click();
+        el("ask").querySelector('[invoke="cancel"]').click();
+        visit("button");
+        var history=log.textContent;
+        el("clear").click();
+        return valid && clicks===before+1 && !log.textContent &&
+            ["button.click","check.change","confirm.cancel"].every(function (s) {return history.indexOf(s)>=0;});
     };
 });

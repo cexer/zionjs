@@ -1,43 +1,122 @@
-<zui-window title="ZionJS" size="760x470" min="670x450" buttons="min|max|close"
+<zui-window title="ZionJS" size="1040x640" min="880x520" buttons="min|max|close"
             icon="gallery.png" resizable="true" draggable="true">
   <style src="demo.css"/>
+  <style src="gallary.css"/>
   <script src="gallary.js"/>
   <script src="demo.js"/>
-  <zui-hlayout height="58" inset="14 14 10" spacing="8">
+  <zui-hlayout height="60" inset="14 14 10" spacing="8">
     <zui-label class="heading" label="g.heading"/>
-    <zui-button id="language" width="96" label="hello.switch"/>
-    <zui-button id="theme" width="114" label="hello.theme"/>
+    <zui-button id="language" width="100" label="hello.switch"/>
+    <zui-button id="theme" width="116" label="hello.theme"/>
   </zui-hlayout>
-  <zui-tabstrip height="auto" inset="0 12">
-    <zui-tab target="studio" title="g.controls"/>
-    <zui-tab target="panes" title="g.layout"/>
-  </zui-tabstrip>
-  <zui-panel class="zui-frame" inset="0 12 8" padding="10">
-    <zui-tablayout>
-      <zui-panel id="studio">
-        <zui-hlayout spacing="12" id="columns">
-          <zui-groupbox label="g.settings" width="265" axis="vertical" padding="25 12 12" spacing="8" id="settings">
-            <zui-label for="project" label="g.name" height="18"/>
+  <zui-hlayout inset="0 12 10" spacing="10">
+    <zui-tabstrip width="182" scroll="vertical">
+      <zui-tab target="sample-button" title="gallery.button"/>
+      <zui-tab target="sample-input" title="gallery.input"/>
+      <zui-tab target="sample-check" title="gallery.check"/>
+      <zui-tab target="sample-select" title="gallery.select"/>
+      <zui-tab target="sample-option" title="gallery.option"/>
+      <zui-tab target="sample-slider" title="gallery.slider"/>
+      <zui-tab target="sample-label" title="gallery.label"/>
+      <zui-tab target="sample-textbox" title="gallery.textbox"/>
+      <zui-tab target="sample-tooltip" title="gallery.tooltip"/>
+      <zui-tab target="sample-confirm" title="gallery.confirm"/>
+      <zui-tab target="sample-grid" title="gallery.grid"/>
+      <zui-tab target="sample-column" title="gallery.column"/>
+      <zui-tab target="sample-row" title="gallery.row"/>
+      <zui-tab target="sample-cell" title="gallery.cell"/>
+      <zui-tab target="sample-image" title="gallery.image"/>
+      <zui-tab target="sample-menu" title="gallery.menu"/>
+      <zui-tab target="sample-menuitem" title="gallery.menuitem"/>
+      <zui-tab target="sample-menusep" title="gallery.menusep"/>
+      <zui-tab target="sample-listbox" title="gallery.listbox"/>
+      <zui-tab target="sample-listitem" title="gallery.listitem"/>
+      <zui-tab target="sample-splitter" title="gallery.splitter"/>
+      <zui-tab target="sample-groupbox" title="gallery.groupbox"/>
+      <zui-tab target="sample-panel" title="gallery.panel"/>
+      <zui-tab target="sample-hlayout" title="gallery.hlayout"/>
+      <zui-tab target="sample-vlayout" title="gallery.vlayout"/>
+      <zui-tab target="sample-tilelayout" title="gallery.tilelayout"/>
+      <zui-tab target="sample-autolayout" title="gallery.autolayout"/>
+      <zui-tab target="sample-tabstrip" title="gallery.tabstrip"/>
+      <zui-tab target="sample-tab" title="gallery.tab"/>
+      <zui-tab target="sample-tablayout" title="gallery.tablayout"/>
+      <zui-tab target="sample-window" title="gallery.window"/>
+      <zui-tab target="sample-titlebar" title="gallery.titlebar"/>
+      <zui-tab target="sample-statusbar" title="gallery.statusbar"/>
+      <zui-tab target="sample-attributes" title="gallery.attributes"/>
+    </zui-tabstrip>
+    <zui-vlayout class="zui-frame" padding="14" spacing="12">
+      <zui-label id="component" class="component-name" height="26"/>
+      <zui-label id="hint" height="44"/>
+      <zui-tablayout>
+        <zui-panel id="sample-button">
+          <zui-vlayout spacing="10">
+            <zui-hlayout spacing="10" height="32">
+              <zui-button id="run" class="primary" label="gallery.run"/>
+              <zui-button id="zero" label="g.reset"/>
+            </zui-hlayout>
+            <zui-check id="disable" title="gallery.disable" height="26"/>
+            <zui-label id="counter" height="24"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-input">
+          <zui-vlayout spacing="10">
+            <zui-label for="project" label="g.name" height="19"/>
             <zui-input id="project" height="28" placeholder="g.name"/>
-            <zui-label for="preset" label="g.format" height="18"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-check">
+          <zui-vlayout spacing="10">
+            <zui-check id="notify" title="g.notify" height="26"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-select">
+          <zui-vlayout spacing="10">
+            <zui-label label="g.format" for="preset" height="18"/>
             <zui-select id="preset" height="28"/>
-            <zui-check id="notify" title="g.notify" height="24"/>
-            <zui-label for="quality" label="g.quality" height="18"/>
-            <zui-hlayout flow="row" height="24" spacing="8" id="range">
-              <zui-slider id="quality" output="percent" min="10" max="100" step="5"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-option">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="select"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-slider">
+          <zui-vlayout spacing="10">
+            <zui-label label="g.quality" height="18"/>
+            <zui-hlayout flow="row" height="28" spacing="8">
+              <zui-slider id="quality" output="percent" min="0" max="100" step="5"/>
             </zui-hlayout>
-            <zui-panel/>
-            <zui-hlayout id="actions" height="30" spacing="8">
-              <zui-button id="reset" label="g.reset"/>
-              <zui-button id="add" class="primary" label="g.add" tooltip="g.tip"/>
-            </zui-hlayout>
-          </zui-groupbox>
-          <zui-vlayout id="queue" spacing="6">
-            <zui-label label="g.queue" height="20" class="kicker"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-label">
+          <zui-vlayout spacing="10">
+            <zui-label for="project" label="g.name" height="19"/>
+            <zui-input id="project" height="28" placeholder="g.name"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-textbox">
+          <zui-vlayout spacing="10">
+            <zui-textbox id="lines" mode="lines"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-tooltip">
+          <zui-vlayout spacing="10">
+            <zui-button id="run" tooltip="g.tip" label="g.add" height="34"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-confirm">
+          <zui-vlayout spacing="10">
+            <zui-button id="reset" label="g.reset" height="32"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-grid">
+          <zui-vlayout spacing="10">
             <zui-grid id="jobs" resizable="true" empty="demo.empty">
-              <zui-column title="g.file" width="50%" field="file" image="icon"/>
-              <zui-column title="demo.state" width="26%" field="state"/>
-              <zui-column title="demo.action" width="24%">
+              <zui-column title="g.file" width="46%" field="file" image="icon"/>
+              <zui-column title="demo.state" width="27%" field="state"/>
+              <zui-column title="demo.action" width="27%">
                 <zui-button command="toggle" label="g.toggle"/>
               </zui-column>
               <zui-menu>
@@ -47,39 +126,179 @@
                 <zui-menuitem command="remove" title="g.remove"/>
               </zui-menu>
             </zui-grid>
-            <zui-textbox id="notes" height="64" mode="help" label="g.notes"/>
           </zui-vlayout>
-        </zui-hlayout>
-      </zui-panel>
-      <zui-panel id="panes">
-        <zui-hlayout>
-          <zui-listbox id="folders" width="175">
-            <zui-listitem class="zui-listitem">
-              <zui-button field="name" command="select"/>
-            </zui-listitem>
-          </zui-listbox>
-          <zui-splitter id="split" min-width="120" max-width="240" initial-width="175" width="9"/>
-          <zui-vlayout spacing="12">
-            <zui-autolayout id="pair" height="155" layout="H:|[a]-10-[b(==a)]|;V:|[a]|;V:|[b]|">
-              <zui-groupbox name="a" label="g.source" axis="vertical" padding="28 10 12" spacing="8">
-                <zui-input id="source" height="28"/>
-                <zui-label label="g.type"/>
-              </zui-groupbox>
-              <zui-groupbox name="b" label="g.preview" axis="vertical" padding="28 10 12">
-                <zui-textbox id="result" mode="help"/>
-              </zui-groupbox>
-            </zui-autolayout>
-            <zui-label label="g.columns" class="kicker" height="20"/>
-            <zui-tilelayout id="tiles" column-width="130" column-gap="8" row-gap="8">
-              <zui-check title="g.file"/><zui-check title="g.format"/><zui-check title="g.quality"/>
-              <zui-check title="demo.state"/><zui-check title="g.source"/><zui-check title="demo.action"/>
+        </zui-panel>
+        <zui-panel id="sample-column">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="grid"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-row">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="grid"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-cell">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="grid"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-image">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="grid"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-menu">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="grid"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-menuitem">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="grid"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-menusep">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="grid"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-listbox">
+          <zui-vlayout spacing="10">
+            <zui-listbox id="folders">
+              <zui-listitem class="zui-listitem">
+                <zui-button field="name" command="select"/>
+              </zui-listitem>
+            </zui-listbox>
+            <zui-label id="preview" height="26"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-listitem">
+          <zui-vlayout spacing="10">
+            <zui-panel id="context" name="listbox"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-splitter">
+          <zui-vlayout spacing="10">
+            <zui-hlayout>
+              <zui-listbox id="folders" width="150">
+                <zui-listitem class="zui-listitem">
+                  <zui-button field="name" command="select"/>
+                </zui-listitem>
+              </zui-listbox>
+              <zui-splitter id="split" width="10" min-width="100" max-width="230" initial-width="150"/>
+              <zui-textbox id="preview"/>
+            </zui-hlayout>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-groupbox">
+          <zui-vlayout spacing="10">
+            <zui-groupbox label="g.settings" height="172" padding="25 12 12" axis="vertical" spacing="10">
+              <zui-label for="project" label="g.name" height="19"/>
+              <zui-input id="project" height="28" placeholder="g.name"/>
+              <zui-check id="notify" title="g.notify" height="26"/>
+            </zui-groupbox>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-panel">
+          <zui-vlayout spacing="10">
+            <zui-panel class="pane" height="170" padding="14">
+              <zui-vlayout spacing="10">
+                <zui-label for="project" label="g.name" height="19"/>
+                <zui-input id="project" height="28" placeholder="g.name"/>
+                <zui-check id="notify" title="g.notify" height="26"/>
+              </zui-vlayout>
+            </zui-panel>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-hlayout">
+          <zui-vlayout spacing="10">
+            <zui-hlayout height="160" spacing="8">
+              <zui-button label="g.file"/>
+              <zui-button label="g.format"/>
+              <zui-button label="g.quality"/>
+            </zui-hlayout>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-vlayout">
+          <zui-vlayout spacing="10">
+            <zui-vlayout height="160" spacing="8">
+              <zui-button label="g.file"/>
+              <zui-button label="g.format"/>
+              <zui-button label="g.quality"/>
+            </zui-vlayout>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-tilelayout">
+          <zui-vlayout spacing="10">
+            <zui-tilelayout column-width="126" column-gap="8" row-gap="10">
+              <zui-check title="g.file"/>
+              <zui-check title="g.format"/>
+              <zui-check title="g.quality"/>
+              <zui-check title="demo.state"/>
+              <zui-check title="g.source"/>
+              <zui-check title="demo.action"/>
+              <zui-check title="g.folder1"/>
+              <zui-check title="g.folder2"/>
+              <zui-check title="g.folder4"/>
             </zui-tilelayout>
-            <zui-label label="g.drag" height="30"/>
           </zui-vlayout>
-        </zui-hlayout>
-      </zui-panel>
-    </zui-tablayout>
-  </zui-panel>
+        </zui-panel>
+        <zui-panel id="sample-autolayout">
+          <zui-vlayout spacing="10">
+            <zui-autolayout height="140" layout="H:|[a]-12-[b(==a)]|;V:|[a]|;V:|[b]|">
+              <zui-button name="a" label="g.source"/>
+              <zui-button name="b" label="g.preview"/>
+            </zui-autolayout>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-tabstrip">
+          <zui-vlayout spacing="10">
+            <zui-button id="run" label="gallery.run" height="32"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-tab">
+          <zui-vlayout spacing="10">
+            <zui-button id="run" label="gallery.run" height="32"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-tablayout">
+          <zui-vlayout spacing="10">
+            <zui-button id="run" label="gallery.run" height="32"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-window">
+          <zui-vlayout spacing="10">
+            <zui-button id="run" label="gallery.run" height="32"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-titlebar">
+          <zui-vlayout spacing="10">
+            <zui-button id="run" label="gallery.run" height="32"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-statusbar">
+          <zui-vlayout spacing="10">
+            <zui-button id="run" label="gallery.run" height="32"/>
+          </zui-vlayout>
+        </zui-panel>
+        <zui-panel id="sample-attributes">
+          <zui-vlayout spacing="10">
+            <zui-button id="save" name="export" label="g.add" height="36" tooltip="g.tip"/>
+            <zui-label for="project" label="g.name" height="19"/>
+            <zui-input id="project" height="28" placeholder="g.name"/>
+          </zui-vlayout>
+        </zui-panel>
+      </zui-tablayout>
+    </zui-vlayout>
+    <zui-vlayout width="32%" spacing="8">
+      <zui-hlayout height="30" spacing="8">
+        <zui-label label="gallery.events" class="event-heading"/>
+        <zui-button id="clear" label="gallery.clear" width="76"/>
+      </zui-hlayout>
+      <zui-textbox id="events"/>
+    </zui-vlayout>
+  </zui-hlayout>
   <zui-confirm id="ask">
     <zui-label/>
     <zui-button command="accept" label="g.ok"/>
