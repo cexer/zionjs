@@ -21,13 +21,9 @@
 - ?{expr} 需独占整个属性值。false 和 nil 省略属性，if="?{expr}" 控制整个元素。0 和空字符串为真。
 - @{attributes} 转发公共属性。内嵌 JS、CSS 和事件属性保留原文。
 
-## 迁移至 1.0.0.16
+## 循环和条件属性
 
-请配套使用[同一版 SDK](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) 的 DLL 和 `zionjs/` 资源。旧模板见 [1.0.0.15 手册](https://github.com/cexer/zionjs/blob/v1.0.0.15/site/zh/templates.md)。C ABI 保持 1.0。
-
-业务 XML 去掉 `zui-` 前缀。即使嵌在原生 HTML 中，旧标签也会报错。内部模板标识和 CSS 类名保留。button 改为 `pushbutton`，label 改为 `static`，check 改为 `checkbox`，input 改为 `editbox`，select 改为 `dropbox`，grid 改为 `gridbox`，menu 改为 `menubox`，confirm 改为 `messagebox`，image 改为 `imagebox`。多行只读文本使用 `<editbox multiline="true" readonly="true"/>`。
-
-迁移 ZUT 时先把旧输出 `{{expr}}` 改为 `#{expr}`。现在双大括号内的函数调用会丢弃返回值。可选属性从 `${expr}` 改为 `?{expr}`，元素条件从 `if="#{expr}"` 改为 `if="?{expr}"`，通用属性引用从 `{{include zui-attributes}}` 改为 `@{attributes}`。不要批量改写 JS、CSS 和原生事件属性。
+下面的循环生成三个按钮。提供 `hint` 时按钮会显示提示，设置 `locked="true"` 时会禁用按钮。
 
 ```html
 {% for i = 1, 3 do %}

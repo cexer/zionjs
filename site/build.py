@@ -131,7 +131,7 @@ for zh in (0,1):
     first,rest=intro.split('\n\n',1)
     rest="## "+rest.split("## ",1)[1]
     demo='<div class="demo"><div class="win"><strong>Counter</strong><button onclick="this.nextElementSibling.value++">+1</button><output>0</output></div></div>'
-    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [Syntax and migration](templates.html)','[下载 SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [语法与迁移](templates.html)'))+overview(zh)+demo+
+    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [Template syntax](templates.html)','[下载 SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [模板语法](templates.html)'))+overview(zh)+demo+
          '<small>'+t('Interactive browser illustration. Run the C example below to exercise the native bridge.','网页交互示意。运行下面的 C 示例可验证真实原生桥。')+'</small>'+md(rest),sections[0][0])
     for r in rows:
         key=r[0]

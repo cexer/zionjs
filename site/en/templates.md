@@ -21,13 +21,9 @@ Use `<note title="Notice">Saved <strong>today</strong>.</note>` in a window. Kee
 - ?{expr} must fill the attribute value. False or nil drops it. The guard if="?{expr}" skips the whole element. Zero and empty strings are truthy.
 - @{attributes} forwards common attributes. Inline JS, CSS and event attributes retain their literal source.
 
-## Migrating to 1.0.0.16
+## Loops and conditional attributes
 
-Use the DLL and `zionjs/` resources from the [same SDK](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16). For [1.0.0.15](https://github.com/cexer/zionjs/blob/v1.0.0.15/site/en/templates.md), use the earlier syntax. The C ABI remains 1.0.
-
-Remove `zui-` from XML tags. The compiler rejects prefixed declarations even inside native HTML. Preserve internal template identifiers and CSS classes. Rename button to `pushbutton`, label to `static`, check to `checkbox`, input to `editbox`, select to `dropbox`, grid to `gridbox`, menu to `menubox`, confirm to `messagebox` and image to `imagebox`. Read-only multiline text uses `<editbox multiline="true" readonly="true"/>`.
-
-In ZUT, change old `{{expr}}` output to `#{expr}` before moving any statements. A call inside double braces now discards its return value. Replace `${expr}` for optional attributes with `?{expr}`, `if="#{expr}"` with `if="?{expr}"` and `{{include zui-attributes}}` with `@{attributes}`. Leave JavaScript, CSS and native event attributes alone.
+This loop creates three buttons. Supply `hint` to add a tooltip and set `locked="true"` to disable the buttons.
 
 ```html
 {% for i = 1, 3 do %}

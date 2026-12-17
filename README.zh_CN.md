@@ -4,7 +4,7 @@
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 
-[下载 ZionJS 1.0.0.16 x64](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [模板与迁移指南](https://cexer.github.io/zionjs/zh/templates.html)
+[下载 ZionJS 1.0.0.16 x64](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [模板语法](https://cexer.github.io/zionjs/zh/templates.html)
 
 同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZionJS.theme("winxp")`。现代主题用 `theme="default"`。
 
@@ -41,7 +41,7 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 ## XML 与 ZUT
 
-下面的示例需要 ZionJS 1.0.0.16 的 DLL、编译器和组件模板。旧语法见 [1.0.0.15 手册](https://github.com/cexer/zionjs/blob/v1.0.0.15/site/zh/templates.md)。业务 XML 以 `window` 为根，旧的 `zui-` 标签会报错。原生 `button` 和组件 `pushbutton` 可在同一份 XML 中混写。
+业务 XML 以 `window` 为根，原生 HTML 和框架组件可以混写。`button` 是原生按钮，`pushbutton` 是 ZionJS 按钮。
 
 ```xml
 <window title="导出" buttons="close">

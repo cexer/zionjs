@@ -233,9 +233,9 @@ ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显
 
 ## 1.0.0.16 的 XML 和 ZUT
 
-[中英文模板手册](https://cexer.github.io/zionjs/zh/templates.html)包含原生 HTML 混写、局部子标签和迁移示例。请使用同版 DLL 和资源。
+[中英文模板手册](https://cexer.github.io/zionjs/zh/templates.html)包含原生 HTML 混写、局部子标签和条件表达式示例。请使用同版 DLL 和资源。
 
-业务 XML 中使用 window、static、pushbutton、checkbox、editbox、dropbox、imagebox、messagebox、gridbox 和 menubox。其余布局和容器省略原 zui- 前缀。内部模板文件名、样式类和 C ABI 不变。业务 XML 中的 zui- 前缀会直接报错。ZUT 双花括号只执行 Lua 语句，表达式输出用 #{expr}。
+业务 XML 中使用 window、static、pushbutton、checkbox、editbox、dropbox、imagebox、messagebox、gridbox 和 menubox。布局和容器使用 hlayout、vlayout、panel 等标签。ZUT 双花括号只执行 Lua 语句，表达式输出用 #{expr}。
 
 - gridbox 下写 column 和 row，row 下写 cell。静态行直接输出，动态表格继续用 column 声明字段并调用 ZionJSTemplate.rows 绑定记录。
 - listbox 下的 item 定义一条可重复的行模板。dropbox 下的 item 表示单个选项，也可写原生 option。menubox 下按顺序声明 item 和 separator。tab 必须位于 tabstrip 内。
