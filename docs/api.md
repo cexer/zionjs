@@ -219,7 +219,7 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 
 - window 自带标题栏。panel 是容器，布局由 hlayout、vlayout、autolayout 分别负责。横排读取子项 width，竖排读取 height，默认填满，auto 按内容，裸数字为像素，比例写成 32%。
 - AutoLayout 用 layout 属性或 script language="vfl" 定义约束，子项按直属 name 关联。间距写在 VFL 中。缺少求解器或约束错误会直接报错。
-- ZUT 的 CDATA 中用 #{expr} 转义输出，{{ ... }} 执行 Lua，{{ children() }} 按顺序展开文本与控件，@{attributes} 转发公共属性。
+- ZUT 的 CDATA 中用 #{expr} 转义输出，{{ ... }} 和 {% ... %} 等价，均执行 Lua 语句且不自动输出返回值，{{ children() }} 按顺序展开文本与控件，@{attributes} 转发公共属性。
 - 属性独占值 ?{expr} 在 false 或 nil 时省略该属性。if="?{expr}" 决定是否输出整个元素，条件为假时该元素的其他表达式也不会执行。数字零和空字符串为真。脚本和样式正文按原文输出。
 - 宿主可以自行 luaL_newstate，使用独立 Lua 状态。不要把宿主的任意 Lua 求值能力暴露到 JS。示例只在宿主中执行固定算式。
 

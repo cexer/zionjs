@@ -17,7 +17,7 @@ Place counter.zut in zionjs/components and give it the root counter. Every file 
 
 Use <note title="Notice">Saved <strong>today</strong>.</note> in a window. Keep XML well formed. Native HTML can contain components and vice versa. Output from a template is never evaluated a second time.
 
-- #{expr} escapes the value for HTML. {{ code }} runs Lua statements. Use {{ children() }} for mixed content.
+- #{expr} escapes the value for HTML. {{ code }} and {% code %} both execute Lua statements without emitting the return value. Use {{ children() }} for mixed content.
 - ?{expr} must fill the attribute value. False or nil drops it. The guard if="?{expr}" skips the whole element. Zero and empty strings are truthy.
 - @{attributes} forwards common attributes. Inline JS, CSS and event attributes retain their literal source.
 

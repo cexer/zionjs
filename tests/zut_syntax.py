@@ -67,5 +67,25 @@ def verify(z, home):
     for token in [b'<b title="A &amp; B">A &amp; B: } </b>',b'<input readonly value="0">',
                   b'${name}',b'0%{opacity:0}',b'onclick="a=?{x}"',b'>1</button>']:
         assert token in out, token
+    def render_block(body):
+        part.write_text('<badge><template><![CDATA['+body+']]></template></badge>', 'utf8')
+        return z.zionjsParseTemplateFile(b'app/mixed.xml')
+
+    # Delimiter choice does not change scope, escaping or emitted bytes.
+    loop = '''{{ local t={n={1,2,3}} }}
+{{ for _,n in ipairs(t.n) do }}<b{{ if n%2==1 then }} hidden{{ end }} title="{{ if n>1 then }}x{{ end }}#{n}">#{n}</b>{{ end }}'''
+    percent = loop.replace('{{ ', '{% ').replace(' }}',' %}')
+    original = render_block(loop)
+    assert original and b'<b hidden title="1">1</b><b title="x2">2</b>' in original
+    assert render_block(percent)==original, z.zionjsGetLastError()
+    assert render_block(percent.replace('{% end %}', '{{ end }}'))==original
+    block = '''{% local a="%}"; local b=[=[%}]=] -- %}
+    --[=[ %} ]=]
+    local value={a={7}} %}{{ if value.a[1]==7 then }}#{a}#{b}{% end %}
+    <script>var s="{% skip %}"</script><style>/* {% pass %} */</style>'''
+    rendered=render_block(block)
+    assert rendered and b'%}%}' in rendered and b'{% skip %}' in rendered and b'{% pass %}' in rendered
+    for broken in ('{% local a=1 }}','{{ local b=2 %}', '{% x=3', '{% %}'):
+        assert not render_block(broken), broken
     part.unlink()
     print("ZUT expressions, mixed content, local tags and per-directory overrides passed",flush=True)

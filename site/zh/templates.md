@@ -17,7 +17,7 @@
 
 在窗口中写 <note title="提示">今天<strong>已保存</strong>。</note>。原生 HTML 和组件可以互相嵌套，业务文件遵守 XML 语法。模板输出的 HTML 不会再次编译。
 
-- #{expr} 转义输出。{{ code }} 执行 Lua。用 {{ children() }} 按原顺序展开混排内容。
+- #{expr} 转义输出。{{ code }} 和 {% code %} 等价，均执行 Lua 语句，不自动输出返回值。用 {{ children() }} 按原顺序展开混排内容。
 - ?{expr} 需独占整个属性值。false 和 nil 省略属性，if="?{expr}" 控制整个元素。0 和空字符串为真。
 - @{attributes} 转发公共属性。内嵌 JS、CSS 和事件属性保留原文。
 

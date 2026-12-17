@@ -20,7 +20,10 @@ local boolean = words([[allowfullscreen async autofocus autoplay checked control
     playsinline readonly required reversed selected]])
 local rawText = {script=true, style=true}
 
+-- Both statement delimiters share the same scanner and code generation.
+local endings = {["{{"]="}}", ["{%"]="%}", ["#{"]="}", ["@{"]="}"}
 local function compile(name, s)
+    local function tokenAt(i) return endings[s:sub(i,i+1)] end
     local lines = {"return function(emit, write, include, children, slot, place)"}
     local function add(line) lines[#lines+1] = line end
     local function check(ok, reason, at)
@@ -35,7 +38,7 @@ local function compile(name, s)
     -- Skip strings, comments and nested table constructors before recognizing
     -- a delimiter. Lua statements may open/close control flow across blocks.
     local function scan(i)
-        local block = s:sub(i,i)=="{"
+        local ending = tokenAt(i) or "}" -- ?{...} is parsed only in attributes
         local j, depth = i+2, 0
         while j<=#s do
             local c = s:sub(j,j)
@@ -54,11 +57,12 @@ local function compile(name, s)
                 end
                 check(j<=#s,"unclosed Lua string",i)
                 j=j+1
-            elseif c=="}" and depth==0 then
-                check(not block or s:sub(j+1,j+1)=="}","expected }}",j)
+            elseif depth==0 and s:sub(j,j+#ending-1)==ending then
                 local code=s:sub(i+2,j-1)
                 check(code:find("%S"),"empty expression",i)
-                return code,j+(block and 2 or 1)
+                return code,j+#ending
+            elseif c=="}" and depth==0 then
+                error(name..": expected "..ending.." at byte "..j)
             else
                 if c=="{" then depth=depth+1 elseif c=="}" then depth=depth-1 end
                 j=j+1
@@ -103,7 +107,7 @@ local function compile(name, s)
                     return check(lower:find("</"..tag.."[%s>]",stop),"unclosed "..tag,i)
                 end
                 return stop
-            elseif s:find("^[#@{]{",j) then
+            elseif tokenAt(j) then
                 j=splice(j)
             else
                 local key,quote,value=s:match("^([%w_:.%-]+)%s*=%s*([\"'])()",j)
@@ -129,7 +133,7 @@ local function compile(name, s)
                 else
                     j=value
                     while j<=#s and s:sub(j,j)~=quote do
-                        if s:find("^[#@{]{",j) then j=splice(j)
+                        if tokenAt(j) then j=splice(j)
                         else
                             check(not s:find("^%?{",j),"?{} must fill the attribute",j)
                             j=j+1
@@ -145,7 +149,7 @@ local function compile(name, s)
     while pos<=#s do
         local i=s:find("[<#@{?]",pos)
         if not i then break end
-        if s:find("^[#@{]{",i) then
+        if tokenAt(i) then
             flush(i)
             local stop,line=token(i)
             add(line)
