@@ -150,5 +150,7 @@
     <S key="gallery.all">全部控件</S>
     <S key="hint.all">调整导出设置，添加文件，或右键点击表格行。</S>
     <S key="gallery.disableAdd">禁用加入队列</S>
+    <S key="gallery.filter">搜索控件名称或标签，例如 滑块、zui-grid</S>
+    <S key="gallery.menuButton">菜单</S>
   </Strings>
 </Lang>
