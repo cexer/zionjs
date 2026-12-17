@@ -22,4 +22,4 @@ strncmp 需要 string.h。当前 ABI 设置函数拼作 Lanuage。创建窗口�
 
 ## 主题
 
-缺省主题为 win98，声明 theme="default" 或调用 ZionJS.theme("default") 切换主题。自定义 ink.css 放在 zionjs/themes 下并指定 ink。使用 ES5，在实际 WKE 中检查悬停、缩放、字体、长文本及滚动。
+缺省主题为 Win98。使用 `theme="winxp"` 或 `ZionJS.theme("winxp")` 切换至 Windows XP。声明 theme="default" 或调用 ZionJS.theme("default") 切换主题。自定义 ink.css 放在 zionjs/themes 下并指定 ink。使用 ES5，在实际 WKE 中检查悬停、缩放、字体、长文本及滚动。

@@ -4,14 +4,14 @@
   <style src="gallary.css"/>
   <script src="gallary.js"/>
   <script src="demo.js"/>
-  <zui-hlayout height="44" inset="7 12 7" spacing="8">
-    <zui-label id="gallery-title" label="g.heading" width="184"/>
+  <zui-hlayout height="40" inset="5 6 5" spacing="6">
+    <zui-label id="gallery-title" label="g.heading" width="182"/>
     <zui-input id="filter" placeholder="gallery.filter"/>
     <zui-button id="clear-filter" width="80" label="gallery.clear"/>
     <zui-button id="language" width="100" label="hello.switch"/>
     <zui-button id="theme" width="116" label="hello.theme"/>
   </zui-hlayout>
-  <zui-hlayout inset="0 12 10" spacing="10">
+  <zui-hlayout inset="0 6 6" spacing="6">
     <zui-tabstrip width="182" scroll="vertical">
       <zui-tab target="sample-all" title="gallery.all"/>
       <zui-tab target="sample-button" title="gallery.button"/>
@@ -49,13 +49,13 @@
       <zui-tab target="sample-statusbar" title="gallery.statusbar"/>
       <zui-tab target="sample-attributes" title="gallery.attributes"/>
     </zui-tabstrip>
-    <zui-vlayout class="zui-frame" padding="14" spacing="12">
+    <zui-vlayout class="zui-frame" padding="6" spacing="8">
       <zui-label id="component" class="component-name" height="26"/>
       <zui-label id="hint" height="44"/>
       <zui-tablayout>
         <zui-panel id="sample-all">
-          <zui-vlayout spacing="8">
-            <zui-vlayout height="191">
+          <zui-vlayout spacing="6">
+            <zui-vlayout height="186">
               <zui-tabstrip id="layoutTabs" height="auto">
                 <zui-tab target="demo-settings" title="g.controls"/>
                 <zui-tab id="demo-hlayout" target="sample-hlayout" title="gallery.hlayout"/>
@@ -348,7 +348,7 @@
         </zui-panel>
       </zui-tablayout>
     </zui-vlayout>
-    <zui-vlayout width="32%" spacing="8">
+    <zui-vlayout width="32%" spacing="6">
       <zui-hlayout height="30" spacing="8">
         <zui-label label="gallery.events" class="event-heading"/>
         <zui-button id="clear" label="gallery.clear" width="76"/>

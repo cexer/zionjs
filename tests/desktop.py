@@ -34,7 +34,7 @@ def capture(h, filename):
     try:
         bitmap.CreateCompatibleBitmap(source, w, height)
         mem.SelectObject(bitmap)
-        assert user.PrintWindow(h, mem.GetSafeHdc(), 1)
+        assert user.PrintWindow(h, mem.GetSafeHdc(), 3 if gui.GetWindowLong(h,-20) & 0x80000 else 1)
         im = Image.frombytes("RGB", (w, height), bitmap.GetBitmapBits(True), "raw", "BGRX")
         im.save(shots / filename)
         assert im.getcolors(16) is None

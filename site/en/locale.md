@@ -22,4 +22,4 @@ Bind a caption with `<zui-button label="save"/>`. Use zionjsGetTranslateString(k
 
 ## Themes
 
-Omit theme for win98. Declare theme="default" or call ZionJS.theme("default"). Put custom CSS such as ink.css in zionjs/themes and select ink. Use ES5 and test hover, DPI, fonts, long labels and scrolling in the actual WKE build.
+Omit theme for Win98. Set `theme="winxp"` or call `ZionJS.theme("winxp")` for Windows XP. Declare theme="default" or call ZionJS.theme("default"). Put custom CSS such as ink.css in zionjs/themes and select ink. Use ES5 and test hover, DPI, fonts, long labels and scrolling in the actual WKE build.

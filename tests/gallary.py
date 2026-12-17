@@ -95,12 +95,42 @@ def layered_corners():
         print("XP layered corners, resize, maximize, restore and theme switch passed")
 
 
-def gallery(lang,theme):
+def gallery(lang,theme,home,*,cover_only=False):
+    """Use the interactive gallery for the cover and compact scenes for detail crops."""
+    args=['--lang='+lang]
+    for name in ('gallary','overview'):
+        xml=Path('tests')/(name+'.xml')
+        source=(root/'bin'/xml).read_text('utf8')
+        if theme=='winxp':
+            # Place a white matte under the translucent window edge inside the
+            # captured document, so no desktop pixels enter the published PNG.
+            source=source.replace('<style src="demo.css"/>','<style src="demo.css"/><style>html {background:white}</style>')
+        (home/xml).write_text(source.replace('<zui-window ',f'<zui-window theme="{theme}" ',1),'utf8')
+    # Schedule hover after the clean capture, even on slow compositors.
+    preview=home/'tests/overview.js'
+    script=(root/'bin/tests/overview.js').read_text('utf8')
+    preview.write_text(script.replace('target.dispatchEvent(event);','setTimeout(function () {target.dispatchEvent(event);}, 600);'),'utf8')
+    dest=root/'build/pages/gallery'/lang
+    dest.mkdir(parents=True,exist_ok=True)
+    with opened(home,'gallary.xml',*args) as h:
+        assert gui.GetClientRect(h)==(0,0,1140,680)
+        dy={'win98':0, 'winxp':8, 'default':15}[theme]
+        mouse(h,267,340+dy)
+        mouse(h,476,399 if theme=='default' else 361+dy)
+        gui.PostMessage(h,0x200,0,748 | (645 << 16))
+        time.sleep(.15)
+        cover=theme+'-gallery.png'
+        capture(h,cover)
+        shutil.copyfile(shots/cover,dest/cover)
+    if not cover_only:
+        gallery_details(lang,theme,home,args)
+
+
+def gallery_details(lang,theme,home,args):
     dest=root/'build/pages/gallery'/lang
     dest.mkdir(parents=True,exist_ok=True)
     modern=theme=='default'
-    args=['--lang='+lang]+(['--alternate'] if modern else [])
-    with opened(root/'bin','overview.xml',*args,'--preview-tip') as h:
+    with opened(home,'overview.xml',*args,'--preview-tip') as h:
         assert gui.GetClientRect(h)==(0,0,760,470)
         assert gui.SendMessage(h,0x7f,0,0) and gui.SendMessage(h,0x7f,1,0)
         def snap(key):
@@ -114,7 +144,7 @@ def gallery(lang,theme):
         # the window opens. Re-hover the target after the initial frame.
         if gui.WindowFromPoint(gui.GetCursorPos()) == h:
             gui.PostMessage(h,0x200,0,190 | (400 << 16))
-        time.sleep(.55)
+        time.sleep(1.1)
         tip=snap('tooltip')
         assert ImageChops.difference(main,tip).getbbox()
         mouse(h,406,252 if modern else 211,'right')
@@ -134,6 +164,9 @@ def gallery(lang,theme):
 if __name__=='__main__':
     frames()
     layered_corners()
-    for language in ('en_US','zh_CN'):
-        for skin in ('win98','default'):
-            gallery(language,skin)
+    with tempfile.TemporaryDirectory(dir=root/'build') as tmp:
+        home=Path(tmp)/"bin"
+        shutil.copytree(root/"bin",home,ignore=shutil.ignore_patterns("log","*.html","*.pdb"))
+        for language in ('en_US','zh_CN'):
+            for skin in ('win98','winxp','default'):
+                gallery(language,skin,home)

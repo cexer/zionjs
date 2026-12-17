@@ -30,16 +30,19 @@ regions = {
 areas={k:v for names,v in regions.items() for k in names.split()}
 
 
+def themes(lang):
+    return [('win98','Win98'),('winxp','Windows XP'),('default','现代主题' if lang else 'Modern')]
+
+
 def screenshot(lang,key,heading):
     scene,x,y,w,h=areas[key]
     url=('../' if lang else '')+'gallery/'+('zh_CN' if lang else 'en_US')+'/'
-    modern='现代主题' if lang else 'Modern'
     hint='单击图片查看完整窗口' if lang else 'Open full window'
     block='<div class="preview"><div class="themes">'
-    for skin,title in [('win98','Win98'),('default',modern)]:
+    for skin,title in themes(lang):
         block+=f'<button type="button" aria-pressed="{str(skin=="win98").lower()}">{title}</button>'
     block+='</div>'
-    for skin,title in [('win98','Win98'),('default',modern)]:
+    for skin,title in themes(lang):
         path=f'{url}{skin}-{scene}.png'
         hidden='' if skin=='win98' else ' hidden'
         block+=f'''<a{hidden} href="{path}" class="sample" style="max-width:{w}px;aspect-ratio:{w}/{h}">
@@ -49,11 +52,15 @@ def screenshot(lang,key,heading):
 
 def overview(lang):
     url=('../' if lang else '')+'gallery/'+('zh_CN' if lang else 'en_US')+'/'
-    title='同一份 XML，两套主题' if lang else 'One XML view, two themes'
-    hint=('示例默认使用 Win98。选择现代主题可写 theme="default"。点击图片放大。'
-          if lang else 'Examples use Win98 by default. Set theme="default" for Modern. Select an image to enlarge.')
-    result=f'<h2>{title}</h2><p>{hint}</p><div class="twins">'
-    for skin,name in [('win98','Win98'),('default','现代主题' if lang else 'Modern')]:
-        path=url+skin+'-main.png'
-        result+=f'<a href="{path}"><img width="760" height="470" alt="{name}" src="{path}">{name}</a>'
-    return result+'</div><pre>bin\\tests.exe gallary.xml\nbin\\tests.exe gallary.xml --alternate</pre>'
+    title='同一份 XML，三种主题' if lang else 'One XML view, three themes'
+    hint=('选择下方主题，比较同一份组件画廊在 Win98、XP 和现代主题下的效果。'
+          if lang else 'Switch themes below to compare the same component gallery in Win98, Windows XP and Modern.')
+    result=f'<h2>{title}</h2><p>{hint}</p><div class="preview cover"><div class="themes">'
+    for skin,name in themes(lang):
+        result+=f'<button type="button" aria-pressed="{str(skin=="win98").lower()}">{name}</button>'
+    result+='</div>'
+    for skin,name in themes(lang):
+        path=url+skin+'-gallery.png'
+        hidden='' if skin=='win98' else ' hidden'
+        result+=f'<a{hidden} href="{path}"><img width="1140" height="680" alt="ZionJS · {name}" src="{path}"></a>'
+    return result+'<small>'+('点击图片查看原图' if lang else 'Select the image for a full-size view')+'</small></div>'
