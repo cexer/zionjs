@@ -75,6 +75,8 @@ body.winxp:before {
 .winxp .pane,.winxp pre,.winxp select,.winxp input[type=text],.winxp input[type=number] {
     background:white; color:black; border:1px solid #7f9db9; border-radius:0;
 }
+/* WKE's default PRE monospace face has no CJK glyphs. */
+.winxp pre {font:11px/16px Consolas,"Microsoft YaHei UI","SimSun",monospace}
 .winxp select,.winxp input[type=text],.winxp input[type=number] {height:22px; padding:1px 4px}
 .winxp select {
     -webkit-appearance:none; padding-right:22px;
