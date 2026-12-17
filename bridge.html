@@ -2,15 +2,85 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C API & events · ZionJS</title><link rel="stylesheet" href="site.css">
 <header><button id="toggle" aria-label="Menu">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.16 · x64 / ABI 1.0</small><a href="zh/bridge.html">简体中文</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
-<div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a component…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a aria-current="page" data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="locale locale" href="locale.html">Languages & themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">Window</a><a data-key="panel panel" href="panel.html">Panel</a><a data-key="groupbox groupbox" href="groupbox.html">Group box</a><a data-key="statusbar statusbar" href="statusbar.html">Status bar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">Horizontal layout</a><a data-key="vlayout vlayout" href="vlayout.html">Vertical layout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">Tile layout</a><a data-key="autolayout autolayout" href="autolayout.html">Auto Layout</a><a data-key="splitter splitter" href="splitter.html">Splitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">Label</a><a data-key="button pushbutton" href="button.html">Button</a><a data-key="input editbox" href="input.html">Input</a><a data-key="check checkbox" href="check.html">Checkbox</a><a data-key="select dropbox" href="select.html">Select</a><a data-key="slider slider" href="slider.html">Slider</a><a data-key="textbox editbox · multiline" href="textbox.html">Text display</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">Grid</a><a data-key="column column" href="column.html">Column</a><a data-key="row row" href="row.html">Row fragment</a><a data-key="cell cell" href="cell.html">Cell fragment</a><a data-key="listbox listbox" href="listbox.html">List box</a><a data-key="listitem listbox / item" href="listitem.html">List item</a><a data-key="option dropbox / item" href="option.html">Drop-down item</a><a data-key="image imagebox" href="image.html">Image</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">Tab strip</a><a data-key="tablayout tablayout" href="tablayout.html">Page host</a><a data-key="tab tab" href="tab.html">Tab</a></section><section><b>Dialogs and menus</b><a data-key="confirm messagebox" href="confirm.html">Confirmation</a><a data-key="menu menubox" href="menu.html">Context menu</a><a data-key="menuitem menubox / item" href="menuitem.html">Menu command</a><a data-key="menusep menubox / separator" href="menusep.html">Menu separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">Attribute forwarding</a><a data-key="titlebar titlebar" href="titlebar.html">Title bar</a><a data-key="tooltip tooltip" href="tooltip.html">Tooltip</a></section></nav></aside>
-<main><div class="eyebrow">Guides</div><h1>C API & events</h1><h2>Window ownership</h2><p>Initialize ZionJSWindowOptions to zero, set size, entry, onWebCall and opaque. Create windows on one STA thread. zionjsRunWindow shows one window and pumps until it closes. The loop releases closed windows. For multiple windows call zionjsShowWindow for each, then zionjsRunLoop. Explicitly call zionjsQuitLoop to stop that loop. A quit leaves open windows alive. Request a close with zionjsCloseWindow and use zionjsDestroyWindow only on a live handle.</p><h2>Two directions</h2><pre><button>Copy</button><span>ZionJS.ready(function () {
-    ZionJS.on(&quot;progress&quot;, function (data) {
-        document.getElementById(&quot;status&quot;).textContent = data.percent + &quot;%&quot;;
+<div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a aria-current="page" data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">Window</a><a data-key="panel panel" href="panel.html">Panel</a><a data-key="groupbox groupbox" href="groupbox.html">Group box</a><a data-key="statusbar statusbar" href="statusbar.html">Status bar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">Horizontal layout</a><a data-key="vlayout vlayout" href="vlayout.html">Vertical layout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">Tile layout</a><a data-key="autolayout autolayout" href="autolayout.html">Auto Layout</a><a data-key="splitter splitter" href="splitter.html">Splitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">Label</a><a data-key="button pushbutton" href="button.html">Button</a><a data-key="input editbox" href="input.html">Input</a><a data-key="check checkbox" href="check.html">Checkbox</a><a data-key="select dropbox" href="select.html">Select</a><a data-key="slider slider" href="slider.html">Slider</a><a data-key="textbox editbox · multiline" href="textbox.html">Text display</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">Grid</a><a data-key="column column" href="column.html">Column</a><a data-key="row row" href="row.html">Row fragment</a><a data-key="cell cell" href="cell.html">Cell fragment</a><a data-key="listbox listbox" href="listbox.html">List box</a><a data-key="listitem listbox / item" href="listitem.html">List item</a><a data-key="option dropbox / item" href="option.html">Drop-down item</a><a data-key="image imagebox" href="image.html">Image</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">Tab strip</a><a data-key="tablayout tablayout" href="tablayout.html">Page host</a><a data-key="tab tab" href="tab.html">Tab</a></section><section><b>Dialogs and menus</b><a data-key="confirm messagebox" href="confirm.html">Confirmation</a><a data-key="menu menubox" href="menu.html">Context menu</a><a data-key="menuitem menubox / item" href="menuitem.html">Menu command</a><a data-key="menusep menubox / separator" href="menusep.html">Menu separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">Attribute forwarding</a><a data-key="titlebar titlebar" href="titlebar.html">Title bar</a><a data-key="tooltip tooltip" href="tooltip.html">Tooltip</a></section></nav></aside>
+<main><div class="eyebrow">Guides</div><h1>C API & events</h1><p><strong>The C host owns the window and the application state.</strong> The XML declares the controls. JavaScript handles user input and calls the host. Start by opening one window, then add communication in each direction. For signatures and return values, see the <a href="api.html">C function reference</a>.</p><h2>1. Open a window from C</h2><p>Copy the SDK’s <code>bin/</code> directory into your project with its DLLs and <code>zionjs/</code> resources intact. Keep <code>include/</code> and <code>lib/</code> beside it. Save this as <code>bin/app/app.xml</code>.</p><pre><button>Copy</button><span>&lt;window title=&quot;Hello&quot; size=&quot;480x320&quot; buttons=&quot;close&quot;&gt;
+  &lt;static&gt;Hello, ZionJS&lt;/static&gt;
+&lt;/window&gt;</span></pre><p>Save the following complete program as <code>main.c</code> in the project root.</p><pre><button>Copy</button><span>#include &lt;stdio.h&gt;
+#include &lt;zionjs.h&gt;
+
+int main(void) {
+    ZionJSWindowOptions options = {0};
+    options.size = sizeof options;
+    options.entry = &quot;app/app.xml&quot;;
+
+    ZionJSWindow *window = zionjsCreateWindow(&amp;options);
+    if (!window) {
+        fprintf(stderr, &quot;%s\n&quot;, zionjsGetLastError());
+        return 1;
+    }
+    if (zionjsRunWindow(window) != 0) {
+        fprintf(stderr, &quot;%s\n&quot;, zionjsGetLastError());
+        return 1;
+    }
+    return 0;
+}</span></pre><p>Run these commands from the project root in an x64 Native Tools Command Prompt for VS 2022. The window displays “Hello, ZionJS”. Close it to return to the prompt.</p><pre><button>Copy</button><span>cl /nologo /utf-8 /std:c17 /Iinclude main.c lib\zionjs.lib /Febin\hello.exe
+bin\hello.exe</span></pre><h3>What each call does</h3><ol><li><code>ZionJSWindowOptions</code> carries the creation parameters. Zero-initialize it and set <code>size</code> to its byte size. By default <code>entry</code> is relative to <code>zionjs.dll</code>. With <code>preview = 1</code> use an absolute local XML path for an in-memory preview.</li><li><code>zionjsCreateWindow</code> reads the XML and starts WKE. A non-NULL handle identifies the window. NULL means creation failed.</li><li><code>zionjsRunWindow</code> shows the window and runs the message loop. A normal close returns 0 and releases the window. A failure returns -1. Do not destroy the handle again after a normal close.</li><li><code>zionjsGetLastError</code> supplies the current thread’s error string. Read it as soon as a call fails.</li></ol><h2>2. Send a request from JavaScript to C</h2><p>Replace <code>app.xml</code> with this version and put <code>app.js</code> beside it. Each click will ask C to increment a counter.</p><pre><button>Copy</button><span>&lt;window title=&quot;Counter&quot; size=&quot;480x320&quot; buttons=&quot;close&quot;&gt;
+  &lt;script src=&quot;app.js&quot;/&gt;
+  &lt;vlayout padding=&quot;16&quot; spacing=&quot;8&quot;&gt;
+    &lt;pushbutton id=&quot;add&quot; height=&quot;30&quot;&gt;+1&lt;/pushbutton&gt;
+    &lt;static id=&quot;total&quot;&gt;0&lt;/static&gt;
+  &lt;/vlayout&gt;
+&lt;/window&gt;</span></pre><p>Add this function above <code>main</code> and include <code>&lt;string.h&gt;</code>. The callback runs synchronously. The host receives a method name and JSON arguments. Returning NULL leaves the method unhandled.</p><pre><button>Copy</button><span>#include &lt;string.h&gt;
+
+static const char* __cdecl receive(ZionJSWindow* window,
+        const char* method, const char* args_json, void* opaque) {
+    if (strcmp(method, &quot;increment&quot;) != 0) return NULL;
+    unsigned* count = (unsigned*)opaque;
+    char json[32];
+    snprintf(json, sizeof json, &quot;%u&quot;, ++*count);
+    return zionjsPostToWeb(window, &quot;count&quot;, json) ? &quot;true&quot; : &quot;false&quot;;
+}</span></pre><p>Insert these lines inside <code>main</code> before <code>zionjsCreateWindow</code>. The host owns <code>count</code>. Its address stays valid throughout the loop. The framework forwards <code>opaque</code> unchanged to callbacks for this window.</p><pre><button>Copy</button><span>unsigned count = 0;
+options.onWebCall = receive;
+options.opaque = &amp;count;</span></pre><h2>3. Deliver a C event to the page</h2><p>Save this code in <code>app.js</code>. Register the listener before enabling the button. Rebuild with the same command and click <strong>+1</strong>.</p><pre><button>Copy</button><span>ZionJS.ready(function () {
+    var total = document.getElementById(&quot;total&quot;);
+    ZionJS.on(&quot;count&quot;, function (value) {
+        total.textContent = String(value);
     });
-    ZionJS.call(&quot;start&quot;, {job: 7});
-});</span></pre><p>A call invokes onWebCall synchronously. Inspect method and args, validate JSON and return a borrowed UTF-8 JSON string valid through the return. Return NULL for an unhandled command. Keep slow work out of the handler. Post the result on the UI thread.</p><pre><button>Copy</button><span>zionjsPostToWeb(window, &quot;progress&quot;, &quot;{\&quot;percent\&quot;:50}&quot;);</span></pre><p>The post copies both strings. A successful return means queued. It does not invoke onWebCall. One listener per name is retained. Register handlers before sending work.</p><h2>Lifetime and diagnostics</h2><p>The HWND, WKE view and Lua state returned by zionjsGetHwnd, zionjsGetWebView and zionjsGetLuaState belong to the window. Do not close them or retain them after destruction. Pair zionjsAlloc with zionjsFree for shared buffers. Read <a href="https://github.com/cexer/zionjs/blob/master/include/zionjs.h">the C header</a> for callback signatures and <a href="https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp">ZTrayIt</a> for an external message pump.</p>
-<footer><span><a href="templates.html">← Templates & XML</a></span><a href="locale.html">Languages & themes →</a></footer></main></div>
+    document.getElementById(&quot;add&quot;).onclick = function () {
+        var queued = ZionJS.call(&quot;increment&quot;, {});
+        if (!queued) ZionJS.log(&quot;error&quot;, &quot;Could not queue count&quot;);
+    };
+});</span></pre><p>The first click produces two results. <code>ZionJS.call</code> returns the boolean <code>true</code> as soon as C queues the event. Later the <code>count</code> listener receives the number <code>1</code> and updates the text. <code>zionjsPostToWeb</code> copies the event name and JSON, so the local <code>json</code> buffer is safe here. The callback’s return string has a different lifetime. Use a string literal or host storage valid until the next call.</p><p>Keep work in the callback short. For long tasks, return promptly, run the work in the background and post the result from the owning UI thread after checking that the window is still alive.</p><h2>4. Multiple windows and shutdown</h2><p>Create every window on the same STA thread. Call <code>zionjsShowWindow</code> for each one, then <code>zionjsRunLoop</code> once. The shared loop continues after the last window closes. Arrange for the host to call <code>zionjsQuitLoop</code> when it wants to stop. This function can run on another thread and leaves live windows intact.</p><p>Use <code>zionjsCloseWindow</code> to request a normal close. Use <code>zionjsDestroyWindow</code> to release a live window explicitly. If your application already has a Win32 loop, dispatch messages for the entire UI thread. See <a href="https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp">ZTrayIt’s host</a>.</p><h2>5. Capture diagnostic messages</h2><p>Use <code>options.onConsole</code> for one window’s JavaScript console. For a process-wide log sink, define this function above <code>main</code>.</p><pre><button>Copy</button><span>static void __cdecl logLine(int level, const char* source, int line,
+                            const char* message, void* opaque) {
+    fprintf((FILE*)opaque, &quot;[%d] %s:%d %s\n&quot;, level, source, line, message);
+}</span></pre><p>Register before creating windows. Set the minimum level to DEBUG, INFO, WARNING or ERROR using the corresponding constants. The callback runs on the thread that logs the message. Copy any text you need to keep.</p><pre><button>Copy</button><span>ZionJSLogOptions logs = { ZIONJS_LOG_INFO, logLine, stderr };
+if (!zionjsSetLogOptions(&amp;logs)) return 1;</span></pre><p>Call <code>zionjsSetLogOptions(NULL)</code> before releasing the log context. See the <a href="api.html">C reference</a> for the full list of functions.</p>
+<footer><span><a href="templates.html">← Templates & XML</a></span><a href="api.html">C function reference →</a></footer></main></div>
 <script>
+const apiFilter=document.getElementById('api-filter');
+if(apiFilter){
+ apiFilter.oninput=()=>{
+  const q=apiFilter.value.trim().toLowerCase();
+  let matches=0;
+  for(const group of document.querySelectorAll('.api-group')){
+   let visible=0;
+   for(const item of group.querySelectorAll('article')){
+    item.hidden=!item.textContent.toLowerCase().includes(q);
+    if(!item.hidden)visible++;
+   }
+   group.hidden=!visible;
+   matches+=visible;
+  }
+  document.getElementById('api-empty').hidden=matches!==0;
+ };
+ const other=document.querySelector('header a[href$="api.html"]');
+ if(other){
+  const target=other.getAttribute('href');
+  const sync=()=>other.href=target+location.hash;
+  sync();
+  window.addEventListener('hashchange',sync);
+ }
+}
 document.querySelectorAll('.preview').forEach(box=>{
  const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
  buttons.forEach((button,i)=>button.onclick=()=>{

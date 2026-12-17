@@ -46,3 +46,9 @@ output{display:block;margin:5px 5% 20px}
 @media(max-width:620px){.themes button{padding:6px 8px}.preview{padding:10px}}
 .cover img{display:block;width:100%;height:auto;margin:16px auto 10px;cursor:zoom-in}
 .cover.preview{padding:12px}
+
+#api-filter{display:block;width:100%;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.api-group article{scroll-margin-top:90px;border-top:1px solid var(--line);padding-bottom:8px}
+.api-group h3{overflow-wrap:anywhere}
+.api-group article:target{background:var(--soft)}
+.api-group pre span{white-space:pre-wrap;overflow-wrap:anywhere}

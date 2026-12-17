@@ -2,15 +2,85 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C 接口与事件 · ZionJS</title><link rel="stylesheet" href="../site.css">
 <header><button id="toggle" aria-label="目录">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.16 · x64 / ABI 1.0</small><a href="../bridge.html">English</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
-<div class="wrap"><aside><input type="search" aria-label="筛选" placeholder="查找组件…"><nav><section><b>指南</b><a data-key="index index" href="index.html">快速开始</a><a data-key="templates templates" href="templates.html">模板与 XML</a><a aria-current="page" data-key="bridge bridge" href="bridge.html">C 接口与事件</a><a data-key="locale locale" href="locale.html">多语言与主题</a><a data-key="release release" href="release.html">构建与发布</a></section><section><b>窗口</b><a data-key="window window" href="window.html">窗口</a><a data-key="panel panel" href="panel.html">面板</a><a data-key="groupbox groupbox" href="groupbox.html">分组框</a><a data-key="statusbar statusbar" href="statusbar.html">状态栏</a></section><section><b>排版</b><a data-key="hlayout hlayout" href="hlayout.html">横向布局</a><a data-key="vlayout vlayout" href="vlayout.html">纵向布局</a><a data-key="tilelayout tilelayout" href="tilelayout.html">平铺布局</a><a data-key="autolayout autolayout" href="autolayout.html">约束布局</a><a data-key="splitter splitter" href="splitter.html">分隔条</a></section><section><b>表单</b><a data-key="label static" href="label.html">标签</a><a data-key="button pushbutton" href="button.html">按钮</a><a data-key="input editbox" href="input.html">单行输入</a><a data-key="check checkbox" href="check.html">复选框</a><a data-key="select dropbox" href="select.html">下拉选择</a><a data-key="slider slider" href="slider.html">滑块</a><a data-key="textbox editbox · multiline" href="textbox.html">只读文本框</a></section><section><b>数据</b><a data-key="grid gridbox" href="grid.html">表格</a><a data-key="column column" href="column.html">表格列</a><a data-key="row row" href="row.html">行片段</a><a data-key="cell cell" href="cell.html">单元格片段</a><a data-key="listbox listbox" href="listbox.html">列表框</a><a data-key="listitem listbox / item" href="listitem.html">列表项</a><a data-key="option dropbox / item" href="option.html">下拉选项</a><a data-key="image imagebox" href="image.html">图片</a></section><section><b>导航</b><a data-key="tabstrip tabstrip" href="tabstrip.html">页签栏</a><a data-key="tablayout tablayout" href="tablayout.html">页签内容区</a><a data-key="tab tab" href="tab.html">页签</a></section><section><b>对话框与菜单</b><a data-key="confirm messagebox" href="confirm.html">确认框</a><a data-key="menu menubox" href="menu.html">右键菜单</a><a data-key="menuitem menubox / item" href="menuitem.html">菜单项</a><a data-key="menusep menubox / separator" href="menusep.html">菜单分隔线</a></section><section><b>内部模板</b><a data-key="attributes attributes" href="attributes.html">属性转发</a><a data-key="titlebar titlebar" href="titlebar.html">标题栏</a><a data-key="tooltip tooltip" href="tooltip.html">悬停提示</a></section></nav></aside>
-<main><div class="eyebrow">指南</div><h1>C 接口与事件</h1><h2>窗口归属</h2><p>将 ZionJSWindowOptions 清零，填写 size、entry、onWebCall 和 opaque。所有窗口在同一个 STA 线程创建。zionjsRunWindow 显示一个窗口并泵送消息直到关闭，循环负责释放关闭的窗口。多窗口先逐个调用 zionjsShowWindow，再调用 zionjsRunLoop。用 zionjsQuitLoop 主动停止共用循环，仍打开的窗口会保留。请求关闭用 zionjsCloseWindow，仅对存活句柄调用 zionjsDestroyWindow。</p><h2>两个通信方向</h2><pre><button>复制</button><span>ZionJS.ready(function () {
-    ZionJS.on(&quot;progress&quot;, function (data) {
-        document.getElementById(&quot;status&quot;).textContent = data.percent + &quot;%&quot;;
+<div class="wrap"><aside><input type="search" aria-label="筛选" placeholder="查找指南或组件…"><nav><section><b>指南</b><a data-key="index index" href="index.html">快速开始</a><a data-key="templates templates" href="templates.html">模板与 XML</a><a aria-current="page" data-key="bridge bridge" href="bridge.html">C 接口与事件</a><a data-key="api api" href="api.html">C 函数参考</a><a data-key="locale locale" href="locale.html">多语言</a><a data-key="themes themes" href="themes.html">主题</a><a data-key="release release" href="release.html">构建与发布</a></section><section><b>窗口</b><a data-key="window window" href="window.html">窗口</a><a data-key="panel panel" href="panel.html">面板</a><a data-key="groupbox groupbox" href="groupbox.html">分组框</a><a data-key="statusbar statusbar" href="statusbar.html">状态栏</a></section><section><b>排版</b><a data-key="hlayout hlayout" href="hlayout.html">横向布局</a><a data-key="vlayout vlayout" href="vlayout.html">纵向布局</a><a data-key="tilelayout tilelayout" href="tilelayout.html">平铺布局</a><a data-key="autolayout autolayout" href="autolayout.html">约束布局</a><a data-key="splitter splitter" href="splitter.html">分隔条</a></section><section><b>表单</b><a data-key="label static" href="label.html">标签</a><a data-key="button pushbutton" href="button.html">按钮</a><a data-key="input editbox" href="input.html">单行输入</a><a data-key="check checkbox" href="check.html">复选框</a><a data-key="select dropbox" href="select.html">下拉选择</a><a data-key="slider slider" href="slider.html">滑块</a><a data-key="textbox editbox · multiline" href="textbox.html">只读文本框</a></section><section><b>数据</b><a data-key="grid gridbox" href="grid.html">表格</a><a data-key="column column" href="column.html">表格列</a><a data-key="row row" href="row.html">行片段</a><a data-key="cell cell" href="cell.html">单元格片段</a><a data-key="listbox listbox" href="listbox.html">列表框</a><a data-key="listitem listbox / item" href="listitem.html">列表项</a><a data-key="option dropbox / item" href="option.html">下拉选项</a><a data-key="image imagebox" href="image.html">图片</a></section><section><b>导航</b><a data-key="tabstrip tabstrip" href="tabstrip.html">页签栏</a><a data-key="tablayout tablayout" href="tablayout.html">页签内容区</a><a data-key="tab tab" href="tab.html">页签</a></section><section><b>对话框与菜单</b><a data-key="confirm messagebox" href="confirm.html">确认框</a><a data-key="menu menubox" href="menu.html">右键菜单</a><a data-key="menuitem menubox / item" href="menuitem.html">菜单项</a><a data-key="menusep menubox / separator" href="menusep.html">菜单分隔线</a></section><section><b>内部模板</b><a data-key="attributes attributes" href="attributes.html">属性转发</a><a data-key="titlebar titlebar" href="titlebar.html">标题栏</a><a data-key="tooltip tooltip" href="tooltip.html">悬停提示</a></section></nav></aside>
+<main><div class="eyebrow">指南</div><h1>C 接口与事件</h1><p><strong>C 宿主负责窗口和业务状态。</strong> XML 声明要显示哪些控件，JavaScript 处理用户输入并调用宿主。下面先用 C 打开一个窗口，再让页面和宿主双向通信。查函数原型、参数和返回值可直接打开 <a href="api.html">C 函数参考</a>。</p><h2>1. 用 C 打开窗口</h2><p>将 SDK 中的 <code>bin/</code> 复制到工程目录，保留其中的 DLL 和 <code>zionjs/</code> 资源。把 <code>include/</code> 和 <code>lib/</code> 放在 <code>bin/</code> 旁。先将下面的窗口保存为 <code>bin/app/app.xml</code>。</p><pre><button>复制</button><span>&lt;window title=&quot;Hello&quot; size=&quot;480x320&quot; buttons=&quot;close&quot;&gt;
+  &lt;static&gt;Hello, ZionJS&lt;/static&gt;
+&lt;/window&gt;</span></pre><p>在工程根目录创建 <code>main.c</code>。下面是可直接编译的完整程序。</p><pre><button>复制</button><span>#include &lt;stdio.h&gt;
+#include &lt;zionjs.h&gt;
+
+int main(void) {
+    ZionJSWindowOptions options = {0};
+    options.size = sizeof options;
+    options.entry = &quot;app/app.xml&quot;;
+
+    ZionJSWindow *window = zionjsCreateWindow(&amp;options);
+    if (!window) {
+        fprintf(stderr, &quot;%s\n&quot;, zionjsGetLastError());
+        return 1;
+    }
+    if (zionjsRunWindow(window) != 0) {
+        fprintf(stderr, &quot;%s\n&quot;, zionjsGetLastError());
+        return 1;
+    }
+    return 0;
+}</span></pre><p>在 VS 2022 的 x64 本机工具命令提示符中，从工程根目录执行以下命令。窗口显示“Hello, ZionJS”，点击关闭按钮后程序退出。</p><pre><button>复制</button><span>cl /nologo /utf-8 /std:c17 /Iinclude main.c lib\zionjs.lib /Febin\hello.exe
+bin\hello.exe</span></pre><h3>逐个理解调用过程</h3><ol><li><code>ZionJSWindowOptions</code> 保存创建参数。先清零，再把结构体的字节数写到 <code>size</code>。<code>entry</code> 默认相对 <code>zionjs.dll</code> 解析。设 <code>preview = 1</code> 时传入本地 XML 绝对路径，只在内存中预览。</li><li><code>zionjsCreateWindow</code> 读取 XML，启动 WKE。成功时返回代表窗口的句柄，失败时返回 NULL。</li><li><code>zionjsRunWindow</code> 显示窗口并启动消息循环。正常关闭返回 0，框架已经释放窗口，不要再销毁一次。出错返回 -1。</li><li><code>zionjsGetLastError</code> 返回当前线程的错误字符串。调用失败后立即读取。</li></ol><h2>2. 从 JavaScript 调用 C</h2><p>将 <code>app.xml</code> 改成下面的版本，在同目录新增 <code>app.js</code>。点击按钮后，页面请 C 宿主把计数加一。</p><pre><button>复制</button><span>&lt;window title=&quot;Counter&quot; size=&quot;480x320&quot; buttons=&quot;close&quot;&gt;
+  &lt;script src=&quot;app.js&quot;/&gt;
+  &lt;vlayout padding=&quot;16&quot; spacing=&quot;8&quot;&gt;
+    &lt;pushbutton id=&quot;add&quot; height=&quot;30&quot;&gt;+1&lt;/pushbutton&gt;
+    &lt;static id=&quot;total&quot;&gt;0&lt;/static&gt;
+  &lt;/vlayout&gt;
+&lt;/window&gt;</span></pre><p>在 <code>main</code> 前添加下面的回调，同时引入 <code>&lt;string.h&gt;</code>。页面调用宿主时，同步传入方法名和 JSON 参数。返回 NULL 表示宿主没有处理这个方法。</p><pre><button>复制</button><span>#include &lt;string.h&gt;
+
+static const char* __cdecl receive(ZionJSWindow* window,
+        const char* method, const char* args_json, void* opaque) {
+    if (strcmp(method, &quot;increment&quot;) != 0) return NULL;
+    unsigned* count = (unsigned*)opaque;
+    char json[32];
+    snprintf(json, sizeof json, &quot;%u&quot;, ++*count);
+    return zionjsPostToWeb(window, &quot;count&quot;, json) ? &quot;true&quot; : &quot;false&quot;;
+}</span></pre><p>在 <code>main</code> 中调用 <code>zionjsCreateWindow</code> 之前插入下面三行。计数变量由宿主管理，在整个消息循环期间都有效。框架把 <code>opaque</code> 原样传给该窗口的回调。</p><pre><button>复制</button><span>unsigned count = 0;
+options.onWebCall = receive;
+options.opaque = &amp;count;</span></pre><h2>3. 从 C 向页面投递事件</h2><p>把下面的代码写入 <code>app.js</code>。先订阅事件，再绑定按钮。用前面的命令重新编译，点击 <strong>+1</strong>。</p><pre><button>复制</button><span>ZionJS.ready(function () {
+    var total = document.getElementById(&quot;total&quot;);
+    ZionJS.on(&quot;count&quot;, function (value) {
+        total.textContent = String(value);
     });
-    ZionJS.call(&quot;start&quot;, {job: 7});
-});</span></pre><p>调用会同步进入 onWebCall。检查方法名及 JSON 参数，返回借用的 UTF-8 JSON 字符串，保证回调返回后仍可读取。未处理的命令返回 NULL。耗时工作移到后台，完成后回到 UI 线程投递结果。</p><pre><button>复制</button><span>zionjsPostToWeb(window, &quot;progress&quot;, &quot;{\&quot;percent\&quot;:50}&quot;);</span></pre><p>投递时会复制两个字符串。返回成功只表示进入队列，不会触发 onWebCall。同一事件名保留一个监听函数，发起工作前先注册监听。</p><h2>生命周期与诊断</h2><p>zionjsGetHwnd、zionjsGetWebView 和 zionjsGetLuaState 返回的句柄归窗口所有，不要自行关闭，窗口销毁后失效。共享内存使用 zionjsAlloc 和 zionjsFree 配对。回调签名见 <a href="https://github.com/cexer/zionjs/blob/master/include/zionjs.h">C 头文件</a>，外部消息循环见 <a href="https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp">ZTrayIt 的宿主</a>。</p>
-<footer><span><a href="templates.html">← 模板与 XML</a></span><a href="locale.html">多语言与主题 →</a></footer></main></div>
+    document.getElementById(&quot;add&quot;).onclick = function () {
+        var queued = ZionJS.call(&quot;increment&quot;, {});
+        if (!queued) ZionJS.log(&quot;error&quot;, &quot;Could not queue count&quot;);
+    };
+});</span></pre><p>第一次点击产生两个结果。C 将事件放进队列后，<code>ZionJS.call</code> 同步得到布尔值 <code>true</code>。稍后 <code>count</code> 监听器收到数字 <code>1</code>，更新画面。<code>zionjsPostToWeb</code> 会复制事件名和 JSON，所以可以传入栈上的 <code>json</code> 数组。回调本身返回的字符串则需在返回后保持有效，示例使用字符串常量，也可以使用由宿主保存到下次调用的缓冲区。</p><p>回调要尽快返回。耗时任务可以放到后台执行，完成后切回 UI 线程，确认窗口仍存活，再投递结果。</p><h2>4. 多窗口与退出</h2><p>在同一个 STA 线程中创建所有窗口。逐个调用 <code>zionjsShowWindow</code>，然后只调用一次 <code>zionjsRunLoop</code>。最后一个窗口关闭后，共享循环仍会等待消息。宿主决定退出时调用 <code>zionjsQuitLoop</code>，它可以在其他线程调用，并保留尚未关闭的窗口。</p><p>请求正常关闭时用 <code>zionjsCloseWindow</code>。明确释放仍存活的窗口时用 <code>zionjsDestroyWindow</code>。已有 Win32 消息循环的应用可以继续使用自己的循环，需要派发整个 UI 线程的消息。参阅 <a href="https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp">ZTrayIt 的宿主代码</a>。</p><h2>5. 接收诊断日志</h2><p>只关心某个窗口的 JavaScript 控制台时使用 <code>options.onConsole</code>。要接收进程级日志，先在 <code>main</code> 前定义以下回调。</p><pre><button>复制</button><span>static void __cdecl logLine(int level, const char* source, int line,
+                            const char* message, void* opaque) {
+    fprintf((FILE*)opaque, &quot;[%d] %s:%d %s\n&quot;, level, source, line, message);
+}</span></pre><p>在创建窗口前注册。最低日志级别可以用 DEBUG、INFO、WARNING、ERROR 对应的常量指定。回调在产生日志的线程上同步执行，需保留的文字应在回调结束前复制。</p><pre><button>复制</button><span>ZionJSLogOptions logs = { ZIONJS_LOG_INFO, logLine, stderr };
+if (!zionjsSetLogOptions(&amp;logs)) return 1;</span></pre><p>释放日志上下文前调用 <code>zionjsSetLogOptions(NULL)</code>。全部函数的原型和返回值见 <a href="api.html">C 函数参考</a>。</p>
+<footer><span><a href="templates.html">← 模板与 XML</a></span><a href="api.html">C 函数参考 →</a></footer></main></div>
 <script>
+const apiFilter=document.getElementById('api-filter');
+if(apiFilter){
+ apiFilter.oninput=()=>{
+  const q=apiFilter.value.trim().toLowerCase();
+  let matches=0;
+  for(const group of document.querySelectorAll('.api-group')){
+   let visible=0;
+   for(const item of group.querySelectorAll('article')){
+    item.hidden=!item.textContent.toLowerCase().includes(q);
+    if(!item.hidden)visible++;
+   }
+   group.hidden=!visible;
+   matches+=visible;
+  }
+  document.getElementById('api-empty').hidden=matches!==0;
+ };
+ const other=document.querySelector('header a[href$="api.html"]');
+ if(other){
+  const target=other.getAttribute('href');
+  const sync=()=>other.href=target+location.hash;
+  sync();
+  window.addEventListener('hashchange',sync);
+ }
+}
 document.querySelectorAll('.preview').forEach(box=>{
  const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
  buttons.forEach((button,i)=>button.onclick=()=>{
