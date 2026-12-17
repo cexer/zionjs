@@ -1,8 +1,8 @@
-**A component template is a reusable rule for generating HTML.** It specifies which HTML elements a component produces and where its text and child controls go. ZionJS runs the template with Lua to turn a component declaration in XML into that HTML structure.
+**A component template defines how a component becomes HTML.** XML declares each component with a tag and passes its parameters as attributes and child nodes. ZionJS runs the template with Lua, using those parameters to generate HTML for each instance. WKE then renders the resulting document in a window.
 
 ## 1. How the window reaches the screen
 
-**Declare a window in XML.** The root element is `window`. Each component tag creates one instance. Its attributes and the content between its tags supply the input for that instance.
+**Declare a window in XML.** The root element is `window`. The tags inside it specify which components to use, their order and how they nest. Attributes can set titles or dimensions. Child nodes can contain text, native HTML or other components.
 
 **Define a component with a template.** A `.zut` file holds the template. Each instance of a component uses the same template but can supply different text or attributes. ZionJS already provides templates for the built-in controls, so you can use them by writing just the XML.
 
