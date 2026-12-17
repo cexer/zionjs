@@ -6,6 +6,6 @@
            rules = item.text
        end
    end
-}}<div@{attributes} vfl="#{rules}" >{{ children() }}</div>
+}}<div @{attributes} vfl="#{rules}" >{{ children() }}</div>
 ]]></template>
 </zui-autolayout>

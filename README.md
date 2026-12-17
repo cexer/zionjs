@@ -63,7 +63,7 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
 ```xml
 <counter>
   <template><![CDATA[
-    <button type="button"@{attributes}>{{ children() }}</button>
+    <button type="button" @{attributes}>{{ children() }}</button>
   ]]></template>
 </counter>
 ```

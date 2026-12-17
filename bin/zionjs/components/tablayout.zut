@@ -1,4 +1,4 @@
 <zui-tablayout>
-  <template><![CDATA[{{ this.axis="vertical" }}<div class="zui-tablayout" id="?{not id and 'page'}"@{attributes}></div>
+  <template><![CDATA[{{ this.axis="vertical" }}<div class="zui-tablayout" id="?{not id and 'page'}" @{attributes}></div>
 {{ place("templates","",function() }}<div pages="true">{{ children() }}</div>{{ end) }}]]></template>
 </zui-tablayout>

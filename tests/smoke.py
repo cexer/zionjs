@@ -400,7 +400,7 @@ def run(root):
         local = ui/"components"
         local.mkdir()
         (local/"select.zut").write_text(
-            '<select override="true"><template><![CDATA[<section id="wrapped"><select@{attributes}>{{ children() }}</select></section>]]></template></select>', "utf8")
+            '<select override="true"><template><![CDATA[<section id="wrapped"><select @{attributes}>{{ children() }}</select></section>]]></template></select>', "utf8")
         (ui/"mixed.xml").write_text("""<window title="Mixed">
           <script><![CDATA[ZionJS.ready(function(){window.inlineReady=true;});]]></script>
           <script src="mixed.js"/><script src="demo.js"/>

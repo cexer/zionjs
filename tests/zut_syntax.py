@@ -43,7 +43,7 @@ def verify(z, home):
     sample=home/"app/mixed.xml"
     sample.write_text('<window><select name="id"><option>One</option></select><html:select id="original"/></window>',"utf8")
     override=local/"select.zut"
-    template='<select override="true"><template><![CDATA[<section><select@{attributes}>{{ children() }}</select></section>]]></template></select>'
+    template='<select override="true"><template><![CDATA[<section><select @{attributes}>{{ children() }}</select></section>]]></template></select>'
     override.write_text(template.replace(' override="true"',''),"utf8")
     assert not z.zionjsParseTemplateFile(b"app/mixed.xml")
     override.write_text(template,"utf8")
@@ -70,6 +70,14 @@ def verify(z, home):
     def render_block(body):
         part.write_text('<badge><template><![CDATA['+body+']]></template></badge>', 'utf8')
         return z.zionjsParseTemplateFile(b'app/mixed.xml')
+
+    # Source spacing must not create doubled separators or empty trailing space.
+    assert b'<strong>OK</strong>' in render_block('<strong @{attributes}>OK</strong>')
+    sample.write_text('<window><badge id="state" class="notice"/></window>', 'utf8')
+    assert b'<strong id="state" class="notice" title="OK">' in render_block(
+        '<strong @{attributes} title="OK"></strong>')
+    assert b'<button type="button" id="state" class="notice">' in render_block(
+        '<button type="button" @{attributes}></button>')
 
     # Delimiter choice does not change scope, escaping or emitted bytes.
     loop = '''{{ local t={n={1,2,3}} }}

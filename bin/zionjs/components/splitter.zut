@@ -1,3 +1,3 @@
 <zui-splitter>
-  <template><![CDATA[<div role="separator" min-width="#{this['min-width']}" max-width="#{this['max-width']}" initial-width="#{this['initial-width']}" aria-orientation="vertical"@{attributes}></div>]]></template>
+  <template><![CDATA[<div role="separator" min-width="#{this['min-width']}" max-width="#{this['max-width']}" initial-width="#{this['initial-width']}" aria-orientation="vertical" @{attributes}></div>]]></template>
 </zui-splitter>

@@ -12,7 +12,7 @@
 </head>
 <body class="#{theme or 'win98'}">
 {{ this.axis="vertical" }}
-<div class="zui-window"@{attributes} role="application" aria-label="#{title}">
+<div class="zui-window" @{attributes} role="application" aria-label="#{title}">
 {{ if buttons and buttons ~= "" then }}
   @{titlebar}
 {{ elseif draggable ~= "false" and draggable ~= "0" then }}

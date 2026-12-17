@@ -1,3 +1,3 @@
 <zui-statusbar>
-  <template><![CDATA[<div class="zui-statusbar"@{attributes}>{{ children() }}</div>]]></template>
+  <template><![CDATA[<div class="zui-statusbar" @{attributes}>{{ children() }}</div>]]></template>
 </zui-statusbar>

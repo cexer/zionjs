@@ -63,7 +63,7 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 ```xml
 <counter>
   <template><![CDATA[
-    <button type="button"@{attributes}>{{ children() }}</button>
+    <button type="button" @{attributes}>{{ children() }}</button>
   ]]></template>
 </counter>
 ```

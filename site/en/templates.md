@@ -97,10 +97,10 @@ For `<notice/>` only `<span>Status</span>` remains. With a message, both element
 
 ## 5. Reuse a template fragment
 
-A caller may need an ID for JavaScript or a class for CSS. Use `@{attributes}` to insert the shared attribute fragment into the opening tag. The fragment reads the current instance. It adds the whitespace before each attribute.
+A caller may need an ID for JavaScript or a class for CSS. Use `@{attributes}` to insert the shared attribute fragment into the opening tag. The fragment reads the current instance. Leave one space before `@{attributes}` in the opening tag. The generated HTML omits that space when there are no attributes to forward.
 
 ```html
-<strong@{attributes} title="?{hint}">#{message}</strong>
+<strong @{attributes} title="?{hint}">#{message}</strong>
 ```
 
 For `<notice id="state" message="Saved"/>` the result is `<strong id="state">Saved</strong>`. The `message` attribute is consumed by the template and does not leak into the HTML.
@@ -119,7 +119,7 @@ A code block can compute a value without writing anything to the page. Here `loc
 A message can also contain markup. Put `{{ children() }}` where you want the content from the XML to appear. This function writes the children directly, including text between tags.
 
 ```html
-<div@{attributes}>{{ children() }}</div>
+<div @{attributes}>{{ children() }}</div>
 ```
 
 For `<notice>File <strong>Atlas</strong> saved.</notice>` the result is `<div>File <strong>Atlas</strong> saved.</div>`. Use `text()` only when you need the direct text without the nested markup.
@@ -164,7 +164,7 @@ Use an override when every native select in one application needs the same wrapp
 ```xml
 <select override="true">
   <template><![CDATA[
-    <section><select@{attributes}>{{ children() }}</select></section>
+    <section><select @{attributes}>{{ children() }}</select></section>
   ]]></template>
 </select>
 ```

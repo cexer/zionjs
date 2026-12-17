@@ -1,3 +1,3 @@
 <zui-groupbox>
-  <template><![CDATA[<fieldset@{attributes}><legend i18n="#{label}"></legend>{{ children() }}</fieldset>]]></template>
+  <template><![CDATA[<fieldset @{attributes}><legend i18n="#{label}"></legend>{{ children() }}</fieldset>]]></template>
 </zui-groupbox>

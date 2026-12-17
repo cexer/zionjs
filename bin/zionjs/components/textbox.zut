@@ -1,3 +1,3 @@
 <zui-textbox>
-  <template><![CDATA[<pre tabindex="0" role="textbox" aria-readonly="true" aria-multiline="true" mode="#{mode or 'help'}"@{attributes} i18n="?{label}">#{value or text()}</pre>]]></template>
+  <template><![CDATA[<pre tabindex="0" role="textbox" aria-readonly="true" aria-multiline="true" mode="#{mode or 'help'}" @{attributes} i18n="?{label}">#{value or text()}</pre>]]></template>
 </zui-textbox>

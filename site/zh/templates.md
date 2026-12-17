@@ -97,10 +97,10 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 
 ## 5. 用 @{name} 复用模板片段
 
-调用方可能需要用 `id` 定位控件，或用 `class` 指定样式。`@{name}` 会在当前位置展开指定的模板片段。这里引用框架提供的 `attributes`，它会从当前实例读取通用属性，并自带属性前的空格。
+调用方可能需要用 `id` 定位控件，或用 `class` 指定样式。`@{name}` 会在当前位置展开指定的模板片段。这里引用框架提供的 `attributes`，它会从当前实例读取通用属性。在标签名或前一个属性与 `@{attributes}` 之间留一个空格。没有可转发的属性时，生成的 HTML 也会省去这个空格。
 
 ```html
-<strong@{attributes} title="?{hint}">#{message}</strong>
+<strong @{attributes} title="?{hint}">#{message}</strong>
 ```
 
 传入 `<notice id="state" message="已保存"/>`，结果是 `<strong id="state">已保存</strong>`。`message` 已用于生成文字，不会被转发成 HTML 属性。
@@ -119,7 +119,7 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 如果提示中有需要加粗的文字，可以让调用方提供内容。在模板中用 `{{ children() }}` 指定插入位置。这个函数会直接输出子节点，保留标签前后的文字和顺序。
 
 ```html
-<div@{attributes}>{{ children() }}</div>
+<div @{attributes}>{{ children() }}</div>
 ```
 
 写 `<notice>文件 <strong>Atlas</strong> 已保存。</notice>`，会得到 `<div>文件 <strong>Atlas</strong> 已保存。</div>`。如果只需要直接文本，不需要嵌套标签，再用 `text()`。
@@ -164,7 +164,7 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 ```xml
 <select override="true">
   <template><![CDATA[
-    <section><select@{attributes}>{{ children() }}</select></section>
+    <section><select @{attributes}>{{ children() }}</select></section>
   ]]></template>
 </select>
 ```

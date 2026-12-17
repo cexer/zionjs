@@ -1,3 +1,3 @@
 <zui-label>
-  <template><![CDATA[<label@{attributes} for="?{this['for']}" i18n="?{label}">{{ children() }}</label>]]></template>
+  <template><![CDATA[<label @{attributes} for="?{this['for']}" i18n="?{label}">{{ children() }}</label>]]></template>
 </zui-label>

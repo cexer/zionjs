@@ -75,14 +75,17 @@ local function compile(name, s)
         local code,stop=scan(i)
         if kind=="@" then
             code=check(code:match("^%s*([%w_.%-]+)%s*$"),"invalid include",i)
-            return stop,("include(%q)"):format(code)
+            return stop,("include(%q)"):format(code),code
         end
         return stop,kind=="#" and ("write(("..code.."))") or code
     end
     local function opening(i,tag,j)
         local edits, guard = {}
-        local function splice(at)
-            local stop,line=token(at)
+        local function splice(at,lead)
+            local stop,line,part=token(at)
+            -- The attributes fragment emits a separator for each present field.
+            -- Consume its source padding only between attributes, never inside quotes.
+            if lead and part=="attributes" then at=lead end
             edits[#edits+1]={at,stop,line}
             return stop
         end
@@ -108,7 +111,7 @@ local function compile(name, s)
                 end
                 return stop
             elseif tokenAt(j) then
-                j=splice(j)
+                j=splice(j,lead)
             else
                 local key,quote,value=s:match("^([%w_:.%-]+)%s*=%s*([\"'])()",j)
                 if not key then

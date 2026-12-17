@@ -1,5 +1,5 @@
 <zui-grid>
-  <template><![CDATA[<div class="pane zui-grid"@{attributes} resizable="?{resizable}" widths="?{preferences}">
+  <template><![CDATA[<div class="pane zui-grid" @{attributes} resizable="?{resizable}" widths="?{preferences}">
 <table><colgroup>{{ for _,col in ipairs(items) do }}<col if="?{col.tag=='zui-column'}" column-width="?{col.attrs.width}">{{ end }}</colgroup>
 <thead><tr>{{ children("zui-column") }}</tr></thead>
 <tbody>{{ children("zui-row") }}</tbody>
