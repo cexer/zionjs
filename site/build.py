@@ -3,6 +3,7 @@ from pathlib import Path
 from html import escape as esc
 import re, shutil
 from gallery import screenshot, overview
+from c_api import reference
 base = Path(__file__).resolve().parent
 root = base.parent
 out = root/'build/pages'
@@ -21,7 +22,9 @@ guides=[
  ('index','Get started','快速开始'),
  ('templates','Templates & XML','模板与 XML'),
  ('bridge','C API & events','C 接口与事件'),
- ('locale','Languages & themes','多语言与主题'),
+ ('api','C function reference','C 函数参考'),
+ ('locale','Languages','多语言'),
+ ('themes','Themes','主题'),
  ('release','Build & deploy','构建与发布')]
 examples={
  '@tabs': """<tabstrip height="auto">
@@ -82,13 +85,37 @@ def page(key,title,body,section):
 <html lang="{t('en','zh-CN')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · ZionJS</title><link rel="stylesheet" href="{prefix}site.css">
 <header><button id="toggle" aria-label="{t('Menu','目录')}">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.16 · x64 / ABI 1.0</small><a href="{alt}">{t('简体中文','English')}</a><a href="{repo}">GitHub ↗</a></header>
-<div class="wrap"><aside><input type="search" aria-label="{t('Filter','筛选')}" placeholder="{t('Find a component…','查找组件…')}"><nav>{nav}</nav></aside>
+<div class="wrap"><aside><input type="search" aria-label="{t('Filter','筛选')}" placeholder="{t('Find a guide or control…','查找指南或组件…')}"><nav>{nav}</nav></aside>
 <main><div class="eyebrow">{section}</div><h1>{title}</h1>{body}
 <footer><span>"""
     if prev:doc+=f'<a href="{prev}.html">← {labels[prev]}</a>'
     doc+=f'</span><a href="{nex}.html">{labels[nex]} →</a></footer></main></div>'
     doc+="""
 <script>
+const apiFilter=document.getElementById('api-filter');
+if(apiFilter){
+ apiFilter.oninput=()=>{
+  const q=apiFilter.value.trim().toLowerCase();
+  let matches=0;
+  for(const group of document.querySelectorAll('.api-group')){
+   let visible=0;
+   for(const item of group.querySelectorAll('article')){
+    item.hidden=!item.textContent.toLowerCase().includes(q);
+    if(!item.hidden)visible++;
+   }
+   group.hidden=!visible;
+   matches+=visible;
+  }
+  document.getElementById('api-empty').hidden=matches!==0;
+ };
+ const other=document.querySelector('header a[href$="api.html"]');
+ if(other){
+  const target=other.getAttribute('href');
+  const sync=()=>other.href=target+location.hash;
+  sync();
+  window.addEventListener('hashchange',sync);
+ }
+}
 document.querySelectorAll('.preview').forEach(box=>{
  const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
  buttons.forEach((button,i)=>button.onclick=()=>{
@@ -151,6 +178,11 @@ for zh in (0,1):
         page(key,xml_names.get(key,key),text,group+' / '+labels[key])
 
     for slug,en,cn in guides[1:]:
-        body=md((base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8'))
+        if slug=='api':
+            body=reference(zh,code,md)
+        else:
+            body=md((base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8'))
+            if slug=='themes':
+                body=body.replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh,preview_only=True))
         page(slug,t(en,cn),body,sections[0][0])
     print(len(order),'pages',t('English','Chinese'))

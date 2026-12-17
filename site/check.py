@@ -9,7 +9,7 @@ import tempfile
 root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
-assert len(files)==78
+assert len(files)==82
 for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
     readme=(root/file).read_text("utf8")
     assert "(https://cexer.github.io/zionjs/"+lang+")" in readme.splitlines()[2]
@@ -68,18 +68,26 @@ dll.zionjsParseTemplate.restype=dll.zionjsGetLastError.restype=c.c_char_p
 dll.zionjsParseTemplateFile.restype=c.c_char_p
 for p in files:
     text=p.read_text(encoding="utf8")
+    if p.stem=="api":
+        from c_api import signatures
+        entries=re.findall(r'<article id="(zionjs\w+)">',text)
+        assert len(entries)==len(signatures)==24 and set(entries)==set(signatures)
+        assert all(getattr(dll, name) for name in entries)
     if p.stem=="templates":
         check_tutorial(text,"zh" if p.parent!=pages else "en")
     assert text.count('aria-current="page"')==1
     for link in re.findall(r'href="(.*?)"',text):
         if not link.startswith("https://"):
-            assert (p.parent/link).is_file(),(p,link)
-    if (root/'bin/zionjs/components'/(p.stem+'.zut')).exists() or p.stem=="index":
+            path,_,anchor=link.partition("#")
+            dest=p.parent/path if path else p
+            assert dest.is_file(),(p,link)
+            if anchor: assert f'id="{anchor}"' in dest.read_text('utf8'), (p,link)
+    if (root/'bin/zionjs/components'/(p.stem+'.zut')).exists() or p.stem in ("index","themes"):
         images=re.findall(r'<img [^>]*src="([^"]+)"',text)
         lang="en_US" if p.parent==pages else "zh_CN"
         assert len(images)==3 and all((p.parent/src).is_file() and "/"+lang+"/" in src for src in images),p
         assert "win98-" in images[0] and "winxp-" in images[1] and "default-" in images[2]
-        if p.stem=="index":
+        if p.stem in ("index","themes"):
             assert all(x.endswith("-gallery.png") for x in images)
             continue
         parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)

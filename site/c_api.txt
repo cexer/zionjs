@@ -1,0 +1,30 @@
+#Window lifetime|窗口生命周期
+CreateWindow|Zero-initialize options and set size and entry. Returns a window handle or NULL. Loading begins immediately. Call zionjsShowWindow or zionjsRunWindow to display it.|先清零配置，再填写 size 和 entry。成功返回窗口句柄并开始加载，失败返回 NULL。调用 zionjsShowWindow 或 zionjsRunWindow 显示窗口。
+ShowWindow|Request display and return immediately. A loading window waits for readiness. The caller must arrange message dispatch.|请求显示后立即返回。加载中的窗口会等页面就绪再显示。调用方还需要安排消息循环。
+RunWindow|Show the target and process messages until it closes or the loop stops. The loop releases closed windows. Returns 0 on normal exit or -1 on error.|显示目标窗口并处理消息，直到它关闭或循环停止。循环负责释放已关闭的窗口。正常退出返回 0，出错返回 -1。
+RunLoop|Pump messages without showing windows. Show each window first and arrange an explicit exit with zionjsQuitLoop. Closing the last window alone does not end the shared loop. Returns 0 or -1 on error.|只处理消息。先逐个显示窗口，并安排调用 zionjsQuitLoop 退出。仅关闭最后一个窗口不会结束共享循环。正常退出返回 0，失败返回 -1。
+QuitLoop|Signal the active loop from any thread. Live windows remain valid. Returns 0 if no loop is active.|任意线程均可唤醒并结束当前循环，仍存活的窗口会保留。没有活动循环时返回 0。
+CloseWindow|Post WM_CLOSE. Success means the close request was posted. The UI thread processes it later.|投递 WM_CLOSE。成功表示关闭请求已投递，UI 线程稍后处理。
+DestroyWindow|Release a live window. During a framework loop, cleanup waits for dispatch to unwind. Stop using the handle immediately. Never destroy a window already released by the loop.|销毁仍存活的窗口。框架循环内的实际释放会推迟到当前消息处理结束。调用后立即停止使用句柄。不要重复销毁已由循环释放的窗口。
+#Events and diagnostics|事件与诊断
+PostToWeb|On the UI thread, pass a nonempty event name and valid JSON text. Both strings are copied. A return of 1 means queued. The matching ZionJS.on handler runs later. This does not invoke onWebCall.|在 UI 线程传入非空事件名和合法 JSON 字符串。框架复制两段文本。返回 1 表示已入队，页面的 ZionJS.on 监听器稍后接收事件。此函数不会触发 onWebCall。
+SetLogOptions|Install process-wide logging. The framework copies level, callback and opaque. The host keeps the context alive. Pass NULL to disable logging. An invalid level returns 0.|设置进程级日志。框架复制最低级别、回调和 opaque 指针，宿主维护其指向的对象。传入 NULL 停用日志，级别无效时返回 0。
+GetLastError|Read the calling thread’s UTF-8 error immediately after failure. Copy the string before another failure can replace it. A successful call need not clear it.|调用失败后立即读取当前线程的 UTF-8 错误信息。需要保留时复制字符串。成功调用不保证清空之前的错误。
+GetVersion|Compare this ABI number with ZIONJS_ABI_VERSION. The high 16 bits contain the major version and the low 16 bits contain the minor version. ABI 1.0 is 0x00010000.|返回 ABI 版本号，可与 ZIONJS_ABI_VERSION 比较。高 16 位为主版本，低 16 位为次版本。ABI 1.0 的值是 0x00010000。
+#Templates and cache|模板与缓存
+ParseTemplate|Expand a UTF-8 XML string using the framework catalogue. There is no application directory. Returns HTML or NULL. Both parse functions skip WKE and disk caching. Copy the result before the next parse on this thread.|用框架模板解析 UTF-8 XML 字符串。字符串入口没有应用目录。返回 HTML 或 NULL。两个解析函数都不启动 WKE，也不写缓存。当前线程再次解析前复制结果。
+ParseTemplateFile|Pass an XML path relative to zionjs.dll. Also loads the adjacent components directory. Returns borrowed HTML or NULL with the same lifetime as zionjsParseTemplate.|传入相对 zionjs.dll 的 XML 路径，同时加载 XML 同级的 components 目录。返回借用的 HTML 或 NULL，有效期同 zionjsParseTemplate。
+GetCacheState|Inspect the window cache. hit reused valid HTML, written saved freshly generated HTML, and memory kept it in memory only. Returns NULL on error.|查询窗口的 HTML 缓存。hit 表示命中，written 表示重新生成并写入，memory 表示仅在内存中渲染。失败返回 NULL。
+#Host handles|宿主句柄
+GetHwnd|Returns the borrowed native window handle as void*. Cast to HWND in Win32 code. Returns NULL on error.|返回借用的原生窗口句柄。Win32 代码中可转换为 HWND。失败返回 NULL。
+GetWebView|Returns the borrowed WKE view or NULL. Access it on the UI thread and keep the framework paint and navigation callbacks intact.|返回借用的 WKE 视图或 NULL。在 UI 线程使用，保留框架的绘制和导航回调。
+GetLuaState|Returns the window’s LuaJIT state or NULL. Restore the stack after use and never call lua_close on this state.|返回窗口的 LuaJIT 状态或 NULL。使用后恢复栈顶，不要对这个状态调用 lua_close。
+#Languages|多语言
+GetOSLanguage|Returns the Windows display language, such as zh_CN or fr_FR. Falls back to en_US on lookup failure. Copy before calling again on this thread.|读取 Windows 显示语言，例如 zh_CN 或 fr_FR。查询失败时返回 en_US。当前线程再次调用前复制结果。
+LoadTranslateTable|Load a language XML file using an absolute path or one relative to the DLL. Multiple tables stay resident. Loading leaves the active language unchanged.|通过绝对路径或相对 DLL 的路径加载语言 XML。多份译表可常驻内存。加载不会改变当前语言。
+SetTranslateLanuage|Select a loaded language and notify windows on change. Missing languages use the loaded en_US table. If both are missing, returns 0. The exported spelling is Lanuage.|选择语言并在语言变化时通知窗口。未加载指定语言时使用已加载的 en_US。两者都缺失时返回 0。导出名实际拼写为 Lanuage。
+GetTranslateTable|Return the selected table as a borrowed UTF-8 JSON object string. Pass NULL or an empty language for the current table. Returns NULL if no table is available.|以 UTF-8 JSON 对象字符串返回整张译表。lang 传 NULL 或空字符串表示当前语言。没有可用译表时返回 NULL。
+GetTranslateString|Look up key in lang or the current language. A missing key returns fallback, or the key itself if fallback is NULL. In C pass all three arguments.|按 lang 或当前语言查找 key。缺键时返回 fallback，若 fallback 为 NULL 则返回键名。C 代码须传齐三个参数。
+#Memory|内存
+Alloc|Allocate uninitialized bytes from any thread. A zero size or allocation failure returns NULL. The caller owns the allocation.|任意线程可申请指定字节数的未初始化内存。长度为零或分配失败返回 NULL。内存归调用方所有。
+Free|Release memory returned by zionjsAlloc exactly once. NULL is allowed. Never pass handles, borrowed results or memory allocated elsewhere.|释放 zionjsAlloc 返回的内存，每块只释放一次。允许传 NULL。不要传入句柄、借用字符串或其他分配器的内存。

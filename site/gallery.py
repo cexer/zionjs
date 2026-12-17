@@ -50,12 +50,13 @@ def screenshot(lang,key,heading):
     return block+f'<small>{hint}</small></div>'
 
 
-def overview(lang):
+def overview(lang,preview_only=False):
     url=('../' if lang else '')+'gallery/'+('zh_CN' if lang else 'en_US')+'/'
     title='同一份 XML，三种主题' if lang else 'One XML view, three themes'
     hint=('选择下方主题，比较同一份组件画廊在 Win98、XP 和现代主题下的效果。'
           if lang else 'Switch themes below to compare the same component gallery in Win98, Windows XP and Modern.')
-    result=f'<h2>{title}</h2><p>{hint}</p><div class="preview cover"><div class="themes">'
+    result='' if preview_only else f'<h2>{title}</h2><p>{hint}</p>'
+    result+='<div class="preview cover"><div class="themes">'
     for skin,name in themes(lang):
         result+=f'<button type="button" aria-pressed="{str(skin=="win98").lower()}">{name}</button>'
     result+='</div>'

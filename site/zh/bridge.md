@@ -1,26 +1,133 @@
-## 窗口归属
+**C 宿主负责窗口和业务状态。** XML 声明要显示哪些控件，JavaScript 处理用户输入并调用宿主。下面先用 C 打开一个窗口，再让页面和宿主双向通信。查函数原型、参数和返回值可直接打开 [C 函数参考](api.html)。
 
-将 ZionJSWindowOptions 清零，填写 size、entry、onWebCall 和 opaque。所有窗口在同一个 STA 线程创建。zionjsRunWindow 显示一个窗口并泵送消息直到关闭，循环负责释放关闭的窗口。多窗口先逐个调用 zionjsShowWindow，再调用 zionjsRunLoop。用 zionjsQuitLoop 主动停止共用循环，仍打开的窗口会保留。请求关闭用 zionjsCloseWindow，仅对存活句柄调用 zionjsDestroyWindow。
+## 1. 用 C 打开窗口
 
-## 两个通信方向
+将 SDK 中的 `bin/` 复制到工程目录，保留其中的 DLL 和 `zionjs/` 资源。把 `include/` 和 `lib/` 放在 `bin/` 旁。先将下面的窗口保存为 `bin/app/app.xml`。
+
+```xml
+<window title="Hello" size="480x320" buttons="close">
+  <static>Hello, ZionJS</static>
+</window>
+```
+
+在工程根目录创建 `main.c`。下面是可直接编译的完整程序。
+
+```c
+#include <stdio.h>
+#include <zionjs.h>
+
+int main(void) {
+    ZionJSWindowOptions options = {0};
+    options.size = sizeof options;
+    options.entry = "app/app.xml";
+
+    ZionJSWindow *window = zionjsCreateWindow(&options);
+    if (!window) {
+        fprintf(stderr, "%s\n", zionjsGetLastError());
+        return 1;
+    }
+    if (zionjsRunWindow(window) != 0) {
+        fprintf(stderr, "%s\n", zionjsGetLastError());
+        return 1;
+    }
+    return 0;
+}
+```
+
+在 VS 2022 的 x64 本机工具命令提示符中，从工程根目录执行以下命令。窗口显示“Hello, ZionJS”，点击关闭按钮后程序退出。
+
+```bat
+cl /nologo /utf-8 /std:c17 /Iinclude main.c lib\zionjs.lib /Febin\hello.exe
+bin\hello.exe
+```
+
+### 逐个理解调用过程
+
+1. `ZionJSWindowOptions` 保存创建参数。先清零，再把结构体的字节数写到 `size`。`entry` 默认相对 `zionjs.dll` 解析。设 `preview = 1` 时传入本地 XML 绝对路径，只在内存中预览。
+2. `zionjsCreateWindow` 读取 XML，启动 WKE。成功时返回代表窗口的句柄，失败时返回 NULL。
+3. `zionjsRunWindow` 显示窗口并启动消息循环。正常关闭返回 0，框架已经释放窗口，不要再销毁一次。出错返回 -1。
+4. `zionjsGetLastError` 返回当前线程的错误字符串。调用失败后立即读取。
+
+## 2. 从 JavaScript 调用 C
+
+将 `app.xml` 改成下面的版本，在同目录新增 `app.js`。点击按钮后，页面请 C 宿主把计数加一。
+
+```xml
+<window title="Counter" size="480x320" buttons="close">
+  <script src="app.js"/>
+  <vlayout padding="16" spacing="8">
+    <pushbutton id="add" height="30">+1</pushbutton>
+    <static id="total">0</static>
+  </vlayout>
+</window>
+```
+
+在 `main` 前添加下面的回调，同时引入 `<string.h>`。页面调用宿主时，同步传入方法名和 JSON 参数。返回 NULL 表示宿主没有处理这个方法。
+
+```c
+#include <string.h>
+
+static const char* __cdecl receive(ZionJSWindow* window,
+        const char* method, const char* args_json, void* opaque) {
+    if (strcmp(method, "increment") != 0) return NULL;
+    unsigned* count = (unsigned*)opaque;
+    char json[32];
+    snprintf(json, sizeof json, "%u", ++*count);
+    return zionjsPostToWeb(window, "count", json) ? "true" : "false";
+}
+```
+
+在 `main` 中调用 `zionjsCreateWindow` 之前插入下面三行。计数变量由宿主管理，在整个消息循环期间都有效。框架把 `opaque` 原样传给该窗口的回调。
+
+```c
+unsigned count = 0;
+options.onWebCall = receive;
+options.opaque = &count;
+```
+
+## 3. 从 C 向页面投递事件
+
+把下面的代码写入 `app.js`。先订阅事件，再绑定按钮。用前面的命令重新编译，点击 **+1**。
 
 ```js
 ZionJS.ready(function () {
-    ZionJS.on("progress", function (data) {
-        document.getElementById("status").textContent = data.percent + "%";
+    var total = document.getElementById("total");
+    ZionJS.on("count", function (value) {
+        total.textContent = String(value);
     });
-    ZionJS.call("start", {job: 7});
+    document.getElementById("add").onclick = function () {
+        var queued = ZionJS.call("increment", {});
+        if (!queued) ZionJS.log("error", "Could not queue count");
+    };
 });
 ```
 
-调用会同步进入 onWebCall。检查方法名及 JSON 参数，返回借用的 UTF-8 JSON 字符串，保证回调返回后仍可读取。未处理的命令返回 NULL。耗时工作移到后台，完成后回到 UI 线程投递结果。
+第一次点击产生两个结果。C 将事件放进队列后，`ZionJS.call` 同步得到布尔值 `true`。稍后 `count` 监听器收到数字 `1`，更新画面。`zionjsPostToWeb` 会复制事件名和 JSON，所以可以传入栈上的 `json` 数组。回调本身返回的字符串则需在返回后保持有效，示例使用字符串常量，也可以使用由宿主保存到下次调用的缓冲区。
+
+回调要尽快返回。耗时任务可以放到后台执行，完成后切回 UI 线程，确认窗口仍存活，再投递结果。
+
+## 4. 多窗口与退出
+
+在同一个 STA 线程中创建所有窗口。逐个调用 `zionjsShowWindow`，然后只调用一次 `zionjsRunLoop`。最后一个窗口关闭后，共享循环仍会等待消息。宿主决定退出时调用 `zionjsQuitLoop`，它可以在其他线程调用，并保留尚未关闭的窗口。
+
+请求正常关闭时用 `zionjsCloseWindow`。明确释放仍存活的窗口时用 `zionjsDestroyWindow`。已有 Win32 消息循环的应用可以继续使用自己的循环，需要派发整个 UI 线程的消息。参阅 [ZTrayIt 的宿主代码](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)。
+
+## 5. 接收诊断日志
+
+只关心某个窗口的 JavaScript 控制台时使用 `options.onConsole`。要接收进程级日志，先在 `main` 前定义以下回调。
 
 ```c
-zionjsPostToWeb(window, "progress", "{\"percent\":50}");
+static void __cdecl logLine(int level, const char* source, int line,
+                            const char* message, void* opaque) {
+    fprintf((FILE*)opaque, "[%d] %s:%d %s\n", level, source, line, message);
+}
 ```
 
-投递时会复制两个字符串。返回成功只表示进入队列，不会触发 onWebCall。同一事件名保留一个监听函数，发起工作前先注册监听。
+在创建窗口前注册。最低日志级别可以用 DEBUG、INFO、WARNING、ERROR 对应的常量指定。回调在产生日志的线程上同步执行，需保留的文字应在回调结束前复制。
 
-## 生命周期与诊断
+```c
+ZionJSLogOptions logs = { ZIONJS_LOG_INFO, logLine, stderr };
+if (!zionjsSetLogOptions(&logs)) return 1;
+```
 
-zionjsGetHwnd、zionjsGetWebView 和 zionjsGetLuaState 返回的句柄归窗口所有，不要自行关闭，窗口销毁后失效。共享内存使用 zionjsAlloc 和 zionjsFree 配对。回调签名见 [C 头文件](include/zionjs.h)，外部消息循环见 [ZTrayIt 的宿主](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)。
+释放日志上下文前调用 `zionjsSetLogOptions(NULL)`。全部函数的原型和返回值见 [C 函数参考](api.html)。
