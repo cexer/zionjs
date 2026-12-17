@@ -255,7 +255,7 @@ std::string ZionJSTemplate::renderCached(const std::string& layout, const std::f
 {
     // Cache the generated HTML before JS/CSS inlining and per-host bridge injection.
     auto path = cacheFile.wstring();
-    const auto key = fingerprint({"ZionJSTemplate-v7", engine_, components_, layout});
+    const auto key = fingerprint({"ZionJSTemplate-v8", engine_, components_, layout});
     const std::string prefix = "\n<!-- ZionJSTemplate sha256=";
     auto footer = [&](std::string_view page) {
         auto digest = fingerprint({key, page});

@@ -63,26 +63,26 @@ Extent dimensions(pugi::xml_node el,const wchar_t* attr,Extent fallback) {
         int n=0;
         auto result=std::from_chars(first,last,n);
         if (result.ec!=std::errc{} || result.ptr!=last || n<1 || n>8192)
-            throw ZionJSError("Invalid zui-window "+pugi::as_utf8(attr)+": expected WxH");
+            throw ZionJSError("Invalid window "+pugi::as_utf8(attr)+": expected WxH");
         return n;
     };
     auto sep=text.find_first_of("xX");
     if (sep==std::string::npos)
-        throw ZionJSError("Invalid zui-window "+pugi::as_utf8(attr)+": expected WxH");
+        throw ZionJSError("Invalid window "+pugi::as_utf8(attr)+": expected WxH");
     return {number(text.data(),text.data()+sep),number(text.data()+sep+1,end)};
 }
 ZionJSHostConfig windowConfig(const fs::path& bin,pugi::xml_node el) {
     for (auto old:{L"width",L"height",L"min-width",L"min-height",L"max-width",L"max-height"})
-        if (el.attribute(old)) throw ZionJSError("Use size/min/max on zui-window");
+        if (el.attribute(old)) throw ZionJSError("Use size/min/max on window");
     auto lo=dimensions(el,L"min",{400,300});
     auto hi=dimensions(el,L"max",{0,0});
     if (hi.width && (hi.width<lo.width || hi.height<lo.height))
-        throw ZionJSError("zui-window max is smaller than min");
+        throw ZionJSError("window max is smaller than min");
     auto initial=dimensions(el,L"size",{std::clamp(840,lo.width,hi.width?hi.width:8192),
                                         std::clamp(560,lo.height,hi.height?hi.height:8192)});
     if (initial.width<lo.width || initial.height<lo.height ||
         (hi.width && (initial.width>hi.width || initial.height>hi.height)))
-        throw ZionJSError("zui-window size is outside min/max");
+        throw ZionJSError("window size is outside min/max");
     auto flag = [&](const wchar_t* key) {
         std::wstring v = el.attribute(key).as_string(L"true");
         if (v==L"true" || v==L"1") return true;
@@ -162,7 +162,7 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
     auto parsed = doc.load_buffer(xml.data(),xml.size(),pugi::parse_default,pugi::encoding_utf8);
     if (!parsed) throw ZionJSError(parsed.description());
     auto window = doc.document_element();
-    if (!window || (std::wstring(window.name())!=L"window" && std::wstring(window.name())!=L"zui-window") || window.next_sibling())
+    if (!window || std::wstring(window.name())!=L"window" || window.next_sibling())
         throw ZionJSError("Expected one window root");
     config_ = windowConfig(bin_,window);
     renderer_.loadLocalComponents(path.parent_path());
@@ -181,7 +181,7 @@ std::string ZionJSDocument::parseTemplate(const char* input, bool file) {
     auto xml = file ? read(path) : std::string(input);
     pugi::xml_document doc;
     if (doc.load_buffer(xml.data(),xml.size(),pugi::parse_default,pugi::encoding_utf8))
-        if (doc.child(L"window") || doc.child(L"zui-window")) windowConfig(bin,doc.document_element());
+        if (doc.child(L"window")) windowConfig(bin,doc.document_element());
     ZionJSTemplate renderer(bin/L"zionjs");
     if (file) renderer.loadLocalComponents(path.parent_path());
     return renderer.render(xml);

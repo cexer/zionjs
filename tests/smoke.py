@@ -450,7 +450,7 @@ def run(root):
         xml.write_bytes(xml.read_bytes().replace(b"Hello",b"Changed"))
         demo("hello")
         assert b"Changed" in cache.read_bytes()
-        for xml in ['<window><zui-missing/></window>', '<window scripts="../other.js"/>',
+        for xml in ['<zui-window/>','<window><zui-button/></window>', '<window scripts="../other.js"/>',
                     '<window><autolayout fallback="hlayout"/></window>']:
             (ui/"bad.xml").write_text(xml)
             demo("bad",ok=False)

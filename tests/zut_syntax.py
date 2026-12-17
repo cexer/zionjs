@@ -27,6 +27,17 @@ def verify(z, home):
                 '<menubox><div/></menubox>','<dropbox><separator/></dropbox>'):
         parse(bad)
 
+    # Reject the prefix at the XML boundary, even inside native subtrees.
+    for file in (home/"zionjs/components").glob("*.zut"):
+        parse("<zui-"+file.stem+"/>")
+    for bad in ("<window><div><zui-label/></div></window>",
+                "<listbox><zui-listitem/></listbox>",
+                "<gridbox><zui-column/></gridbox>",
+                "<menubox><zui-menuitem/></menubox>",
+                "<tabstrip><zui-tab/></tabstrip>",
+                "<svg><zui-image/></svg>", "<html:zui-button/>"):
+        parse(bad)
+
     local=home/"app/components"
     local.mkdir()
     sample=home/"app/mixed.xml"

@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="窗口 预览 ") as temp:
             if windows():break
             time.sleep(.04)
         original,=windows()
-        for xml in ["<Lang><window/></Lang>","<window>",'<window><script src="absent.js"/></window>']:
+        for xml in ["<zui-window/>", "<Lang><window/></Lang>","<window>",'<window><script src="absent.js"/></window>']:
             bad.write_text(xml)
             drop(original,bad,other)
             assert list(windows())==[original]

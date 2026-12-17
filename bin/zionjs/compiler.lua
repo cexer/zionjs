@@ -195,8 +195,6 @@ local scoped = {
     ["zui-tabstrip"]={tab="zui-tab"}
 }
 local localOnly=words("item column row cell tab separator attributes titlebar tooltip")
-local internal=words([[zui-attributes zui-titlebar zui-tooltip zui-column zui-row zui-cell
-    zui-tab zui-menuitem zui-menusep zui-listitem zui-option]])
 -- Names reserved by WKE and common newer HTML elements.
 local native=words([[
     a abbr acronym address applet area article aside audio b base basefont bdo bgsound big
@@ -222,21 +220,14 @@ end
 local function normalize(node,parent,foreign)
     local tag=node.tag
     local forced=tag:match("^html:(.+)$")
+    -- Check XML spelling before resolving public names to private template IDs.
+    assert(not (forced or tag):lower():match("^zui%-"),"reserved template name <"..tag..">")
     local rules=scoped[parent]
     if rules then
-        local target=rules[tag]
-        if not target and tag:match("^zui%-") then
-            for _,v in pairs(rules) do if v==tag then target=v end end
-        end
-        assert(target,parent.." cannot contain <"..tag..">")
-        tag=target
+        tag=assert(rules[tag],parent.." cannot contain <"..tag..">")
     elseif not foreign and not forced then
         assert(not localOnly[tag],"misplaced <"..tag..">")
         tag=public[tag] or tag
-        if tag:match("^zui%-") then
-            assert(compiled[tag],"unknown component: "..tag)
-            assert(not internal[tag],"misplaced "..tag)
-        end
     end
     node.tag=forced or tag
     node.native=foreign or forced~=nil or not compiled[node.tag]
@@ -371,7 +362,7 @@ render=function(node, name)
             assert(theme:match("^[%w_-]+$"), "invalid window theme")
             node.attrs.theme = theme
         end
-        assert(name~="zui-titlebar", "zui-window already provides its title bar")
+        assert(name~="zui-titlebar", "window already provides its title bar")
         if name=="zui-panel" then
             for _,key in ipairs({"axis","spacing","distribute","flow","justify","row-gap","column-gap","column-width","columns"}) do
                 assert(not node.attrs[key], name..": "..key.." belongs on a layout component")
@@ -392,6 +383,7 @@ render=function(node, name)
         ipairs=ipairs, tonumber=tonumber, tostring=tostring, string=string
     }, {__index=node.attrs})
     local function include(part)
+        assert(not part:match("^zui%-"),"use an unprefixed template reference")
         if part=="attributes" and definitions[name].override then
             htmlAttributes(node.attrs)
             return
