@@ -147,5 +147,8 @@
     <S key="gallery.clear">Clear</S>
     <S key="gallery.events">Event log</S>
     <S key="gallery.disable">Disable the event button</S>
+    <S key="gallery.all">All components</S>
+    <S key="hint.all">Adjust the settings, add a file or right-click a row.</S>
+    <S key="gallery.disableAdd">Disable Add to queue</S>
   </Strings>
 </Lang>

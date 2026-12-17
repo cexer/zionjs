@@ -17,3 +17,7 @@
 #counter {font:bold 16px/24px Consolas,monospace}
 .default .zui-frame {background:white;border:1px solid #bbcbd6;border-radius:5px}
 #split:hover {background-color:#93bafa}
+#sample-all #jobs table {min-width:240px}
+#sample-all #jobs th, #sample-all #jobs td {padding-left:4px; padding-right:4px}
+#sample-all #jobs td button {width:68px; padding:0 2px; max-width:100%}
+#sample-all #jobs td {padding-top:3px; padding-bottom:3px}

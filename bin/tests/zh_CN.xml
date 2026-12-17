@@ -147,5 +147,8 @@
     <S key="gallery.clear">清空</S>
     <S key="gallery.events">事件记录</S>
     <S key="gallery.disable">禁用触发按钮</S>
+    <S key="gallery.all">全部控件</S>
+    <S key="hint.all">调整导出设置，添加文件，或右键点击表格行。</S>
+    <S key="gallery.disableAdd">禁用加入队列</S>
   </Strings>
 </Lang>

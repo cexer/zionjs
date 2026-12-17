@@ -354,7 +354,7 @@ def run(root):
                 return home / "log" / ("tests-"+date.today().isoformat()+".log")
             before=daily()
             previous=before.read_bytes() if before.exists() else b""
-            p=subprocess.run([str(home/"tests.exe"),name+".xml","--smoke",*extra],
+            p=subprocess.run([str(home/"tests.exe"),*([name+".xml"] if name else []),"--smoke",*extra],
                               capture_output=True,timeout=15,cwd=test)
             assert p.returncode==(0 if ok else 1),(name,p.returncode,p.stderr)
             today=daily()
@@ -372,6 +372,9 @@ def run(root):
                 assert b"[INFO]" in p.stderr and b"[DEBUG]" in p.stderr and b"[ERROR]" not in p.stderr,p.stderr
             else:
                 assert b"[ERROR]" in p.stderr,p.stderr
+        demo(None)
+        assert (ui/"gallary.html").is_file() and not (ui/"hello.html").exists()
+        (ui/"gallary.html").unlink()
         for name in ("hello","controls","layout","overview","gallary"):
             demo(name)
             cache=ui/(name+".html")
@@ -387,7 +390,7 @@ def run(root):
         import re
         components={f.stem for f in (home/"zionjs/components").glob("*.zut")}
         targets=re.findall(r'<zui-tab target="sample-([a-z]+)"',source)
-        assert set(targets)==components and len(targets)==len(components)
+        assert targets[0]=="all" and set(targets[1:])==components and len(targets)==len(components)+1
         (ui/"xp.xml").write_text(source.replace("<zui-window ", '<zui-window theme="winxp" ', 1),"utf8")
         demo("xp")
         assert b"zionjs/themes/winxp.css" in (ui/"xp.html").read_bytes()

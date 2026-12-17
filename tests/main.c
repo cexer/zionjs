@@ -150,7 +150,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     wchar_t** argv=CommandLineToArgvW(GetCommandLineW(),&argc);
     Host host={0};
     ZionJSWindowOptions opts={0};
-    char file[512]="hello.xml";
+    char file[512]="gallary.xml";
     opts.size=sizeof(opts);
     char entry[sizeof(file)+8];
     opts.entry=entry;

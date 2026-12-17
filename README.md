@@ -27,7 +27,7 @@ Use trusted local files and ES5. This legacy WebKit shares the host process and 
 
 ## Start in three steps
 
-1. Clone the repository. Run `bin\tests.exe` for Hello, or `bin\tests.exe controls.xml` for a grid with row actions. The checked-in Release binaries work without a frontend build.
+1. Clone the repository. Run `bin\tests.exe` for the gallery’s **All components** tab, `bin\tests.exe hello.xml` for Hello, or `bin\tests.exe controls.xml` for a grid with row actions. The checked-in Release binaries work without a frontend build.
 2. Open an **x64 Native Tools Command Prompt for VS 2022** at the repository root. Run `examples\counter\build.cmd` then `build\counter\counter.exe`. Click **+1** to see the native count.
 3. In your own project include [zionjs.h](include/zionjs.h), link `lib/zionjs.lib` and place the six DLLs and the entire `bin/zionjs/` directory next to your EXE. Place your XML and JS in `app/` there. Entry paths are relative to the DLL.
 

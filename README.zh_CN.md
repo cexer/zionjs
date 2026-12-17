@@ -27,7 +27,7 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 ## 三步运行
 
-1. 克隆仓库，运行 `bin\tests.exe` 看问候示例，或运行 `bin\tests.exe controls.xml` 查看带行操作的表格。仓库含 Release 文件，无需构建前端。
+1. 克隆仓库，运行 `bin\tests.exe` 默认打开画廊的「全部控件」。运行 `bin\tests.exe hello.xml` 看问候示例，或运行 `bin\tests.exe controls.xml` 查看带行操作的表格。仓库含 Release 文件，无需构建前端。
 2. 在仓库根目录打开 **VS 2022 x64 本机工具命令提示符**，执行 `examples\counter\build.cmd`，再运行 `build\counter\counter.exe`。点击 **+1**，原生计数值会更新。
 3. 自己接入时包含 [zionjs.h](include/zionjs.h)，链接 `lib/zionjs.lib`，将 bin 的六个 DLL 和完整的 `zionjs/` 目录放到 EXE 旁边，业务 XML 和 JS 放到同级的 `app/`。入口路径相对 DLL 解析。
 
