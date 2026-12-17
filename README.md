@@ -4,7 +4,7 @@
 
 Build a Windows x64 desktop tool from a C host, an XML view and a few lines of JavaScript. ZionJS turns local component templates into HTML, renders them inside a Win32 window and passes JSON between the view and your application. The host keeps control of business data, the message loop and the window lifetime.
 
-The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `zui-window` or call `ZionJS.theme("winxp")` at runtime. Modern uses `theme="default"`.
+The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `window` or call `ZionJS.theme("winxp")` at runtime. Modern uses `theme="default"`.
 
 Each component has its own tab. Choose one on the left and interact with it in the middle. The shared event log on the right keeps the latest 200 entries across tabs. Run `bin\tests.exe overview.xml` for the compact example used in the component reference.
 
@@ -35,30 +35,30 @@ Use trusted local files and ES5. This legacy WebKit shares the host process and 
 
 For a complete application, see [ZTrayIt](https://github.com/cexer/ztrayit). Follow [the host adapter](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp) into [the window declaration](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml). The tray owns the loop and hides the window on close.
 
-**Preview an XML file.** Drag a trusted local .xml file onto any tests.exe window. Each document with a single `<zui-window>` root opens in a separate window. Scripts, styles and icons resolve beside that XML. Preview renders in memory and leaves existing HTML untouched. Errors are logged under bin/log. Only preview files you trust, since their scripts run with the native bridge.
+**Preview an XML file.** Drag a trusted local .xml file onto any tests.exe window. Each document with a single `<window>` root opens in a separate window. Scripts, styles and icons resolve beside that XML. Preview renders in memory and leaves existing HTML untouched. Errors are logged under bin/log. Only preview files you trust, since their scripts run with the native bridge.
 
 ## One click, end to end
 
-**Define** `zionjs/components/counter.zut`. The filename omits the tag prefix. The shared attributes include forwards the ID and height. Lua escapes the button text.
+**Define** `zionjs/components/counter.zut`. Use the component name as the file stem. The shared attributes include forwards the ID and height. Lua escapes the button text.
 
 ```xml
-<zui-counter>
+<counter>
   <template><![CDATA[
-    <button type="button"{{include zui-attributes}}>{{text()}}</button>
+    <button type="button"@{attributes}>{{ children() }}</button>
   ]]></template>
-</zui-counter>
+</counter>
 ```
 
 **Declare** the instance in `app/app.xml`. The window creates the HTML document and title bar. The label takes the remaining height.
 
 ```xml
-<zui-window buttons="min|max|close" title="Counter" size="480x320">
+<window buttons="min|max|close" title="Counter" size="480x320">
   <script src="app.js"/>
-  <zui-vlayout padding="16" spacing="10">
-    <zui-counter id="add" height="32">+1</zui-counter>
-    <zui-label id="total">0</zui-label>
-  </zui-vlayout>
-</zui-window>
+  <vlayout padding="16" spacing="10">
+    <counter id="add" height="32">+1</counter>
+    <static id="total">0</static>
+  </vlayout>
+</window>
 ```
 
 **Bind** the click in `app/app.js`. The call returns a JSON boolean synchronously. The queued count arrives through a separate event.
@@ -122,28 +122,28 @@ Original code uses [0BSD](LICENSE). See [third-party notices](licenses/) includi
 
 **Window**
 
-[zui-window](https://cexer.github.io/zionjs/window.html) · [zui-panel](https://cexer.github.io/zionjs/panel.html) · [zui-groupbox](https://cexer.github.io/zionjs/groupbox.html) · [zui-statusbar](https://cexer.github.io/zionjs/statusbar.html)
+[window](https://cexer.github.io/zionjs/window.html) · [panel](https://cexer.github.io/zionjs/panel.html) · [groupbox](https://cexer.github.io/zionjs/groupbox.html) · [statusbar](https://cexer.github.io/zionjs/statusbar.html)
 
 **Layout**
 
-[zui-hlayout](https://cexer.github.io/zionjs/hlayout.html) · [zui-vlayout](https://cexer.github.io/zionjs/vlayout.html) · [zui-tilelayout](https://cexer.github.io/zionjs/tilelayout.html) · [zui-autolayout](https://cexer.github.io/zionjs/autolayout.html) · [zui-splitter](https://cexer.github.io/zionjs/splitter.html)
+[hlayout](https://cexer.github.io/zionjs/hlayout.html) · [vlayout](https://cexer.github.io/zionjs/vlayout.html) · [tilelayout](https://cexer.github.io/zionjs/tilelayout.html) · [autolayout](https://cexer.github.io/zionjs/autolayout.html) · [splitter](https://cexer.github.io/zionjs/splitter.html)
 
 **Forms**
 
-[zui-label](https://cexer.github.io/zionjs/label.html) · [zui-button](https://cexer.github.io/zionjs/button.html) · [zui-input](https://cexer.github.io/zionjs/input.html) · [zui-check](https://cexer.github.io/zionjs/check.html) · [zui-select](https://cexer.github.io/zionjs/select.html) · [zui-slider](https://cexer.github.io/zionjs/slider.html) · [zui-textbox](https://cexer.github.io/zionjs/textbox.html)
+[static](https://cexer.github.io/zionjs/label.html) · [pushbutton](https://cexer.github.io/zionjs/button.html) · [editbox](https://cexer.github.io/zionjs/input.html) · [checkbox](https://cexer.github.io/zionjs/check.html) · [dropbox](https://cexer.github.io/zionjs/select.html) · [dropbox / item](https://cexer.github.io/zionjs/option.html) · [slider](https://cexer.github.io/zionjs/slider.html) · [imagebox](https://cexer.github.io/zionjs/image.html) · [editbox (multiline)](https://cexer.github.io/zionjs/textbox.html)
 
 **Data**
 
-[zui-grid](https://cexer.github.io/zionjs/grid.html) · [zui-column](https://cexer.github.io/zionjs/column.html) · [zui-listbox](https://cexer.github.io/zionjs/listbox.html) · [zui-listitem](https://cexer.github.io/zionjs/listitem.html)
+[gridbox](https://cexer.github.io/zionjs/grid.html) · [column](https://cexer.github.io/zionjs/column.html) · [row](https://cexer.github.io/zionjs/row.html) · [cell](https://cexer.github.io/zionjs/cell.html) · [listbox](https://cexer.github.io/zionjs/listbox.html) · [listbox / item](https://cexer.github.io/zionjs/listitem.html)
 
 **Navigation**
 
-[zui-tabstrip](https://cexer.github.io/zionjs/tabstrip.html) · [zui-tablayout](https://cexer.github.io/zionjs/tablayout.html) · [zui-tab](https://cexer.github.io/zionjs/tab.html)
+[tabstrip](https://cexer.github.io/zionjs/tabstrip.html) · [tablayout](https://cexer.github.io/zionjs/tablayout.html) · [tab](https://cexer.github.io/zionjs/tab.html)
 
 **Dialogs and menus**
 
-[zui-confirm](https://cexer.github.io/zionjs/confirm.html) · [zui-menu](https://cexer.github.io/zionjs/menu.html) · [zui-menuitem](https://cexer.github.io/zionjs/menuitem.html) · [zui-menusep](https://cexer.github.io/zionjs/menusep.html)
+[messagebox](https://cexer.github.io/zionjs/confirm.html) · [menubox](https://cexer.github.io/zionjs/menu.html) · [menubox / item](https://cexer.github.io/zionjs/menuitem.html) · [separator](https://cexer.github.io/zionjs/menusep.html)
 
 **Framework parts**
 
-[zui-attributes](https://cexer.github.io/zionjs/attributes.html) · [zui-titlebar](https://cexer.github.io/zionjs/titlebar.html) · [zui-tooltip](https://cexer.github.io/zionjs/tooltip.html) · [zui-cell](https://cexer.github.io/zionjs/cell.html) · [zui-row](https://cexer.github.io/zionjs/row.html) · [zui-image](https://cexer.github.io/zionjs/image.html) · [zui-option](https://cexer.github.io/zionjs/option.html)
+[attributes](https://cexer.github.io/zionjs/attributes.html) · [titlebar](https://cexer.github.io/zionjs/titlebar.html) · [tooltip](https://cexer.github.io/zionjs/tooltip.html)

@@ -1,11 +1,11 @@
 <zui-attributes>
-  <template><![CDATA[{%
+  <template><![CDATA[{{
     for _,key in ipairs({
         "id","name","class","axis","width","height","spacing","padding","inset",
         "align","minimum","distribute","columns","column-width","column-gap",
         "scroll","row-gap","justify","flow","share","tooltip"
     }) do
-        if this[key] then %} {{key}}="{{this[key]}}"{% end
+        if this[key] then }} #{key}="#{this[key]}"{{ end
     end
-%}]]></template>
+}}]]></template>
 </zui-attributes>

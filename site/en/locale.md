@@ -18,7 +18,7 @@ Include string.h for strncmp. The current ABI spells the setter Lanuage. Load ta
 </Strings></Lang>
 ```
 
-Bind a caption with `<zui-button label="save"/>`. Use zionjsGetTranslateString(key, fallback, NULL) in C or ZionJS.i18n(key, fallback) for live lookup. Pass an explicit locale for a different table. ZionJS.translateTable(lang) returns an object. ZI18N.t reads the local cache. Rebuild dynamic rows in a languageChanged handler.
+Bind a caption with `<pushbutton label="save"/>`. Use zionjsGetTranslateString(key, fallback, NULL) in C or ZionJS.i18n(key, fallback) for live lookup. Pass an explicit locale for a different table. ZionJS.translateTable(lang) returns an object. ZI18N.t reads the local cache. Rebuild dynamic rows in a languageChanged handler.
 
 ## Themes
 

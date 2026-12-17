@@ -112,6 +112,14 @@ ZionJS.ready(function () {
             el("disable").onchange=function () {disabled=el("add").disabled=this.checked;};
         }
     }
+    // The gallery indexes the internal .zut files but displays the public XML spelling.
+    function tagName(key) {
+        var aliases = {button:"pushbutton",label:"static",check:"checkbox",input:"editbox",
+            textbox:'editbox multiline="true" readonly="true"',select:"dropbox",grid:"gridbox",
+            confirm:"messagebox",image:"imagebox",menu:"menubox",menuitem:"menubox / item",
+            menusep:"menubox / separator",listitem:"listbox / item",option:"dropbox / item"};
+        return aliases[key] || key;
+    }
     function show(target) {
         if (release) {release(); release=null;}
         ui.closeMenu();
@@ -124,7 +132,7 @@ ZionJS.ready(function () {
             if (active==="all") node.setAttribute("hidden","");
             else node.removeAttribute("hidden");
         });
-        el("component").textContent="zui-"+active;
+        el("component").textContent=tagName(active);
         el("hint").textContent=t("hint."+active);
         record("select",target,"tab");
         if (el("jobs")) grid();
@@ -175,7 +183,7 @@ ZionJS.ready(function () {
         if (el("run")) el("run").onclick=function () {
             clicks++;
             if (el("counter")) el("counter").textContent=clicks;
-            el("status").textContent="zui-"+active+"   /   "+clicks;
+            el("status").textContent=tagName(active)+"   /   "+clicks;
             record("update",clicks,"statusbar");
         };
         if (el("reset")) el("reset").onclick=function () {
@@ -198,7 +206,7 @@ ZionJS.ready(function () {
     function filterTabs() {
         var query=el("filter").value.trim().toLowerCase();
         Array.prototype.forEach.call(strip.children,function (tab) {
-            var name="zui-"+tab.getAttribute("page").slice(7);
+            var name=tagName(tab.getAttribute("page").slice(7));
             if ((tab.textContent+" "+name).toLowerCase().indexOf(query)<0) tab.setAttribute("hidden","");
             else tab.removeAttribute("hidden");
         });
@@ -248,7 +256,7 @@ ZionJS.ready(function () {
         var before=clicks, valid=true;
         function visit(name) {el("tab-sample-"+name).click();}
         if (active!=="all" || !el("jobs") || !el("folders") || !el("quality")) return false;
-        el("filter").value="zui-grid";
+        el("filter").value="gridbox";
         el("filter").oninput();
         if (strip.querySelectorAll("button:not([hidden])").length!==1 ||
             el("tab-sample-grid").hasAttribute("hidden")) return false;

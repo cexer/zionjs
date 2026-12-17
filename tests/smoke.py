@@ -77,7 +77,7 @@ def abi(bin_dir):
         c.memset(buf,0xA5,n)
         assert c.string_at(buf+n-1,1)==b"\xa5"
         z.zionjsFree(buf)
-    data=b"<zui-label>cross-thread</zui-label>\0"
+    data=b"<static>cross-thread</static>\0"
     buf=z.zionjsAlloc(len(data))
     assert buf
     c.memmove(buf,data,len(data))
@@ -90,27 +90,29 @@ def abi(bin_dir):
     assert not z.zionjsParseTemplate(b"<bad") and z.zionjsGetLastError()
     assert logs[-1][0:2]==(3,b"template.cpp") and logs[-1][3]==z.zionjsGetLastError(),logs[-1]
     assert not z.zionjsParseTemplateFile(b"../bad.xml")
-    assert b"A &amp; B" in z.zionjsParseTemplate(b"<zui-label>A &amp; B</zui-label>")
+    assert b"A &amp; B" in z.zionjsParseTemplate(b"<static>A &amp; B</static>")
     assert b"themes/ink.css" in z.zionjsParseTemplateFile(b"app/standalone.xml")
     assert not (bin_dir/"app/standalone.html").exists()
-    mixed=z.zionjsParseTemplate(b'<zui-window><style src="a.css"/><style>.x{color:red}</style><script src="a.js"/><script><![CDATA[if(a<b) ok()]]></script></zui-window>')
-    assert mixed.index(b'a.css') < mixed.index(b'.x{color:red}') < mixed.index(b'</head>')
-    assert mixed.index(b'layout.js') < mixed.index(b'a.js') < mixed.index(b'if(a<b) ok()')
+    mixed=z.zionjsParseTemplate(b'<window><style src="a.css"/><style>.x{color:red}</style><script src="a.js"/><script><![CDATA[if(a<b) ok()]]></script></window>')
+    assert mixed.index(b'a.css') < mixed.index(b'</head>') < mixed.index(b'.x{color:red}')
+    assert mixed.index(b'if(a<b) ok()') < mixed.index(b'layout.js') < mixed.index(b'a.js')
     for child in [b'<script src="../file.js"/>',b'<style src="x.js"/>',b'<script src="a.js">bad</script>']:
-        assert not z.zionjsParseTemplate(b'<zui-window>'+child+b'</zui-window>')
-    default=z.zionjsParseTemplate(b"<zui-window/>")
+        assert not z.zionjsParseTemplate(b'<window>'+child+b'</window>')
+    default=z.zionjsParseTemplate(b"<window/>")
     assert default and b"zionjs/themes/win98.css" in default
-    assert default==z.zionjsParseTemplate(b'<zui-window theme="win98"/>')
+    assert default==z.zionjsParseTemplate(b'<window theme="win98"/>')
     assert b'id="titlebar"' not in default and b'zui-dragstrip' in default
     for mask in range(8):
         names=[name for i,name in enumerate(["min","max","close"]) if mask & (1<<i)]
-        html=z.zionjsParseTemplate(('<zui-window buttons="'+'|'.join(names)+'" draggable="false"/>').encode())
+        html=z.zionjsParseTemplate(('<window buttons="'+'|'.join(names)+'" draggable="false"/>').encode())
         assert html and (b'id="titlebar"' in html)==bool(mask) and b'zui-dragstrip' not in html
         for short,full in [("min","minimize"),("max","maximize"),("close","close")]:
             assert (('id="'+full+'"').encode() in html)==(short in names)
     for attr in ['buttons="min|max|min"','buttons="zoom"','buttons="min|"','resizable="x"','draggable="maybe"','size="0x400"','size="400x"','size="500x300x200"','max="600x500" min="610x310"',
                  'size="820x510" max="800x600"','min="400x-1"','width="300"','size="9999999999999x500"']:
-        assert not z.zionjsParseTemplate(("<zui-window "+attr+"/>").encode()),attr
+        assert not z.zionjsParseTemplate(("<window "+attr+"/>").encode()),attr
+    import zut_syntax
+    zut_syntax.verify(z,bin_dir)
     assert not kernel.GetModuleHandleW("wke.dll")
     print("parse only: WKE not loaded",flush=True)
     # The catalogue must outlive the source files. Test only our temporary copy.
@@ -122,7 +124,7 @@ def abi(bin_dir):
     for level in range(4):
         logs.clear()
         log_level(level)
-        assert z.zionjsParseTemplate(b"<zui-label>private-content</zui-label>")
+        assert z.zionjsParseTemplate(b"<static>private-content</static>")
         assert load(b"app/zh_CN.xml")
         assert not select(b"unavailable")
         assert not z.zionjsSetLogOptions(c.byref(LogOptions(4,on_log,None)))
@@ -389,11 +391,44 @@ def run(root):
         source=(ui/"gallary.xml").read_text("utf8")
         import re
         components={f.stem for f in (home/"zionjs/components").glob("*.zut")}
-        targets=re.findall(r'<zui-tab target="sample-([a-z]+)"',source)
+        targets=re.findall(r'<tab target="sample-([a-z]+)"',source)
         assert targets[0]=="all" and set(targets[1:])==components and len(targets)==len(components)+1
-        (ui/"xp.xml").write_text(source.replace("<zui-window ", '<zui-window theme="winxp" ', 1),"utf8")
+        (ui/"xp.xml").write_text(source.replace("<window ", '<window theme="winxp" ', 1),"utf8")
         demo("xp")
         assert b"zionjs/themes/winxp.css" in (ui/"xp.html").read_bytes()
+        # This is a real WKE DOM check, including an app-local native tag override.
+        local = ui/"components"
+        local.mkdir()
+        (local/"select.zut").write_text(
+            '<select override="true"><template><![CDATA[<section id="wrapped"><select@{attributes}>{{ children() }}</select></section>]]></template></select>', "utf8")
+        (ui/"mixed.xml").write_text("""<window title="Mixed">
+          <script><![CDATA[ZionJS.ready(function(){window.inlineReady=true;});]]></script>
+          <script src="mixed.js"/><script src="demo.js"/>
+          <vlayout>
+            <div id="sentence">Click <strong>here</strong> then <pushbutton id="go">go</pushbutton>.</div>
+            <editbox id="multi" multiline="true">Line 1</editbox>
+            <editbox id="locked" readonly="true"/>
+            <dropbox id="formats"><item value="a">A</item><item value="b" selected="true">B</item></dropbox>
+            <select name="choice"><option>native</option></select>
+            <html:select id="raw"><option>original</option></html:select>
+            <gridbox id="data"><column title="Name"/><row><cell>Atlas</cell></row></gridbox>
+            <pushbutton id="theme">Theme</pushbutton>
+          </vlayout><statusbar id="status"/>
+        </window>""","utf8")
+        (ui/"mixed.js").write_text("""window.verifyDemo=function(){
+            function q(selector){return document.querySelector(selector);}
+            var go=q('#go'), clicked=false;
+            go.onclick=function(){clicked=true;};
+            go.click();
+            return window.inlineReady && clicked && q('#sentence').textContent==='Click here then go.' &&
+                q('#multi').value==='Line 1' && q('#locked').readOnly &&
+                q('#formats').value==='b' && q('#wrapped select').name==='choice' &&
+                !q('#wrapped #raw') && q('#raw').value==='original' &&
+                q('#data tbody td').textContent==='Atlas';
+        };""","utf8")
+        demo("mixed")
+        (local/"select.zut").unlink()
+        print("Mixed WKE DOM, native select override and form behavior passed")
         demo("hello",["--multi"])
         cache=ui/"hello.html"
         original=cache.read_bytes()
@@ -415,8 +450,8 @@ def run(root):
         xml.write_bytes(xml.read_bytes().replace(b"Hello",b"Changed"))
         demo("hello")
         assert b"Changed" in cache.read_bytes()
-        for xml in ['<zui-window><zui-missing/></zui-window>', '<zui-window scripts="../other.js"/>',
-                    '<zui-window><zui-autolayout fallback="hlayout"/></zui-window>']:
+        for xml in ['<window><zui-missing/></window>', '<window scripts="../other.js"/>',
+                    '<window><autolayout fallback="hlayout"/></window>']:
             (ui/"bad.xml").write_text(xml)
             demo("bad",ok=False)
         print("Invalidation and error cases passed")
@@ -429,8 +464,8 @@ def standalone(home):
     ui=home/"app"
     ui.mkdir()
     (home/"zionjs/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
-    (ui/"badsize.xml").write_text('<zui-window size="22%" />')
-    (ui/"standalone.xml").write_text('<zui-window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink"><script src="standalone.js"/><zui-label id="greeting" label="greet"/><zui-input id="draft" placeholder="greet"/></zui-window>')
+    (ui/"badsize.xml").write_text('<window size="22%" />')
+    (ui/"standalone.xml").write_text('<window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink"><script src="standalone.js"/><static id="greeting" label="greet"/><editbox id="draft" placeholder="greet"/></window>')
     (ui/"standalone.js").write_text("""
     var saved=null,initial;
     ZionJS.ready(function(){

@@ -77,9 +77,9 @@ def observe(h, msg, wp, lp, sub, ctx):
     return r
 
 # Encode the JS frame number in the red channel and move an independent bar.
-xml.write_text('''<zui-window buttons="close" title="WKE motion" size="880x660">
+xml.write_text('''<window buttons="close" title="WKE motion" size="880x660">
 <style>#bar{width:80px;height:32px;background:#069;position:absolute;top:140px;left:20px}#tag{position:absolute;left:20px;top:24px;width:100px;height:80px;}</style>
-<zui-panel><zui-panel id="tag"/><zui-panel id="bar"/></zui-panel>
+<panel><panel id="tag"/><panel id="bar"/></panel>
 <script><![CDATA[
 ZionJS.ready(function(){
  var tag=document.getElementById('tag'), bar=document.getElementById('bar'),n=0;
@@ -94,7 +94,7 @@ ZionJS.ready(function(){
    },%s);
  },300);
 });
-]]></script></zui-window>'''%int(interval))
+]]></script></window>'''%int(interval))
 
 opts = Options(c.sizeof(Options), str(xml).encode('utf8'), mark, None, None, 1)
 win = fn(z, 'zionjsCreateWindow', P, P)(c.byref(opts))

@@ -45,7 +45,7 @@ def frames():
                 ('buttons="close" resizable="0"',1,2,2),
                 ('buttons="min|max" draggable="0"',10,1,1),
                 ('buttons="close|min|max"',10,2,2)]):
-            xml = '<zui-window size="500x360" '+props+'><zui-label>Frame</zui-label></zui-window>'
+            xml = '<window size="500x360" '+props+'><static>Frame</static></window>'
             (home/'tests/frame.xml').write_text(xml)
             with opened(home,'frame.xml') as h:
                 assert hit(h,1,130)==edge and hit(h,120,7)==top and hit(h,120,16)==bar,props
@@ -105,7 +105,7 @@ def gallery(lang,theme,home,*,cover_only=False):
             # Place a white matte under the translucent window edge inside the
             # captured document, so no desktop pixels enter the published PNG.
             source=source.replace('<style src="demo.css"/>','<style src="demo.css"/><style>html {background:white}</style>')
-        (home/xml).write_text(source.replace('<zui-window ',f'<zui-window theme="{theme}" ',1),'utf8')
+        (home/xml).write_text(source.replace('<window ',f'<window theme="{theme}" ',1),'utf8')
     # Schedule hover after the clean capture, even on slow compositors.
     preview=home/'tests/overview.js'
     script=(root/'bin/tests/overview.js').read_text('utf8')

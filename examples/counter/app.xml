@@ -1,7 +1,7 @@
-<zui-window buttons="min|max|close" title="Counter" size="480x320">
+<window buttons="min|max|close" title="Counter" size="480x320">
   <script src="app.js"/>
-  <zui-vlayout padding="16" spacing="10">
-    <zui-counter id="add" height="32">+1</zui-counter>
-    <zui-label id="total">0</zui-label>
-  </zui-vlayout>
-</zui-window>
+  <vlayout padding="16" spacing="10">
+    <counter id="add" height="32">+1</counter>
+    <static id="total">0</static>
+  </vlayout>
+</window>

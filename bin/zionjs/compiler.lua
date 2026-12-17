@@ -8,200 +8,264 @@ local function escape(value)
     return (tostring(value):gsub("[&<>\"']", entities))
 end
 
--- New directives belong to complete quoted attributes only. Scan the source
--- before executing any Lua; strings emitted by a template are never reparsed.
-local void = {}
-for tag in ("area base br col embed hr img input link meta param source track wbr"):gmatch("%w+") do
-    void[tag] = true
+-- ZUT source is trusted. Never scan generated output or business XML as Lua.
+local function words(list)
+    local set = {}
+    for word in list:gmatch("%S+") do set[word] = true end
+    return set
 end
-local rawText = {script=true, style=true, textarea=true, title=true}
+local void = words("area base br col embed hr img input link meta param source track wbr")
+local boolean = words([[allowfullscreen async autofocus autoplay checked controls default defer disabled
+    formnovalidate hidden inert ismap itemscope loop multiple muted nomodule novalidate open
+    playsinline readonly required reversed selected]])
+local rawText = {script=true, style=true}
 
-local function markup(name, s, literal, add)
-    if not s:find("[$#]{") then return literal(s) end
-    local cursor, plain, stack = 1, 1, {}
+local function compile(name, s)
+    local lines = {"return function(emit, write, include, children, slot, place)"}
+    local function add(line) lines[#lines+1] = line end
     local function check(ok, reason, at)
         if not ok then error(name..": "..reason.." at byte "..at) end
         return ok
     end
-    local function afterToken(i)
-        local close = s:sub(i+1,i+1) == "%" and "%}" or "}}"
-        return check(s:find(close,i+2,true),"unclosed token",i)+2
+    local pos, start, stack, lower = 1, 1, {}, s:lower()
+    local function flush(stop)
+        if stop > start then add(("emit(%q)"):format(s:sub(start,stop-1))) end
+        start = stop
     end
-    -- Lua strings and table constructors may themselves contain '}' or quotes.
-    local function expression(i)
-        local j, depth = i+2, 1
-        while j <= #s do
-            local c = s:sub(j,j)
-            local long = c=="[" and s:match("^%[(=*)%[",j)
-            if long then
-                local stop = "]"..long.."]"
-                j = check(s:find(stop,j+#stop,true),"unclosed Lua string",j)+#stop-1
-            elseif c=="'" or c=='"' then
-                local quote = c
-                repeat
-                    j = j+1
-                    if s:sub(j,j)=="\\" then j=j+1
-                    elseif s:sub(j,j)==quote then break end
-                until j>#s
-            elseif c=="{" then depth=depth+1
-            elseif c=="}" then
-                depth=depth-1
-                if depth==0 then
-                    local code = s:sub(i+2,j-1)
-                    check(code:find("%S"),"empty expression",i)
-                    return code, j+1
-                end
-            end
-            j=j+1
-        end
-        error(name..": unclosed expression at byte "..i)
-    end
-    local function openTag(start, index, tag)
-        local edits, guard, j = {}, nil, index
+    -- Skip strings, comments and nested table constructors before recognizing
+    -- a delimiter. Lua statements may open/close control flow across blocks.
+    local function scan(i)
+        local block = s:sub(i,i)=="{"
+        local j, depth = i+2, 0
         while j<=#s do
-            local lead = j
-            j = s:match("^%s*()",j)
-            if s:sub(j,j)==">" or s:sub(j,j+1)=="/>" then
-                local single = s:sub(j,j)=="/" or void[tag]
-                local finish = j + (s:sub(j,j)=="/" and 2 or 1)
-                if guard then
-                    literal(s:sub(plain,start-1))
-                    add("if ("..guard..") then")
-                    plain=start
+            local c = s:sub(j,j)
+            local comment = s:sub(j,j+1)=="--"
+            local at = comment and j+2 or j
+            local eq = s:match("^%[(=*)%[",at)
+            if eq then
+                local close="]"..eq.."]"
+                j=check(s:find(close,at+#close,true),"unclosed long string or comment",at)+#close
+            elseif comment then
+                j=s:find("[\r\n]",j+2) or #s+1
+            elseif c=="'" or c=='"' then
+                j=j+1
+                while j<=#s and s:sub(j,j)~=c do
+                    j=j+(s:sub(j,j)=="\\" and 2 or 1)
                 end
+                check(j<=#s,"unclosed Lua string",i)
+                j=j+1
+            elseif c=="}" and depth==0 then
+                check(not block or s:sub(j+1,j+1)=="}","expected }}",j)
+                local code=s:sub(i+2,j-1)
+                check(code:find("%S"),"empty expression",i)
+                return code,j+(block and 2 or 1)
+            else
+                if c=="{" then depth=depth+1 elseif c=="}" then depth=depth-1 end
+                j=j+1
+            end
+        end
+        error(name..": unclosed template token at byte "..i)
+    end
+    local function token(i)
+        local kind=s:sub(i,i)
+        local code,stop=scan(i)
+        if kind=="@" then
+            code=check(code:match("^%s*([%w_.%-]+)%s*$"),"invalid include",i)
+            return stop,("include(%q)"):format(code)
+        end
+        return stop,kind=="#" and ("write(("..code.."))") or code
+    end
+    local function opening(i,tag,j)
+        local edits, guard = {}
+        local function splice(at)
+            local stop,line=token(at)
+            edits[#edits+1]={at,stop,line}
+            return stop
+        end
+        while j<=#s do
+            local lead=j
+            j=s:match("^%s*()",j)
+            local single=s:sub(j,j+1)=="/>"
+            if single or s:sub(j,j)==">" then
+                local stop=j+(single and 2 or 1)
+                if guard then flush(i); add("if ("..guard..") then") end
                 for _,edit in ipairs(edits) do
-                    literal(s:sub(plain,edit.from-1))
-                    if edit.code then
-                        add(("do local v = (%s); if v then emit(%q); write(v); emit(%q) end end")
-                            :format(edit.code,edit.prefix,edit.quote))
-                    end
-                    plain=edit.next
+                    flush(edit[1])
+                    if edit[3] then add(edit[3]) end
+                    start=edit[2]
                 end
-                if single and guard then
-                    literal(s:sub(plain,finish-1))
-                    add("end")
-                    plain=finish
-                elseif not single and (guard or #stack>0) then
+                if single or void[tag] then
+                    if guard then flush(stop); add("end") end
+                elseif guard or #stack>0 then
                     stack[#stack+1]={tag=tag,guard=guard}
                 end
-                return finish,not single and rawText[tag]
-            end
-            if s:find("^{[{%%]",j) then
-                j=afterToken(j)
+                if rawText[tag] and not single then
+                    return check(lower:find("</"..tag.."[%s>]",stop),"unclosed "..tag,i)
+                end
+                return stop
+            elseif s:find("^[#@{]{",j) then
+                j=splice(j)
             else
-                local key, quote, value = s:match("^([%w_:.%-]+)%s*=%s*([\"'])()",j)
-                if key then
-                    local marker=s:sub(value,value+1)
-                    local conditional=key=="if" and marker=="#{"
-                    if conditional or marker=="${" then
-                        local code, stop=expression(value)
-                        if s:sub(stop,stop)==quote then
-                            local edit={from=lead,next=stop+1}
-                            if conditional then
-                                check(not guard,"duplicate if",j)
-                                guard=code
-                            else
-                                edit.code,edit.prefix,edit.quote=code,s:sub(lead,value-1),quote
-                            end
-                            edits[#edits+1]=edit
-                            j=stop+1
-                        else
-                            check(not conditional,"if must be a whole expression",value)
-                            j=check(s:find(quote,stop,true),"unclosed attribute",j)+1
-                        end
+                local key,quote,value=s:match("^([%w_:.%-]+)%s*=%s*([\"'])()",j)
+                if not key then
+                    j=s:match("^[%w_:.%-]+()",j) or j+1
+                elseif key:lower():match("^on") or key:lower()=="style" then
+                    j=check(s:find(quote,value,true),"unclosed raw attribute",j)+1
+                elseif s:sub(value,value+1)=="?{" then
+                    local expr,stop=scan(value)
+                    check(s:sub(stop,stop)==quote,"?{} must fill the attribute",value)
+                    local line
+                    if key=="if" then
+                        check(not guard,"duplicate if",j)
+                        guard=expr
+                    elseif boolean[key:lower()] then
+                        line=("if (%s) then emit(%q) end"):format(expr,s:sub(lead,j-1)..key)
                     else
-                        j=value
-                        while j<=#s and s:sub(j,j)~=quote do
-                            j=s:find("^{[{%%]",j) and afterToken(j) or j+1
-                        end
-                        j=j+1
+                        line=("do local v=(%s); if v then emit(%q); write(v); emit(%q) end end")
+                            :format(expr,s:sub(lead,value-1),quote)
                     end
+                    edits[#edits+1]={lead,stop+1,line}
+                    j=stop+1
                 else
-                    j=s:match("^[^%s>{/]+()",j) or j+1
+                    j=value
+                    while j<=#s and s:sub(j,j)~=quote do
+                        if s:find("^[#@{]{",j) then j=splice(j)
+                        else
+                            check(not s:find("^%?{",j),"?{} must fill the attribute",j)
+                            j=j+1
+                        end
+                    end
+                    check(j<=#s,"unclosed attribute",value)
+                    j=j+1
                 end
             end
         end
-        error(name..": unclosed <"..tag.."> at byte "..start)
+        error(name..": unclosed tag "..tag)
     end
-    local lower=s:lower()
-    while cursor<=#s do
-        local i=s:find("[<{]",cursor)
+    while pos<=#s do
+        local i=s:find("[<#@{?]",pos)
         if not i then break end
-        if s:find("^{[{%%]",i) then cursor=afterToken(i)
+        if s:find("^[#@{]{",i) then
+            flush(i)
+            local stop,line=token(i)
+            add(line)
+            start,pos=stop,stop
+        elseif s:find("^%?{",i) then
+            error(name..": ?{} is only valid as a whole attribute value")
         elseif s:sub(i,i+3)=="<!--" then
-            cursor=check(s:find("-->",i+4,true),"unclosed comment",i)+3
+            pos=check(s:find("-->",i+4,true),"unclosed comment",i)+3
         else
             local ending,tag,j=lower:match("^<(/?)([a-z][%w:._%-]*)()",i)
-            if not tag then cursor=i+1
+            if not tag then pos=i+1
             elseif ending=="/" then
-                cursor=check(s:find(">",j,true),"unclosed end tag",i)+1
+                pos=check(s:find(">",j,true),"unclosed end tag",i)+1
                 local top=stack[#stack]
                 if top then
                     check(top.tag==tag,"expected </"..top.tag..">",i)
                     stack[#stack]=nil
-                    if top.guard then
-                        literal(s:sub(plain,cursor-1))
-                        add("end")
-                        plain=cursor
-                    end
+                    if top.guard then flush(pos); add("end") end
                 end
-            else
-                local raw
-                cursor,raw=openTag(i,j,tag)
-                if raw then cursor=check(lower:find("</"..tag.."[%s>]",cursor),"unclosed "..tag,i) end
-            end
+            else pos=opening(i,tag,j) end
         end
     end
     if #stack>0 then error(name..": missing </"..stack[#stack].tag..">") end
-    literal(s:sub(plain))
+    flush(#s+1)
+    add("end")
+    return assert(load(table.concat(lines,"\n"),"@component:"..name,"t",{}))
 end
 
--- Compile each component once. Literals become quoted constants, not Lua source.
-local function compile(name, source)
-    assert(name:match("^zui%-[a-z][a-z0-9]*$"), "invalid component: "..name)
-    local lines = {"return function(emit, write, include, children, slot, place)"}
-    local function add(line) lines[#lines+1] = line end
-    local placing = false
-    local function fragment(source)
-        local cursor = 1
-        while cursor <= #source do
-            local first, last, kind = source:find("{([{%%])", cursor)
-            local literal = source:sub(cursor, first and first-1 or -1)
-            if literal ~= "" then add(("emit(%q)"):format(literal)) end
-            if not first then break end
-            local stop, finish = source:find(kind == "%" and "%}" or "}}", last+1, true)
-            assert(stop, name..": unclosed token at byte "..first)
-            local token = source:sub(last+1, stop-1):match("^%s*(.-)%s*$")
-            cursor = finish+1
-            local command, arg = token:match("^(%a+)%s+(.+)$")
-            if kind == "%" then
-                add(token)
-            elseif token:match("^children%(.*%)$") then
-                add(token)
-            elseif command == "include" or command == "placeholder" then
-                assert(arg:match("^[%w_.-]+$"), name..": invalid "..command)
-                add(("%s(%q)"):format(command=="include" and "include" or "slot", arg))
-            elseif command == "placeto" then
-                local key, id = arg:match("^([%w_.-]+)%s+#([%w_.-]+)$")
-                key = key or arg:match("^[%w_.-]+$")
-                assert(key and not placing, name..": invalid placeto")
-                placing = true
-                add(("place(%q,%q,function()"):format(key,id or ""))
-            elseif token == "/placeto" then
-                assert(placing, name..": unmatched /placeto")
-                placing = false
-                add("end)")
-            else
-                add("write(("..token.."))")
+-- Public XML names and internal template identifiers are separate namespaces.
+local public = {}
+local function register(alias, target)
+    assert(not public[alias],"duplicate component: "..alias)
+    public[alias]=target
+end
+for tag in pairs(words([[window panel groupbox statusbar hlayout vlayout tilelayout autolayout
+    splitter slider listbox tabstrip tablayout]])) do register(tag,"zui-"..tag) end
+for alias,target in pairs({pushbutton="button",static="label",editbox="input",checkbox="check",
+    dropbox="select",gridbox="grid",menubox="menu",messagebox="confirm",imagebox="image"}) do
+    register(alias,"zui-"..target)
+end
+local scoped = {
+    ["zui-grid"]={column="zui-column",row="zui-row",menubox="zui-menu"},
+    ["zui-row"]={cell="zui-cell"},
+    ["zui-menu"]={item="zui-menuitem",separator="zui-menusep"},
+    ["zui-listbox"]={item="zui-listitem",menubox="zui-menu"},
+    ["zui-select"]={item="zui-option",option="option",optgroup="optgroup"},
+    ["zui-tabstrip"]={tab="zui-tab"}
+}
+local localOnly=words("item column row cell tab separator attributes titlebar tooltip")
+local internal=words([[zui-attributes zui-titlebar zui-tooltip zui-column zui-row zui-cell
+    zui-tab zui-menuitem zui-menusep zui-listitem zui-option]])
+-- Names reserved by WKE and common newer HTML elements.
+local native=words([[
+    a abbr acronym address applet area article aside audio b base basefont bdo bgsound big
+    blockquote body br button canvas caption center cite code col colgroup command datalist dd
+    del details dfn dir div dl dt em embed fieldset figcaption figure font footer form frame
+    frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe image img input ins isindex
+    kbd keygen label layer legend li link listing map mark marquee menu meta meter nav nobr
+    noembed noframes nolayer object ol optgroup option output p param plaintext pre progress q rp
+    rt ruby s samp script section select small source span strike strong style sub summary sup
+    table tbody td textarea tfoot th thead title tr track tt u ul var video wbr xmp noscript
+    dialog picture slot template search data main time
+]])
+for tag,def in pairs(definitions) do
+    assert(tag:match("^[a-z][a-z0-9%-]*$"),"invalid component: "..tag)
+    if not tag:match("^zui%-") then
+        assert(not localOnly[tag],"reserved local name: "..tag)
+        assert(not native[tag] or def.override,"native tag requires override=true: "..tag)
+        register(tag,tag)
+    end
+    compiled[tag]=compile(tag,def.source)
+end
+
+local function normalize(node,parent,foreign)
+    local tag=node.tag
+    local forced=tag:match("^html:(.+)$")
+    local rules=scoped[parent]
+    if rules then
+        local target=rules[tag]
+        if not target and tag:match("^zui%-") then
+            for _,v in pairs(rules) do if v==tag then target=v end end
+        end
+        assert(target,parent.." cannot contain <"..tag..">")
+        tag=target
+    elseif not foreign and not forced then
+        assert(not localOnly[tag],"misplaced <"..tag..">")
+        tag=public[tag] or tag
+        if tag:match("^zui%-") then
+            assert(compiled[tag],"unknown component: "..tag)
+            assert(not internal[tag],"misplaced "..tag)
+        end
+    end
+    node.tag=forced or tag
+    node.native=foreign or forced~=nil or not compiled[node.tag]
+    -- Preserve the selectable PRE renderer and its textContent API for read-only logs.
+    if tag=="zui-input" and node.attrs.multiline=="true" and node.attrs.readonly=="true" then
+        node.tag="zui-textbox"
+    end
+    local text={}
+    for _,part in ipairs(node.content) do
+        if type(part)=="string" then
+            if scoped[node.tag] then assert(not part:match("%S"),"unexpected text in "..tag) end
+            text[#text+1]=part
+        else
+            normalize(part,node.tag,foreign or node.tag=="svg" or node.tag=="math")
+        end
+    end
+    if tag=="zui-listbox" or tag=="zui-grid" then
+        local counts={}
+        for _,child in ipairs(node.children) do
+            local key=child.tag
+            counts[key]=(counts[key] or 0)+1
+            if key=="zui-menu" or key=="zui-listitem" then
+                assert(counts[key]==1,"duplicate template "..key.." in "..tag)
             end
         end
     end
-    markup(name, source, fragment, add)
-    assert(not placing, name..": unclosed placeto")
-    add("end")
-    return assert(load(table.concat(lines,"\n"), "@component:"..name, "t", {}))
+    node.text=table.concat(text)
 end
-for name, source in pairs(definitions) do compiled[name] = compile(name,source) end
+normalize(root)
 
 local out, depth, bytes = {}, 0, 0
 local function emit(s)
@@ -230,24 +294,72 @@ local function place(key, id, fn)
     out = parent
 end
 -- Window resources are emitted once, in declaration order within each slot.
-local function resource(child)
+local function resource(child,inline)
     local tag, src = child.tag, child.attrs.src
     assert(#child.children == 0, tag..": use text or CDATA")
     for key in pairs(child.attrs) do assert(key=="src", tag..": unsupported "..key) end
-    place(tag=="style" and "styles" or "scripts", "", function()
-        if src then
-            assert(child.text:match("^%s*$") and src:match("^[%w_./%-]+$") and
+    local function output()
+        assert(child.text:match("^%s*$") and src:match("^[%w_./%-]+$") and
                 not src:find("..",1,true) and not src:match("^/") and not src:match("^zionjs/") and
                 src:match(tag=="style" and "%.css$" or "%.js$"), "invalid "..tag.." source")
-            emit(tag=="style" and '<link rel="stylesheet" href="'..src..'">' or '<script src="'..src..'"></script>')
-        else
-            assert(not child.text:lower():find("</"..tag,1,true), "unsafe closing "..tag)
-            emit("<"..tag..">"..child.text.."</"..tag..">")
-        end
-    end)
+        emit(tag=="style" and '<link rel="stylesheet" href="'..src..'">' or '<script src="'..src..'"></script>')
+    end
+    if inline then output() else place(tag=="style" and "styles" or "scripts", "",output) end
 end
-local function render(node, name)
-    if name == node.tag then
+local render
+local function children(node,filter,asTemplate)
+    for _,part in ipairs(node.content) do
+        if type(part)=="string" then
+            -- Formatting whitespace around layout items must not add inline gaps.
+            if not filter and node.tag~="zui-autolayout" and
+                (node.native or not node.tag:match("^zui%-") or part:match("%S") or node.tag=="zui-label" or node.tag=="zui-button") then
+                write(part)
+            end
+        elseif node.tag=="zui-window" and (part.tag=="style" or part.tag=="script") and part.attrs.src then
+            resource(part)
+        elseif (not filter or part.tag==filter) and not (node.tag=="zui-autolayout" and part.tag=="script" and part.attrs.language=="vfl") then
+            render(part,asTemplate or part.tag)
+        end
+    end
+end
+
+local function htmlAttributes(attrs)
+    local keys={}
+    for k in pairs(attrs) do keys[#keys+1]=k end
+    table.sort(keys)
+    for _,k in ipairs(keys) do emit(" "..k..'="'..escape(attrs[k])..'"') end
+end
+
+local function html(node)
+    local tag=node.tag
+    assert(tag:match("^[%a_][%w:_.%-]*$"),"invalid element "..tag)
+    if rawText[tag] and node.attrs.src then
+        return resource(node,true)
+    end
+    if tag=="link" and node.attrs.rel=="stylesheet" then
+        local href=node.attrs.href
+        assert(href and href:match("^[%w_./%-]+%.css$") and not href:match("^/") and
+            not href:find("..",1,true) and not href:match("^zionjs/"),"invalid stylesheet")
+        emit('<link rel="stylesheet" href="'..href..'">')
+        return
+    end
+    emit("<"..tag)
+    htmlAttributes(node.attrs)
+    emit(">")
+    if void[tag] then
+        assert(#node.content==0,"void element has children: "..tag)
+        return
+    end
+    if rawText[tag] then
+        assert(#node.children==0 and not node.text:lower():find("</"..tag,1,true),"invalid inline "..tag)
+        emit(node.text)
+    else children(node) end
+    emit("</"..tag..">")
+end
+
+render=function(node, name)
+    if node.native and name==node.tag then return html(node) end
+    if name == node.tag and name:match("^zui%-") then
         for attr in pairs(node.attrs) do
             assert(attr:match("^[a-z][a-z0-9%-]*$") and not attr:find("%-%-") and not attr:match("%-$"),
                    name..": invalid attribute "..attr)
@@ -267,8 +379,10 @@ local function render(node, name)
         end
         assert(not node.attrs.layout or name=="zui-autolayout", name..": layout requires zui-autolayout")
     end
-    assert(name~="zui-autolayout" or not node.attrs.spacing, "zui-autolayout: declare spacing in VFL")
-    assert(not node.attrs.fallback, name..": fallback is unsupported; declare the layout directly")
+    if name=="zui-autolayout" then
+        assert(not node.attrs.spacing, "autolayout: declare spacing in VFL")
+        assert(not node.attrs.fallback, "autolayout: fallback is unsupported")
+    end
     depth = depth+1
     assert(depth <= 64, "recursive include: "..name)
     local fn = assert(compiled[name], "unknown component: "..name)
@@ -277,16 +391,16 @@ local function render(node, name)
         this=node.attrs, items=node.children, used=used, text=function() return node.text end,
         ipairs=ipairs, tonumber=tonumber, tostring=tostring, string=string
     }, {__index=node.attrs})
-    setfenv(fn(), env)(emit, write, function(part) render(node,part) end,
-        function(filter, asTemplate)
-            for _,child in ipairs(node.children) do
-                if node.tag=="zui-window" and (child.tag=="style" or child.tag=="script") then
-                    resource(child)
-                elseif (not filter or child.tag==filter) and not (node.tag=="zui-autolayout" and child.tag=="script" and child.attrs.language=="vfl") then
-                    render(child,asTemplate or child.tag)
-                end
-            end
-        end, slot, place)
+    local function include(part)
+        if part=="attributes" and definitions[name].override then
+            htmlAttributes(node.attrs)
+            return
+        end
+        render(node,compiled["zui-"..part] and "zui-"..part or part)
+    end
+    setfenv(fn(), env)(emit, write, include, function(filter,asTemplate)
+        children(node,filter,asTemplate)
+    end, slot, place)
     depth = depth-1
 end
 render(root, root.tag)

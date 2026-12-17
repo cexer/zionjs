@@ -1,365 +1,365 @@
-<zui-window title="ZionJS" size="1140x680" min="950x590" buttons="min|max|close"
+<window title="ZionJS" size="1140x680" min="950x590" buttons="min|max|close"
             icon="gallery.png" resizable="true" draggable="true">
   <style src="demo.css"/>
   <style src="gallary.css"/>
   <script src="gallary.js"/>
   <script src="demo.js"/>
-  <zui-hlayout height="44" inset="7 12 7" spacing="8">
-    <zui-label id="gallery-title" label="g.heading" width="184"/>
-    <zui-input id="filter" placeholder="gallery.filter"/>
-    <zui-button id="clear-filter" width="80" label="gallery.clear"/>
-    <zui-button id="language" width="100" label="hello.switch"/>
-    <zui-button id="theme" width="116" label="hello.theme"/>
-  </zui-hlayout>
-  <zui-hlayout inset="0 12 10" spacing="10">
-    <zui-tabstrip width="182" scroll="vertical">
-      <zui-tab target="sample-all" title="gallery.all"/>
-      <zui-tab target="sample-button" title="gallery.button"/>
-      <zui-tab target="sample-input" title="gallery.input"/>
-      <zui-tab target="sample-check" title="gallery.check"/>
-      <zui-tab target="sample-select" title="gallery.select"/>
-      <zui-tab target="sample-option" title="gallery.option"/>
-      <zui-tab target="sample-slider" title="gallery.slider"/>
-      <zui-tab target="sample-label" title="gallery.label"/>
-      <zui-tab target="sample-textbox" title="gallery.textbox"/>
-      <zui-tab target="sample-tooltip" title="gallery.tooltip"/>
-      <zui-tab target="sample-confirm" title="gallery.confirm"/>
-      <zui-tab target="sample-grid" title="gallery.grid"/>
-      <zui-tab target="sample-column" title="gallery.column"/>
-      <zui-tab target="sample-row" title="gallery.row"/>
-      <zui-tab target="sample-cell" title="gallery.cell"/>
-      <zui-tab target="sample-image" title="gallery.image"/>
-      <zui-tab target="sample-menu" title="gallery.menu"/>
-      <zui-tab target="sample-menuitem" title="gallery.menuitem"/>
-      <zui-tab target="sample-menusep" title="gallery.menusep"/>
-      <zui-tab target="sample-listbox" title="gallery.listbox"/>
-      <zui-tab target="sample-listitem" title="gallery.listitem"/>
-      <zui-tab target="sample-splitter" title="gallery.splitter"/>
-      <zui-tab target="sample-groupbox" title="gallery.groupbox"/>
-      <zui-tab target="sample-panel" title="gallery.panel"/>
-      <zui-tab target="sample-hlayout" title="gallery.hlayout"/>
-      <zui-tab target="sample-vlayout" title="gallery.vlayout"/>
-      <zui-tab target="sample-tilelayout" title="gallery.tilelayout"/>
-      <zui-tab target="sample-autolayout" title="gallery.autolayout"/>
-      <zui-tab target="sample-tabstrip" title="gallery.tabstrip"/>
-      <zui-tab target="sample-tab" title="gallery.tab"/>
-      <zui-tab target="sample-tablayout" title="gallery.tablayout"/>
-      <zui-tab target="sample-window" title="gallery.window"/>
-      <zui-tab target="sample-titlebar" title="gallery.titlebar"/>
-      <zui-tab target="sample-statusbar" title="gallery.statusbar"/>
-      <zui-tab target="sample-attributes" title="gallery.attributes"/>
-    </zui-tabstrip>
-    <zui-vlayout class="zui-frame" padding="14" spacing="12">
-      <zui-label id="component" class="component-name" height="26"/>
-      <zui-label id="hint" height="44"/>
-      <zui-tablayout>
-        <zui-panel id="sample-all">
-          <zui-vlayout spacing="8">
-            <zui-vlayout height="191">
-              <zui-tabstrip id="layoutTabs" height="auto">
-                <zui-tab target="demo-settings" title="g.controls"/>
-                <zui-tab id="demo-hlayout" target="sample-hlayout" title="gallery.hlayout"/>
-                <zui-tab id="demo-vlayout" target="sample-vlayout" title="gallery.vlayout"/>
-                <zui-tab id="demo-tilelayout" target="sample-tilelayout" title="gallery.tilelayout"/>
-                <zui-tab id="demo-autolayout" target="sample-autolayout" title="gallery.autolayout"/>
-              </zui-tabstrip>
-              <zui-panel id="layoutPreview" class="zui-frame" padding="7"/>
-            </zui-vlayout>
-            <zui-hlayout height="30" spacing="8">
-              <zui-label class="event-heading" label="g.queue"/>
-              <zui-button id="actions" width="82" label="gallery.menuButton"/>
-              <zui-button id="reset" width="78" label="g.reset"/>
-              <zui-button id="add" width="116" class="primary" label="g.add" tooltip="g.tip"/>
-            </zui-hlayout>
-            <zui-hlayout>
-              <zui-listbox id="folders" width="150">
-                <zui-listitem class="zui-listitem">
-                  <zui-button field="name" command="select"/>
-                </zui-listitem>
-              </zui-listbox>
-              <zui-splitter id="split" width="10" min-width="94" max-width="210" initial-width="150"/>
-              <zui-panel id="context" name="grid"/>
-            </zui-hlayout>
-            <zui-textbox id="preview" height="48" label="g.notes"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="demo-settings">
-          <zui-vlayout>
-            <zui-groupbox label="g.settings" height="141" axis="vertical" padding="23 12 10" spacing="7">
-              <zui-autolayout height="51" layout="H:|[projectGroup]-12-[formatGroup(==projectGroup)]|;V:|[projectGroup]|;V:|[formatGroup]|">
-                <zui-vlayout name="projectGroup" spacing="4">
-                  <zui-label label="g.name" for="project" height="19"/>
-                  <zui-input id="project" height="auto" placeholder="g.name"/>
-                </zui-vlayout>
-                <zui-vlayout name="formatGroup" spacing="4">
-                  <zui-label label="g.format" for="preset" height="19"/>
-                  <zui-select id="preset" height="auto"/>
-                </zui-vlayout>
-              </zui-autolayout>
-              <zui-hlayout height="26" flow="row" spacing="8">
-                <zui-label label="g.quality" for="quality" width="auto"/>
-                <zui-slider id="quality" output="percent" min="0" max="100" step="5"/>
-              </zui-hlayout>
-              <zui-tilelayout columns="2" column-gap="10">
-                <zui-check id="notify" title="g.notify"/>
-                <zui-check id="disable" title="gallery.disableAdd"/>
-              </zui-tilelayout>
-            </zui-groupbox>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-button">
-          <zui-vlayout spacing="10">
-            <zui-hlayout spacing="10" height="32">
-              <zui-button id="run" class="primary" label="gallery.run"/>
-              <zui-button id="zero" label="g.reset"/>
-            </zui-hlayout>
-            <zui-check id="disable" title="gallery.disable" height="26"/>
-            <zui-label id="counter" height="24"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-input">
-          <zui-vlayout spacing="10">
-            <zui-label for="project" label="g.name" height="19"/>
-            <zui-input id="project" height="28" placeholder="g.name"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-check">
-          <zui-vlayout spacing="10">
-            <zui-check id="notify" title="g.notify" height="26"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-select">
-          <zui-vlayout spacing="10">
-            <zui-label label="g.format" for="preset" height="18"/>
-            <zui-select id="preset" height="28"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-option">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="select"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-slider">
-          <zui-vlayout spacing="10">
-            <zui-label label="g.quality" height="18"/>
-            <zui-hlayout flow="row" height="28" spacing="8">
-              <zui-slider id="quality" output="percent" min="0" max="100" step="5"/>
-            </zui-hlayout>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-label">
-          <zui-vlayout spacing="10">
-            <zui-label for="project" label="g.name" height="19"/>
-            <zui-input id="project" height="28" placeholder="g.name"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-textbox">
-          <zui-vlayout spacing="10">
-            <zui-textbox id="lines" mode="lines"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-tooltip">
-          <zui-vlayout spacing="10">
-            <zui-button id="run" tooltip="g.tip" label="g.add" height="34"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-confirm">
-          <zui-vlayout spacing="10">
-            <zui-button id="reset" label="g.reset" height="32"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-grid">
-          <zui-vlayout spacing="10">
-            <zui-grid id="jobs" resizable="true" empty="demo.empty">
-              <zui-column title="g.file" width="46%" field="file" image="icon"/>
-              <zui-column title="demo.state" width="27%" field="state"/>
-              <zui-column title="demo.action" width="27%">
-                <zui-button command="toggle" label="g.toggle"/>
-              </zui-column>
-              <zui-menu>
-                <zui-menuitem command="toggle" title="g.done" checked-if="done"/>
-                <zui-menuitem command="copy" title="g.duplicate"/>
-                <zui-menusep/>
-                <zui-menuitem command="remove" title="g.remove"/>
-              </zui-menu>
-            </zui-grid>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-column">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="grid"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-row">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="grid"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-cell">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="grid"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-image">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="grid"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-menu">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="grid"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-menuitem">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="grid"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-menusep">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="grid"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-listbox">
-          <zui-vlayout spacing="10">
-            <zui-listbox id="folders">
-              <zui-listitem class="zui-listitem">
-                <zui-button field="name" command="select"/>
-              </zui-listitem>
-            </zui-listbox>
-            <zui-label id="preview" height="26"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-listitem">
-          <zui-vlayout spacing="10">
-            <zui-panel id="context" name="listbox"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-splitter">
-          <zui-vlayout spacing="10">
-            <zui-hlayout>
-              <zui-listbox id="folders" width="150">
-                <zui-listitem class="zui-listitem">
-                  <zui-button field="name" command="select"/>
-                </zui-listitem>
-              </zui-listbox>
-              <zui-splitter id="split" width="10" min-width="100" max-width="230" initial-width="150"/>
-              <zui-textbox id="preview"/>
-            </zui-hlayout>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-groupbox">
-          <zui-vlayout spacing="10">
-            <zui-groupbox label="g.settings" height="172" padding="25 12 12" axis="vertical" spacing="10">
-              <zui-label for="project" label="g.name" height="19"/>
-              <zui-input id="project" height="28" placeholder="g.name"/>
-              <zui-check id="notify" title="g.notify" height="26"/>
-            </zui-groupbox>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-panel">
-          <zui-vlayout spacing="10">
-            <zui-panel class="pane" height="170" padding="14">
-              <zui-vlayout spacing="10">
-                <zui-label for="project" label="g.name" height="19"/>
-                <zui-input id="project" height="28" placeholder="g.name"/>
-                <zui-check id="notify" title="g.notify" height="26"/>
-              </zui-vlayout>
-            </zui-panel>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-hlayout">
-          <zui-vlayout spacing="10">
-            <zui-hlayout height="160" spacing="8">
-              <zui-button label="g.file"/>
-              <zui-button label="g.format"/>
-              <zui-button label="g.quality"/>
-            </zui-hlayout>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-vlayout">
-          <zui-vlayout spacing="10">
-            <zui-vlayout height="160" spacing="8">
-              <zui-button label="g.file"/>
-              <zui-button label="g.format"/>
-              <zui-button label="g.quality"/>
-            </zui-vlayout>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-tilelayout">
-          <zui-vlayout spacing="10">
-            <zui-tilelayout column-width="126" column-gap="8" row-gap="10">
-              <zui-check title="g.file"/>
-              <zui-check title="g.format"/>
-              <zui-check title="g.quality"/>
-              <zui-check title="demo.state"/>
-              <zui-check title="g.source"/>
-              <zui-check title="demo.action"/>
-              <zui-check title="g.folder1"/>
-              <zui-check title="g.folder2"/>
-              <zui-check title="g.folder4"/>
-            </zui-tilelayout>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-autolayout">
-          <zui-vlayout spacing="10">
-            <zui-autolayout height="140" layout="H:|[a]-12-[b(==a)]|;V:|[a]|;V:|[b]|">
-              <zui-button name="a" label="g.source"/>
-              <zui-button name="b" label="g.preview"/>
-            </zui-autolayout>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-tabstrip">
-          <zui-vlayout spacing="10">
-            <zui-button id="run" label="gallery.run" height="32"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-tab">
-          <zui-vlayout spacing="10">
-            <zui-button id="run" label="gallery.run" height="32"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-tablayout">
-          <zui-vlayout spacing="10">
-            <zui-button id="run" label="gallery.run" height="32"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-window">
-          <zui-vlayout spacing="10">
-            <zui-button id="run" label="gallery.run" height="32"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-titlebar">
-          <zui-vlayout spacing="10">
-            <zui-button id="run" label="gallery.run" height="32"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-statusbar">
-          <zui-vlayout spacing="10">
-            <zui-button id="run" label="gallery.run" height="32"/>
-          </zui-vlayout>
-        </zui-panel>
-        <zui-panel id="sample-attributes">
-          <zui-vlayout spacing="10">
-            <zui-button id="save" name="export" label="g.add" height="36" tooltip="g.tip"/>
-            <zui-label for="project" label="g.name" height="19"/>
-            <zui-input id="project" height="28" placeholder="g.name"/>
-          </zui-vlayout>
-        </zui-panel>
-      </zui-tablayout>
-    </zui-vlayout>
-    <zui-vlayout width="32%" spacing="8">
-      <zui-hlayout height="30" spacing="8">
-        <zui-label label="gallery.events" class="event-heading"/>
-        <zui-button id="clear" label="gallery.clear" width="76"/>
-      </zui-hlayout>
-      <zui-textbox id="events"/>
-    </zui-vlayout>
-  </zui-hlayout>
-  <zui-confirm id="ask">
-    <zui-label/>
-    <zui-button command="accept" label="g.ok"/>
-    <zui-button command="cancel" label="g.cancel"/>
-  </zui-confirm>
-  <zui-statusbar id="status" height="auto"/>
-</zui-window>
+  <hlayout height="44" inset="7 12 7" spacing="8">
+    <static id="gallery-title" label="g.heading" width="184"/>
+    <editbox id="filter" placeholder="gallery.filter"/>
+    <pushbutton id="clear-filter" width="80" label="gallery.clear"/>
+    <pushbutton id="language" width="100" label="hello.switch"/>
+    <pushbutton id="theme" width="116" label="hello.theme"/>
+  </hlayout>
+  <hlayout inset="0 12 10" spacing="10">
+    <tabstrip width="182" scroll="vertical">
+      <tab target="sample-all" title="gallery.all"/>
+      <tab target="sample-button" title="gallery.button"/>
+      <tab target="sample-input" title="gallery.input"/>
+      <tab target="sample-check" title="gallery.check"/>
+      <tab target="sample-select" title="gallery.select"/>
+      <tab target="sample-option" title="gallery.option"/>
+      <tab target="sample-slider" title="gallery.slider"/>
+      <tab target="sample-label" title="gallery.label"/>
+      <tab target="sample-textbox" title="gallery.textbox"/>
+      <tab target="sample-tooltip" title="gallery.tooltip"/>
+      <tab target="sample-confirm" title="gallery.confirm"/>
+      <tab target="sample-grid" title="gallery.grid"/>
+      <tab target="sample-column" title="gallery.column"/>
+      <tab target="sample-row" title="gallery.row"/>
+      <tab target="sample-cell" title="gallery.cell"/>
+      <tab target="sample-image" title="gallery.image"/>
+      <tab target="sample-menu" title="gallery.menu"/>
+      <tab target="sample-menuitem" title="gallery.menuitem"/>
+      <tab target="sample-menusep" title="gallery.menusep"/>
+      <tab target="sample-listbox" title="gallery.listbox"/>
+      <tab target="sample-listitem" title="gallery.listitem"/>
+      <tab target="sample-splitter" title="gallery.splitter"/>
+      <tab target="sample-groupbox" title="gallery.groupbox"/>
+      <tab target="sample-panel" title="gallery.panel"/>
+      <tab target="sample-hlayout" title="gallery.hlayout"/>
+      <tab target="sample-vlayout" title="gallery.vlayout"/>
+      <tab target="sample-tilelayout" title="gallery.tilelayout"/>
+      <tab target="sample-autolayout" title="gallery.autolayout"/>
+      <tab target="sample-tabstrip" title="gallery.tabstrip"/>
+      <tab target="sample-tab" title="gallery.tab"/>
+      <tab target="sample-tablayout" title="gallery.tablayout"/>
+      <tab target="sample-window" title="gallery.window"/>
+      <tab target="sample-titlebar" title="gallery.titlebar"/>
+      <tab target="sample-statusbar" title="gallery.statusbar"/>
+      <tab target="sample-attributes" title="gallery.attributes"/>
+    </tabstrip>
+    <vlayout class="zui-frame" padding="14" spacing="12">
+      <static id="component" class="component-name" height="26"/>
+      <static id="hint" height="44"/>
+      <tablayout>
+        <panel id="sample-all">
+          <vlayout spacing="8">
+            <vlayout height="191">
+              <tabstrip id="layoutTabs" height="auto">
+                <tab target="demo-settings" title="g.controls"/>
+                <tab id="demo-hlayout" target="sample-hlayout" title="gallery.hlayout"/>
+                <tab id="demo-vlayout" target="sample-vlayout" title="gallery.vlayout"/>
+                <tab id="demo-tilelayout" target="sample-tilelayout" title="gallery.tilelayout"/>
+                <tab id="demo-autolayout" target="sample-autolayout" title="gallery.autolayout"/>
+              </tabstrip>
+              <panel id="layoutPreview" class="zui-frame" padding="7"/>
+            </vlayout>
+            <hlayout height="30" spacing="8">
+              <static class="event-heading" label="g.queue"/>
+              <pushbutton id="actions" width="82" label="gallery.menuButton"/>
+              <pushbutton id="reset" width="78" label="g.reset"/>
+              <pushbutton id="add" width="116" class="primary" label="g.add" tooltip="g.tip"/>
+            </hlayout>
+            <hlayout>
+              <listbox id="folders" width="150">
+                <item>
+                  <pushbutton field="name" command="select"/>
+                </item>
+              </listbox>
+              <splitter id="split" width="10" min-width="94" max-width="210" initial-width="150"/>
+              <panel id="context" name="grid"/>
+            </hlayout>
+            <editbox multiline="true" readonly="true" id="preview" height="48" label="g.notes"/>
+          </vlayout>
+        </panel>
+        <panel id="demo-settings">
+          <vlayout>
+            <groupbox label="g.settings" height="141" axis="vertical" padding="23 12 10" spacing="7">
+              <autolayout height="51" layout="H:|[projectGroup]-12-[formatGroup(==projectGroup)]|;V:|[projectGroup]|;V:|[formatGroup]|">
+                <vlayout name="projectGroup" spacing="4">
+                  <static label="g.name" for="project" height="19"/>
+                  <editbox id="project" height="auto" placeholder="g.name"/>
+                </vlayout>
+                <vlayout name="formatGroup" spacing="4">
+                  <static label="g.format" for="preset" height="19"/>
+                  <dropbox id="preset" height="auto"/>
+                </vlayout>
+              </autolayout>
+              <hlayout height="26" flow="row" spacing="8">
+                <static label="g.quality" for="quality" width="auto"/>
+                <slider id="quality" output="percent" min="0" max="100" step="5"/>
+              </hlayout>
+              <tilelayout columns="2" column-gap="10">
+                <checkbox id="notify" title="g.notify"/>
+                <checkbox id="disable" title="gallery.disableAdd"/>
+              </tilelayout>
+            </groupbox>
+          </vlayout>
+        </panel>
+        <panel id="sample-button">
+          <vlayout spacing="10">
+            <hlayout spacing="10" height="32">
+              <pushbutton id="run" class="primary" label="gallery.run"/>
+              <pushbutton id="zero" label="g.reset"/>
+            </hlayout>
+            <checkbox id="disable" title="gallery.disable" height="26"/>
+            <static id="counter" height="24"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-input">
+          <vlayout spacing="10">
+            <static for="project" label="g.name" height="19"/>
+            <editbox id="project" height="28" placeholder="g.name"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-check">
+          <vlayout spacing="10">
+            <checkbox id="notify" title="g.notify" height="26"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-select">
+          <vlayout spacing="10">
+            <static label="g.format" for="preset" height="18"/>
+            <dropbox id="preset" height="28"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-option">
+          <vlayout spacing="10">
+            <panel id="context" name="select"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-slider">
+          <vlayout spacing="10">
+            <static label="g.quality" height="18"/>
+            <hlayout flow="row" height="28" spacing="8">
+              <slider id="quality" output="percent" min="0" max="100" step="5"/>
+            </hlayout>
+          </vlayout>
+        </panel>
+        <panel id="sample-label">
+          <vlayout spacing="10">
+            <static for="project" label="g.name" height="19"/>
+            <editbox id="project" height="28" placeholder="g.name"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-textbox">
+          <vlayout spacing="10">
+            <editbox multiline="true" readonly="true" id="lines" mode="lines"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-tooltip">
+          <vlayout spacing="10">
+            <pushbutton id="run" tooltip="g.tip" label="g.add" height="34"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-confirm">
+          <vlayout spacing="10">
+            <pushbutton id="reset" label="g.reset" height="32"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-grid">
+          <vlayout spacing="10">
+            <gridbox id="jobs" resizable="true" empty="demo.empty">
+              <column title="g.file" width="46%" field="file" image="icon"/>
+              <column title="demo.state" width="27%" field="state"/>
+              <column title="demo.action" width="27%">
+                <pushbutton command="toggle" label="g.toggle"/>
+              </column>
+              <menubox>
+                <item command="toggle" title="g.done" checked-if="done"/>
+                <item command="copy" title="g.duplicate"/>
+                <separator/>
+                <item command="remove" title="g.remove"/>
+              </menubox>
+            </gridbox>
+          </vlayout>
+        </panel>
+        <panel id="sample-column">
+          <vlayout spacing="10">
+            <panel id="context" name="grid"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-row">
+          <vlayout spacing="10">
+            <panel id="context" name="grid"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-cell">
+          <vlayout spacing="10">
+            <panel id="context" name="grid"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-image">
+          <vlayout spacing="10">
+            <panel id="context" name="grid"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-menu">
+          <vlayout spacing="10">
+            <panel id="context" name="grid"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-menuitem">
+          <vlayout spacing="10">
+            <panel id="context" name="grid"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-menusep">
+          <vlayout spacing="10">
+            <panel id="context" name="grid"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-listbox">
+          <vlayout spacing="10">
+            <listbox id="folders">
+              <item>
+                <pushbutton field="name" command="select"/>
+              </item>
+            </listbox>
+            <static id="preview" height="26"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-listitem">
+          <vlayout spacing="10">
+            <panel id="context" name="listbox"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-splitter">
+          <vlayout spacing="10">
+            <hlayout>
+              <listbox id="folders" width="150">
+                <item>
+                  <pushbutton field="name" command="select"/>
+                </item>
+              </listbox>
+              <splitter id="split" width="10" min-width="100" max-width="230" initial-width="150"/>
+              <editbox multiline="true" readonly="true" id="preview"/>
+            </hlayout>
+          </vlayout>
+        </panel>
+        <panel id="sample-groupbox">
+          <vlayout spacing="10">
+            <groupbox label="g.settings" height="172" padding="25 12 12" axis="vertical" spacing="10">
+              <static for="project" label="g.name" height="19"/>
+              <editbox id="project" height="28" placeholder="g.name"/>
+              <checkbox id="notify" title="g.notify" height="26"/>
+            </groupbox>
+          </vlayout>
+        </panel>
+        <panel id="sample-panel">
+          <vlayout spacing="10">
+            <panel class="pane" height="170" padding="14">
+              <vlayout spacing="10">
+                <static for="project" label="g.name" height="19"/>
+                <editbox id="project" height="28" placeholder="g.name"/>
+                <checkbox id="notify" title="g.notify" height="26"/>
+              </vlayout>
+            </panel>
+          </vlayout>
+        </panel>
+        <panel id="sample-hlayout">
+          <vlayout spacing="10">
+            <hlayout height="160" spacing="8">
+              <pushbutton label="g.file"/>
+              <pushbutton label="g.format"/>
+              <pushbutton label="g.quality"/>
+            </hlayout>
+          </vlayout>
+        </panel>
+        <panel id="sample-vlayout">
+          <vlayout spacing="10">
+            <vlayout height="160" spacing="8">
+              <pushbutton label="g.file"/>
+              <pushbutton label="g.format"/>
+              <pushbutton label="g.quality"/>
+            </vlayout>
+          </vlayout>
+        </panel>
+        <panel id="sample-tilelayout">
+          <vlayout spacing="10">
+            <tilelayout column-width="126" column-gap="8" row-gap="10">
+              <checkbox title="g.file"/>
+              <checkbox title="g.format"/>
+              <checkbox title="g.quality"/>
+              <checkbox title="demo.state"/>
+              <checkbox title="g.source"/>
+              <checkbox title="demo.action"/>
+              <checkbox title="g.folder1"/>
+              <checkbox title="g.folder2"/>
+              <checkbox title="g.folder4"/>
+            </tilelayout>
+          </vlayout>
+        </panel>
+        <panel id="sample-autolayout">
+          <vlayout spacing="10">
+            <autolayout height="140" layout="H:|[a]-12-[b(==a)]|;V:|[a]|;V:|[b]|">
+              <pushbutton name="a" label="g.source"/>
+              <pushbutton name="b" label="g.preview"/>
+            </autolayout>
+          </vlayout>
+        </panel>
+        <panel id="sample-tabstrip">
+          <vlayout spacing="10">
+            <pushbutton id="run" label="gallery.run" height="32"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-tab">
+          <vlayout spacing="10">
+            <pushbutton id="run" label="gallery.run" height="32"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-tablayout">
+          <vlayout spacing="10">
+            <pushbutton id="run" label="gallery.run" height="32"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-window">
+          <vlayout spacing="10">
+            <pushbutton id="run" label="gallery.run" height="32"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-titlebar">
+          <vlayout spacing="10">
+            <pushbutton id="run" label="gallery.run" height="32"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-statusbar">
+          <vlayout spacing="10">
+            <pushbutton id="run" label="gallery.run" height="32"/>
+          </vlayout>
+        </panel>
+        <panel id="sample-attributes">
+          <vlayout spacing="10">
+            <pushbutton id="save" name="export" label="g.add" height="36" tooltip="g.tip"/>
+            <static for="project" label="g.name" height="19"/>
+            <editbox id="project" height="28" placeholder="g.name"/>
+          </vlayout>
+        </panel>
+      </tablayout>
+    </vlayout>
+    <vlayout width="32%" spacing="8">
+      <hlayout height="30" spacing="8">
+        <static label="gallery.events" class="event-heading"/>
+        <pushbutton id="clear" label="gallery.clear" width="76"/>
+      </hlayout>
+      <editbox multiline="true" readonly="true" id="events"/>
+    </vlayout>
+  </hlayout>
+  <messagebox id="ask">
+    <static/>
+    <pushbutton command="accept" label="g.ok"/>
+    <pushbutton command="cancel" label="g.cancel"/>
+  </messagebox>
+  <statusbar id="status" height="auto"/>
+</window>

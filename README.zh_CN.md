@@ -4,7 +4,7 @@
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 
-同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `zui-window` 上写 `theme="winxp"` 或在运行时调用 `ZionJS.theme("winxp")`。现代主题用 `theme="default"`。
+同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZionJS.theme("winxp")`。现代主题用 `theme="default"`。
 
 左侧每个组件一个页签，中间可直接操作。右侧事件框跨页保留最近 200 条记录，支持复制和清空。运行 `bin\tests.exe overview.xml` 可打开组件参考页使用的紧凑示例。
 
@@ -35,30 +35,30 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 完整项目见 [ZTrayIt](https://github.com/cexer/ztrayit)。从[宿主适配器](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)到[窗口声明](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)，可以看到托盘程序如何保留自己的消息循环并在关闭窗口时隐藏界面。
 
-**拖放预览。** 把可信的本地 XML 文件拖到任意 tests.exe 窗口。根节点为 `<zui-window>` 的文档会在独立窗口打开，脚本、样式和图标相对 XML 所在目录解析。预览只在内存生成，不改写同名 HTML。错误记录在 bin/log 下。脚本可以调用原生桥，只打开可信文件。
+**拖放预览。** 把可信的本地 XML 文件拖到任意 tests.exe 窗口。根节点为 `<window>` 的文档会在独立窗口打开，脚本、样式和图标相对 XML 所在目录解析。预览只在内存生成，不改写同名 HTML。错误记录在 bin/log 下。脚本可以调用原生桥，只打开可信文件。
 
 ## 一次点击如何走完整个流程
 
-**定义组件** `zionjs/components/counter.zut`。文件名省略标签前缀。通用属性模板转发 ID 和高度，Lua 转义按钮文字。
+**定义组件** `zionjs/components/counter.zut`。文件名与组件名一致。通用属性模板转发 ID 和高度，Lua 转义按钮文字。
 
 ```xml
-<zui-counter>
+<counter>
   <template><![CDATA[
-    <button type="button"{{include zui-attributes}}>{{text()}}</button>
+    <button type="button"@{attributes}>{{ children() }}</button>
   ]]></template>
-</zui-counter>
+</counter>
 ```
 
 在 `app/app.xml` **声明实例**。窗口生成整份 HTML 和标题栏，标签占用剩余高度。
 
 ```xml
-<zui-window buttons="min|max|close" title="Counter" size="480x320">
+<window buttons="min|max|close" title="Counter" size="480x320">
   <script src="app.js"/>
-  <zui-vlayout padding="16" spacing="10">
-    <zui-counter id="add" height="32">+1</zui-counter>
-    <zui-label id="total">0</zui-label>
-  </zui-vlayout>
-</zui-window>
+  <vlayout padding="16" spacing="10">
+    <counter id="add" height="32">+1</counter>
+    <static id="total">0</static>
+  </vlayout>
+</window>
 ```
 
 在 `app/app.js` **绑定事件**。调用同步返回 JSON 布尔值，计数值由另一条排队事件送达。
@@ -122,28 +122,28 @@ int main(void) {
 
 **窗口**
 
-[zui-window](https://cexer.github.io/zionjs/zh/window.html) · [zui-panel](https://cexer.github.io/zionjs/zh/panel.html) · [zui-groupbox](https://cexer.github.io/zionjs/zh/groupbox.html) · [zui-statusbar](https://cexer.github.io/zionjs/zh/statusbar.html)
+[window](https://cexer.github.io/zionjs/zh/window.html) · [panel](https://cexer.github.io/zionjs/zh/panel.html) · [groupbox](https://cexer.github.io/zionjs/zh/groupbox.html) · [statusbar](https://cexer.github.io/zionjs/zh/statusbar.html)
 
 **排版**
 
-[zui-hlayout](https://cexer.github.io/zionjs/zh/hlayout.html) · [zui-vlayout](https://cexer.github.io/zionjs/zh/vlayout.html) · [zui-tilelayout](https://cexer.github.io/zionjs/zh/tilelayout.html) · [zui-autolayout](https://cexer.github.io/zionjs/zh/autolayout.html) · [zui-splitter](https://cexer.github.io/zionjs/zh/splitter.html)
+[hlayout](https://cexer.github.io/zionjs/zh/hlayout.html) · [vlayout](https://cexer.github.io/zionjs/zh/vlayout.html) · [tilelayout](https://cexer.github.io/zionjs/zh/tilelayout.html) · [autolayout](https://cexer.github.io/zionjs/zh/autolayout.html) · [splitter](https://cexer.github.io/zionjs/zh/splitter.html)
 
 **表单**
 
-[zui-label](https://cexer.github.io/zionjs/zh/label.html) · [zui-button](https://cexer.github.io/zionjs/zh/button.html) · [zui-input](https://cexer.github.io/zionjs/zh/input.html) · [zui-check](https://cexer.github.io/zionjs/zh/check.html) · [zui-select](https://cexer.github.io/zionjs/zh/select.html) · [zui-slider](https://cexer.github.io/zionjs/zh/slider.html) · [zui-textbox](https://cexer.github.io/zionjs/zh/textbox.html)
+[static](https://cexer.github.io/zionjs/zh/label.html) · [pushbutton](https://cexer.github.io/zionjs/zh/button.html) · [editbox](https://cexer.github.io/zionjs/zh/input.html) · [checkbox](https://cexer.github.io/zionjs/zh/check.html) · [dropbox](https://cexer.github.io/zionjs/zh/select.html) · [dropbox / item](https://cexer.github.io/zionjs/zh/option.html) · [slider](https://cexer.github.io/zionjs/zh/slider.html) · [imagebox](https://cexer.github.io/zionjs/zh/image.html) · [editbox（多行）](https://cexer.github.io/zionjs/zh/textbox.html)
 
 **数据**
 
-[zui-grid](https://cexer.github.io/zionjs/zh/grid.html) · [zui-column](https://cexer.github.io/zionjs/zh/column.html) · [zui-listbox](https://cexer.github.io/zionjs/zh/listbox.html) · [zui-listitem](https://cexer.github.io/zionjs/zh/listitem.html)
+[gridbox](https://cexer.github.io/zionjs/zh/grid.html) · [column](https://cexer.github.io/zionjs/zh/column.html) · [row](https://cexer.github.io/zionjs/zh/row.html) · [cell](https://cexer.github.io/zionjs/zh/cell.html) · [listbox](https://cexer.github.io/zionjs/zh/listbox.html) · [listbox / item](https://cexer.github.io/zionjs/zh/listitem.html)
 
 **导航**
 
-[zui-tabstrip](https://cexer.github.io/zionjs/zh/tabstrip.html) · [zui-tablayout](https://cexer.github.io/zionjs/zh/tablayout.html) · [zui-tab](https://cexer.github.io/zionjs/zh/tab.html)
+[tabstrip](https://cexer.github.io/zionjs/zh/tabstrip.html) · [tablayout](https://cexer.github.io/zionjs/zh/tablayout.html) · [tab](https://cexer.github.io/zionjs/zh/tab.html)
 
 **对话框与菜单**
 
-[zui-confirm](https://cexer.github.io/zionjs/zh/confirm.html) · [zui-menu](https://cexer.github.io/zionjs/zh/menu.html) · [zui-menuitem](https://cexer.github.io/zionjs/zh/menuitem.html) · [zui-menusep](https://cexer.github.io/zionjs/zh/menusep.html)
+[messagebox](https://cexer.github.io/zionjs/zh/confirm.html) · [menubox](https://cexer.github.io/zionjs/zh/menu.html) · [menubox / item](https://cexer.github.io/zionjs/zh/menuitem.html) · [separator](https://cexer.github.io/zionjs/zh/menusep.html)
 
 **内部模板**
 
-[zui-attributes](https://cexer.github.io/zionjs/zh/attributes.html) · [zui-titlebar](https://cexer.github.io/zionjs/zh/titlebar.html) · [zui-tooltip](https://cexer.github.io/zionjs/zh/tooltip.html) · [zui-cell](https://cexer.github.io/zionjs/zh/cell.html) · [zui-row](https://cexer.github.io/zionjs/zh/row.html) · [zui-image](https://cexer.github.io/zionjs/zh/image.html) · [zui-option](https://cexer.github.io/zionjs/zh/option.html)
+[attributes](https://cexer.github.io/zionjs/zh/attributes.html) · [titlebar](https://cexer.github.io/zionjs/zh/titlebar.html) · [tooltip](https://cexer.github.io/zionjs/zh/tooltip.html)

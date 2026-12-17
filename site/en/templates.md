@@ -1,22 +1,28 @@
 ## From declaration to DOM
 
-Place counter.zut in zionjs/components and give it the root zui-counter. Every file defines one component. The inner template is CDATA so its HTML need not follow XML rules. A document uses one zui-window. During creation the host parses the XML, runs the compiler and expands the tree. The generated HTML is cached beside the XML. Editing the generated file is temporary.
+Place counter.zut in zionjs/components and give it the root counter. Every file defines one component. The inner template is CDATA so its HTML need not follow XML rules. A document uses one window. During creation the host parses the XML, runs the compiler and expands the tree. The generated HTML is cached beside the XML. Editing the generated file is temporary.
 
 ## Values and control flow
 
 ```xml
-<zui-note>
+<note>
   <template><![CDATA[
-    <section{{include zui-attributes}}>
-      <b if="#{title}">{{title}}</b>
-      <span title="${hint}">{{text()}}</span>
-      {{children()}}
+    <section@{attributes} title="?{hint}">
+      <b if="?{title}">#{title}</b>
+      {{ children() }}
     </section>
   ]]></template>
-</zui-note>
+</note>
 ```
 
-Use `<zui-note title="Notice">Saved</zui-note>` in the window. Double braces escape HTML text. A whole attribute expression suppresses the attribute on false or nil. A false element condition skips the entire subtree. Lua treats zero and the empty string as true. XML values are strings, so compare flags explicitly. Use `this["row-gap"]` for hyphenated attributes. Keep JavaScript values out of template source.
+Use <note title="Notice">Saved <strong>today</strong>.</note> in a window. Keep XML well formed. Native HTML can contain components and vice versa. Output from a template is never evaluated a second time.
+
+- #{expr} escapes the value for HTML. {{ code }} runs Lua statements. Use {{ children() }} for mixed content.
+- ?{expr} must fill the attribute value. False or nil drops it. The guard if="?{expr}" skips the whole element. Zero and empty strings are truthy.
+- @{attributes} forwards common attributes. Inline JS, CSS and event attributes retain their literal source.
+
+A trusted XML file can have its own components/ directory. Native names require override="true" on the template definition. Use html:select to bypass an override. Only the direct parent interprets item, separator, column, row, cell and tab.
+
 
 ## Choosing a layout
 

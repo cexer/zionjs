@@ -1,3 +1,3 @@
 <zui-vlayout>
-  <template><![CDATA[{% this.axis="vertical" %}<div{{include zui-attributes}}>{{children()}}</div>]]></template>
+  <template><![CDATA[{{ this.axis="vertical" }}<div@{attributes}>{{ children() }}</div>]]></template>
 </zui-vlayout>

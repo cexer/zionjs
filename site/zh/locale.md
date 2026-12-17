@@ -18,7 +18,7 @@ strncmp 需要 string.h。当前 ABI 设置函数拼作 Lanuage。创建窗口�
 </Strings></Lang>
 ```
 
-声明按钮时写 `<zui-button label="save"/>`。C 调用 zionjsGetTranslateString(key, fallback, NULL)，JS 用 ZionJS.i18n(key, fallback) 实时查宿主，第三个参数可指定语言。ZionJS.translateTable(lang) 返回整张键值表对象。ZI18N.t 读取页面缓存。动态行在 languageChanged 回调里重新生成。
+声明按钮时写 `<pushbutton label="save"/>`。C 调用 zionjsGetTranslateString(key, fallback, NULL)，JS 用 ZionJS.i18n(key, fallback) 实时查宿主，第三个参数可指定语言。ZionJS.translateTable(lang) 返回整张键值表对象。ZI18N.t 读取页面缓存。动态行在 languageChanged 回调里重新生成。
 
 ## 主题
 

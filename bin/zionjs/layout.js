@@ -27,7 +27,7 @@ var ZuiLayout = (function () {
     }
     function participants(host) {
         return Array.prototype.filter.call(host.children, function (node) {
-            return node.tagName !== "LEGEND" && !node.hasAttribute("hidden") &&
+            return !/^(LEGEND|SCRIPT|STYLE|LINK|META|TITLE)$/.test(node.tagName) && !node.hasAttribute("hidden") &&
                 node.getAttribute("role") !== "dialog" && node.getAttribute("role") !== "menu";
         });
     }

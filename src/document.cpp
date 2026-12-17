@@ -162,9 +162,10 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
     auto parsed = doc.load_buffer(xml.data(),xml.size(),pugi::parse_default,pugi::encoding_utf8);
     if (!parsed) throw ZionJSError(parsed.description());
     auto window = doc.document_element();
-    if (!window || std::wstring(window.name())!=L"zui-window" || window.next_sibling())
-        throw ZionJSError("Expected one zui-window root");
+    if (!window || (std::wstring(window.name())!=L"window" && std::wstring(window.name())!=L"zui-window") || window.next_sibling())
+        throw ZionJSError("Expected one window root");
     config_ = windowConfig(bin_,window);
+    renderer_.loadLocalComponents(path.parent_path());
     auto cache = path;
     cache.replace_extension(L".html");
     html_ = inlineAssets(bin_,path.parent_path(),preview ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
@@ -176,9 +177,12 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
 std::string ZionJSDocument::parseTemplate(const char* input, bool file) {
     if (!input || !*input) throw ZionJSError("Empty template");
     auto bin = moduleDir();
-    auto xml = file ? read(localFile(bin,input,".xml")) : std::string(input);
+    auto path = file ? localFile(bin,input,".xml") : fs::path();
+    auto xml = file ? read(path) : std::string(input);
     pugi::xml_document doc;
     if (doc.load_buffer(xml.data(),xml.size(),pugi::parse_default,pugi::encoding_utf8))
-        if (auto window=doc.child(L"zui-window")) windowConfig(bin,window);
-    return ZionJSTemplate(bin/L"zionjs").render(xml);
+        if (doc.child(L"window") || doc.child(L"zui-window")) windowConfig(bin,doc.document_element());
+    ZionJSTemplate renderer(bin/L"zionjs");
+    if (file) renderer.loadLocalComponents(path.parent_path());
+    return renderer.render(xml);
 }

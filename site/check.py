@@ -42,8 +42,8 @@ for p in files:
             if snippet.startswith("ZionJS.ready"):
                 subprocess.run(["node","--check"],input=snippet.encode(),check=True)
             else:
-                if not snippet.startswith('<zui-window'):
-                    snippet='<zui-window>'+snippet+'</zui-window>'
+                if not snippet.startswith('<window'):
+                    snippet='<window>'+snippet+'</window>'
                 assert dll.zionjsParseTemplate(snippet.encode()),(p,dll.zionjsGetLastError())
         examples+=1
 assert examples==68

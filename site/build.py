@@ -11,10 +11,11 @@ out.mkdir(exist_ok=True,parents=True)
 shutil.copyfile(base/'site.css',out/'site.css')
 repo = 'https://github.com/cexer/zionjs'
 source = repo+'/blob/master/'
+xml_names = {'button': 'pushbutton', 'label': 'static', 'input': 'editbox', 'textbox': 'editbox · multiline', 'check': 'checkbox', 'select': 'dropbox', 'option': 'dropbox / item', 'grid': 'gridbox', 'menu': 'menubox', 'menuitem': 'menubox / item', 'menusep': 'menubox / separator', 'listitem': 'listbox / item', 'image': 'imagebox', 'confirm': 'messagebox'}
 components = root/'bin/zionjs/components'
 rows = [line.split('|') for line in (base/'components.txt').read_text('utf8').splitlines() if line]
 assert sorted(r[0] for r in rows)==sorted(p.stem for p in components.glob('*.zut'))
-groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版','hlayout vlayout tilelayout autolayout splitter'),('Forms','表单','label button input check select slider textbox'),('Data','数据','grid column listbox listitem'),('Navigation','导航','tabstrip tablayout tab'),('Dialogs and menus','对话框与菜单','confirm menu menuitem menusep'),('Framework parts','内部模板','attributes titlebar tooltip cell row image option')]
+groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版','hlayout vlayout tilelayout autolayout splitter'),('Forms','表单','label button input check select slider textbox'),('Data','数据','grid column row cell listbox listitem option image'),('Navigation','导航','tabstrip tablayout tab'),('Dialogs and menus','对话框与菜单','confirm menu menuitem menusep'),('Framework parts','内部模板','attributes titlebar tooltip')]
 
 guides=[
  ('index','Get started','快速开始'),
@@ -23,20 +24,20 @@ guides=[
  ('locale','Languages & themes','多语言与主题'),
  ('release','Build & deploy','构建与发布')]
 examples={
- '@tabs': """<zui-tabstrip height="auto">
-  <zui-tab title="Home" target="home"/>
-</zui-tabstrip>
-<zui-tablayout>
-  <zui-panel id="home"><zui-label>Home</zui-label></zui-panel>
-</zui-tablayout>""",
- '@menu': """<zui-grid id="jobs">
-  <zui-column width="100%" title="Job" field="name"/>
-  <zui-menu>
-    <zui-menuitem command="done" title="Done" checked-if="done"/>
-    <zui-menusep/>
-    <zui-menuitem command="run" title="Run" visible-if="done"/>
-  </zui-menu>
-</zui-grid>"""}
+ '@tabs': """<tabstrip height="auto">
+  <tab title="Home" target="home"/>
+</tabstrip>
+<tablayout>
+  <panel id="home"><static>Home</static></panel>
+</tablayout>""",
+ '@menu': """<gridbox id="jobs">
+  <column width="100%" title="Job" field="name"/>
+  <menubox>
+    <item command="done" title="Done" checked-if="done"/>
+    <separator/>
+    <item command="run" title="Run" visible-if="done"/>
+  </menubox>
+</gridbox>"""}
 def code(text):
     return '<pre><button>'+t('Copy','复制')+'</button><span>'+esc(text.strip())+'</span></pre>'
 def md(s):
@@ -146,7 +147,7 @@ for zh in (0,1):
         path=components/(key+'.zut')
         text+='<h2>'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
         text+='<a href="'+source+path.relative_to(root).as_posix()+'">GitHub ↗</a>'
-        page(key,'zui-'+key,text,group+' / '+labels[key])
+        page(key,xml_names.get(key,key),text,group+' / '+labels[key])
 
     for slug,en,cn in guides[1:]:
         body=md((base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8'))
