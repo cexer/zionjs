@@ -115,8 +115,8 @@ def gallery(lang,theme,home,*,cover_only=False):
     with opened(home,'gallary.xml',*args) as h:
         assert gui.GetClientRect(h)==(0,0,1140,680)
         dy={'win98':0, 'winxp':8, 'default':15}[theme]
-        mouse(h,267,340+dy)
-        mouse(h,476,399 if theme=='default' else 361+dy)
+        mouse(h,276,350+dy)
+        mouse(h,478,420 if theme=='default' else 384+dy)
         gui.PostMessage(h,0x200,0,748 | (645 << 16))
         time.sleep(.15)
         cover=theme+'-gallery.png'
