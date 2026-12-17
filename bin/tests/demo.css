@@ -1,14 +1,14 @@
-body:not(.win98) { font-size:14px; background:#f4f7fb; color:#172d43 }
-body:not(.win98) .zui-titlebar { background:#1c364b }
-body:not(.win98) .primary { background:#126656; color:white; border:1px solid #126656 }
-body:not(.win98) .primary:hover { background:#0b5046 }
-body:not(.win98) .kicker { font:bold 12px/20px Consolas; color:#126656; letter-spacing:1px }
-body:not(.win98) .heading { font:bold 30px/42px "Microsoft YaHei UI",sans-serif }
-body:not(.win98) .note { text-align:right; font-size:12px; line-height:30px; color:#526c80 }
-body:not(.win98) pre { padding:12px 16px; background:#203b4e; color:#ebf4f8; font:14px/1.5 Consolas,"Microsoft YaHei UI" }
-body:not(.win98) .zui-statusbar { height:28px; padding:4px 18px; font:12px/20px Consolas,monospace }
-.win98 .heading { font-size:22px; font-weight:bold }
-.win98 .kicker { font-weight:bold }
+body.default { font-size:14px; background:#f4f7fb; color:#172d43 }
+body.default .zui-titlebar { background:#1c364b }
+body.default .primary { background:#126656; color:white; border:1px solid #126656 }
+body.default .primary:hover { background:#0b5046 }
+body.default .kicker { font:bold 12px/20px Consolas; color:#126656; letter-spacing:1px }
+body.default .heading { font:bold 30px/42px "Microsoft YaHei UI",sans-serif }
+body.default .note { text-align:right; font-size:12px; line-height:30px; color:#526c80 }
+body.default pre { padding:12px 16px; background:#203b4e; color:#ebf4f8; font:14px/1.5 Consolas,"Microsoft YaHei UI" }
+body.default .zui-statusbar { height:28px; padding:4px 18px; font:12px/20px Consolas,monospace }
+.winxp .heading,.win98 .heading { font-size:22px; font-weight:bold }
+.winxp .kicker,.win98 .kicker { font-weight:bold }
 
 #split { background:-webkit-linear-gradient(left,transparent 4px,#96a5af 4px,#96a5af 5px,transparent 5px) }
 .win98 #split { background:-webkit-linear-gradient(left,transparent 3px,#808080 3px,#808080 4px,white 4px,white 5px,transparent 5px) }

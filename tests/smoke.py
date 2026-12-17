@@ -382,6 +382,11 @@ def run(root):
             demo(name,["--alternate"])
             assert cache.stat().st_mtime_ns==stamp and cache.read_bytes()==data
             print(name,"cold + warm passed")
+        # Start directly in Luna as well as switching to it from the default theme.
+        source=(ui/"gallary.xml").read_text("utf8")
+        (ui/"xp.xml").write_text(source.replace("<zui-window ", '<zui-window theme="winxp" ', 1),"utf8")
+        demo("xp")
+        assert b"zionjs/themes/winxp.css" in (ui/"xp.html").read_bytes()
         demo("hello",["--multi"])
         cache=ui/"hello.html"
         original=cache.read_bytes()

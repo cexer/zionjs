@@ -4,7 +4,7 @@
 
 Build a Windows x64 desktop tool from a C host, an XML view and a few lines of JavaScript. ZionJS turns local component templates into HTML, renders them inside a Win32 window and passes JSON between the view and your application. The host keeps control of business data, the message loop and the window lifetime.
 
-The same [gallary.xml](bin/tests/gallary.xml) runs in **Win98** and **Modern**. All demos start in Win98. Use `theme="default"` for Modern.
+The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `zui-window` or call `ZionJS.theme("winxp")` at runtime. Modern uses `theme="default"`.
 
 | Win98 | Modern |
 | --- | --- |

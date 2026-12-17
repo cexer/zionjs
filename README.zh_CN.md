@@ -4,7 +4,7 @@
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 
-同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98** 和 **现代主题**。示例默认使用 Win98。现代主题写 `theme="default"`。
+同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `zui-window` 上写 `theme="winxp"` 或在运行时调用 `ZionJS.theme("winxp")`。现代主题用 `theme="default"`。
 
 | Win98 | 现代主题 |
 | --- | --- |
