@@ -64,6 +64,7 @@ struct ZionJSWkeHost::State
     bool trusted = false, blocked = false, ready = false;
     HICON icon = nullptr;
     int captionBottom = 0, buttonsLeft = 0;
+    int topRadius = 0, appliedRadius = 0, regionWidth = 0, regionHeight = 0;
     bool inCall = false, pumping = false, wakePosted = false;
     bool trackingMouse = false, releasingLeft = false, pasteRequested = false;
     int width = 0, height = 0;
@@ -143,10 +144,12 @@ struct ZionJSWkeHost::State
             if (method == "getWindowState")
                 return a.wkeJSString(es, IsZoomed(self.window) ? "{\"maximized\":true}" : "{\"maximized\":false}");
             if (method == "window.frame") {
-                int bottom=0,left=0;
-                if (sscanf_s(args.c_str(),"[%d,%d]",&bottom,&left)==2 && bottom>=0 && left>=0) {
+                int bottom=0,left=0,radius=0;
+                if (sscanf_s(args.c_str(),"[%d,%d,%d]",&bottom,&left,&radius)>=2 && bottom>=0 && left>=0) {
                     self.captionBottom=bottom;
                     self.buttonsLeft=left;
+                    self.topRadius=std::min(64,std::max(0,radius));
+                    self.syncRegion();
                 }
                 return a.wkeJSString(es, "{\"ok\":true}");
             }
@@ -232,6 +235,34 @@ struct ZionJSWkeHost::State
         }
         if (IsWindowVisible(window) && !IsIconic(window) && api.wkeIsDirty(view))
             InvalidateRect(window, nullptr, FALSE);
+    }
+
+    // WKE blits an opaque bitmap. Clip the HWND too, leaving the bottom
+    // corners square and releasing the region on maximize or theme change.
+    void syncRegion()
+    {
+        if (!window || width <= 0 || height <= 0 || IsIconic(window)) return;
+        int radius = IsZoomed(window) ? 0 : MulDiv(topRadius, GetDpiForWindow(window), 96);
+        if (radius == appliedRadius && (!radius || (width == regionWidth && height == regionHeight))) return;
+        HRGN shape = nullptr;
+        if (radius) {
+            shape = CreateRoundRectRgn(0, 0, width+1, height+radius+1, 2*radius, 2*radius);
+            if (!shape) return;
+            HRGN bounds = CreateRectRgn(0, 0, width, height);
+            bool ok = bounds && CombineRgn(shape, shape, bounds, RGN_AND) != ERROR;
+            if (bounds) DeleteObject(bounds);
+            if (!ok) { DeleteObject(shape); return; }
+        }
+        // SetWindowRgn can synchronously dispatch window position messages.
+        int previous = appliedRadius;
+        appliedRadius = radius;
+        regionWidth = width;
+        regionHeight = height;
+        if (!SetWindowRgn(window, shape, TRUE)) {
+            if (shape) DeleteObject(shape);
+            appliedRadius = previous;
+            regionWidth = 0;
+        }
     }
 
     void resize()
@@ -358,7 +389,7 @@ struct ZionJSWkeHost::State
             return 0;
         case WM_ERASEBKGND: return 1;
         case WM_PAINT: self->paint(); return 0;
-        case WM_SIZE: if (wp != SIZE_MINIMIZED) self->resize(); return 0;
+        case WM_SIZE: if (wp != SIZE_MINIMIZED) { self->resize(); self->syncRegion(); } return 0;
         case WM_DPICHANGED:
         {
             auto r = reinterpret_cast<RECT*>(lp);

@@ -208,7 +208,8 @@ var ZuiLayout = (function () {
         var title = root.querySelector(".zui-titlebar, .zui-dragstrip"), controls = root.querySelector(".zui-controls");
         if (title && window.callNative) {
             window.callNative("window.frame",[Math.round(title.getBoundingClientRect().bottom),
-                controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth]);
+                controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth,
+                parseInt(getComputedStyle(document.body, null).borderTopLeftRadius, 10) || 0]);
         }
     }
     return {refresh:refresh,pixels:pixels};
