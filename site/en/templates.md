@@ -1,12 +1,12 @@
-A ZionJS window starts with two questions. **What goes in the window?** The XML file answers that. **What HTML should each component produce?** A template answers that. You can build an entire window with the supplied components before writing a template of your own.
+**A component template is a reusable rule for generating HTML.** It specifies which HTML elements a component produces and where its text and child controls go. ZionJS runs the template with Lua to turn a component declaration in XML into that HTML structure.
 
 ## 1. How the window reaches the screen
 
-**Window XML** describes one window. The root element is `window`. The elements inside it specify the controls, their order and their attributes. Writing a component tag in XML creates one instance of that component.
+**Declare a window in XML.** The root element is `window`. Each component tag creates one instance. Its attributes and the content between its tags supply the input for that instance.
 
-**A component template** is a reusable rule stored in a `.zut` file. It tells ZionJS how to turn an instance’s attributes and content into HTML. Several instances can use one template and supply different text.
+**Define a component with a template.** A `.zut` file holds the template. Each instance of a component uses the same template but can supply different text or attributes. ZionJS already provides templates for the built-in controls, so you can use them by writing just the XML.
 
-**Rendering** happens in two steps. LuaJIT runs the templates and builds a complete HTML document. WKE reads that document, creates its tree of page elements (the DOM), applies CSS and draws the window. JavaScript can then respond to clicks or change the text.
+**Display the page with WKE.** ZionJS combines the HTML from the components into one document. WKE reads it, builds the tree of page elements (the DOM), applies CSS and draws the window. JavaScript can then respond to clicks or update the text.
 
 ## 2. Define a component and use it in XML
 
