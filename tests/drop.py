@@ -39,10 +39,10 @@ def drop(h,*files):
 with tempfile.TemporaryDirectory(prefix="窗口 预览 ") as temp:
     base=Path(temp)
     valid=base/"问候.XML"
-    valid.write_text('''<zui-window title="Preview" buttons="close">
+    valid.write_text('''<window title="Preview" buttons="close">
       <style src="local.css"/><script src="local.js"/>
-      <zui-button>OK</zui-button>
-    </zui-window>''',encoding="utf8")
+      <pushbutton>OK</pushbutton>
+    </window>''',encoding="utf8")
     (base/"local.css").write_text('button {color:blue}')
     (base/"local.js").write_text('ZionJS.ready(function(){ZionJS.log("info","drop-script-ok");});')
     cache=valid.with_suffix(".html")
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="窗口 预览 ") as temp:
             if windows():break
             time.sleep(.04)
         original,=windows()
-        for xml in ["<Lang><zui-window/></Lang>","<zui-window>",'<zui-window><script src="absent.js"/></zui-window>']:
+        for xml in ["<zui-window/>", "<Lang><window/></Lang>","<window>",'<window><script src="absent.js"/></window>']:
             bad.write_text(xml)
             drop(original,bad,other)
             assert list(windows())==[original]

@@ -22,7 +22,7 @@ extern "C" {
 namespace {
 bool parse(pugi::xml_document& doc, const std::string& source, const char* file, std::string& error)
 {
-    auto result = doc.load_buffer(source.data(), source.size(), pugi::parse_default, pugi::encoding_utf8);
+    auto result = doc.load_buffer(source.data(), source.size(), pugi::parse_default | pugi::parse_ws_pcdata, pugi::encoding_utf8);
     if (result && !doc.document_element().next_sibling()) return true;
     error = std::string(file) + " offset " + std::to_string(result.offset) + ": " +
         (result ? "multiple roots" : result.description());
@@ -45,12 +45,21 @@ void pushNode(lua_State* state, pugi::xml_node node, unsigned depth)
     }
     lua_setfield(state, -2, "attrs");
     lua_newtable(state);
-    int i = 0;
+    // Keep the element list for template iteration and the exact order of
+    // mixed text/CDATA and elements for children(). Both share node tables.
+    lua_newtable(state);
+    int elements = 0, parts = 0;
     for (auto child : node.children()) {
-        if (child.type() != pugi::node_element) continue;
-        pushNode(state, child, depth + 1);
-        lua_rawseti(state, -2, ++i);
+        if (child.type() == pugi::node_element) {
+            pushNode(state, child, depth + 1);
+            lua_pushvalue(state, -1);
+            lua_rawseti(state, -4, ++elements);
+        } else if (child.type() == pugi::node_pcdata || child.type() == pugi::node_cdata) {
+            lua_pushstring(state, pugi::as_utf8(child.value()).c_str());
+        } else continue;
+        lua_rawseti(state, -2, ++parts);
     }
+    lua_setfield(state, -3, "content");
     lua_setfield(state, -2, "children");
 }
 
@@ -68,7 +77,11 @@ int arguments(lua_State* state)
         lua_getfield(state, -1, pugi::as_utf8(def.name()).c_str());
         if (!lua_isnil(state, -1)) return luaL_error(state, "duplicate template");
         lua_pop(state, 1);
+        lua_newtable(state);
         lua_pushstring(state, pugi::as_utf8(body.child_value()).c_str());
+        lua_setfield(state, -2, "source");
+        lua_pushboolean(state, def.attribute(L"override").as_bool());
+        lua_setfield(state, -2, "override");
         lua_setfield(state, -2, pugi::as_utf8(def.name()).c_str());
     }
     pushNode(state, layout->document_element(), 1);
@@ -87,7 +100,8 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             && !entry.is_symlink() && entry.is_regular_file()) paths.push_back(path);
     }
     std::sort(paths.begin(), paths.end());
-    std::string result = "<zui-components>";
+    std::string result = components_.empty() ? "<zui-components>" :
+        components_.substr(0,components_.rfind("</zui-components>"));
     for (const auto& path : paths) {
         auto name = path.filename().u8string();
         auto size = fs::file_size(path);
@@ -104,11 +118,11 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
         pugi::xml_document doc;
         if (!parse(doc, source, name.c_str(), error)) throw ZionJSError(error);
         auto tag = pugi::as_utf8(doc.document_element().name());
-        if (tag.compare(0, 4, "zui-") != 0 || !doc.document_element().child(L"template")) {
-            error = name + ": expected zui-* with template";
+        if (!doc.document_element().child(L"template")) {
+            error = name + ": expected component with template";
             throw ZionJSError(error);
         }
-        if (name != tag.substr(4) + ".zut") {
+        if (name != (tag.compare(0,4,"zui-")==0 ? tag.substr(4) : tag) + ".zut") {
             error = name + ": component name mismatch";
             throw ZionJSError(error);
         }
@@ -117,6 +131,18 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
     }
     components_ = result + "</zui-components>";
     ZIONJS_DEBUG("Loaded %zu component templates", paths.size());
+}
+
+// A file-backed window may add definitions beside its XML. Never import
+// another folder through a directory junction or change other windows' VMs.
+void ZionJSTemplate::loadLocalComponents(const std::filesystem::path& windowDirectory)
+{
+    auto directory = windowDirectory / L"components";
+    if (!std::filesystem::exists(directory)) return;
+    if (!std::filesystem::is_directory(directory) ||
+        (GetFileAttributesW(directory.c_str()) & FILE_ATTRIBUTE_REPARSE_POINT))
+        throw ZionJSError("Expected local components directory");
+    loadComponents(directory);
 }
 
 ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory)
@@ -229,7 +255,7 @@ std::string ZionJSTemplate::renderCached(const std::string& layout, const std::f
 {
     // Cache the generated HTML before JS/CSS inlining and per-host bridge injection.
     auto path = cacheFile.wstring();
-    const auto key = fingerprint({"ZionJSTemplate-v6", engine_, components_, layout});
+    const auto key = fingerprint({"ZionJSTemplate-v8", engine_, components_, layout});
     const std::string prefix = "\n<!-- ZionJSTemplate sha256=";
     auto footer = [&](std::string_view page) {
         auto digest = fingerprint({key, page});

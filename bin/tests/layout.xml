@@ -1,32 +1,32 @@
-<zui-window buttons="min|max|close" size="820x510" min="580x390" title="ZionJS · AutoLayout">
+<window buttons="min|max|close" size="820x510" min="580x390" title="ZionJS · AutoLayout">
   <style src="demo.css"/>
   <script src="layout.js"/>
   <script src="demo.js"/>
-  <zui-vlayout padding="20" spacing="12">
-    <zui-label class="kicker" height="20">03    /    VISUAL FORMAT LANGUAGE</zui-label>
-    <zui-autolayout id="split">
+  <vlayout padding="20" spacing="12">
+    <static class="kicker" height="20">03    /    VISUAL FORMAT LANGUAGE</static>
+    <autolayout id="split">
       <script language="vfl">
         H:|[left]-12-[right(==left)]|
         V:|[left]|
         V:|[right]|
       </script>
-      <zui-groupbox name="left" label="demo.input" axis="vertical" padding="32 16 16" spacing="12">
-        <zui-label height="24" label="demo.adjust"/>
-        <zui-input height="32" id="message" placeholder="demo.message" />
-        <zui-hlayout height="30" flow="row" spacing="8">
-          <zui-slider id="level" min="10" max="100" step="5" output="level-output" />
-        </zui-hlayout>
-        <zui-check id="caps" title="demo.caps" height="24" />
-      </zui-groupbox>
-      <zui-groupbox name="right" label="demo.preview" axis="vertical" padding="32 16 16" spacing="12">
-        <zui-textbox id="preview" mode="help"/>
-        <zui-label id="geometry" height="24"/>
-      </zui-groupbox>
-    </zui-autolayout>
-    <zui-hlayout height="32" spacing="12">
-      <zui-label label="demo.resize"/>
-      <zui-button id="theme" width="120" label="hello.theme"/>
-    </zui-hlayout>
-  </zui-vlayout>
-  <zui-statusbar id="status" height="auto"/>
-</zui-window>
+      <groupbox name="left" label="demo.input" axis="vertical" padding="32 16 16" spacing="12">
+        <static height="24" label="demo.adjust"/>
+        <editbox height="32" id="message" placeholder="demo.message" />
+        <hlayout height="30" flow="row" spacing="8">
+          <slider id="level" min="10" max="100" step="5" output="level-output" />
+        </hlayout>
+        <checkbox id="caps" title="demo.caps" height="24" />
+      </groupbox>
+      <groupbox name="right" label="demo.preview" axis="vertical" padding="32 16 16" spacing="12">
+        <editbox multiline="true" readonly="true" id="preview" mode="help"/>
+        <static id="geometry" height="24"/>
+      </groupbox>
+    </autolayout>
+    <hlayout height="32" spacing="12">
+      <static label="demo.resize"/>
+      <pushbutton id="theme" width="120" label="hello.theme"/>
+    </hlayout>
+  </vlayout>
+  <statusbar id="status" height="auto"/>
+</window>

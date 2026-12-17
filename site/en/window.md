@@ -7,7 +7,7 @@
 - `theme="win98"` is the default. Use `theme="winxp"` for Windows XP or `theme="default"` for Modern, or call `ZionJS.theme("default")` after loading.
 
 ```xml
-<zui-window theme="default" draggable="true" resizable="false" buttons="">
-  <zui-label>Drag the top strip. Alt+F4 closes this panel.</zui-label>
-</zui-window>
+<window theme="default" draggable="true" resizable="false" buttons="">
+  <static>Drag the top strip. Alt+F4 closes this panel.</static>
+</window>
 ```

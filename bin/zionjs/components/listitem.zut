@@ -1,3 +1,3 @@
 <zui-listitem>
-  <template><![CDATA[<div {{include zui-attributes}}>{{children()}}</div>]]></template>
+  <template><![CDATA[{{ this.class = class and ("zui-listitem "..class) or "zui-listitem" }}<div@{attributes}>{{ children() }}</div>]]></template>
 </zui-listitem>

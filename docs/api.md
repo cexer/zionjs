@@ -5,12 +5,12 @@
 在 bin/app 下放入 first.xml：
 
 ```xml
-<zui-window title="第一个窗口" size="820x510" min="580x390" max="1200x900">
-  <zui-vlayout padding="16" spacing="8">
-    <zui-label height="24">Hello, ZionJS</zui-label>
-    <zui-input placeholder="输入文字" height="28" />
-  </zui-vlayout>
-</zui-window>
+<window title="第一个窗口" size="820x510" min="580x390" max="1200x900">
+  <vlayout padding="16" spacing="8">
+    <static height="24">Hello, ZionJS</static>
+    <editbox placeholder="输入文字" height="28" />
+  </vlayout>
+</window>
 ```
 
 以下代码可作为独立的 Windows 控制台 C 程序，编译输出到 bin。它不需要 LuaJIT 头文件。
@@ -112,9 +112,9 @@ if (payload) {
 - `theme="win98"` 为默认主题，`theme="winxp"` 选择 XP 蓝色主题，`theme="default"` 选择现代主题。运行时也可调用 `ZionJS.theme("winxp")`。
 
 ```xml
-<zui-window theme="default" draggable="true" resizable="false" buttons="">
-  <zui-label>拖动顶部移动面板，按 Alt+F4 关闭。</zui-label>
-</zui-window>
+<window theme="default" draggable="true" resizable="false" buttons="">
+  <static>拖动顶部移动面板，按 Alt+F4 关闭。</static>
+</window>
 ```
 
 窗口的 size、min、max 使用两个正整数表示逻辑像素，宽高之间用 x 分隔。省略时初始尺寸为 840×560，最小尺寸为 400×300，不设额外的最大尺寸。各维声明值上限为 8192；显式初始尺寸须在上下限之间，省略 size 时按上下限调整默认尺寸。最大化还受显示器工作区限制。子控件仍使用 width、height。
@@ -148,7 +148,7 @@ if (payload) {
 - zionjsParseTemplate(xml) 接收单个 XML 根元素，支持传入窗口或组件。zionjsParseTemplateFile(entry) 从相对 DLL 的文件读取。两者使用独立的临时 Lua 环境和本地组件，返回 UTF-8 HTML（保留资源引用），不加载 WKE，不创建窗口，不写缓存。失败返回 NULL，成功返回值在同线程下次解析前有效，不得 free。
 
 ```c
-const char *html = zionjsParseTemplate("<zui-label>Hello</zui-label>");
+const char *html = zionjsParseTemplate("<static>Hello</static>");
 if (html) puts(html);
 else fprintf(stderr, "%s\n", zionjsGetLastError());
 ```
@@ -198,7 +198,7 @@ ZionJS.i18n 的第三个参数也可指定语言。实时查询和整表查询�
 
 ## 页面与宿主
 
-在 zui-window 下直接声明 `<style src="first.css"/>` 和 `<script src="first.js"/>`，也可在节点内写文本或 CDATA。样式按声明顺序置于 head，脚本按声明顺序放在框架脚本之后。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
+在 window 下直接声明 `<style src="first.css"/>` 和 `<script src="first.js"/>`，也可在节点内写文本或 CDATA。窗口直属的 src 样式进入 head，直属的 src 脚本在框架脚本之后执行。内联正文在原位置输出。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
 
 ```js
 ZionJS.ready(function () {
@@ -217,10 +217,10 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 
 ## 模板与布局
 
-- zui-window 自带标题栏。zui-panel 是容器，布局由 zui-hlayout、zui-vlayout、zui-autolayout 分别负责。横排读取子项 width，竖排读取 height，默认填满，auto 按内容，裸数字为像素，比例写成 32%。
+- window 自带标题栏。panel 是容器，布局由 hlayout、vlayout、autolayout 分别负责。横排读取子项 width，竖排读取 height，默认填满，auto 按内容，裸数字为像素，比例写成 32%。
 - AutoLayout 用 layout 属性或 script language="vfl" 定义约束，子项按直属 name 关联。间距写在 VFL 中。缺少求解器或约束错误会直接报错。
-- ZUT 在 template 的 CDATA 中写 HTML。{{expr}} 转义输出，{% ... %} 执行 Lua 控制流，{{children()}} 展开子节点，{{include zui-attributes}} 转发公共属性。
-- 整个属性值为 ${expr} 时，Lua 结果为 false 或 nil 则省略属性；if="#{expr}" 为假时省略整个元素及子树。0 和空字符串保留。只支持受信任的本地模板；HTML 转义不等同于 JS 或 CSS 转义。
+- ZUT 的 CDATA 中用 #{expr} 转义输出，{{ ... }} 和 {% ... %} 等价，均执行 Lua 语句且不自动输出返回值，{{ children() }} 按顺序展开文本与控件，@{attributes} 转发公共属性。
+- 属性独占值 ?{expr} 在 false 或 nil 时省略该属性。if="?{expr}" 决定是否输出整个元素，条件为假时该元素的其他表达式也不会执行。数字零和空字符串为真。脚本和样式正文按原文输出。
 - 宿主可以自行 luaL_newstate，使用独立 Lua 状态。不要把宿主的任意 Lua 求值能力暴露到 JS。示例只在宿主中执行固定算式。
 
 ## Windows 显示语言
@@ -230,3 +230,16 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 ### 本地预览
 
 ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显式设置为 1 时，entry 必须是可信本地 XML 的绝对路径，依赖资源仍限制在 XML 所在目录及其子目录内，框架资源继续使用 DLL 旁的 zionjs 目录。此模式不会读取或写入 HTML 缓存。tests.exe 在收到拖放时使用这个模式，每份有效文档创建独立窗口，最后一个窗口关闭时退出。
+
+## 1.0.0.16 的 XML 和 ZUT
+
+[中英文模板手册](https://cexer.github.io/zionjs/zh/templates.html)包含原生 HTML 混写、局部子标签和迁移示例。请使用同版 DLL 和资源。
+
+业务 XML 中使用 window、static、pushbutton、checkbox、editbox、dropbox、imagebox、messagebox、gridbox 和 menubox。其余布局和容器省略原 zui- 前缀。内部模板文件名、样式类和 C ABI 不变。业务 XML 中的 zui- 前缀会直接报错。ZUT 双花括号只执行 Lua 语句，表达式输出用 #{expr}。
+
+- gridbox 下写 column 和 row，row 下写 cell。静态行直接输出，动态表格继续用 column 声明字段并调用 ZionJSTemplate.rows 绑定记录。
+- listbox 下的 item 定义一条可重复的行模板。dropbox 下的 item 表示单个选项，也可写原生 option。menubox 下按顺序声明 item 和 separator。tab 必须位于 tabstrip 内。
+- editbox 省略 multiline 时为单行输入。multiline="true" 时可编辑版本生成 textarea；同时设 readonly="true" 时复用支持选择复制的 pre，读取或更新 textContent。单行只读用 readonly="true"。
+- 同一份 XML 中可以混排 HTML 文本、原生元素和组件。标签要闭合，特殊字符使用 XML 转义或 CDATA。脚本、样式正文和事件属性保留原文。ZUT 定界符只在 .zut 文件中求值。XML 属性是字符串，模板中的布尔条件应显式比较，例如 disabled="?{disabled=='true'}"。
+- 文件入口会读取 XML 同目录下的 components/*.zut，作用范围是该目录的窗口。模板名与文件名对应。覆盖原生元素时在定义上写 override="true"，用 html:select 绕过覆盖。字符串解析接口没有应用目录，只读取框架目录。只加载可信的 XML 及相邻模板。
+- 使用 {{ slot("scripts") }} 定位插槽，用 {{ place("scripts","once",function() }}...{{ end) }} 追加内容。同名槽内非空标识去重。不要重复输出同一份正文，{{ children() }} 已包含混合文本。

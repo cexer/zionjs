@@ -1,3 +1,3 @@
 <zui-slider>
-  <template><![CDATA[<input type="range"{{include zui-attributes}} field="{{field}}" min="{{min}}" max="{{max}}" step="{{step}}" output="{{output}}"><output width="auto" id="{{output}}" for="{{id}}"></output>]]></template>
+  <template><![CDATA[<input type="range"@{attributes} field="?{field}" min="?{min}" max="?{max}" step="?{step}" output="?{output}"><output if="?{output}" width="auto" id="#{output}" for="#{id}"></output>]]></template>
 </zui-slider>

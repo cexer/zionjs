@@ -7,7 +7,7 @@
 - `theme="win98"` 为默认主题，`theme="winxp"` 选择 Windows XP，`theme="default"` 选择现代主题。运行时也可调用 `ZionJS.theme("default")`。
 
 ```xml
-<zui-window theme="default" draggable="true" resizable="false" buttons="">
-  <zui-label>拖动顶部移动面板，按 Alt+F4 关闭。</zui-label>
-</zui-window>
+<window theme="default" draggable="true" resizable="false" buttons="">
+  <static>拖动顶部移动面板，按 Alt+F4 关闭。</static>
+</window>
 ```

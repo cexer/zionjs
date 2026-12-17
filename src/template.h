@@ -15,6 +15,7 @@ public:
     ZionJSTemplate(const ZionJSTemplate&) = delete;
     ZionJSTemplate& operator=(const ZionJSTemplate&) = delete;
 
+    void loadLocalComponents(const std::filesystem::path& windowDirectory);
     std::string render(const std::string& xml);
     std::string renderCached(const std::string& xml, const std::filesystem::path& cache);
     CacheStatus cacheStatus() const { return status_; }

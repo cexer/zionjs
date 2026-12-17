@@ -3,23 +3,25 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>{{title}}</title>
+<title>#{title}</title>
 <link rel="stylesheet" href="zionjs/ui.css">
-<link rel="stylesheet" href="zionjs/themes/{{theme or 'win98'}}.css">
-{{placeholder styles}}
+<link rel="stylesheet" href="zionjs/themes/#{theme or 'win98'}.css">
+{{ slot("styles") }}
+<script src="zionjs/i18n.js"></script>
+<script src="zionjs/native.js"></script>
 </head>
-<body class="{{theme or 'win98'}}">
-{% this.axis="vertical" %}
-<div class="zui-window"{{include zui-attributes}} role="application" aria-label="{{title}}">
-{% if buttons and buttons ~= "" then %}
-  {{include zui-titlebar}}
-{% elseif draggable ~= "false" and draggable ~= "0" then %}
+<body class="#{theme or 'win98'}">
+{{ this.axis="vertical" }}
+<div class="zui-window"@{attributes} role="application" aria-label="#{title}">
+{{ if buttons and buttons ~= "" then }}
+  @{titlebar}
+{{ elseif draggable ~= "false" and draggable ~= "0" then }}
   <div class="zui-dragstrip" height="8"></div>
-{% end %}
-{{children()}}
+{{ end }}
+{{ children() }}
 </div>
-<div id="ZuiTemplates" hidden>{{placeholder templates}}</div>
-{{placeholder popups}}
+<div id="ZuiTemplates" hidden>{{ slot("templates") }}</div>
+{{ slot("popups") }}
 <div class="zui-menu" role="menu" id="menu" hidden></div>
 <div hidden fragment="edit-menu">
   <button type="button" invoke="cut"><span class="edit-shortcut">Ctrl+X</span></button>
@@ -28,16 +30,12 @@
   <hr>
   <button type="button" invoke="select-all"><span class="edit-shortcut">Ctrl+A</span></button>
 </div>
-{{include zui-tooltip}}
-<script src="zionjs/i18n.js"></script>
-<script src="zionjs/native.js"></script>
+@{tooltip}
 <script src="zionjs/controls.js"></script>
 <script src="zionjs/layout.js"></script>
-{% if used["zui-autolayout"] then %}
-<script src="zionjs/autolayout/solver.js"></script>
-<script src="zionjs/autolayout.js"></script>
-{% end %}
-{{placeholder scripts}}
+<script if="?{used['zui-autolayout']}" src="zionjs/autolayout/solver.js"></script>
+<script if="?{used['zui-autolayout']}" src="zionjs/autolayout.js"></script>
+{{ slot("scripts") }}
 </body>
 </html>]]></template>
 </zui-window>
