@@ -1,4 +1,4 @@
-**A component template defines how a component becomes HTML.** XML declares each component with a tag and passes its parameters as attributes and child nodes. ZionJS runs the template with Lua, using those parameters to generate HTML for each instance. WKE then renders the resulting document in a window.
+**A component template defines how a component becomes HTML.** XML declares each component with a tag and passes its parameters as attributes and child nodes. ZionJS calls the corresponding component template and passes it these parameters. The Lua code in the template uses them to generate HTML for that instance. WKE then renders the resulting document in a window.
 
 ## 1. How the window reaches the screen
 
