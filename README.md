@@ -4,6 +4,8 @@
 
 Build a Windows x64 desktop tool from a C host, an XML view and a few lines of JavaScript. ZionJS turns local component templates into HTML, renders them inside a Win32 window and passes JSON between the view and your application. The host keeps control of business data, the message loop and the window lifetime.
 
+[Download ZionJS 1.0.0.16 x64](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [Templates and migration](https://cexer.github.io/zionjs/templates.html)
+
 The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `window` or call `ZionJS.theme("winxp")` at runtime. Modern uses `theme="default"`.
 
 Each component has its own tab. Choose one on the left and interact with it in the middle. The shared event log on the right keeps the latest 200 entries across tabs. Run `bin\tests.exe overview.xml` for the compact example used in the component reference.
@@ -37,9 +39,26 @@ For a complete application, see [ZTrayIt](https://github.com/cexer/ztrayit). Fol
 
 **Preview an XML file.** Drag a trusted local .xml file onto any tests.exe window. Each document with a single `<window>` root opens in a separate window. Scripts, styles and icons resolve beside that XML. Preview renders in memory and leaves existing HTML untouched. Errors are logged under bin/log. Only preview files you trust, since their scripts run with the native bridge.
 
+## XML and ZUT
+
+Use the DLL, compiler and templates from ZionJS 1.0.0.16 together. For the earlier syntax see the [1.0.0.15 guide](https://github.com/cexer/zionjs/blob/v1.0.0.15/site/en/templates.md). Window XML starts with `window`. The compiler rejects the old `zui-` prefix. Native HTML such as `button` and components such as `pushbutton` can coexist.
+
+```xml
+<window title="Export" buttons="close">
+  <vlayout padding="12" spacing="8">
+    <div>Enter a <strong>project name</strong> and select a format.</div>
+    <editbox id="name" height="28"/>
+    <dropbox height="28"><item value="png">PNG</item></dropbox>
+    <pushbutton height="30">Save</pushbutton>
+  </vlayout>
+</window>
+```
+
+In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if="?{expr}"` guards the whole element and `@{name}` includes a template. Both `{{ code }}` and `{% code %}` execute Lua statements without emitting the return value.
+
 ## One click, end to end
 
-**Define** `zionjs/components/counter.zut`. Use the component name as the file stem. The shared attributes include forwards the ID and height. Lua escapes the button text.
+**Define** `zionjs/components/counter.zut`. Use the component name as the file stem. `@{attributes}` forwards the ID and height. `{{ children() }}` inserts the button content.
 
 ```xml
 <counter>

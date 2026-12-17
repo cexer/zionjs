@@ -4,6 +4,8 @@
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 
+[下载 ZionJS 1.0.0.16 x64](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [模板与迁移指南](https://cexer.github.io/zionjs/zh/templates.html)
+
 同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZionJS.theme("winxp")`。现代主题用 `theme="default"`。
 
 左侧每个组件一个页签，中间可直接操作。右侧事件框跨页保留最近 200 条记录，支持复制和清空。运行 `bin\tests.exe overview.xml` 可打开组件参考页使用的紧凑示例。
@@ -36,6 +38,23 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 完整项目见 [ZTrayIt](https://github.com/cexer/ztrayit)。从[宿主适配器](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)到[窗口声明](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)，可以看到托盘程序如何保留自己的消息循环并在关闭窗口时隐藏界面。
 
 **拖放预览。** 把可信的本地 XML 文件拖到任意 tests.exe 窗口。根节点为 `<window>` 的文档会在独立窗口打开，脚本、样式和图标相对 XML 所在目录解析。预览只在内存生成，不改写同名 HTML。错误记录在 bin/log 下。脚本可以调用原生桥，只打开可信文件。
+
+## XML 与 ZUT
+
+下面的示例需要 ZionJS 1.0.0.16 的 DLL、编译器和组件模板。旧语法见 [1.0.0.15 手册](https://github.com/cexer/zionjs/blob/v1.0.0.15/site/zh/templates.md)。业务 XML 以 `window` 为根，旧的 `zui-` 标签会报错。原生 `button` 和组件 `pushbutton` 可在同一份 XML 中混写。
+
+```xml
+<window title="导出" buttons="close">
+  <vlayout padding="12" spacing="8">
+    <div>输入<strong>项目名</strong>并选择格式。</div>
+    <editbox id="name" height="28"/>
+    <dropbox height="28"><item value="png">PNG</item></dropbox>
+    <pushbutton height="30">保存</pushbutton>
+  </vlayout>
+</window>
+```
+
+在 `.zut` 中，`#{expr}` 转义输出，`?{expr}` 令属性可选，`if="?{expr}"` 控制整个元素，`@{name}` 引用模板。`{{ code }}` 与 `{% code %}` 等价，都执行 Lua 语句，不自动输出返回值。
 
 ## 一次点击如何走完整个流程
 

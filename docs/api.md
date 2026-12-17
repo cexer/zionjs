@@ -231,7 +231,9 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 
 ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显式设置为 1 时，entry 必须是可信本地 XML 的绝对路径，依赖资源仍限制在 XML 所在目录及其子目录内，框架资源继续使用 DLL 旁的 zionjs 目录。此模式不会读取或写入 HTML 缓存。tests.exe 在收到拖放时使用这个模式，每份有效文档创建独立窗口，最后一个窗口关闭时退出。
 
-## 实验分支的 XML 和 ZUT
+## 1.0.0.16 的 XML 和 ZUT
+
+[中英文模板手册](https://cexer.github.io/zionjs/zh/templates.html)包含原生 HTML 混写、局部子标签和迁移示例。请使用同版 DLL 和资源。
 
 业务 XML 中使用 window、static、pushbutton、checkbox、editbox、dropbox、imagebox、messagebox、gridbox 和 menubox。其余布局和容器省略原 zui- 前缀。内部模板文件名、样式类和 C ABI 不变。业务 XML 中的 zui- 前缀会直接报错。ZUT 双花括号只执行 Lua 语句，表达式输出用 #{expr}。
 

@@ -20,6 +20,12 @@
 
 语言服务沿用 ZTrayIt 的 XML 词表、先构建后替换及变更通知机制，保留多语言快照。其自身不持有 HWND，也不调用 JS。运行时将变更广播到当前窗口，JS 在本地重新应用翻译。详见 [API](api.md)。
 
+## XML 与 ZUT 编译
+
+文件入口依次读取 `zionjs/components/` 和 XML 同级的 `components/`，在当前文档内编译模板。字符串入口仅读取框架目录。pugixml 保留文字、CDATA 和元素的先后次序，Lua 按直接父组件解析局部标签，在过滤子节点前校验位置。业务 XML 中不允许旧的 `zui-` 标签。
+
+`#{expr}` 对结果做 HTML 转义，`?{expr}` 决定输出属性，`if="?{expr}"` 决定是否输出整个子树，`@{name}` 按名称引用模板。`{{ code }}` 和 `{% code %}` 使用同一个 Lua 执行环境。模板生成的内容不进行二次求值。缓存键包含 XML、模板定义和编译器内容，旧版缓存会自动失效。
+
 ## 绘制调度
 
 WKE 1.2.1.5 首次标脏时用 wkeOnRepaintRequested 通知窗口。此回调仅调用 InvalidateRect，交给 Windows 合并重绘。WM_PAINT 中先调用 wkeRepaintIfNeeded，普通窗口从 WKE 持有的 DC 用 BitBlt 复制无效区域。XP 圆角窗口用 UpdateLayeredWindow 提交整张带 Alpha 的位图。绘制开始时清走本帧已取出的区域，绘制过程中产生的下一帧失效仍保留。宿主不要替换此回调。

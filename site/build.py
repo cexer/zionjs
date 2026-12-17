@@ -68,7 +68,7 @@ def page(key,title,body,section):
         nav+=f'<section><b>{group}</b>'
         for slug,label in links:
             active=' aria-current="page"' if slug==key else ''
-            nav+=f'<a{active} data-key="{slug}" href="{slug}.html">{label}</a>'
+            nav+=f'<a{active} data-key="{slug} {xml_names.get(slug,slug)}" href="{slug}.html">{label}</a>'
         nav+='</section>'
     i=order.index(key)
     prev=order[i-1] if i else ''
@@ -80,7 +80,7 @@ def page(key,title,body,section):
     doc=f"""<!doctype html>
 <html lang="{t('en','zh-CN')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · ZionJS</title><link rel="stylesheet" href="{prefix}site.css">
-<header><button id="toggle" aria-label="{t('Menu','目录')}">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>Windows x64 / ABI 1.0</small><a href="{alt}">{t('简体中文','English')}</a><a href="{repo}">GitHub ↗</a></header>
+<header><button id="toggle" aria-label="{t('Menu','目录')}">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.16 · x64 / ABI 1.0</small><a href="{alt}">{t('简体中文','English')}</a><a href="{repo}">GitHub ↗</a></header>
 <div class="wrap"><aside><input type="search" aria-label="{t('Filter','筛选')}" placeholder="{t('Find a component…','查找组件…')}"><nav>{nav}</nav></aside>
 <main><div class="eyebrow">{section}</div><h1>{title}</h1>{body}
 <footer><span>"""
@@ -131,7 +131,7 @@ for zh in (0,1):
     first,rest=intro.split('\n\n',1)
     rest="## "+rest.split("## ",1)[1]
     demo='<div class="demo"><div class="win"><strong>Counter</strong><button onclick="this.nextElementSibling.value++">+1</button><output>0</output></div></div>'
-    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+overview(zh)+demo+
+    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [Syntax and migration](templates.html)','[下载 SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [语法与迁移](templates.html)'))+overview(zh)+demo+
          '<small>'+t('Interactive browser illustration. Run the C example below to exercise the native bridge.','网页交互示意。运行下面的 C 示例可验证真实原生桥。')+'</small>'+md(rest),sections[0][0])
     for r in rows:
         key=r[0]
