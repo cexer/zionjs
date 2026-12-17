@@ -9,7 +9,7 @@
 <img src="../gallery/zh_CN/default-main.png" alt="按钮 · 现代主题" style="width:296.875%;left:-11.71875%;top:-705.6603773584906%"></a><small>单击图片查看完整窗口</small></div><h2>参数</h2><p><code>id</code> <code>label</code> <code>command</code> <code>tooltip</code> </p><div class="detail">command 生成供行绑定使用的 invoke 属性。独立按钮需要显式处理函数，等待操作时可设置 disabled。</div><h2>用法示例</h2><pre><button>复制</button><span>&lt;pushbutton id=&quot;save&quot; height=&quot;30&quot; tooltip=&quot;Save changes&quot;&gt;Save&lt;/pushbutton&gt;</span></pre><pre><button>复制</button><span>ZionJS.ready(function () {
     document.getElementById(&quot;save&quot;).onclick = function () { ZionJS.call(&quot;save&quot;, {}); };
 });</span></pre><h2>模板源码</h2><details><summary>button.zut</summary><pre><button>复制</button><span>&lt;zui-button&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;button type=&quot;button&quot;@{attributes} disabled=&quot;?{disabled==&#x27;true&#x27;}&quot; invoke=&quot;?{command}&quot; field=&quot;?{field}&quot; i18n=&quot;?{label}&quot;&gt;{{ children() }}&lt;/button&gt;]]&gt;&lt;/template&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;button type=&quot;button&quot; @{attributes} disabled=&quot;?{disabled==&#x27;true&#x27;}&quot; invoke=&quot;?{command}&quot; field=&quot;?{field}&quot; i18n=&quot;?{label}&quot;&gt;{{ children() }}&lt;/button&gt;]]&gt;&lt;/template&gt;
 &lt;/zui-button&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/button.zut">GitHub ↗</a>
 <footer><span><a href="label.html">← 标签</a></span><a href="input.html">单行输入 →</a></footer></main></div>
 <script>

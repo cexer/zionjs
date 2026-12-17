@@ -9,7 +9,7 @@
 <img src="../gallery/zh_CN/default-main.png" alt="只读文本框 · 现代主题" style="width:170.40358744394618%;left:-66.14349775784753%;top:-437.037037037037%"></a><small>单击图片查看完整窗口</small></div><h2>参数</h2><p><code>mode</code> <code>label</code> <code>id</code> </p><div class="detail">lines 保留长行，help 允许折行。通过 textContent 写日志，避免解析成 HTML。</div><h2>用法示例</h2><pre><button>复制</button><span>&lt;editbox multiline=&quot;true&quot; readonly=&quot;true&quot; mode=&quot;lines&quot; id=&quot;log&quot;/&gt;</span></pre><pre><button>复制</button><span>ZionJS.ready(function () {
     document.getElementById(&quot;log&quot;).textContent = [&quot;Ready&quot;,&quot;Saved&quot;].join(&quot;\n&quot;);
 });</span></pre><h2>模板源码</h2><details><summary>textbox.zut</summary><pre><button>复制</button><span>&lt;zui-textbox&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;pre tabindex=&quot;0&quot; role=&quot;textbox&quot; aria-readonly=&quot;true&quot; aria-multiline=&quot;true&quot; mode=&quot;#{mode or &#x27;help&#x27;}&quot;@{attributes} i18n=&quot;?{label}&quot;&gt;#{value or text()}&lt;/pre&gt;]]&gt;&lt;/template&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;pre tabindex=&quot;0&quot; role=&quot;textbox&quot; aria-readonly=&quot;true&quot; aria-multiline=&quot;true&quot; mode=&quot;#{mode or &#x27;help&#x27;}&quot; @{attributes} i18n=&quot;?{label}&quot;&gt;#{value or text()}&lt;/pre&gt;]]&gt;&lt;/template&gt;
 &lt;/zui-textbox&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/textbox.zut">GitHub ↗</a>
 <footer><span><a href="slider.html">← 滑块</a></span><a href="grid.html">表格 →</a></footer></main></div>
 <script>

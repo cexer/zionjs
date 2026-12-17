@@ -24,7 +24,7 @@
 &lt;/head&gt;
 &lt;body class=&quot;#{theme or &#x27;win98&#x27;}&quot;&gt;
 {{ this.axis=&quot;vertical&quot; }}
-&lt;div class=&quot;zui-window&quot;@{attributes} role=&quot;application&quot; aria-label=&quot;#{title}&quot;&gt;
+&lt;div class=&quot;zui-window&quot; @{attributes} role=&quot;application&quot; aria-label=&quot;#{title}&quot;&gt;
 {{ if buttons and buttons ~= &quot;&quot; then }}
   @{titlebar}
 {{ elseif draggable ~= &quot;false&quot; and draggable ~= &quot;0&quot; then }}

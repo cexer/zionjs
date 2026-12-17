@@ -12,7 +12,7 @@
   &lt;/vlayout&gt;
 &lt;/window&gt;</span></pre><p>在 <code>.zut</code> 中，<code>#{expr}</code> 转义输出，<code>?{expr}</code> 令属性可选，<code>if=&quot;?{expr}&quot;</code> 控制整个元素，<code>@{name}</code> 引用模板。<code>{{ code }}</code> 与 <code>{% code %}</code> 等价，都执行 Lua 语句，不自动输出返回值。</p><h2>一次点击如何走完整个流程</h2><p><strong>定义组件</strong> <code>zionjs/components/counter.zut</code>。文件名与组件名一致。通用属性模板转发 ID 和高度，Lua 转义按钮文字。</p><pre><button>复制</button><span>&lt;counter&gt;
   &lt;template&gt;&lt;![CDATA[
-    &lt;button type=&quot;button&quot;@{attributes}&gt;{{ children() }}&lt;/button&gt;
+    &lt;button type=&quot;button&quot; @{attributes}&gt;{{ children() }}&lt;/button&gt;
   ]]&gt;&lt;/template&gt;
 &lt;/counter&gt;</span></pre><p>在 <code>app/app.xml</code> <strong>声明实例</strong>。窗口生成整份 HTML 和标题栏，标签占用剩余高度。</p><pre><button>复制</button><span>&lt;window buttons=&quot;min|max|close&quot; title=&quot;Counter&quot; size=&quot;480x320&quot;&gt;
   &lt;script src=&quot;app.js&quot;/&gt;

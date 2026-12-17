@@ -9,7 +9,7 @@
 <img src="gallery/en_US/default-main.png" alt="Group box · Modern" style="width:276.3636363636364%;left:-7.2727272727272725%;top:-37.42138364779874%"></a><small>Open full window</small></div><h2>Parameters</h2><p><code>label</code> <code>axis</code> <code>padding</code> <code>spacing</code> </p><div class="detail">Leave room for the legend in the top padding. Use auto height only when child heights can be measured without remaining space.</div><h2>Example</h2><pre><button>Copy</button><span>&lt;groupbox label=&quot;Network&quot; axis=&quot;vertical&quot; padding=&quot;28 12 12&quot;&gt;
   &lt;checkbox title=&quot;Proxy&quot; height=&quot;24&quot;/&gt;
 &lt;/groupbox&gt;</span></pre><h2>Template</h2><details><summary>groupbox.zut</summary><pre><button>Copy</button><span>&lt;zui-groupbox&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;fieldset@{attributes}&gt;&lt;legend i18n=&quot;#{label}&quot;&gt;&lt;/legend&gt;{{ children() }}&lt;/fieldset&gt;]]&gt;&lt;/template&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;fieldset @{attributes}&gt;&lt;legend i18n=&quot;#{label}&quot;&gt;&lt;/legend&gt;{{ children() }}&lt;/fieldset&gt;]]&gt;&lt;/template&gt;
 &lt;/zui-groupbox&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/groupbox.zut">GitHub ↗</a>
 <footer><span><a href="panel.html">← Panel</a></span><a href="statusbar.html">Status bar →</a></footer></main></div>
 <script>

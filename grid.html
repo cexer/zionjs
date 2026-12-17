@@ -13,7 +13,7 @@
     ZionJSTemplate.rows(document.getElementById(&quot;tasks&quot;), [{name:&quot;Build&quot;,n:2}],
         {selectable:true, onColumnResize:function (id,next) { ZionJS.log(next); }});
 });</span></pre><h2>Template</h2><details><summary>grid.zut</summary><pre><button>Copy</button><span>&lt;zui-grid&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;pane zui-grid&quot;@{attributes} resizable=&quot;?{resizable}&quot; widths=&quot;?{preferences}&quot;&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;pane zui-grid&quot; @{attributes} resizable=&quot;?{resizable}&quot; widths=&quot;?{preferences}&quot;&gt;
 &lt;table&gt;&lt;colgroup&gt;{{ for _,col in ipairs(items) do }}&lt;col if=&quot;?{col.tag==&#x27;zui-column&#x27;}&quot; column-width=&quot;?{col.attrs.width}&quot;&gt;{{ end }}&lt;/colgroup&gt;
 &lt;thead&gt;&lt;tr&gt;{{ children(&quot;zui-column&quot;) }}&lt;/tr&gt;&lt;/thead&gt;
 &lt;tbody&gt;{{ children(&quot;zui-row&quot;) }}&lt;/tbody&gt;

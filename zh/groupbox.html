@@ -9,7 +9,7 @@
 <img src="../gallery/zh_CN/default-main.png" alt="分组框 · 现代主题" style="width:276.3636363636364%;left:-7.2727272727272725%;top:-37.42138364779874%"></a><small>单击图片查看完整窗口</small></div><h2>参数</h2><p><code>label</code> <code>axis</code> <code>padding</code> <code>spacing</code> </p><div class="detail">顶部内边距为标题留出空间。仅当子项不依赖剩余高度时才用自动高度。</div><h2>用法示例</h2><pre><button>复制</button><span>&lt;groupbox label=&quot;Network&quot; axis=&quot;vertical&quot; padding=&quot;28 12 12&quot;&gt;
   &lt;checkbox title=&quot;Proxy&quot; height=&quot;24&quot;/&gt;
 &lt;/groupbox&gt;</span></pre><h2>模板源码</h2><details><summary>groupbox.zut</summary><pre><button>复制</button><span>&lt;zui-groupbox&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;fieldset@{attributes}&gt;&lt;legend i18n=&quot;#{label}&quot;&gt;&lt;/legend&gt;{{ children() }}&lt;/fieldset&gt;]]&gt;&lt;/template&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;fieldset @{attributes}&gt;&lt;legend i18n=&quot;#{label}&quot;&gt;&lt;/legend&gt;{{ children() }}&lt;/fieldset&gt;]]&gt;&lt;/template&gt;
 &lt;/zui-groupbox&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/groupbox.zut">GitHub ↗</a>
 <footer><span><a href="panel.html">← 面板</a></span><a href="statusbar.html">状态栏 →</a></footer></main></div>
 <script>

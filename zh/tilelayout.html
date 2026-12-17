@@ -9,7 +9,7 @@
 <img src="../gallery/zh_CN/default-panes.png" alt="平铺布局 · 现代主题" style="width:141.00185528756958%;left:-37.66233766233766%;top:-252.25225225225225%"></a><small>单击图片查看完整窗口</small></div><h2>参数</h2><p><code>columns</code> <code>column-width</code> <code>column-gap</code> <code>row-gap</code> </p><div class="detail">列数按（宽度加间距）除以（最小列宽加间距）向下取整，至少一列。410 像素宽、间距 10、最小列宽 130 时正好三列。</div><h2>用法示例</h2><pre><button>复制</button><span>&lt;tilelayout column-width=&quot;130&quot; column-gap=&quot;10&quot; row-gap=&quot;6&quot;&gt;
   &lt;checkbox title=&quot;A&quot;/&gt;&lt;checkbox title=&quot;B&quot;/&gt;
 &lt;/tilelayout&gt;</span></pre><h2>模板源码</h2><details><summary>tilelayout.zut</summary><pre><button>复制</button><span>&lt;zui-tilelayout&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;tiles&quot;@{attributes}&gt;{{ children() }}&lt;/div&gt;]]&gt;&lt;/template&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;tiles&quot; @{attributes}&gt;{{ children() }}&lt;/div&gt;]]&gt;&lt;/template&gt;
 &lt;/zui-tilelayout&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tilelayout.zut">GitHub ↗</a>
 <footer><span><a href="vlayout.html">← 纵向布局</a></span><a href="autolayout.html">约束布局 →</a></footer></main></div>
 <script>

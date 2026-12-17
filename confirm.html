@@ -14,7 +14,7 @@
     var dialog = ZionJSTemplate.confirmDialog(document.getElementById(&quot;ask&quot;), ZI18N.t);
     dialog.show(&quot;Save?&quot;, function () { ZionJS.call(&quot;save&quot;, {}); });
 });</span></pre><h2>Template</h2><details><summary>confirm.zut</summary><pre><button>Copy</button><span>&lt;zui-confirm&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;zui-confirm&quot; role=&quot;dialog&quot;@{attributes} hidden&gt;&lt;div class=&quot;zui-dialog&quot; id=&quot;dialog&quot;&gt;{{ children() }}&lt;/div&gt;&lt;/div&gt;]]&gt;&lt;/template&gt;
+  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;zui-confirm&quot; role=&quot;dialog&quot; @{attributes} hidden&gt;&lt;div class=&quot;zui-dialog&quot; id=&quot;dialog&quot;&gt;{{ children() }}&lt;/div&gt;&lt;/div&gt;]]&gt;&lt;/template&gt;
 &lt;/zui-confirm&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/confirm.zut">GitHub ↗</a>
 <footer><span><a href="tab.html">← Tab</a></span><a href="menu.html">Context menu →</a></footer></main></div>
 <script>
