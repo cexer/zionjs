@@ -5,6 +5,7 @@ import html
 import os
 import re
 import subprocess
+import tempfile
 root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
@@ -17,12 +18,58 @@ for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
             assert (pages/link.split("/zionjs/",1)[1]).exists(), link
         elif not link.startswith("https://"):
             assert (root/link).exists(), link
+def check_tutorial(doc, lang):
+    # Validate the actual text behind each Copy button in teaching order.
+    blocks = [html.unescape(x) for x in re.findall(r'<button>[^<]+</button><span>(.*?)</span>', doc, re.S)]
+    assert len(blocks) == 13, (lang, len(blocks))
+    with tempfile.TemporaryDirectory(dir=root/"bin") as test:
+        folder = Path(test)
+        components = folder/"components"
+        components.mkdir()
+        xml = folder/"app.xml"
+
+        def render(markup, definition=None):
+            if definition is not None:
+                (components/"notice.zut").write_text(definition, "utf8")
+            xml.write_text(markup, "utf8")
+            result = dll.zionjsParseTemplateFile((folder.name+"/app.xml").encode())
+            assert result, (lang, dll.zionjsGetLastError())
+            return result.decode()
+
+        assert blocks[2] in render(blocks[1], blocks[0])
+        assert blocks[2] in render(blocks[4], blocks[3])
+
+        def fragment(index, instance):
+            wrapper = '<notice><template><![CDATA['+blocks[index]+']]></template></notice>'
+            return render('<window>'+instance+'</window>', wrapper)
+
+        assert '<strong title="Local">OK</strong>' in fragment(5, '<notice message="OK" hint="Local"/>')
+        assert '<strong>OK</strong>' in fragment(5, '<notice message="OK"/>')
+        assert '<strong' not in fragment(6, '<notice/>')
+        assert '<strong>OK</strong>' in fragment(6, '<notice message="OK"/>')
+        assert '<strong id="state">OK</strong>' in fragment(7, '<notice message="OK" id="state"/>')
+        assert ('正在保存…' if lang=='zh' else 'Saving…') in fragment(8, '<notice/>')
+        mixed = 'File <strong>Atlas</strong> saved.'
+        assert '<div>'+mixed+'</div>' in fragment(9, '<notice>'+mixed+'</notice>')
+        loop = fragment(10, '<notice count="2" message="OK"/>')
+        assert '<div>1. OK</div>' in loop and '<div>2. OK</div>' in loop
+        assert '<option value="png">PNG</option>' in render(blocks[11])
+        (components/"select.zut").write_text(blocks[12], "utf8")
+        out = render('<window><select id="a"/><html:select id="b"/></window>')
+        assert '<section><select id="a"></select></section>' in out
+        assert '<select id="b"></select>' in out and out.count('<section>') == 1
+    print(lang, len(blocks), 'tutorial blocks verified')
+
+
 examples=0
 with os.add_dll_directory(str(root/'bin')):
     dll=c.CDLL(str(root/'bin/zionjs.dll'))
 dll.zionjsParseTemplate.restype=dll.zionjsGetLastError.restype=c.c_char_p
+dll.zionjsParseTemplateFile.restype=c.c_char_p
 for p in files:
     text=p.read_text(encoding="utf8")
+    if p.stem=="templates":
+        check_tutorial(text,"zh" if p.parent!=pages else "en")
     assert text.count('aria-current="page"')==1
     for link in re.findall(r'href="(.*?)"',text):
         if not link.startswith("https://"):

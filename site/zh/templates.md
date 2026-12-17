@@ -1,64 +1,165 @@
-## 从声明到 DOM
+搭一个 ZionJS 窗口，先分清两个问题。**窗口里放什么？** 这由 XML 声明。**每个组件在页面上由哪些 HTML 元素组成？** 这由模板定义。框架已经提供了常用控件的模板，使用这些控件时只写 XML 就够了。
 
-在 zionjs/components 下放 counter.zut，根标签为 counter。每个文件定义一个组件。内部 template 使用 CDATA，HTML 不必满足 XML 的闭合规则。窗口文档以 window 为根。创建时宿主读取 XML，由 LuaJIT 编译模板并展开节点树。生成的 HTML 缓存在 XML 旁，直接修改缓存会被覆盖。
+## 1. 从窗口声明到屏幕画面
 
-## 表达式和控制流
+**窗口 XML** 描述一个窗口。根节点是 `window`，里面的标签声明控件、排列顺序和属性。在 XML 中写一次组件标签，就使用了这个组件一次。
+
+**组件模板** 是一份可以反复使用的生成规则，保存在 `.zut` 文件里。它告诉 ZionJS 怎样把每个实例的属性和内容转换成 HTML。同一个模板可以生成多条提示，每条提示显示不同的文字。
+
+**渲染** 分两步。ZionJS 先用 LuaJIT 执行模板，生成完整的 HTML 文档。WKE 再读取 HTML，建立页面元素树（DOM），应用 CSS 并绘制窗口。页面显示后，JavaScript 可以响应点击、修改文字。
+
+## 2. 定义一个组件，在 XML 中使用它
+
+下面做一条状态提示，让窗口显示加粗的 **已保存**。先把文字写死，看看 XML 中的一个标签怎样变成屏幕上的一行字。
+
+### 第一步：写模板
+
+新建 `app/components/notice.zut`。文件名和最外层标签共同确定组件名 `notice`。`template` 里面写要生成的 HTML。这里用 `CDATA` 包住它，让 XML 解析器把 `<strong>` 当作模板源码交给编译器。
 
 ```xml
-<note>
+<notice>
   <template><![CDATA[
-    <section@{attributes} title="?{hint}">
-      <b if="?{title}">#{title}</b>
-      {{ children() }}
-    </section>
+    <strong>已保存</strong>
   ]]></template>
-</note>
+</notice>
 ```
 
-在窗口中写 `<note title="提示">今天<strong>已保存</strong>。</note>`。原生 HTML 和组件可以互相嵌套，业务文件遵守 XML 语法。模板输出的 HTML 不会再次编译。
+### 第二步：在窗口中引用组件
 
-- #{expr} 转义输出。{{ code }} 和 {% code %} 等价，均执行 Lua 语句，不自动输出返回值。用 {{ children() }} 按原顺序展开混排内容。
-- ?{expr} 需独占整个属性值。false 和 nil 省略属性，if="?{expr}" 控制整个元素。0 和空字符串为真。
-- @{attributes} 转发公共属性。内嵌 JS、CSS 和事件属性保留原文。
+把下面的内容保存为 `app/app.xml`。从文件加载窗口时，ZionJS 会查找 XML 同级的 `components/` 目录。这里写的 `<notice/>` 就是对模板的引用，无需在标签里填写文件路径。
 
-## 循环和条件属性
+```xml
+<window title="项目" buttons="close">
+  <notice/>
+</window>
+```
 
-下面的循环生成三个按钮。提供 `hint` 时按钮会显示提示，设置 `locked="true"` 时会禁用按钮。
+### 第三步：看生成结果
+
+ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示本身，省略窗口框架、脚本和样式。
 
 ```html
-{% for i = 1, 3 do %}
-  <button title="?{hint}" disabled="?{locked=='true'}">#{i}</button>
+<strong>已保存</strong>
+```
+
+运行 `bin\tests.exe`，把 `app.xml` 拖到窗口上。新窗口的标题是 **项目**，正文显示加粗的 **已保存**。拖入的是窗口 XML，旁边的模板会自动加载。只预览可信的文件和模板。
+
+## 3. 让 XML 决定显示什么文字
+
+刚才的模板只能显示“已保存”。如果还想显示“正在保存…”，可以让每个实例通过 `message` 属性传入文字。下面开始学习模板里的第一种写法，`#{expr}`。
+
+**修改模板**，把固定文字换成 `#{message}`。编译器计算花括号里的 Lua 表达式，把结果转义后写入 HTML。
+
+```xml
+<notice>
+  <template><![CDATA[
+    <strong>#{message}</strong>
+  ]]></template>
+</notice>
+```
+
+**修改窗口 XML**，给这次使用的组件传入文字。
+
+```xml
+<window title="项目" buttons="close">
+  <notice message="已保存"/>
+</window>
+```
+
+结果仍是 `<strong>已保存</strong>`。现在只改 XML，写成 `message="正在保存…"`，同一个模板就会生成 `<strong>正在保存…</strong>`。如果文字中有 `&`，在 XML 里写 `&amp;`，界面上会显示一个 `&`。
+
+## 4. 按条件生成内容
+
+接下来的片段都写在 `notice.zut` 的 `CDATA` 内。外层的 `notice` 和 `template` 保持不变。
+
+### 用 ?{expr} 决定是否保留属性
+
+给提示加一个可选的悬停说明。只有调用方传入 `hint` 时才生成 `title` 属性。`?{expr}` 必须占据整个属性值。
+
+```html
+<strong title="?{hint}">#{message}</strong>
+```
+
+写 `<notice message="已保存" hint="本地副本"/>`，会生成 `<strong title="本地副本">已保存</strong>`。不传 `hint`，就只生成 `<strong>已保存</strong>`。
+
+只有 Lua 的 `false` 和 `nil` 会省略属性。数字零和空字符串都会保留。对于 HTML 布尔属性，可以写 `disabled="?{locked=='true'}"`。XML 传入的是字符串，所以这里显式比较。条件成立时只输出 `disabled`。
+
+### 用 if 决定是否生成整个元素
+
+把条件写在 `if` 上，作用范围就变成整个元素。给提示加一个固定的“状态”标签，观察省略消息后还剩下什么。
+
+```html
+<span>状态</span>
+<strong if="?{message}">#{message}</strong>
+```
+
+写 `<notice/>` 时只剩 `<span>状态</span>`。传入消息时两个元素都会生成。`if` 本身不会出现在 HTML 中，条件不成立时，内部的表达式和子节点也会被跳过。
+
+## 5. 用 @{name} 复用模板片段
+
+调用方可能需要用 `id` 定位控件，或用 `class` 指定样式。`@{name}` 会在当前位置展开指定的模板片段。这里引用框架提供的 `attributes`，它会从当前实例读取通用属性，并自带属性前的空格。
+
+```html
+<strong@{attributes} title="?{hint}">#{message}</strong>
+```
+
+传入 `<notice id="state" message="已保存"/>`，结果是 `<strong id="state">已保存</strong>`。`message` 已用于生成文字，不会被转发成 HTML 属性。
+
+## 6. 用 {{ code }} 执行 Lua 语句
+
+代码块可以计算数据，不会自动把结果写到页面上。下面先用 `local` 定义一个变量，再用已经学过的输出表达式显示它。这样没传消息时，也会有一条默认提示。
+
+```html
+{{ local caption = message or "正在保存…" }}
+<strong>#{caption}</strong>
+```
+
+### 按原顺序渲染子节点
+
+如果提示中有需要加粗的文字，可以让调用方提供内容。在模板中用 `{{ children() }}` 指定插入位置。这个函数会直接输出子节点，保留标签前后的文字和顺序。
+
+```html
+<div@{attributes}>{{ children() }}</div>
+```
+
+写 `<notice>文件 <strong>Atlas</strong> 已保存。</notice>`，会得到 `<div>文件 <strong>Atlas</strong> 已保存。</div>`。如果只需要直接文本，不需要嵌套标签，再用 `text()`。
+
+### 重复生成提示
+
+如果需要多条带编号的提示，在元素前开始循环，在元素后结束。`count` 是 XML 传入的字符串，先用 `tonumber` 转成数字。
+
+```html
+{{ for i = 1, tonumber(count) or 1 do }}
+  <div>#{i}. #{message}</div>
 {{ end }}
 ```
 
-循环可以混用两种代码块，每一块自身的定界符须配对。属性表达式只求值一次。HTML 布尔属性在条件成立时仅输出属性名。XML 传入的是字符串，应显式比较 `"true"`。
+`<notice count="2" message="已保存"/>` 会显示两行，分别是 **1. 已保存** 和 **2. 已保存**。
 
-## 混写 HTML 和组件
+## 7. 混写原生 HTML 和框架组件
 
-把第一例的 `note.zut` 放进窗口 XML 同级的 `components/`，再保存下面的窗口。文字和子元素按声明顺序输出。
+原生 HTML 标签保留本来的含义，组件标签通过模板展开。二者可以在同一个元素中穿插，顺序由 XML 决定。窗口文件仍要符合 XML 语法，属性值加引号，标签要闭合。
 
 ```xml
-<window buttons="close">
+<window title="项目" buttons="close">
   <vlayout padding="12" spacing="8">
-    <note title="Export" hint="Local files">Choose a <strong>format</strong>.</note>
+    <div>选择一个 <strong>格式</strong></div>
     <dropbox height="28">
-      <item value="png" selected="true">PNG</item>
+      <item value="png">PNG</item>
       <item value="jpg">JPEG</item>
     </dropbox>
-    <gridbox>
-      <column title="File"/>
-      <column title="Format"/>
-      <row><cell>Atlas.png</cell><cell>PNG</cell></row>
-    </gridbox>
+    <pushbutton height="30">保存</pushbutton>
   </vlayout>
 </window>
 ```
 
-`listbox` 下用一个 `item` 定义可重复的行模板。`dropbox` 接受 `item` 和原生 `option`。`menubox` 按顺序接收 `item` 和 `separator`。`tab` 放在 `tabstrip` 下，`row` 和 `column` 放在 `gridbox` 下，`cell` 放在 `row` 下。放错位置会在编译时报告错误。
+`item` 的含义取决于直接父组件。在 [dropbox](select.html) 下它是一个下拉选项，在 [listbox](listbox.html) 下它定义可重复的行模板，在 [menubox](menu.html) 下它是一条菜单命令。表格的 `column` 和 `row` 同属 [gridbox](grid.html)，`cell` 放在 `row` 下。`tab` 放在 [tabstrip](tabstrip.html) 下。
 
-## 覆盖原生标签
+这个窗口用 [vlayout](vlayout.html) 从上到下排列控件。需要左右并排时用 [hlayout](hlayout.html)，按可用宽度换行时用 [tilelayout](tilelayout.html)，需要约束多个控件的尺寸关系时用 [autolayout](autolayout.html)。
 
-在窗口 XML 同目录的 `components/select.zut` 保存以下定义。此时 `<select>` 使用自定义模板，`<html:select>` 强制使用原生标签。模板内输出的 select 直接交给 WKE，不会递归。覆盖仅作用于加载这个目录的文档。字符串解析接口没有应用目录。
+## 8. 进阶：覆盖原生标签
+
+假设应用里的每个原生下拉框都需要相同的外层容器，可以在 `app/components/select.zut` 写下这个定义。`select` 是原生 HTML 标签，因此定义时要显式声明 `override="true"`。
 
 ```xml
 <select override="true">
@@ -68,10 +169,14 @@
 </select>
 ```
 
-## 选择布局
+窗口 XML 里的 `<select>` 会使用这份模板。如果某处仍需要原生元素，可以写 `<html:select>`。模板输出的 HTML 不会再次编译，所以模板内部的 `select` 不会递归调用自己。覆盖范围限于加载该目录的窗口。
 
-单行或单列使用 [横排](hlayout.html) 或 [竖排](vlayout.html)，省略尺寸的子项平分剩余空间。列数随宽度变化时使用 [平铺](tilelayout.html)，控件间有尺寸依赖时用 [VFL](autolayout.html)。内容变化后调用 ZuiLayout.refresh()。隐藏面板应在取得有效尺寸后再测量。
+## 9. 检查生成的 HTML
 
-## 排查错误
+调用 `zionjsParseTemplateFile("app/app.xml")` 可以不打开窗口就查看生成的文档。失败时用 `zionjsGetLastError()` 查看原因。字符串解析接口没有应用目录，使用本地组件时要选文件接口。
 
-创建窗口之前可用 zionjsParseTemplateFile("app/app.xml") 检查输出，这一步不加载 WKE。下一次解析前复制返回值。模板语法错误或文件名和根标签不符时查看 zionjsGetLastError()。
+正常启动时，ZionJS 在 XML 旁缓存生成的 HTML。需要改界面时请编辑 XML 或 ZUT 源文件。拖放预览只在内存中生成文档。内联脚本、样式正文和事件属性保留原文。脚本中出现 XML 特殊字符时可以用 CDATA 包裹。
+
+## 补充：Lua 代码块的另一种写法
+
+Lua 代码块也可以写成 `{% code %}`，与 `{{ code }}` 作用完全相同。例如上面的循环可以用 `{% for i = 1, tonumber(count) or 1 do %}` 开始，用 `{% end %}` 结束。每个代码块的起止符应当配对。

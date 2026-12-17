@@ -1,64 +1,165 @@
-## From declaration to DOM
+A ZionJS window starts with two questions. **What goes in the window?** The XML file answers that. **What HTML should each component produce?** A template answers that. You can build an entire window with the supplied components before writing a template of your own.
 
-Place counter.zut in zionjs/components and give it the root counter. Every file defines one component. The inner template is CDATA so its HTML need not follow XML rules. A document uses one window. During creation the host parses the XML, runs the compiler and expands the tree. The generated HTML is cached beside the XML. Editing the generated file is temporary.
+## 1. How the window reaches the screen
 
-## Values and control flow
+**Window XML** describes one window. The root element is `window`. The elements inside it specify the controls, their order and their attributes. Writing a component tag in XML creates one instance of that component.
+
+**A component template** is a reusable rule stored in a `.zut` file. It tells ZionJS how to turn an instance’s attributes and content into HTML. Several instances can use one template and supply different text.
+
+**Rendering** happens in two steps. LuaJIT runs the templates and builds a complete HTML document. WKE reads that document, creates its tree of page elements (the DOM), applies CSS and draws the window. JavaScript can then respond to clicks or change the text.
+
+## 2. Define a component and use it in XML
+
+We’ll build a status notice that says **Saved** in bold. Start with fixed text so you can see exactly which tag becomes which HTML element.
+
+### Define the template
+
+Create `app/components/notice.zut`. The filename and the outer tag give the component its name, `notice`. The `template` element holds the HTML to generate. Wrapping it in `CDATA` keeps the XML reader from treating `strong` as part of the template definition itself.
 
 ```xml
-<note>
+<notice>
   <template><![CDATA[
-    <section@{attributes} title="?{hint}">
-      <b if="?{title}">#{title}</b>
-      {{ children() }}
-    </section>
+    <strong>Saved</strong>
   ]]></template>
-</note>
+</notice>
 ```
 
-Use `<note title="Notice">Saved <strong>today</strong>.</note>` in a window. Keep XML well formed. Native HTML can contain components and vice versa. Output from a template is never evaluated a second time.
+### Use the component
 
-- #{expr} escapes the value for HTML. {{ code }} and {% code %} both execute Lua statements without emitting the return value. Use {{ children() }} for mixed content.
-- ?{expr} must fill the attribute value. False or nil drops it. The guard if="?{expr}" skips the whole element. Zero and empty strings are truthy.
-- @{attributes} forwards common attributes. Inline JS, CSS and event attributes retain their literal source.
+Save this as `app/app.xml`. For a file-backed window, ZionJS looks for templates in the `components/` directory next to the XML. The tag `<notice/>` is the reference. No file path or import statement is needed in the markup.
 
-## Loops and conditional attributes
+```xml
+<window title="Project" buttons="close">
+  <notice/>
+</window>
+```
 
-This loop creates three buttons. Supply `hint` to add a tooltip and set `locked="true"` to disable the buttons.
+### Inspect the result
+
+ZionJS replaces `<notice/>` with the following HTML fragment. The surrounding window frame, scripts and styles are omitted here.
 
 ```html
-{% for i = 1, 3 do %}
-  <button title="?{hint}" disabled="?{locked=='true'}">#{i}</button>
+<strong>Saved</strong>
+```
+
+Run `bin\tests.exe` and drag `app.xml` onto its window. A new window titled **Project** should show **Saved** in bold. Drag the XML file, not the template. Only preview files and templates you trust.
+
+## 3. Pass a value to the template
+
+The fixed notice always says Saved. To reuse it for another state, give the XML instance a `message` attribute and read it in the template. This is the first template expression, `#{expr}`.
+
+**In the template**, replace the fixed text with `#{message}`. The compiler evaluates the Lua expression and escapes the result for HTML.
+
+```xml
+<notice>
+  <template><![CDATA[
+    <strong>#{message}</strong>
+  ]]></template>
+</notice>
+```
+
+**In the XML**, supply the text for this instance.
+
+```xml
+<window title="Project" buttons="close">
+  <notice message="Saved"/>
+</window>
+```
+
+The result is still `<strong>Saved</strong>`. Change only the attribute to `message="Saving…"` and the same template produces `<strong>Saving…</strong>`. Use `&amp;` for an ampersand in XML. The screen shows a single `&`.
+
+## 4. Add optional content
+
+The following examples replace only the HTML inside the `CDATA` section of `notice.zut`. Keep the outer `notice` and `template` tags.
+
+### Omit an attribute with ?{expr}
+
+Give the notice a tooltip only when the caller supplies a hint. The expression must occupy the whole attribute value.
+
+```html
+<strong title="?{hint}">#{message}</strong>
+```
+
+With `<notice message="Saved" hint="Local copy"/>` the result is `<strong title="Local copy">Saved</strong>`. Without `hint` the result is `<strong>Saved</strong>`.
+
+Only Lua `false` and `nil` suppress the attribute. Zero and an empty string are retained. For a boolean HTML attribute, write `disabled="?{locked=='true'}"`. XML supplies strings, so compare explicitly. A true result emits `disabled` on its own.
+
+### Omit an element with if
+
+To hide the entire notice when the message is absent, put the condition on `if`. Give the notice a fixed label so you can tell what remains.
+
+```html
+<span>Status</span>
+<strong if="?{message}">#{message}</strong>
+```
+
+For `<notice/>` only `<span>Status</span>` remains. With a message, both elements appear. The compiler consumes `if` and skips the guarded subtree when the condition fails.
+
+## 5. Reuse a template fragment
+
+A caller may need an ID for JavaScript or a class for CSS. Use `@{attributes}` to insert the shared attribute fragment into the opening tag. The fragment reads the current instance. It adds the whitespace before each attribute.
+
+```html
+<strong@{attributes} title="?{hint}">#{message}</strong>
+```
+
+For `<notice id="state" message="Saved"/>` the result is `<strong id="state">Saved</strong>`. The `message` attribute is consumed by the template and does not leak into the HTML.
+
+## 6. Run Lua statements
+
+A code block can compute a value without writing anything to the page. Here `local` defines a variable, then the output expression inserts it. Omitting the message now displays a fallback.
+
+```html
+{{ local caption = message or "Saving…" }}
+<strong>#{caption}</strong>
+```
+
+### Render the children in order
+
+A message can also contain markup. Put `{{ children() }}` where you want the content from the XML to appear. This function writes the children directly, including text between tags.
+
+```html
+<div@{attributes}>{{ children() }}</div>
+```
+
+For `<notice>File <strong>Atlas</strong> saved.</notice>` the result is `<div>File <strong>Atlas</strong> saved.</div>`. Use `text()` only when you need the direct text without the nested markup.
+
+### Repeat a notice
+
+For a numbered list, open the loop before the element and close it afterwards. `count` comes from XML as a string. Convert it with `tonumber` before looping.
+
+```html
+{{ for i = 1, tonumber(count) or 1 do }}
+  <div>#{i}. #{message}</div>
 {{ end }}
 ```
 
-One loop can use either spelling. Match each opening delimiter to its own closing delimiter. The attribute expression runs once. For an HTML boolean attribute a true condition emits the name alone. XML flags are strings, so compare them to `"true"` explicitly.
+`<notice count="2" message="Saved"/>` displays two lines, **1. Saved** and **2. Saved**.
 
-## Native HTML and components
+## 7. Combine HTML and components
 
-Save the following XML beside a `components/` directory containing `note.zut` from the first example. Text and child elements retain their order.
+A native HTML tag keeps its normal meaning. A component tag expands through a template. Both can occur inside the same element, in the original order. Keep the input well-formed XML, including quotes and closing tags.
 
 ```xml
-<window buttons="close">
+<window title="Project" buttons="close">
   <vlayout padding="12" spacing="8">
-    <note title="Export" hint="Local files">Choose a <strong>format</strong>.</note>
+    <div>Choose a <strong>format</strong></div>
     <dropbox height="28">
-      <item value="png" selected="true">PNG</item>
+      <item value="png">PNG</item>
       <item value="jpg">JPEG</item>
     </dropbox>
-    <gridbox>
-      <column title="File"/>
-      <column title="Format"/>
-      <row><cell>Atlas.png</cell><cell>PNG</cell></row>
-    </gridbox>
+    <pushbutton height="30">Save</pushbutton>
   </vlayout>
 </window>
 ```
 
-A `listbox` takes one `item` as its repeated row template. A `dropbox` accepts `item` and native `option`. A `menubox` accepts `item` and `separator` in order. Put `tab` inside `tabstrip`, `row` and `column` inside `gridbox`, and `cell` inside `row`. Invalid placements fail at compile time.
+The direct parent gives `item` its meaning. In a [dropbox](select.html) it is one option. A [listbox](listbox.html) uses one item as a repeating row template. A [menubox](menu.html) lists commands and separators. For a table, place `column` and `row` under [gridbox](grid.html), then `cell` under `row`. Place `tab` under [tabstrip](tabstrip.html).
 
-## Override a native element
+The example stacks controls with [vlayout](vlayout.html). Use [hlayout](hlayout.html) for a row, [tilelayout](tilelayout.html) for a wrapping grid and [autolayout](autolayout.html) for constraints between elements.
 
-Save this as `components/select.zut` beside your window XML. A plain `<select>` now uses this template. Use `<html:select>` to bypass it. HTML emitted by the template goes directly to WKE, so the inner select does not recurse. The override applies only to files loading that directory. The string-only API has no app directory.
+## 8. Override a native tag
+
+Use an override when every native select in one application needs the same wrapper. Save this definition as `app/components/select.zut`. The compiler requires `override="true"` because the name belongs to HTML.
 
 ```xml
 <select override="true">
@@ -68,10 +169,14 @@ Save this as `components/select.zut` beside your window XML. A plain `<select>` 
 </select>
 ```
 
-## Choosing a layout
+In window XML, `<select>` now uses this definition. Write `<html:select>` to bypass it. The HTML returned by the template is never compiled again, so the inner `select` stays native. The override applies to windows that load this directory.
 
-Use [horizontal](hlayout.html) or [vertical](vlayout.html) layout for a stack. Omitted dimensions share the free space. Use [tiles](tilelayout.html) for a changing column count and [VFL](autolayout.html) for relationships across siblings. After changing content call ZuiLayout.refresh(). Avoid measuring a hidden panel until it has a size.
+## 9. Inspect the generated HTML
 
-## Debugging
+Call `zionjsParseTemplateFile("app/app.xml")` to inspect the generated document without opening a window. Check `zionjsGetLastError()` on failure. The string-only API has no application directory, so use the file API for local components.
 
-Call zionjsParseTemplateFile("app/app.xml") before opening a window to inspect generated markup without loading WKE. Copy the returned bytes before parsing again. Check zionjsGetLastError() for a malformed template or mismatched file stem.
+During a normal launch, ZionJS caches the generated HTML beside the XML. Edit the XML or ZUT source. Drag-and-drop preview renders in memory. Inline JS, CSS and event attributes keep their literal source. Use CDATA when a script contains XML-sensitive characters.
+
+## Appendix: Another spelling for Lua blocks
+
+You may also write `{% code %}`. It executes exactly the same Lua statements as `{{ code }}`. For example, the loop above can use `{% for i = 1, tonumber(count) or 1 do %}` and `{% end %}`. Keep each delimiter pair intact.

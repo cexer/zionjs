@@ -56,6 +56,7 @@ def md(s):
             continue
         for p in block.strip().split('\n\n'):
             if p.startswith('## '):html+='<h2>'+inline(p[3:])+'</h2>'
+            elif p.startswith('### '):html+='<h3>'+inline(p[4:])+'</h3>'
             elif re.match(r'^(1\. |- )',p):
                 tag='ul' if p.startswith('- ') else 'ol'
                 html+='<'+tag+'>'+''.join('<li>'+inline(re.sub(r'^(\d+\. |- )','',line))+'</li>' for line in p.splitlines())+'</'+tag+'>'
