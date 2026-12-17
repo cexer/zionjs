@@ -14,7 +14,7 @@ namespace {
     X(wkeInitialize) X(wkeFinalize) X(wkeCreateWebView) X(wkeDestroyWebView) \
     X(wkeOnURLChanged) X(wkeGetStringW) X(wkeLoadHTML) X(wkeStopLoading) \
     X(wkeIsLoadingFailed) X(wkeIsDocumentReady) X(wkeGlobalExec) \
-    X(wkeResize) X(wkeIsDirty) X(wkePaint2) X(wkeSetZoomFactor) \
+    X(wkeResize) X(wkeIsDirty) X(wkeOnRepaintRequested) X(wkeRepaintIfNeeded) X(wkeGetViewDC) X(wkeSetZoomFactor) \
     X(wkeSetFocus) X(wkeKillFocus) X(wkeEditorPaste) X(wkeFireMouseEvent) X(wkeFireContextMenuEvent) X(wkeFireMouseWheelEvent) \
     X(wkeFireKeyDownEvent) X(wkeFireKeyUpEvent) X(wkeFireKeyPressEvent) \
     X(wkeJSGetWebView) X(wkeJSGlobalObject) X(wkeJSBindFunction) X(wkeJSParamCount) \
@@ -48,6 +48,7 @@ struct Api
 #undef WKE_SYMBOLS
 constexpr wchar_t hostClass[] = L"ZionJSWkeHost";
 constexpr UINT timer = 1;
+constexpr UINT dispatchPending = WM_APP + 0x374;
 }
 
 struct ZionJSWkeHost::State
@@ -63,10 +64,9 @@ struct ZionJSWkeHost::State
     bool trusted = false, blocked = false, ready = false;
     HICON icon = nullptr;
     int captionBottom = 0, buttonsLeft = 0;
-    bool inCall = false, pumping = false;
+    bool inCall = false, pumping = false, wakePosted = false;
     bool trackingMouse = false, releasingLeft = false, pasteRequested = false;
     int width = 0, height = 0;
-    std::vector<DWORD> pixels;
     std::vector<std::pair<std::string, std::string>> pending;
 
     ~State()
@@ -75,6 +75,7 @@ struct ZionJSWkeHost::State
         if (window) KillTimer(window, timer);
         if (view)
         {
+            api.wkeOnRepaintRequested(view, nullptr, nullptr);
             api.wkeOnURLChanged(view, nullptr, nullptr);
             api.wkeDestroyWebView(view);
             view = nullptr;
@@ -158,12 +159,30 @@ struct ZionJSWkeHost::State
             self.inCall = true;
             auto result = self.dispatch(method, args);
             self.inCall = false;
+            self.wake();
             return a.wkeJSString(es, result.c_str());
         } catch (...) {
             self.inCall = false;
+            self.wake();
             ZIONJS_ERROR("Native callback failed hwnd=%p", self.window);
             return a.wkeJSString(es, "{\"ok\":false,\"error\":\"native callback failed\"}");
         }
+    }
+
+    // WKE can invalidate during style/layout or a timer on its own hidden HWND.
+    // Request a coalesced paint, never call back into WebKit from this signal.
+    static void WKE_CALL repaintRequested(wkeWebView* v, void* opaque)
+    {
+        auto& self = *static_cast<State*>(opaque);
+        if (self.view == v && self.window && !self.closed && !self.blocked &&
+            IsWindowVisible(self.window) && !IsIconic(self.window))
+            InvalidateRect(self.window, nullptr, FALSE);
+    }
+
+    void wake()
+    {
+        if (ready && !closed && !blocked && !inCall && !pumping && !wakePosted && !pending.empty())
+            wakePosted = PostMessageW(window, dispatchPending, 0, 0) != FALSE;
     }
 
     void tick()
@@ -186,7 +205,11 @@ struct ZionJSWkeHost::State
         {
             auto es = api.wkeGlobalExec(view);
             ready = api.wkeJSIsTrue(es,api.wkeJSGetGlobal(es, "__zionjsReady"));
-            if (ready) ZIONJS_INFO("WKE document ready hwnd=%p",window);
+            if (ready) {
+                ZIONJS_INFO("WKE document ready hwnd=%p",window);
+                // Poll only as a recovery path after initial readiness.
+                SetTimer(window, timer, 250, nullptr);
+            }
             if (ready && requested && !closed) ShowWindow(window, SW_SHOW);
         }
         if (ready && !pending.empty())
@@ -218,7 +241,6 @@ struct ZionJSWkeHost::State
         if (r.right <= 0 || r.bottom <= 0 || (width == r.right && height == r.bottom)) return;
         width = r.right;
         height = r.bottom;
-        pixels.resize(size_t(width) * height);
         api.wkeResize(view, width, height);
         InvalidateRect(window, nullptr, FALSE);
     }
@@ -227,17 +249,16 @@ struct ZionJSWkeHost::State
     {
         PAINTSTRUCT ps{};
         HDC dc = BeginPaint(window, &ps);
-        if (trusted && !pixels.empty())
+        // WKE owns a persistent memory DC. Blit the invalid portion directly
+        // rather than copying a full DIB into a second host-side buffer.
+        if (trusted && width && height)
         {
-            api.wkePaint2(view, pixels.data(), width * 4);
-            BITMAPINFO info{};
-            info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-            info.bmiHeader.biWidth = width;
-            info.bmiHeader.biHeight = -height;
-            info.bmiHeader.biPlanes = 1;
-            info.bmiHeader.biBitCount = 32;
-            SetDIBitsToDevice(dc, 0, 0, width, height, 0, 0, 0, height,
-                pixels.data(), &info, DIB_RGB_COLORS);
+            api.wkeRepaintIfNeeded(view);
+            HDC source = static_cast<HDC>(api.wkeGetViewDC(view));
+            const RECT& r = ps.rcPaint;
+            if (source && !IsRectEmpty(&r))
+                BitBlt(dc, r.left, r.top, r.right-r.left, r.bottom-r.top,
+                       source, r.left, r.top, SRCCOPY);
         }
         else FillRect(dc, &ps.rcPaint, GetSysColorBrush(COLOR_WINDOW));
         EndPaint(window, &ps);
@@ -288,6 +309,10 @@ struct ZionJSWkeHost::State
             self->closed=true;
             return 0;
         }
+        if (self && msg == dispatchPending) {
+            self->wakePosted = false;
+            if (self->inCall || self->pumping || self->pending.empty()) return 0;
+        }
         if (!self || !self->view || self->inCall)
             return DefWindowProcW(h, msg, wp, lp);
         auto& a = self->api;
@@ -321,12 +346,14 @@ struct ZionJSWkeHost::State
             }
         }
             return 0;
+        case dispatchPending:
         case WM_TIMER:
-            if (wp == timer && !self->pumping)
+            if ((msg == dispatchPending || wp == timer) && !self->pumping && !self->closed)
             {
                 self->pumping = true;
                 self->tick();
                 self->pumping = false;
+                self->wake();
             }
             return 0;
         case WM_ERASEBKGND: return 1;
@@ -470,6 +497,7 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     s->resize();
     s->api.wkeSetZoomFactor(s->view, GetDpiForWindow(s->window) / 96.f);
     s->api.wkeOnURLChanged(s->view, State::urlChanged, s.get());
+    s->api.wkeOnRepaintRequested(s->view, State::repaintRequested, s.get());
     if (!SetTimer(s->window, timer, 16, nullptr)) return false;
     ZIONJS_DEBUG("Load WKE document hwnd=%p bytes=%zu",s->window,html.size());
     s->api.wkeLoadHTML(s->view, html.c_str());
@@ -490,5 +518,7 @@ void ZionJSWkeHost::show()
 }
 void ZionJSWkeHost::push(const char* name, const std::string& json)
 {
-    if (!s->blocked) s->pending.emplace_back(name, json);
+    if (s->closed || s->blocked) return;
+    s->pending.emplace_back(name, json);
+    s->wake();
 }

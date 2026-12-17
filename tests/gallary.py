@@ -83,7 +83,11 @@ def gallery(lang,theme):
             return Image.open(dest/name).convert('RGB')
         main=snap('main')
         assert any(rgb==(13,162,134) for count,rgb in main.crop((0,0,32,36)).getcolors(1152)), 'brand not painted'
-        time.sleep(.52)
+        # Windows may issue a real mouse move under a stationary pointer as
+        # the window opens. Re-hover the target after the initial frame.
+        if gui.WindowFromPoint(gui.GetCursorPos()) == h:
+            gui.PostMessage(h,0x200,0,190 | (400 << 16))
+        time.sleep(.55)
         tip=snap('tooltip')
         assert ImageChops.difference(main,tip).getbbox()
         mouse(h,406,252 if modern else 211,'right')

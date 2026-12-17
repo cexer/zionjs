@@ -220,6 +220,41 @@ def abi(bin_dir):
     assert wa and wb and wa!=wb
     assert wke.wkeGetWidth(wa)>0 and wke.wkeGetWidth(wb)>0
     print("two HWNDs, two WKE views and two live Lua states",flush=True)
+    # Use a third view so the ZionJS windows keep their installed callbacks.
+    wke.wkeCreateWebView.restype=ptr
+    raw=wke.wkeCreateWebView()
+    assert raw
+    Request=c.CFUNCTYPE(None,ptr,ptr)
+    Painted=c.CFUNCTYPE(None,ptr,ptr,ptr,c.c_int,c.c_int,c.c_int,c.c_int)
+    for method,params,ret in [
+        ("wkeResize",[ptr,c.c_int,c.c_int],None),("wkeSetDirty",[ptr,c.c_bool],None),
+        ("wkeAddDirtyArea",[ptr,c.c_int,c.c_int,c.c_int,c.c_int],None),
+        ("wkeOnRepaintRequested",[ptr,Request,ptr],None),("wkeOnPaintUpdated",[ptr,Painted,ptr],None),
+        ("wkeDestroyWebView",[ptr],None),("wkeRepaintIfNeeded",[ptr],c.c_bool)]:
+        fn=getattr(wke,method)
+        fn.argtypes=params
+        fn.restype=ret
+    edges,painted=[],[]
+    @Request
+    def requested(v,ctx):
+        edges.append((v,ctx))
+    @Painted
+    def after(v,ctx,dc,x,y,w,h):
+        painted.append((x,y,w,h))
+        if len(painted)==1:
+            wke.wkeAddDirtyArea(v,4,5,8,9)
+    try:
+        wke.wkeResize(raw,180,100)
+        wke.wkeOnRepaintRequested(raw,requested,43)
+        wke.wkeOnPaintUpdated(raw,after,None)
+        wke.wkeAddDirtyArea(raw,1,1,5,6)
+        assert edges==[(raw,43)]
+        assert wke.wkeRepaintIfNeeded(raw)
+        assert len(edges)==2 and wke.wkeRepaintIfNeeded(raw)
+        assert painted[-1]==(4,5,8,9) and not wke.wkeRepaintIfNeeded(raw),painted
+        print("Dirty edge coalescing and invalidation during paint passed")
+    finally:
+        wke.wkeDestroyWebView(raw)
     # A one-way event changes JS state only. Mutate both inputs before pumping.
     event=c.create_string_buffer(b"store")
     body=c.create_string_buffer(b'{"value":17}')

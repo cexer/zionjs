@@ -2,7 +2,7 @@ WKE
 Project: https://github.com/cexer/wke
 Original author: BlzFans
 License declaration: see wke.LICENSE.txt (LGPL, version unspecified).
-Windows x64 WKE 1.2.1.3: cexer branch, local port 4f71efb8.
+Windows x64 WKE 1.2.1.4: cexer branch, based on local port 4f71efb8.
 WebKit portability source and notices: 3d5dd6188d1e878be0fea120d7d40276585fbd95
 
 WebCore: Source/WebCore/LICENSE-APPLE, LICENSE-LGPL-2 and LICENSE-LGPL-2.1
