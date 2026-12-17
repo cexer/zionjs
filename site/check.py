@@ -30,9 +30,11 @@ for p in files:
     if (root/'bin/zionjs/components'/(p.stem+'.zut')).exists() or p.stem=="index":
         images=re.findall(r'<img [^>]*src="([^"]+)"',text)
         lang="en_US" if p.parent==pages else "zh_CN"
-        assert len(images)==2 and all((p.parent/src).is_file() and "/"+lang+"/" in src for src in images),p
-        assert "win98-" in images[0] and "default-" in images[1]
-        if p.stem=="index": continue
+        assert len(images)==3 and all((p.parent/src).is_file() and "/"+lang+"/" in src for src in images),p
+        assert "win98-" in images[0] and "winxp-" in images[1] and "default-" in images[2]
+        if p.stem=="index":
+            assert all(x.endswith("-gallery.png") for x in images)
+            continue
         parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)
         assert len(parts)>=2,p
         for part in parts[:-1]:

@@ -4,11 +4,13 @@
 
 Build a Windows x64 desktop tool from a C host, an XML view and a few lines of JavaScript. ZionJS turns local component templates into HTML, renders them inside a Win32 window and passes JSON between the view and your application. The host keeps control of business data, the message loop and the window lifetime.
 
-The same [gallary.xml](bin/tests/gallary.xml) runs in **Win98** and **Modern**. All demos start in Win98. Use `theme="default"` for Modern.
+The gallery below previews the same controls in Win98, Windows XP and Modern. Select an image to open it at full size.
 
-| Win98 | Modern |
+[![ZionJS · Win98](https://cexer.github.io/zionjs/gallery/en_US/win98-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/win98-gallery.png)
+
+| Windows XP · Luna | Modern |
 | --- | --- |
-| ![Win98](https://cexer.github.io/zionjs/gallery/en_US/win98-main.png) | ![Modern](https://cexer.github.io/zionjs/gallery/en_US/default-main.png) |
+| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png) | [![ZionJS · Modern](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png) |
 
 ```bat
 bin\tests.exe gallary.xml --lang=en_US
