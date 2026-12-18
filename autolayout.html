@@ -32,12 +32,12 @@
         end
       end
     }}
-    &lt;div @{root} @{attributes} layout-engine=&quot;constraints&quot; vfl=&quot;#{rules}&quot;&gt;{{ children() }}&lt;/div&gt;
+    &lt;div @{root} @{attributes} layout-engine=&quot;autolayout&quot; vfl=&quot;#{rules}&quot;&gt;{{ children() }}&lt;/div&gt;
   ]]&gt;&lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/autolayout.zut">GitHub ↗</a><details><summary>autolayout.js</summary><pre><button>Copy</button><span>// Direct children belong to this layout only. No global id lookup.
-Object.defineProperty(ZionJS,&quot;_auto&quot;,{value:(function (solver) {
+ZUI.autolayout = (function (solver) {
     &quot;use strict&quot;;
-    var builds = 0, passes = 0, totalMs = 0;
+    var stats = {builds:0, passes:0, totalMs:0};
     function now() { return window.performance &amp;&amp; performance.now ? performance.now() : Date.now(); }
     function solve(host) {
         var start = now();
@@ -51,7 +51,7 @@ Object.defineProperty(ZionJS,&quot;_auto&quot;,{value:(function (solver) {
             if (!constraints.length) throw Error(&quot;Empty AutoLayout constraints&quot;);
             entry = {source:source, view:new solver.View({constraints:constraints})};
             host._zuiConstraints = entry;
-            builds++;
+            stats.builds++;
         }
         var view = entry.view, names = {};
         var width = host.clientWidth, height = host.clientHeight;
@@ -88,14 +88,11 @@ Object.defineProperty(ZionJS,&quot;_auto&quot;,{value:(function (solver) {
             style.width = Math.max(0, Math.round(box.left + box.width) - Math.round(box.left)) + &quot;px&quot;;
             style.height = box.height &gt; 0 ? Math.round(box.height) + &quot;px&quot; : &quot;auto&quot;;
         }
-        passes++;
-        totalMs += now()-start;
+        stats.passes++;
+        stats.totalMs += now()-start;
     }
-    return {solve:solve, stats:function(){return {builds:builds,passes:passes,totalMs:totalMs};}};
-}(ZionJS._solver))});
-delete ZionJS._solver;
-
-ZUI.install(function (runtime) {
-    runtime.engines.constraints = ZionJS._auto.solve;
-});</span></pre></details>
+    stats.solve = solve;
+    return stats;
+}(ZionJS._solver));
+delete ZionJS._solver;</span></pre></details>
 <footer><span><a href="tilelayout.html">← tilelayout</a></span><a href="hsplitter.html">hsplitter →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

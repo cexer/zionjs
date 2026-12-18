@@ -37,8 +37,8 @@
   ]]&gt;&lt;/template&gt;
 
   &lt;script for=&quot;listbox&quot;&gt;&lt;![CDATA[
-    ZUI.install(function (runtime) {
-      var attachRows = runtime.require(&quot;rows&quot;);
+    ZUI.install(function () {
+      var attachRows = ZUI.collection.attach;
       ZUI.component(&quot;listbox&quot;, {
         mount: function (dom) {
           var list = attachRows(dom, dom, &quot;item&quot;);
@@ -49,9 +49,9 @@
       });
     });
   ]]&gt;&lt;/script&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a><details><summary>rows.js</summary><pre><button>复制</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a><details><summary>rows.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var clear=runtime.clear, notify=runtime.notify, part=runtime.part;
+    var notify=ZUI.notify, part=ZUI.part;
     function mountCollection(node,body,key) {
         if (node._zuiParts &amp;&amp; node._zuiParts.menu) {
             $(node).on(&quot;showmenu.zionrows&quot;,function (event,anchor) {
@@ -67,7 +67,7 @@
             node._zuiParts = node._zuiParts || {};
             node._zuiParts.item = items[0].cloneNode(true);
             if (items.length===1 &amp;&amp; items[0].querySelector(&quot;[field]&quot;)) {
-                clear(node);
+                $(node).empty();
                 return;
             }
         }
@@ -94,12 +94,12 @@
         if (selectable) $(row).on(&quot;click.zionrows&quot;,select);
         if (owner._zuiParts &amp;&amp; owner._zuiParts.menu) row.oncontextmenu=function (event) {
             if (selectable) select();
-            runtime.emit(&quot;popup&quot;,{owner:owner,event:event,record:record,choose:options.choose || command});
+            ZUI.emit(&quot;popup&quot;,{owner:owner,event:event,record:record,choose:options.choose || command});
         };
         if (options.selected &amp;&amp; options.selected(record)) select();
     }
     function render(owner, body, key, records, options) {
-        runtime.emit(&quot;beforeRows&quot;,owner);
+        ZUI.emit(&quot;beforeRows&quot;,owner);
         $(body).children().each(function () { ZUI.unmount(this); });
         $(body).empty();
         records.forEach(function (record) {
@@ -119,14 +119,14 @@
                 var src = record[img.getAttribute(&quot;image&quot;)];
                 if (/^data:image\//.test(src)) { img.src = src; img.removeAttribute(&quot;hidden&quot;); }
             });
-            runtime.mount(row);
+            ZUI.mount(row);
             bindRow(owner,body,row,record,options);
             body.appendChild(row);
             if (options.decorate) options.decorate(row, record);
             if ($(row).hasClass(&quot;selected&quot;)) row.scrollIntoView(false);
         });
     }
-    runtime.provide(&quot;rows&quot;,function (owner, body, key) {
+    function attach(owner, body, key) {
         mountCollection(owner,body,key);
         return {
             rows:function (records,options) { render(owner,body,key,records,options || {}); },
@@ -135,6 +135,7 @@
                 $(body).children().off(&quot;.zionrows&quot;).each(function () { this.oncontextmenu=null; });
             }
         };
-    });
+    }
+    ZUI.collection = {attach:attach};
 });</span></pre></details>
 <footer><span><a href="column.html">← column · 表格列</a></span><a href="listitem.html">listbox / item · 列表项 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

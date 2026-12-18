@@ -22,22 +22,18 @@
   &lt;template name=&quot;tabstrip&quot; children=&quot;tab&quot;&gt;&lt;![CDATA[
     &lt;div id=&quot;?{not id and &#x27;tabs&#x27;}&quot; @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
   ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tabstrip.zut">GitHub ↗</a><details><summary>tabstrip.js</summary><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tabstrip.zut">GitHub ↗</a><details><summary>tabstrip.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var bank=runtime.bank, panels=Object.create(null), hosts=Object.create(null);
-    var setup=runtime.mount, translateTree=ZUI.translate;
-    for (var i = 0; i &lt; bank.children.length; i++) {
-        var item = bank.children[i];
-        if (item.hasAttribute(&quot;pages&quot;)) {
-            for (var n = 0; n &lt; item.children.length; n++) {
-                var panel = item.children[n];
-                if (!panel.id || panels[panel.id]) throw Error(&quot;Invalid panel id: &quot; + panel.id);
-                panels[panel.id] = panel;
-                hosts[panel.id] = item.getAttribute(&quot;host&quot;);
-            }
-            continue;
+    var panels=Object.create(null), hosts=Object.create(null);
+    var translateTree=ZUI.translate;
+    ZUI.templates(&quot;[pages]&quot;).each(function () {
+        for (var n = 0; n &lt; this.children.length; n++) {
+            var panel = this.children[n];
+            if (!panel.id || panels[panel.id]) throw Error(&quot;Invalid panel id: &quot; + panel.id);
+            panels[panel.id] = panel;
+            hosts[panel.id] = this.getAttribute(&quot;host&quot;);
         }
-    }
+    });
     var tabs = document.querySelectorAll(&quot;[page]&quot;);
     for (var t = 0; t &lt; tabs.length; t++) {
         var target = tabs[t].getAttribute(&quot;page&quot;);
@@ -67,7 +63,7 @@
         var panel = panels[name].cloneNode(true);
         panel.setAttribute(&quot;hidden&quot;,&quot;&quot;);
         translateTree(panel, translate || ZT);
-        setup(panel);
+        ZUI.mount(panel);
         if (!options || !options.isolated) host.appendChild(panel);
         cache[name] = panel;
         if (options &amp;&amp; options.onPrepare) {
@@ -78,14 +74,14 @@
                 throw e;
             }
         }
-        runtime.emit(&quot;activate&quot;,panel);
+        ZUI.emit(&quot;activate&quot;,panel);
         return panel;
     }
     function page(name, host, translate, options) {
         var panel = prepare(name,host,translate,options), old = host._zuiCurrent;
         if (old === panel) return panel;
-        runtime.emit(&quot;pageleave&quot;,old);
-        runtime.emit(&quot;dismiss&quot;);
+        ZUI.emit(&quot;pageleave&quot;,old);
+        ZUI.emit(&quot;dismiss&quot;);
         if (old) {
             old._zuiScroll = [host.scrollLeft,host.scrollTop];
             old.setAttribute(&quot;hidden&quot;,&quot;&quot;);
@@ -96,7 +92,7 @@
         panel.removeAttribute(&quot;hidden&quot;);
         host._zuiCurrent = panel;
         host._zuiRestore = panel._zuiScroll || [0,0];
-        runtime.notify(host,&quot;pageselect&quot;,name);
+        ZUI.notify(host,&quot;pageselect&quot;,name);
         return panel;
     }
     function ZionJSTabStrip() {}
@@ -158,9 +154,7 @@
         strip._zuiTabs = controller;
         return controller;
     }
-    // Internal template expansion for nested previews.
-    Object.defineProperty(ZionJS,&quot;_page&quot;,{value:page});
-    runtime.on(&quot;activate&quot;,mountTabs);
+    ZUI.on(&quot;activate&quot;,mountTabs);
     ZUI.component(&quot;tabstrip&quot;, {
         mount:function (dom) {
             function controller() {
@@ -169,7 +163,9 @@
             }
             return {
                 bind:function (host,translate,request,options) {
-                    tabStrip(dom,runtime.element(host),translate,request,options);
+                    if (host &amp;&amp; host.jquery &amp;&amp; host.length === 1) host = host[0];
+                    if (!host || host.nodeType !== 1) throw Error(&quot;Expected one host element&quot;);
+                    tabStrip(dom,host,translate,request,options);
                     return this;
                 },
                 has:function (name) { return controller().has(name); },
@@ -179,8 +175,11 @@
             };
         }
     });
-    runtime.on(&quot;layout&quot;,function(root) {
-        runtime.shown(root,&quot;.zui-tablayout&quot;).forEach(function(host) {
+    ZUI.tabstrip.panels = panels;
+    ZUI.tabstrip.hosts = hosts;
+    ZUI.tabstrip.page = page;
+    ZUI.on(&quot;layout&quot;,function(root, shown) {
+        shown(&quot;.zui-tablayout&quot;).forEach(function(host) {
             if (!host._zuiRestore) return;
             host.scrollLeft = host._zuiRestore[0];
             host.scrollTop = host._zuiRestore[1];

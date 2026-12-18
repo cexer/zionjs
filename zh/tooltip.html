@@ -13,17 +13,17 @@
   &lt;template name=&quot;tooltip&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
     &lt;div class=&quot;zui-tooltip&quot; role=&quot;tooltip&quot; hidden&gt;&lt;/div&gt;
   ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip.zut">GitHub ↗</a><details><summary>tooltip.js</summary><pre><button>复制</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip.zut">GitHub ↗</a><details><summary>tooltip.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var dragging = false;
-    runtime.on(&quot;dragstart&quot;,function () { dragging=true; });
-    runtime.on(&quot;dragend&quot;,function () { dragging=false; });
+    var shared = ZUI.tooltip = {dragging:false, timer:null, point:null};
+    ZUI.on(&quot;dragstart&quot;,function () { shared.dragging=true; });
+    ZUI.on(&quot;dragend&quot;,function () { shared.dragging=false; });
     // The off-screen WKE paint path does not display the browser&#x27;s title popup.
     // Resolve text at hover time, including labels and newly cloned rows.
-    var tip = document.querySelector(&#x27;[role=&quot;tooltip&quot;]&#x27;), tipTimer, point;
+    var tip = $(&#x27;[role=&quot;tooltip&quot;]&#x27;)[0];
     function hideTip() {
-        clearTimeout(tipTimer);
-        point = null;
+        clearTimeout(shared.timer);
+        shared.point = null;
         tip.setAttribute(&quot;hidden&quot;,&quot;&quot;);
     }
     function tipFor(node) {
@@ -48,26 +48,26 @@
         return fallback;
     }
     function revealTip() {
-        if (!point || !document.body.contains(point.node) ||
-            document.elementFromPoint(point.x, point.y) !== point.node) return hideTip();
-        var text = tipFor(point.node);
+        if (!shared.point || !document.body.contains(shared.point.node) ||
+            document.elementFromPoint(shared.point.x, shared.point.y) !== shared.point.node) return hideTip();
+        var text = tipFor(shared.point.node);
         if (!text) return hideTip();
         tip.textContent = text;
         tip.removeAttribute(&quot;hidden&quot;);
-        var x = Math.min(point.x+10,window.innerWidth-tip.offsetWidth-4);
-        var y = point.y+19;
-        if (y+tip.offsetHeight &gt; window.innerHeight-4) y = point.y-tip.offsetHeight-5;
+        var x = Math.min(shared.point.x+10,window.innerWidth-tip.offsetWidth-4);
+        var y = shared.point.y+19;
+        if (y+tip.offsetHeight &gt; window.innerHeight-4) y = shared.point.y-tip.offsetHeight-5;
         tip.style.left = Math.max(4,x)+&quot;px&quot;;
         tip.style.top = Math.max(4,y)+&quot;px&quot;;
     }
     if (tip &amp;&amp; typeof window.wkeCallNative === &quot;function&quot;) {
         document.addEventListener(&quot;mousemove&quot;,function (e) {
-            if (point &amp;&amp; point.node === e.target &amp;&amp; Math.abs(point.x-e.clientX) &lt; 4 &amp;&amp;
-                Math.abs(point.y-e.clientY) &lt; 4) return;
+            if (shared.point &amp;&amp; shared.point.node === e.target &amp;&amp; Math.abs(shared.point.x-e.clientX) &lt; 4 &amp;&amp;
+                Math.abs(shared.point.y-e.clientY) &lt; 4) return;
             hideTip();
-            if (e.buttons || dragging) return;
-            point = {node:e.target,x:e.clientX,y:e.clientY};
-            tipTimer = setTimeout(revealTip,450);
+            if (e.buttons || shared.dragging) return;
+            shared.point = {node:e.target,x:e.clientX,y:e.clientY};
+            shared.timer = setTimeout(revealTip,450);
         },true);
         [&quot;mousedown&quot;,&quot;mouseout&quot;,&quot;keydown&quot;,&quot;scroll&quot;,&quot;mousewheel&quot;].forEach(function (event) {
             document.addEventListener(event,hideTip,true);
@@ -75,8 +75,8 @@
         window.addEventListener(&quot;blur&quot;,hideTip,false);
         window.addEventListener(&quot;resize&quot;,hideTip,false);
     }
-    runtime.on(&quot;dismiss&quot;,hideTip);
-    runtime.on(&quot;hideTip&quot;,hideTip);
-    runtime.on(&quot;beforeRows&quot;,function(owner){ if(point &amp;&amp; owner.contains(point.node)) hideTip(); });
+    ZUI.on(&quot;dismiss&quot;,hideTip);
+    ZUI.on(&quot;hideTip&quot;,hideTip);
+    ZUI.on(&quot;beforeRows&quot;,function(owner){ if(shared.point &amp;&amp; owner.contains(shared.point.node)) hideTip(); });
 });</span></pre></details>
 <footer><span><a href="titlebar.html">← titlebar · 标题栏</a></span><a href="cell.html">cell · 单元格片段 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

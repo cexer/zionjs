@@ -59,30 +59,30 @@
     &lt;pushbutton command=&quot;accept&quot; label=&quot;button.ok&quot;/&gt;
     &lt;pushbutton command=&quot;cancel&quot; label=&quot;button.cancel&quot;/&gt;
   &lt;/messagebox&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox.zut">GitHub ↗</a><details><summary>messagebox.js</summary><pre><button>复制</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox.zut">GitHub ↗</a><details><summary>messagebox.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var bank=runtime.bank, instances=runtime.instances, translateTree=ZUI.translate;
+    var translateTree=ZUI.translate;
     function ZionJSMessageBox() {}
     // A single active session per document. Controllers survive repeated opens.
-    var builtin = instances[&quot;zui-okcancelbox&quot;], activeBox = null;
+    var builtin = ZUI.templates(&quot;#zui-okcancelbox&quot;)[0];
     function finishBox(host, command) {
-        if (!activeBox || activeBox.host !== host) return;
-        var session = activeBox;
-        activeBox = null;
+        if (!ZUI.messagebox.active || ZUI.messagebox.active.host !== host) return;
+        var session = ZUI.messagebox.active;
+        ZUI.messagebox.active = null;
         host.setAttribute(&quot;hidden&quot;,&quot;&quot;);
-        runtime.emit(&quot;dismiss&quot;);
+        ZUI.emit(&quot;dismiss&quot;);
         if (session.focus &amp;&amp; document.body.contains(session.focus)) session.focus.focus();
         // No writes after the callback: it can open the next step immediately.
         if (session.callback) session.callback(command);
     }
     document.addEventListener(&quot;keydown&quot;,function (e) {
-        if (!activeBox) return;
+        if (!ZUI.messagebox.active) return;
         if (e.keyCode === 27) {
             e.preventDefault();
             e.stopPropagation();
-            finishBox(activeBox.host,&quot;cancel&quot;);
+            finishBox(ZUI.messagebox.active.host,&quot;cancel&quot;);
         } else if (e.keyCode === 9) {
-            var controls = activeBox.host.querySelectorAll(&quot;button[invoke]:not([disabled])&quot;);
+            var controls = ZUI.messagebox.active.host.querySelectorAll(&quot;button[invoke]:not([disabled])&quot;);
             if (!controls.length) return;
             var i = Array.prototype.indexOf.call(controls,document.activeElement);
             e.preventDefault();
@@ -116,14 +116,14 @@
                 }
                 if (typeof text!==&quot;string&quot; || (callback!=null &amp;&amp; typeof callback!==&quot;function&quot;))
                     throw Error(&quot;Expected message text and optional callback&quot;);
-                var previous = activeBox;
+                var previous = ZUI.messagebox.active;
                 if (previous) previous.host.setAttribute(&quot;hidden&quot;,&quot;&quot;);
                 var focus = previous ? previous.focus : document.activeElement;
-                if (host===builtin &amp;&amp; host.parentNode===bank) document.body.appendChild(host);
-                runtime.emit(&quot;dismiss&quot;);
+                if (host===builtin &amp;&amp; !document.body.contains(host)) document.body.appendChild(host);
+                ZUI.emit(&quot;dismiss&quot;);
                 message.textContent = text;
                 translateTree(host);
-                activeBox = {host:host,callback:callback,focus:focus};
+                ZUI.messagebox.active = {host:host,callback:callback,focus:focus};
                 host.removeAttribute(&quot;hidden&quot;);
                 var target = host.querySelector(&#x27;button[invoke=&quot;cancel&quot;]:not([disabled])&#x27;) ||
                              host.querySelector(&#x27;button:not([disabled])&#x27;);
@@ -134,12 +134,13 @@
         }
         return box;
     }
-    runtime.on(&quot;pageleave&quot;,function (old) {
-        if (old &amp;&amp; activeBox) finishBox(activeBox.host,&quot;dismiss&quot;);
+    ZUI.on(&quot;pageleave&quot;,function (old) {
+        if (old &amp;&amp; ZUI.messagebox.active) finishBox(ZUI.messagebox.active.host,&quot;dismiss&quot;);
     });
     ZUI.component(&quot;messagebox&quot;, {
         defaultRoot:builtin,
         mount:messageBox
     });
+    ZUI.messagebox.active = null;
 });</span></pre></details>
 <footer><span><a href="tab.html">← tab · 页签</a></span><a href="menu.html">menubox · 右键菜单 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

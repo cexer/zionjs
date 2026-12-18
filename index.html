@@ -17,11 +17,11 @@
   ]]&gt;&lt;/template&gt;
 
   &lt;script for=&quot;counter&quot;&gt;&lt;![CDATA[
-    ZUI.install(function (runtime) {
+    ZUI.install(function () {
       ZUI.component(&quot;counter&quot;, {
         mount: function (dom) {
           $(dom).on(&quot;click.counter&quot;, function () {
-            runtime.notify(dom, &quot;increment&quot;, 1);
+            ZUI.notify(dom, &quot;increment&quot;, 1);
           });
           return {
             enable: function (yes) { $(dom).prop(&quot;disabled&quot;, !yes); }
@@ -52,7 +52,7 @@
         $(&quot;#total&quot;).text(value);
         $(&quot;#add&quot;).counter.enable(true);
     });
-});</span></pre><p><code>ZUI.install</code> passes the shared page runtime to the module immediately. <code>ZUI.component</code> registers behavior and <code>mount</code> returns an API for each instance. <code>$counter(&quot;#add&quot;)</code> and <code>$(&quot;#add&quot;).counter</code> return the same object. Use <code>button.dom</code> to listen through jQuery. The example disables the button until the host sends the updated count.</p><p>Follow <a href="components.html">Build a component</a> to explore two independent instances, shared modules, updates and cleanup. The <a href="javascript.html">JavaScript reference</a> lists framework and component methods separately.</p><p><strong>Load</strong> the window in C. The callback receives the host pointer unchanged. Posting copies the JSON bytes, so the local buffer may expire. Closing the window ends this loop.</p><pre><button>Copy</button><span>#include &lt;zionjs.h&gt;
+});</span></pre><p><code>ZUI.install</code> immediately calls the module function with this document’s <code>ZUI</code>. <code>ZUI.component</code> registers behavior and <code>mount</code> returns an API for each instance. <code>$counter(&quot;#add&quot;)</code> and <code>$(&quot;#add&quot;).counter</code> return the same object. Use <code>button.dom</code> to listen through jQuery. The example disables the button until the host sends the updated count.</p><p>After registration, shared functions and state live under the component name. For example, <code>ZUI.gridbox.cancelDrag()</code> cancels the active column drag in this document, while <code>$gridbox(&quot;#files&quot;).widths()</code> reads the widths of one grid.</p><p>Follow <a href="components.html">Build a component</a> to explore two independent instances, shared modules, updates and cleanup. The <a href="javascript.html">JavaScript reference</a> lists framework and component methods separately.</p><p><strong>Load</strong> the window in C. The callback receives the host pointer unchanged. Posting copies the JSON bytes, so the local buffer may expire. Closing the window ends this loop.</p><pre><button>Copy</button><span>#include &lt;zionjs.h&gt;
 #include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 

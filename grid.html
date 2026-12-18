@@ -69,9 +69,9 @@
       end
     }}{{ children() }}&lt;/td&gt;
   ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/gridbox.zut">GitHub ↗</a><details><summary>rows.js</summary><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/gridbox.zut">GitHub ↗</a><details><summary>rows.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var clear=runtime.clear, notify=runtime.notify, part=runtime.part;
+    var notify=ZUI.notify, part=ZUI.part;
     function mountCollection(node,body,key) {
         if (node._zuiParts &amp;&amp; node._zuiParts.menu) {
             $(node).on(&quot;showmenu.zionrows&quot;,function (event,anchor) {
@@ -87,7 +87,7 @@
             node._zuiParts = node._zuiParts || {};
             node._zuiParts.item = items[0].cloneNode(true);
             if (items.length===1 &amp;&amp; items[0].querySelector(&quot;[field]&quot;)) {
-                clear(node);
+                $(node).empty();
                 return;
             }
         }
@@ -114,12 +114,12 @@
         if (selectable) $(row).on(&quot;click.zionrows&quot;,select);
         if (owner._zuiParts &amp;&amp; owner._zuiParts.menu) row.oncontextmenu=function (event) {
             if (selectable) select();
-            runtime.emit(&quot;popup&quot;,{owner:owner,event:event,record:record,choose:options.choose || command});
+            ZUI.emit(&quot;popup&quot;,{owner:owner,event:event,record:record,choose:options.choose || command});
         };
         if (options.selected &amp;&amp; options.selected(record)) select();
     }
     function render(owner, body, key, records, options) {
-        runtime.emit(&quot;beforeRows&quot;,owner);
+        ZUI.emit(&quot;beforeRows&quot;,owner);
         $(body).children().each(function () { ZUI.unmount(this); });
         $(body).empty();
         records.forEach(function (record) {
@@ -139,14 +139,14 @@
                 var src = record[img.getAttribute(&quot;image&quot;)];
                 if (/^data:image\//.test(src)) { img.src = src; img.removeAttribute(&quot;hidden&quot;); }
             });
-            runtime.mount(row);
+            ZUI.mount(row);
             bindRow(owner,body,row,record,options);
             body.appendChild(row);
             if (options.decorate) options.decorate(row, record);
             if ($(row).hasClass(&quot;selected&quot;)) row.scrollIntoView(false);
         });
     }
-    runtime.provide(&quot;rows&quot;,function (owner, body, key) {
+    function attach(owner, body, key) {
         mountCollection(owner,body,key);
         return {
             rows:function (records,options) { render(owner,body,key,records,options || {}); },
@@ -155,10 +155,11 @@
                 $(body).children().off(&quot;.zionrows&quot;).each(function () { this.oncontextmenu=null; });
             }
         };
-    });
-});</span></pre></details><details><summary>gridbox.js</summary><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+    }
+    ZUI.collection = {attach:attach};
+});</span></pre></details><details><summary>gridbox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var notify=runtime.notify, attachRows=runtime.require(&quot;rows&quot;);
+    var notify=ZUI.notify, attachRows=ZUI.collection.attach;
     function columns(owner, saved, commit) {
         var table = owner.querySelector(&quot;table&quot;);
         var cols = table.querySelectorAll(&quot;col&quot;), head = table.tHead;
@@ -205,12 +206,12 @@
         };
         head.onmousedown = function (e) {
             var index = edge(e.clientX);
-            if (index &lt; 0 || e.button !== 0 || owner._cancelColumnDrag) return;
+            if (index &lt; 0 || e.button !== 0 || ZUI.gridbox.dragOwner) return;
             e.preventDefault();
             var start = e.clientX, original = [], current = null;
             for (var i=0; i&lt;cells.length; i++) original.push(cells[i].offsetWidth);
             owner._zuiDragging = true;
-            runtime.emit(&quot;dragstart&quot;,owner);
+
             function clamp(value) { return Math.max(60,Math.min(4000,value)); }
             function move(ev) {
                 var next = clamp(original[index] + Math.round(ev.clientX - start));
@@ -227,8 +228,9 @@
                 document.removeEventListener(&quot;keydown&quot;,key,true);
                 window.removeEventListener(&quot;blur&quot;,cancel,true);
                 owner._zuiDragging = false;
-                runtime.emit(&quot;dragend&quot;,owner);
                 owner._cancelColumnDrag = null;
+                ZUI.gridbox.dragOwner = null;
+                ZUI.emit(&quot;dragend&quot;,owner);
                 head.style.cursor = &quot;&quot;;
                 if (!cancelled &amp;&amp; current) {
                     values = current;
@@ -241,11 +243,13 @@
             function cancel() { finish(true); }
             function key(ev) { if (ev.keyCode === 27) cancel(); }
             function up(ev) { if (ev.button === 0) { move(ev); finish(false); } }
+            ZUI.gridbox.dragOwner = owner;
             owner._cancelColumnDrag = cancel;
             document.addEventListener(&quot;mousemove&quot;,move,true);
             document.addEventListener(&quot;mouseup&quot;,up,true);
             document.addEventListener(&quot;keydown&quot;,key,true);
             window.addEventListener(&quot;blur&quot;,cancel,true);
+            ZUI.emit(&quot;dragstart&quot;,owner);
         };
         return table.tBodies[0];
     }
@@ -261,7 +265,7 @@
                 columns(owner,options.widths,options.onColumnResize);
                 collection.rows(records,options);
                 if (!records.length) {
-                    var empty = runtime.part(owner,&quot;empty&quot;);
+                    var empty = ZUI.part(owner,&quot;empty&quot;);
                     empty.cells[0].colSpan = body.parentNode.tHead.rows[0].cells.length;
                     body.appendChild(empty);
                 }
@@ -282,11 +286,13 @@
         },
         unmount:function () { this.dispose(); }
     });
-    runtime.on(&quot;dismiss&quot;,function () {
-        $(&quot;.zui-gridbox&quot;).each(function () { if (this._cancelColumnDrag) this._cancelColumnDrag(); });
-    });
-    runtime.on(&quot;fit&quot;,function(root){
-        runtime.shown(root,&quot;.zui-gridbox&quot;).forEach(function(grid){
+    ZUI.gridbox.dragOwner = null;
+    ZUI.gridbox.cancelDrag = function () {
+        if (ZUI.gridbox.dragOwner) ZUI.gridbox.dragOwner._cancelColumnDrag();
+    };
+    ZUI.on(&quot;dismiss&quot;,ZUI.gridbox.cancelDrag);
+    ZUI.on(&quot;fit&quot;,function(root, shown){
+        shown(&quot;.zui-gridbox&quot;).forEach(function(grid){
             if(grid._zuiFit &amp;&amp; !grid._zuiDragging) grid._zuiFit();
         });
     });

@@ -15,7 +15,7 @@
   &lt;template name=&quot;tilelayout&quot;&gt;&lt;![CDATA[
     &lt;div @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
   ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tilelayout.zut">GitHub ↗</a><details><summary>tilelayout.js</summary><pre><button>复制</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tilelayout.zut">GitHub ↗</a><details><summary>tilelayout.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var each=Array.prototype.forEach;
     function px(value) { return Math.round(value)+&quot;px&quot;; }
@@ -38,8 +38,8 @@
             item.style.marginTop = i &lt; columns ? &quot;0&quot; : px(rowGap);
         });
     }
-    runtime.on(&quot;measure&quot;,function(scope) {
-        runtime.shown(scope,&quot;.zui-tilelayout&quot;).forEach(tiles);
+    ZUI.on(&quot;measure&quot;,function(scope, shown) {
+        shown(&quot;.zui-tilelayout&quot;).forEach(tiles);
     });
 });</span></pre></details>
 <footer><span><a href="vlayout.html">← vlayout · 纵向布局</a></span><a href="autolayout.html">autolayout · 约束布局 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

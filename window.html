@@ -71,7 +71,7 @@
       &lt;/body&gt;
     &lt;/html&gt;
   ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a><details><summary>window.js</summary><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a><details><summary>window.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     // Geometry and visibility requests run on the host message queue.
     window.resize = function (width,height) { return ZionJS.call(&quot;window.resize&quot;,{width:width,height:height}); };
@@ -89,7 +89,8 @@
         return true;
     };
     // Each ZUI document owns one window. Its controls also work without an app view.
-    var $titlebar = $(&quot;#titlebar&quot;), language = &quot;en_US&quot;;
+    var $titlebar = $(&quot;#titlebar&quot;);
+    var language = &quot;en_US&quot;;
     var $maximize = $titlebar.find(&quot;#maximize&quot;);
     window.sync = syncWindow;
     function syncWindow(locale) {
@@ -109,24 +110,24 @@
     $(window).on(&quot;resize&quot;,function () {
         syncWindow();
         ZUI.layout();
-        runtime.emit(&quot;dismiss&quot;);
+        ZUI.emit(&quot;dismiss&quot;);
     });
     $(document).on(&quot;zion-language&quot;,function (e,lang) { syncWindow(lang); });
-    runtime.on(&quot;layout&quot;,function(root) {
+    ZUI.on(&quot;layout&quot;,function(root) {
         var title = root.querySelector(&quot;.zui-titlebar, .zui-dragstrip&quot;), controls = root.querySelector(&quot;.zui-controls&quot;);
         ZionJS.call(&quot;window.frame&quot;,[title ? Math.round(title.getBoundingClientRect().bottom) : 0,
             controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth,
             parseInt(getComputedStyle(document.body, null).borderTopLeftRadius,10) || 0]);
     });
-});</span></pre></details><details><summary>menubox.js</summary><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+});</span></pre></details><details><summary>menubox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var clear=runtime.clear, part=runtime.part, resolve=ZUI.resolve;
+    var part=ZUI.part, resolve=ZUI.resolve;
     var popup = $(&quot;#menu&quot;)[0];
     function closeMenu() {
-        runtime.emit(&quot;hideTip&quot;);
+        ZUI.emit(&quot;hideTip&quot;);
         if (!popup) return;
         popup.setAttribute(&quot;hidden&quot;,&quot;&quot;);
-        clear(popup);
+        $(popup).empty();
     }
     if (popup) {
         document.addEventListener(&quot;mousedown&quot;,function (event) {
@@ -172,20 +173,20 @@
     ZUI.component(&quot;menubox&quot;, {
         mount:function () { return {close:closeMenu}; }
     });
-    runtime.on(&quot;closeMenu&quot;,closeMenu);
-    runtime.on(&quot;dismiss&quot;,closeMenu);
+    ZUI.on(&quot;closeMenu&quot;,closeMenu);
+    ZUI.on(&quot;dismiss&quot;,closeMenu);
     $(document).on(&quot;zion-language&quot;,closeMenu);
-    runtime.on(&quot;popup&quot;,function (request) {
+    ZUI.on(&quot;popup&quot;,function (request) {
         if (request.content) {
             popup.appendChild(request.content);
             popup.removeAttribute(&quot;hidden&quot;);
             positionMenu(popup,request.event);
         } else menu(request.owner,request.event,request.record,request.choose);
     });
-});</span></pre></details><details><summary>editbox.js</summary><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+});</span></pre></details><details><summary>editbox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var part=runtime.part;
-    function closeMenu() { runtime.emit(&quot;closeMenu&quot;); }
+    var part=ZUI.part;
+    function closeMenu() { ZUI.emit(&quot;closeMenu&quot;); }
     function editor(node) {
         if (!node || node.disabled) return false;
         return node.tagName === &quot;TEXTAREA&quot; || (node.tagName === &quot;PRE&quot; &amp;&amp; node.hasAttribute(&quot;mode&quot;)) ||
@@ -240,7 +241,7 @@
             };
             popup.appendChild(button);
         });
-        runtime.emit(&quot;popup&quot;,{content:popup,event:event});
+        ZUI.emit(&quot;popup&quot;,{content:popup,event:event});
     },false);
 });</span></pre></details>
 <footer><span><a href="release.html">← Build & deploy</a></span><a href="panel.html">panel →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

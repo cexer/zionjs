@@ -21,12 +21,10 @@
          min-height=&quot;#{this[&#x27;min-height&#x27;]}&quot; max-height=&quot;#{this[&#x27;max-height&#x27;]}&quot;
          initial-height=&quot;#{this[&#x27;initial-height&#x27;]}&quot;&gt;&lt;/div&gt;
   ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/vsplitter.zut">GitHub ↗</a><details><summary>splitter.js</summary><pre><button>复制</button><span>ZUI.install(function (runtime) {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/vsplitter.zut">GitHub ↗</a><details><summary>splitter.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var notify=runtime.notify;
-    var endDrag;
-    runtime.on(&quot;pageleave&quot;,function(){if(endDrag) endDrag();});
-    function bindSplitter(handle, pane, initial, save, axis, coordinate) {
+    var notify=ZUI.notify;
+    function bindSplitter(handle, pane, initial, save, axis, coordinate, shared) {
         var low = Number(handle.getAttribute(&quot;min-&quot;+axis));
         var high = Number(handle.getAttribute(&quot;max-&quot;+axis));
         var size = Number(initial);
@@ -47,7 +45,7 @@
         }
         var release = null;
         handle.onmousedown = function (event) {
-            if (event.button !== 0 || release) return;
+            if (event.button !== 0 || shared.dragOwner) return;
             event.preventDefault();
             var start = event[coordinate], original = size;
             function move(e) {
@@ -58,18 +56,21 @@
                 document.removeEventListener(&quot;mousemove&quot;, move, true);
                 document.removeEventListener(&quot;mouseup&quot;, finish, true);
                 window.removeEventListener(&quot;blur&quot;, finish, true);
-                endDrag = release = null;
-                runtime.emit(&quot;dragend&quot;,handle);
+                shared.dragOwner = null;
+                release = null;
+                handle._finishDrag = null;
+                ZUI.emit(&quot;dragend&quot;,handle);
                 if (size !== original) {
                     if (save) save(size);
                     notify(handle,&quot;change&quot;,size);
                 }
             }
-            endDrag = release = finish;
-            runtime.emit(&quot;dragstart&quot;,handle);
+            shared.dragOwner = handle;
+            handle._finishDrag = release = finish;
             document.addEventListener(&quot;mousemove&quot;, move, true);
             document.addEventListener(&quot;mouseup&quot;, finish, true);
             window.addEventListener(&quot;blur&quot;, finish, true);
+            ZUI.emit(&quot;dragstart&quot;,handle);
         };
         function dispose() {
             if (handle._releaseSplit !== dispose) return;
@@ -86,10 +87,15 @@
         return dispose;
     }
     function register(name, axis, coordinate) {
+        ZUI.on(&quot;pageleave&quot;,function () {
+            if (ZUI[name].dragOwner) ZUI[name].dragOwner._finishDrag();
+        });
         ZUI.component(name, {
             mount:function (dom) {
                 function bind(pane, initial, save) {
-                    return bindSplitter(dom,runtime.element(pane),initial,save,axis,coordinate);
+                    if (pane &amp;&amp; pane.jquery &amp;&amp; pane.length === 1) pane = pane[0];
+                    if (!pane || pane.nodeType !== 1) throw Error(&quot;Expected one pane element&quot;);
+                    return bindSplitter(dom,pane,initial,save,axis,coordinate,ZUI[name]);
                 }
                 bind($(dom).prev());
                 return {
@@ -102,6 +108,7 @@
             },
             unmount:function (dom) { if (dom._releaseSplit) dom._releaseSplit(); }
         });
+        ZUI[name].dragOwner = null;
     }
     register(&quot;hsplitter&quot;,&quot;width&quot;,&quot;clientX&quot;);
     register(&quot;vsplitter&quot;,&quot;height&quot;,&quot;clientY&quot;);
