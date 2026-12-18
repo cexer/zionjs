@@ -11,9 +11,11 @@
   &lt;editbox id=&quot;path&quot;/&gt;
 &lt;/hlayout&gt;</span></pre><h2 id="template">Template</h2><details><summary>static.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;template name=&quot;static&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;static&quot;&gt;
     {{ this.preserveText = true }}
-    &lt;label @{root} @{attributes} for=&quot;?{this[&#x27;for&#x27;]}&quot; i18n=&quot;?{label}&quot;&gt;{{ children() }}&lt;/label&gt;
-  ]]&gt;&lt;/template&gt;
+    &lt;label @{root} @{attributes} for=&quot;?{this[&#x27;for&#x27;]}&quot; i18n=&quot;?{label}&quot;&gt;
+      {{ children() }}
+    &lt;/label&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/static.zut">GitHub ↗</a>
 <footer><span><a href="vsplitter.html">← vsplitter</a></span><a href="button.html">pushbutton →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

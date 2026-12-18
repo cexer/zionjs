@@ -19,13 +19,15 @@
 &lt;zui&gt;
   &lt;script for=&quot;tablayout&quot; src=&quot;components/tabstrip.js&quot;/&gt;
 
-  &lt;template name=&quot;tablayout&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;tablayout&quot;&gt;
     {{ this.axis = &quot;vertical&quot; }}
     &lt;div id=&quot;?{not id and &#x27;page&#x27;}&quot; @{root} @{attributes}&gt;&lt;/div&gt;
     {{ place(&quot;templates&quot;, &quot;&quot;, function() }}
-      &lt;div pages=&quot;true&quot; host=&quot;#{id or &#x27;page&#x27;}&quot;&gt;{{ children() }}&lt;/div&gt;
+      &lt;div pages=&quot;true&quot; host=&quot;#{id or &#x27;page&#x27;}&quot;&gt;
+        {{ children() }}
+      &lt;/div&gt;
     {{ end) }}
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tablayout.zut">GitHub ↗</a><details><summary>tabstrip.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var panels=Object.create(null), hosts=Object.create(null);

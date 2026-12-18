@@ -19,7 +19,7 @@
 &lt;zui&gt;
   &lt;script for=&quot;listbox&quot; src=&quot;components/rows.js&quot;/&gt;
 
-  &lt;template name=&quot;listbox&quot; children=&quot;item:listitem menubox&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;listbox&quot; children=&quot;item:listitem menubox&quot;&gt;
     {{
       local seen = {}
       for _, item in ipairs(items) do
@@ -34,13 +34,15 @@
       {{ children(&quot;listitem&quot;) }}
       {{ children(&quot;menubox&quot;) }}
     &lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 
-  &lt;template name=&quot;listitem&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
-    &lt;div @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;template name=&quot;listitem&quot; private=&quot;true&quot;&gt;
+    &lt;div @{root} @{attributes}&gt;
+      {{ children() }}
+    &lt;/div&gt;
+  &lt;/template&gt;
 
-  &lt;script for=&quot;listbox&quot;&gt;&lt;![CDATA[
+  &lt;script for=&quot;listbox&quot;&gt;
     ZUI.install(function () {
       var attachRows = ZUI.collection.attach;
       ZUI.component(&quot;listbox&quot;, {
@@ -52,7 +54,7 @@
         unmount: function () { this.dispose(); }
       });
     });
-  ]]&gt;&lt;/script&gt;
+  &lt;/script&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a><details><summary>rows.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var notify=ZUI.notify;

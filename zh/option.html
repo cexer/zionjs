@@ -12,17 +12,17 @@
 &lt;zui&gt;
   &lt;script for=&quot;dropbox&quot; src=&quot;components/dropbox.js&quot;/&gt;
 
-  &lt;template name=&quot;dropbox&quot; children=&quot;item:dropitem option optgroup&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;dropbox&quot; children=&quot;item:dropitem option optgroup&quot;&gt;
     &lt;select @{root} @{attributes}&gt;
       &lt;option class=&quot;zui-dropitem&quot; fragment=&quot;option&quot;&gt;&lt;/option&gt;
       {{ children() }}
     &lt;/select&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 
-  &lt;template name=&quot;dropitem&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;dropitem&quot; private=&quot;true&quot;&gt;
     &lt;option @{root} class=&quot;zui-dropitem&quot; value=&quot;?{value}&quot;
             selected=&quot;?{selected == &#x27;true&#x27;}&quot; disabled=&quot;?{disabled == &#x27;true&#x27;}&quot;&gt;#{label or text()}&lt;/option&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/dropbox.zut">GitHub ↗</a><details><summary>dropbox.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     function setOptions(list, items, value, change) {

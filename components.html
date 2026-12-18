@@ -7,12 +7,13 @@
 &lt;zui&gt;
   &lt;script for=&quot;counter&quot; src=&quot;components/counter.js&quot;/&gt;
 
-  &lt;template name=&quot;counter&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;counter&quot;&gt;
     &lt;button type=&quot;button&quot; @{root} @{attributes} start=&quot;#{start or &#x27;0&#x27;}&quot;&gt;
-      {{ children() }} &lt;strong&gt;&lt;/strong&gt;
+      {{ children() }}
+      &amp;nbsp;&lt;strong&gt;&lt;/strong&gt;
     &lt;/button&gt;
-  ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre><p>ZionJS passes the attributes of the XML tag to the template. Lua renders a native button. <code>@{root}</code> identifies the element to mount. <code>@{attributes}</code> forwards common attributes such as id and height. The template emits start explicitly, inserts the caption with <code>children()</code> and leaves a strong element for the number. When the ID and the component root belong to different elements, select the root to get the instance.</p><p><code>for=&quot;counter&quot;</code> includes this script when the page uses the template. <code>src</code> gives the source path relative to the window XML. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with <code>ZUI.component</code>. Wrap inline code containing XML metacharacters in CDATA. Application scripts declared in the window run after the initial mount.</p><h2>2. Give each button its own count</h2><p>Save this as <code>app/components/counter.js</code>. Read it from the outside in. First find the module setup in <code>install</code>, then the instance setup in <code>mount</code>, then the public methods it returns.</p><pre><button>Copy</button><span>ZUI.install(function () {
+  &lt;/template&gt;
+&lt;/zui&gt;</span></pre><p>ZionJS passes the attributes of the XML tag to the template. Lua renders a native button. <code>@{root}</code> identifies the element to mount. <code>@{attributes}</code> forwards common attributes such as id and height. The template emits start explicitly, inserts the caption with <code>children()</code> and leaves a strong element for the number. When the ID and the component root belong to different elements, select the root to get the instance.</p><p><code>for=&quot;counter&quot;</code> includes this script when the page uses the template. <code>src</code> gives the source path relative to the window XML. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with <code>ZUI.component</code>. Write inline ZUT scripts as raw JavaScript. See <a href="templates.html">ZUT body rules</a>. Application scripts declared in the window run after the initial mount.</p><h2>2. Give each button its own count</h2><p>Save this as <code>app/components/counter.js</code>. Read it from the outside in. First find the module setup in <code>install</code>, then the instance setup in <code>mount</code>, then the public methods it returns.</p><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
 
     function number(value) {

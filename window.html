@@ -16,7 +16,7 @@
   &lt;script for=&quot;window&quot; src=&quot;components/menubox.js&quot;/&gt;
   &lt;script for=&quot;window&quot; src=&quot;components/editbox.js&quot;/&gt;
 
-  &lt;template name=&quot;window&quot; document=&quot;true&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;window&quot; document=&quot;true&quot;&gt;
     {{
       assert(not this.stylesheet and not this.scripts, &quot;use style/script children&quot;)
       if theme then
@@ -70,7 +70,7 @@
         {{ slot(&quot;scripts&quot;) }}
       &lt;/body&gt;
     &lt;/html&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a><details><summary>window.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     // Geometry and visibility requests run on the host message queue.

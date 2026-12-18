@@ -11,7 +11,7 @@
   &lt;script for=&quot;gridbox&quot; src=&quot;components/rows.js&quot;/&gt;
   &lt;script for=&quot;gridbox&quot; src=&quot;components/gridbox.js&quot;/&gt;
 
-  &lt;template name=&quot;gridbox&quot; children=&quot;column:gridcol row:gridrow menubox&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;gridbox&quot; children=&quot;column:gridcol row:gridrow menubox&quot;&gt;
     {{
       local seen = {}
       for _, item in ipairs(items) do
@@ -31,12 +31,18 @@
         &lt;/colgroup&gt;
 
         &lt;thead&gt;
-          &lt;tr&gt;{{ children(&quot;gridcol&quot;) }}&lt;/tr&gt;
+          &lt;tr&gt;
+            {{ children(&quot;gridcol&quot;) }}
+          &lt;/tr&gt;
         &lt;/thead&gt;
-        &lt;tbody&gt;{{ children(&quot;gridrow&quot;) }}&lt;/tbody&gt;
+        &lt;tbody&gt;
+          {{ children(&quot;gridrow&quot;) }}
+        &lt;/tbody&gt;
 
         &lt;tbody hidden fragment-owner=&quot;.zui-gridbox&quot; fragment-first fragment=&quot;row&quot;&gt;
-          &lt;tr class=&quot;zui-gridrow&quot;&gt;{{ children(&quot;gridcol&quot;, &quot;gridcell&quot;) }}&lt;/tr&gt;
+          &lt;tr class=&quot;zui-gridrow&quot;&gt;
+            {{ children(&quot;gridcol&quot;, &quot;gridcell&quot;) }}
+          &lt;/tr&gt;
         &lt;/tbody&gt;
         &lt;tbody hidden fragment-owner=&quot;.zui-gridbox&quot; fragment-first fragment=&quot;empty&quot;&gt;
           &lt;tr&gt;
@@ -46,23 +52,26 @@
       &lt;/table&gt;
       {{ children(&quot;menubox&quot;) }}
     &lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 
-  &lt;template name=&quot;gridcol&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;gridcol&quot; private=&quot;true&quot;&gt;
     &lt;th @{root} class=&quot;zui-gridcol&quot; i18n=&quot;#{title}&quot;&gt;&lt;/th&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 
-  &lt;template name=&quot;gridrow&quot; private=&quot;true&quot; children=&quot;cell:gridcell&quot;&gt;&lt;![CDATA[
-    &lt;tr @{root} class=&quot;zui-gridrow&quot;&gt;{{ children() }}&lt;/tr&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;template name=&quot;gridrow&quot; private=&quot;true&quot; children=&quot;cell:gridcell&quot;&gt;
+    &lt;tr @{root} class=&quot;zui-gridrow&quot;&gt;
+      {{ children() }}
+    &lt;/tr&gt;
+  &lt;/template&gt;
 
-  &lt;template name=&quot;gridcell&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
-    &lt;td @{root} class=&quot;zui-gridcell&quot; field=&quot;?{field}&quot;&gt;{{
-      if image then
-    }}&lt;img alt=&quot;&quot; image=&quot;#{image}&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;{{
-      end
-    }}{{ children() }}&lt;/td&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;template name=&quot;gridcell&quot; private=&quot;true&quot;&gt;
+    &lt;td @{root} class=&quot;zui-gridcell&quot; field=&quot;?{field}&quot;&gt;
+      {{ if image then }}
+        &lt;img alt=&quot;&quot; image=&quot;#{image}&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;
+      {{ end }}
+      {{ children() }}
+    &lt;/td&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/gridbox.zut">GitHub ↗</a><details><summary>rows.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var notify=ZUI.notify;

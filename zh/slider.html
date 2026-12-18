@@ -12,13 +12,15 @@
     $(&quot;#volume&quot;).on(&quot;input&quot;, function () { ZionJS.log(this.value); });
 });</span></pre><h2 id="template">模板源码</h2><details><summary>slider.zut</summary><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;template name=&quot;slider&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;slider&quot;&gt;
     &lt;input type=&quot;range&quot; @{root} @{attributes} field=&quot;?{field}&quot;
-           min=&quot;?{min}&quot; max=&quot;?{max}&quot; step=&quot;?{step}&quot; value=&quot;?{value}&quot; output=&quot;?{output}&quot;&gt;&lt;output
-           if=&quot;?{output}&quot; width=&quot;auto&quot; id=&quot;#{output}&quot; for=&quot;#{id}&quot;&gt;&lt;/output&gt;
-  ]]&gt;&lt;/template&gt;
+           min=&quot;?{min}&quot; max=&quot;?{max}&quot; step=&quot;?{step}&quot; value=&quot;?{value}&quot; output=&quot;?{output}&quot;&gt;
+    {{ if output then }}
+      &lt;output width=&quot;auto&quot; id=&quot;#{output}&quot; for=&quot;#{id}&quot;&gt;&lt;/output&gt;
+    {{ end }}
+  &lt;/template&gt;
 
-  &lt;script for=&quot;slider&quot;&gt;&lt;![CDATA[
+  &lt;script for=&quot;slider&quot;&gt;
     ZUI.component(&quot;slider&quot;, {
       mount: function (dom) {
         var $input = $(dom);
@@ -43,6 +45,6 @@
       },
       unmount: function (dom) { $(dom).off(&quot;.zionslider&quot;); }
     });
-  ]]&gt;&lt;/script&gt;
+  &lt;/script&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/slider.zut">GitHub ↗</a>
 <footer><span><a href="select.html">← dropbox · 下拉选择</a></span><a href="textbox.html">editbox · multiline · 只读文本框 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

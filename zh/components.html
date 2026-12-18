@@ -7,12 +7,13 @@
 &lt;zui&gt;
   &lt;script for=&quot;counter&quot; src=&quot;components/counter.js&quot;/&gt;
 
-  &lt;template name=&quot;counter&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;counter&quot;&gt;
     &lt;button type=&quot;button&quot; @{root} @{attributes} start=&quot;#{start or &#x27;0&#x27;}&quot;&gt;
-      {{ children() }} &lt;strong&gt;&lt;/strong&gt;
+      {{ children() }}
+      &amp;nbsp;&lt;strong&gt;&lt;/strong&gt;
     &lt;/button&gt;
-  ]]&gt;&lt;/template&gt;
-&lt;/zui&gt;</span></pre><p>ZionJS 用 XML 标签传入的参数调用模板，Lua 执行后生成一个原生按钮。<code>@{root}</code> 标记要挂载行为的元素，<code>@{attributes}</code> 转发 id、高度等通用属性。<code>start</code> 由模板显式输出，<code>children()</code> 放入按钮文字，<code>strong</code> 留给脚本显示数字。根节点与接收 id 的元素可以不同，选择组件时要选前者。</p><p><code>for=&quot;counter&quot;</code> 控制脚本是否随页面加载。<code>src</code> 只指定代码来源，路径相对窗口 XML。两个实例共用一份脚本。内联写法也直接执行脚本，需显式调用 <code>ZUI.component</code>。包含 XML 特殊字符时用 CDATA。写在窗口 XML 中的业务脚本在初次挂载之后执行。</p><h2>2. 让每个按钮拥有自己的值</h2><p>保存为 <code>app/components/counter.js</code>。先看最外层的 <code>install</code>，再看每次挂载执行的 <code>mount</code>，最后看它返回了哪些方法。</p><pre><button>复制</button><span>ZUI.install(function () {
+  &lt;/template&gt;
+&lt;/zui&gt;</span></pre><p>ZionJS 用 XML 标签传入的参数调用模板，Lua 执行后生成一个原生按钮。<code>@{root}</code> 标记要挂载行为的元素，<code>@{attributes}</code> 转发 id、高度等通用属性。<code>start</code> 由模板显式输出，<code>children()</code> 放入按钮文字，<code>strong</code> 留给脚本显示数字。根节点与接收 id 的元素可以不同，选择组件时要选前者。</p><p><code>for=&quot;counter&quot;</code> 控制脚本是否随页面加载。<code>src</code> 只指定代码来源，路径相对窗口 XML。两个实例共用一份脚本。内联写法也直接执行脚本，需显式调用 <code>ZUI.component</code>。ZUT 直属脚本正文直接写 JS，规则见<a href="templates.html">模板与 XML</a>。写在窗口 XML 中的业务脚本在初次挂载之后执行。</p><h2>2. 让每个按钮拥有自己的值</h2><p>保存为 <code>app/components/counter.js</code>。先看最外层的 <code>install</code>，再看每次挂载执行的 <code>mount</code>，最后看它返回了哪些方法。</p><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
 
     function number(value) {

@@ -10,7 +10,7 @@
     $(&quot;#pin&quot;).on(&quot;change&quot;, function () { window.ontop(this.checked); });
 });</span></pre><h2 id="template">Template</h2><details><summary>checkbox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;template name=&quot;checkbox&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;checkbox&quot;&gt;
     {{ this.customClass = true; local key = this.name or field }}
     &lt;label @{root} width=&quot;?{width}&quot; height=&quot;?{height}&quot; class=&quot;zui-checkbox#{full == &#x27;true&#x27; and &#x27; full&#x27; or &#x27;&#x27;}&quot;&gt;
       &lt;input type=&quot;checkbox&quot; @{attributes}
@@ -18,9 +18,9 @@
              checked=&quot;?{checked == &#x27;true&#x27;}&quot; disabled=&quot;?{disabled == &#x27;true&#x27;}&quot;&gt;
       &lt;span if=&quot;?{title}&quot; i18n=&quot;#{title}&quot;&gt;&lt;/span&gt;
     &lt;/label&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 
-  &lt;script for=&quot;checkbox&quot;&gt;&lt;![CDATA[
+  &lt;script for=&quot;checkbox&quot;&gt;
     ZUI.component(&quot;checkbox&quot;, {
       mount: function (dom) {
         var $input = $(dom).children(&quot;input&quot;);
@@ -34,6 +34,6 @@
       },
       unmount: function (dom) { $(dom).children(&quot;input&quot;).off(&quot;.zioncheckbox&quot;); }
     });
-  ]]&gt;&lt;/script&gt;
+  &lt;/script&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/checkbox.zut">GitHub ↗</a>
 <footer><span><a href="input.html">← editbox</a></span><a href="select.html">dropbox →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

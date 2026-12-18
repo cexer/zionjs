@@ -36,7 +36,7 @@
 &lt;zui&gt;
   &lt;script for=&quot;messagebox&quot; src=&quot;components/messagebox.js&quot;/&gt;
 
-  &lt;template name=&quot;messagebox&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;messagebox&quot;&gt;
     {{
       local action = false
       for _, item in ipairs(items) do
@@ -53,7 +53,7 @@
         {{ children() }}
       &lt;/div&gt;
     &lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 
   &lt;messagebox id=&quot;zui-okcancelbox&quot;&gt;
     &lt;pushbutton command=&quot;accept&quot; label=&quot;button.ok&quot;/&gt;

@@ -16,11 +16,11 @@
 &lt;zui&gt;
   &lt;script for=&quot;vsplitter&quot; src=&quot;components/splitter.js&quot;/&gt;
 
-  &lt;template name=&quot;vsplitter&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;vsplitter&quot;&gt;
     &lt;div role=&quot;separator&quot; aria-orientation=&quot;horizontal&quot; @{root} @{attributes}
          min-height=&quot;#{this[&#x27;min-height&#x27;]}&quot; max-height=&quot;#{this[&#x27;max-height&#x27;]}&quot;
          initial-height=&quot;#{this[&#x27;initial-height&#x27;]}&quot;&gt;&lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/vsplitter.zut">GitHub ↗</a><details><summary>splitter.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var notify=ZUI.notify;

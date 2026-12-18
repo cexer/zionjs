@@ -18,7 +18,7 @@
   &lt;script for=&quot;autolayout&quot; src=&quot;autolayout/solver.js&quot;/&gt;
   &lt;script for=&quot;autolayout&quot; src=&quot;components/autolayout.js&quot;/&gt;
 
-  &lt;template name=&quot;autolayout&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;autolayout&quot;&gt;
     {{
       assert(not spacing, &quot;autolayout: declare spacing in VFL&quot;)
       assert(not fallback, &quot;autolayout: fallback is unsupported&quot;)
@@ -32,8 +32,10 @@
         end
       end
     }}
-    &lt;div @{root} @{attributes} layout-engine=&quot;autolayout&quot; vfl=&quot;#{rules}&quot;&gt;{{ children() }}&lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+    &lt;div @{root} @{attributes} layout-engine=&quot;autolayout&quot; vfl=&quot;#{rules}&quot;&gt;
+      {{ children() }}
+    &lt;/div&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/autolayout.zut">GitHub ↗</a><details><summary>autolayout.js</summary><pre><button>复制</button><span>// Direct children belong to this layout only. No global id lookup.
 ZUI.autolayout = (function (solver) {
     &quot;use strict&quot;;

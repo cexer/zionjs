@@ -10,7 +10,7 @@
     $(&quot;#log&quot;).text([&quot;Ready&quot;,&quot;Saved&quot;].join(&quot;\n&quot;));
 });</span></pre><h2 id="template">模板源码</h2><details><summary>editbox.zut</summary><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;template name=&quot;editbox&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;editbox&quot;&gt;
     &lt;input if=&quot;?{multiline ~= &#x27;true&#x27;}&quot; type=&quot;#{kind or &#x27;text&#x27;}&quot; @{root} @{attributes}
            field=&quot;?{field}&quot; placeholder=&quot;?{placeholder}&quot; value=&quot;?{value}&quot;
            readonly=&quot;?{readonly == &#x27;true&#x27;}&quot; disabled=&quot;?{disabled == &#x27;true&#x27;}&quot;&gt;
@@ -20,6 +20,6 @@
     &lt;pre if=&quot;?{multiline == &#x27;true&#x27; and readonly == &#x27;true&#x27;}&quot; @{root} @{attributes}
          tabindex=&quot;0&quot; role=&quot;textbox&quot; aria-readonly=&quot;true&quot; aria-multiline=&quot;true&quot;
          mode=&quot;#{mode or &#x27;help&#x27;}&quot; i18n=&quot;?{label}&quot;&gt;#{value or text()}&lt;/pre&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/editbox.zut">GitHub ↗</a>
 <footer><span><a href="slider.html">← slider · 滑块</a></span><a href="grid.html">gridbox · 表格 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

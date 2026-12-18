@@ -10,13 +10,15 @@
     &lt;dropbox height=&quot;28&quot;&gt;&lt;item value=&quot;png&quot;&gt;PNG&lt;/item&gt;&lt;/dropbox&gt;
     &lt;pushbutton height=&quot;30&quot;&gt;保存&lt;/pushbutton&gt;
   &lt;/vlayout&gt;
-&lt;/window&gt;</span></pre><p>在 <code>.zut</code> 中，<code>#{expr}</code> 转义输出，<code>?{expr}</code> 令属性可选，<code>if=&quot;?{expr}&quot;</code> 控制整个元素，<code>@{name}</code> 引用模板。<code>{{ code }}</code> 与 <code>{% code %}</code> 等价，都执行 Lua 语句，不自动输出返回值。</p><h2>一次点击如何走完整个流程</h2><p><strong>定义组件</strong>。在可执行文件旁创建 <code>app/components/counter.zut</code>。窗口 XML 传入按钮文字和尺寸，Lua 按模板生成 HTML。<code>@{root}</code> 指定挂载行为的按钮，<code>@{attributes}</code> 转发 ID 和高度。组件把点击转换成 <code>increment</code> 事件，业务决定如何处理它。</p><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;/window&gt;</span></pre><p>在 <code>.zut</code> 中，<code>#{expr}</code> 转义输出，<code>?{expr}</code> 令属性可选，<code>if=&quot;?{expr}&quot;</code> 控制整个元素，<code>@{name}</code> 引用模板。<code>{{ code }}</code> 与 <code>{% code %}</code> 等价，都执行 Lua 语句，不自动输出返回值。</p><h2>一次点击如何走完整个流程</h2><p><strong>定义组件</strong>。在可执行文件旁创建 <code>app/components/counter.zut</code>。窗口 XML 传入按钮文字和尺寸，Lua 按模板生成 HTML。<code>@{root}</code> 指定挂载行为的按钮，<code>@{attributes}</code> 转发 ID 和高度。组件把点击转换成 <code>increment</code> 事件，业务决定如何处理它。</p><p>在 <code>.zut</code> 中，<code>&lt;zui&gt;</code> 直属的 <code>&lt;template&gt;</code> 与 <code>&lt;script&gt;</code> 正文按原文读取，直接写 HTML、Lua 和 JS，无需 CDATA。外层属性、默认实例与 <code>app.xml</code> 仍遵循 XML 规则。见 <a href="templates.html">ZUT 正文规则</a>。</p><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;template name=&quot;counter&quot;&gt;&lt;![CDATA[
-    &lt;button type=&quot;button&quot; @{root} @{attributes}&gt;{{ children() }}&lt;/button&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;template name=&quot;counter&quot;&gt;
+    &lt;button type=&quot;button&quot; @{root} @{attributes}&gt;
+      {{ children() }}
+    &lt;/button&gt;
+  &lt;/template&gt;
 
-  &lt;script for=&quot;counter&quot;&gt;&lt;![CDATA[
+  &lt;script for=&quot;counter&quot;&gt;
     ZUI.install(function () {
       ZUI.component(&quot;counter&quot;, {
         mount: function (dom) {
@@ -32,7 +34,7 @@
         }
       });
     });
-  ]]&gt;&lt;/script&gt;
+  &lt;/script&gt;
 &lt;/zui&gt;</span></pre><p>在 <code>app/app.xml</code> <strong>声明实例</strong>。窗口生成整份 HTML 和标题栏，标签占用剩余高度。</p><pre><button>复制</button><span>&lt;window buttons=&quot;min|max|close&quot; title=&quot;Counter&quot; size=&quot;480x320&quot;&gt;
   &lt;script src=&quot;app.js&quot;/&gt;
   &lt;vlayout padding=&quot;16&quot; spacing=&quot;10&quot;&gt;

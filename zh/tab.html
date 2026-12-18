@@ -17,9 +17,9 @@
     $(&quot;#page&quot;).on(&quot;pageselect&quot;, function (e) { ZionJS.log(e.originalEvent.detail); });
 });</span></pre><h2 id="template">模板源码</h2><details><summary>tab.zut</summary><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;template name=&quot;tab&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;tab&quot; private=&quot;true&quot;&gt;
     &lt;button @{root} class=&quot;zui-tab&quot; type=&quot;button&quot; id=&quot;#{id or (&#x27;tab-&#x27; .. target)}&quot;
             page=&quot;#{target}&quot; i18n=&quot;#{title}&quot;&gt;&lt;/button&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tab.zut">GitHub ↗</a>
 <footer><span><a href="tablayout.html">← tablayout · 页签内容区</a></span><a href="confirm.html">messagebox · 消息框 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

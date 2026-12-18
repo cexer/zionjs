@@ -12,9 +12,11 @@
 &lt;zui&gt;
   &lt;script for=&quot;tilelayout&quot; src=&quot;components/tilelayout.js&quot;/&gt;
 
-  &lt;template name=&quot;tilelayout&quot;&gt;&lt;![CDATA[
-    &lt;div @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;template name=&quot;tilelayout&quot;&gt;
+    &lt;div @{root} @{attributes}&gt;
+      {{ children() }}
+    &lt;/div&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tilelayout.zut">GitHub ↗</a><details><summary>tilelayout.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var each=Array.prototype.forEach;

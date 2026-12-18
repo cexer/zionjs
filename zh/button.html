@@ -10,13 +10,15 @@
     $(&quot;#save&quot;).on(&quot;click&quot;, function () { ZionJS.log(&quot;Save&quot;); });
 });</span></pre><h2 id="template">模板源码</h2><details><summary>pushbutton.zut</summary><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;template name=&quot;pushbutton&quot;&gt;&lt;![CDATA[
+  &lt;template name=&quot;pushbutton&quot;&gt;
     {{ this.preserveText = true }}
     &lt;button type=&quot;button&quot; @{root} @{attributes} disabled=&quot;?{disabled == &#x27;true&#x27;}&quot;
-            invoke=&quot;?{command}&quot; field=&quot;?{field}&quot; i18n=&quot;?{label}&quot;&gt;{{ children() }}&lt;/button&gt;
-  ]]&gt;&lt;/template&gt;
+            invoke=&quot;?{command}&quot; field=&quot;?{field}&quot; i18n=&quot;?{label}&quot;&gt;
+      {{ children() }}
+    &lt;/button&gt;
+  &lt;/template&gt;
 
-  &lt;script for=&quot;pushbutton&quot;&gt;&lt;![CDATA[
+  &lt;script for=&quot;pushbutton&quot;&gt;
     ZUI.component(&quot;pushbutton&quot;, {
       mount: function (dom) {
         var $button = $(dom);
@@ -30,6 +32,6 @@
       },
       unmount: function (dom) { $(dom).off(&quot;.zionpushbutton&quot;); }
     });
-  ]]&gt;&lt;/script&gt;
+  &lt;/script&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/pushbutton.zut">GitHub ↗</a>
 <footer><span><a href="label.html">← static · 标签</a></span><a href="input.html">editbox · 单行输入 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

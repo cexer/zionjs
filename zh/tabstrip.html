@@ -19,9 +19,11 @@
 &lt;zui&gt;
   &lt;script for=&quot;tabstrip&quot; src=&quot;components/tabstrip.js&quot;/&gt;
 
-  &lt;template name=&quot;tabstrip&quot; children=&quot;tab&quot;&gt;&lt;![CDATA[
-    &lt;div id=&quot;?{not id and &#x27;tabs&#x27;}&quot; @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
-  ]]&gt;&lt;/template&gt;
+  &lt;template name=&quot;tabstrip&quot; children=&quot;tab&quot;&gt;
+    &lt;div id=&quot;?{not id and &#x27;tabs&#x27;}&quot; @{root} @{attributes}&gt;
+      {{ children() }}
+    &lt;/div&gt;
+  &lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tabstrip.zut">GitHub ↗</a><details><summary>tabstrip.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var panels=Object.create(null), hosts=Object.create(null);
