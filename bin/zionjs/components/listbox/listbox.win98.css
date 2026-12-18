@@ -1,4 +1,5 @@
 .zui-listbox {
+    padding: 1px;
     border: 2px inset #c0c0c0;
     border-radius: 0;
     background: white;
@@ -10,19 +11,16 @@
     border-top: 1px solid #e6e6e6;
 }
 
-.zui-listitem > .zui-pushbutton, .zui-listitem .zui-pushbutton.flat {
+.win98 .zui-listitem > .zui-pushbutton,
+.win98 .zui-listitem .zui-pushbutton.flat {
     height: 27px;
-    -webkit-box-shadow: none;
-    background: white;
-    text-align: left;
-    padding: 0 6px;
 }
 
-.zui-listitem.selected, .zui-listitem.selected > .zui-pushbutton, .zui-listitem.selected .zui-pushbutton.flat {
+.zui-listitem:hover, .zui-listitem:active {
+    background: #e0e8ff;
+}
+
+.zui-listitem.selected {
     background: #000080;
     color: white;
-}
-
-.win98 .zui-listbox {
-    padding: 1px;
 }

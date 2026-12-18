@@ -35,6 +35,7 @@
 
   <template name="window" document="true">
     {{
+      local hasTitlebar = buttons and buttons ~= ""
       assert(not this.stylesheet and not this.scripts, "use style/script children")
       for _, key in ipairs({"axis", "spacing", "distribute", "flow", "justify",
                             "row-gap", "column-gap", "column-width", "columns"}) do
@@ -59,10 +60,10 @@
         <script src="zionjs/native.js"></script>
       </head>
 
-      <body class="#{theme or 'win98'}">
+      <body class="#{theme or 'win98'}" has-titlebar="?{hasTitlebar}">
         <div @{root} @{attributes} layout-root role="application" aria-label="#{title}">
           <vlayout>
-            {{ if buttons and buttons ~= "" then }}
+            {{ if hasTitlebar then }}
               @{titlebar}
             {{ elseif draggable ~= "false" and draggable ~= "0" then }}
               <div class="zui-dragstrip" height="8"></div>

@@ -4,12 +4,11 @@
     border-radius: 6px;
 }
 
-.zui-listitem > .zui-pushbutton, .zui-listitem .zui-pushbutton.flat {
-    border: 0;
-    border-radius: 0;
+.zui-listitem:hover, .zui-listitem:active {
+    background: #e9f1ff;
 }
 
-.zui-listitem.selected, .zui-listitem.selected > .zui-pushbutton, .zui-listitem.selected .zui-pushbutton.flat {
+.zui-listitem.selected {
     background: #225ca0;
     color: white;
 }

@@ -10,25 +10,38 @@
 
 .winxp .zui-slider {
     -webkit-appearance: none;
-    height: 20px;
+    height: 21px;
     padding: 0;
     border: 0;
-    background: -webkit-linear-gradient(top,#8f8d80,#e6e4d8,#fff) no-repeat center;
+    /* Recessed track: a dark upper lip, flat channel and lower highlight. */
+    background: -webkit-linear-gradient(top,
+        #93928a 1px, #ecebe5 1px, #ecebe5 3px, #fff 3px) no-repeat 50% 43%;
     -webkit-background-size: 100% 4px;
 }
 
 .winxp .zui-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 11px;
-    height: 19px;
-    border-radius: 2px 2px 5px 5px;
-    border: 1px solid #234a76;
-    background: -webkit-linear-gradient(left,#fff,#e3e2d1);
-    -webkit-box-shadow: inset 0 3px #63c36b,inset 0 -3px #48a65a;
+    height: 21px;
+    border: 0;
+    border-radius: 2px 2px 0 0;
+    /* The two diagonal gradients meet at the center pixel of the thumb. */
+    background:
+        -webkit-linear-gradient(bottom left,transparent 45%,#34694f 45%,#34694f 55%,#50a567 55%,#50a567 71%,#ebeadd 71%),
+        -webkit-linear-gradient(bottom right,transparent 45%,#34694f 45%,#34694f 55%,#50a567 55%,#50a567 71%,#ebeadd 71%),
+        -webkit-linear-gradient(top,#87d796,#238535),
+        -webkit-linear-gradient(left,#c1c1b9 1px,#fafaf6 1px,#f3f3ef 8px,#deded8 8px,#c5c5bf 10px,#85857d 10px);
+    -webkit-background-size: 6px 6px,6px 6px,100% 3px,100% 15px;
+    background-position: left bottom,right bottom,center top,center top;
+    background-repeat: no-repeat;
 }
 
 .winxp .zui-slider:hover::-webkit-slider-thumb {
-    -webkit-box-shadow: inset 0 3px #ffc358,inset 0 -3px #ff9527;
+    background-image:
+        -webkit-linear-gradient(bottom left,transparent 45%,#ae6527 45%,#ae6527 55%,#ff9527 55%,#ff9527 71%,#ebeadd 71%),
+        -webkit-linear-gradient(bottom right,transparent 45%,#ae6527 45%,#ae6527 55%,#ff9527 55%,#ff9527 71%,#ebeadd 71%),
+        -webkit-linear-gradient(top,#ffdb75,#ff9527),
+        -webkit-linear-gradient(left,#c1c1b9 1px,#fafaf6 1px,#f3f3ef 8px,#deded8 8px,#c5c5bf 10px,#85857d 10px);
 }
 
 .winxp .zui-slider:focus {

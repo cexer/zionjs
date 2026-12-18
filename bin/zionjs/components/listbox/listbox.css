@@ -10,7 +10,14 @@
     position: relative;
 }
 
-.zui-listitem > .zui-pushbutton, .zui-listitem .zui-pushbutton.flat {
+/* Row labels follow the item state. Nested action buttons keep their own skin. */
+.zui-listbox .zui-listitem > button.zui-pushbutton,
+.zui-listbox .zui-listitem .zui-pushbutton.flat {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    border-radius: 0;
+    -webkit-box-shadow: none;
     display: block;
     width: 100%;
     text-align: left;

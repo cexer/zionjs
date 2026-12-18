@@ -6,6 +6,10 @@
     -webkit-box-shadow: none;
 }
 
+.zui-gridrow:hover .zui-gridcell {
+    background: #e0e8ff;
+}
+
 .zui-gridrow.selected .zui-gridcell {
     background: #000080;
     color: white;

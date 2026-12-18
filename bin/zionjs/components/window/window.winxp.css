@@ -17,6 +17,11 @@ body.winxp:before {
         inset 3px 0 #0453de,inset -3px -3px #0055ea;
 }
 
+/* Match the backing under the curved titlebar without tinting frameless panels. */
+body.winxp[has-titlebar]:before {
+    background: -webkit-linear-gradient(top, #0055ed 8px, #ece9d8 8px);
+}
+
 .winxp .zui-titlebar {
     height: 29px;
     line-height: 28px;
@@ -28,11 +33,13 @@ body.winxp:before {
     background: #0055ed;
     background: -webkit-linear-gradient(top,#43abff,#0674fa 7%,#0054ed 16%,#0055ee 45%,#006bff 86%,#0048d7 96%,#00339e);
     border-top: 1px solid #003db7;
-    border-radius: 6px 6px 0 0;
+    border-radius: 5px 5px 0 0;
 }
 
 .winxp .zui-brand {
     margin-right: 5px;
+    position: relative;
+    top: -1px;
 }
 
 .winxp .zui-system {
@@ -80,8 +87,8 @@ body.winxp:before {
     border: 1px solid white;
     border-radius: 3px;
     font: bold 20px/17px Arial;
-    background: -webkit-linear-gradient(-55deg,#acd4ff,#467ff7 46%,#154ad1 95%);
-    -webkit-box-shadow: inset 1px 1px #b1d4ff,inset -1px -1px #0742b6;
+    background: -webkit-linear-gradient(-45deg,#a3bfff,#5988fa 33%,#216bfa 66%,#1049bb);
+    -webkit-box-shadow: inset 0 0 3px 1px #1045ae;
 }
 
 .winxp .zui-controls .zui-system:hover {
@@ -94,8 +101,26 @@ body.winxp:before {
 }
 
 .winxp .zui-controls .zui-close {
-    background: -webkit-linear-gradient(-55deg,#ffceb4,#ed6339 44%,#c52908 90%);
-    -webkit-box-shadow: inset 1px 1px #ffaf90,inset -1px -1px #a91b02;
+    font-size: 0;
+    background: -webkit-linear-gradient(-45deg,#ffb19a,#ec765b 33%,#e34e1f 66%,#b12d0b);
+    -webkit-box-shadow: inset 0 0 3px 1px #942505;
+}
+
+/* Draw the XP cross independently of the font and its baseline. */
+.winxp .zui-controls .zui-close:before,
+.winxp .zui-controls .zui-close:after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 8px;
+    width: 3px;
+    height: 13px;
+    background: white;
+    -webkit-transform: rotate(45deg) scale(0.75, 1.1);
+}
+
+.winxp .zui-controls .zui-close:after {
+    -webkit-transform: rotate(-45deg) scale(0.75, 1.1);
 }
 
 .winxp .zui-controls .zui-close:hover {
@@ -110,12 +135,13 @@ body.winxp:before {
 .winxp .zui-controls .zui-system-icon {
     bottom: 4px;
     width: 11px;
-    margin-left: -6px;
+    left: 4px;
+    margin-left: 0;
 }
 
 .winxp .zui-controls .zui-minimize-icon {
     height: 3px;
-    width: 8px;
+    width: 7px;
 }
 
 .winxp .zui-maximize-icon {
@@ -125,8 +151,8 @@ body.winxp:before {
 }
 
 .winxp .restore .zui-maximize-icon {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     -webkit-box-shadow: 2px -2px 0 -1px #3062de,2px -2px white;
 }
 
