@@ -121,7 +121,7 @@
     });
 });</span></pre></details><details><summary>menubox.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var part=ZUI.part, resolve=ZUI.resolve;
+    var resolve=ZUI.resolve;
     var popup = $(&quot;#menu&quot;)[0];
     function closeMenu() {
         ZUI.emit(&quot;hideTip&quot;);
@@ -138,7 +138,7 @@
     function menu(owner, event, record, choose) {
         event.preventDefault();
         closeMenu();
-        var source = part(owner,&quot;menu&quot;), separator = null;
+        var source = ZUI.clone(owner,&quot;menu&quot;), separator = null;
         Array.prototype.slice.call(source.children).forEach(function (button) {
             if (button.tagName === &quot;HR&quot;) { separator = button; return; }
             try {
@@ -185,7 +185,6 @@
     });
 });</span></pre></details><details><summary>editbox.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var part=ZUI.part;
     function closeMenu() { ZUI.emit(&quot;closeMenu&quot;); }
     function editor(node) {
         if (!node || node.disabled) return false;
@@ -220,7 +219,7 @@
         closeMenu();
         if (document.activeElement !== node) node.focus();
         var selected = hasSelection(node), readonly = node.readOnly || node.tagName === &quot;PRE&quot;;
-        var source = part(document.body,&quot;edit-menu&quot;), popup = document.createDocumentFragment();
+        var source = ZUI.clone(document.body,&quot;edit-menu&quot;), popup = document.createDocumentFragment();
         Array.prototype.slice.call(source.children).forEach(function (button) {
             var command = button.getAttribute(&quot;invoke&quot;);
             if (!command) { popup.appendChild(button); return; }

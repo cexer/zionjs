@@ -26,11 +26,10 @@
   ]]&gt;&lt;/template&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/dropbox.zut">GitHub ↗</a><details><summary>dropbox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var part=ZUI.part;
     function setOptions(list, items, value, change) {
         $(list).empty();
         items.forEach(function (item) {
-            var option = part(list,&quot;option&quot;);
+            var option = ZUI.clone(list,&quot;option&quot;);
             option.textContent = item.displayName || item.name || item;
             option.value = item.name || item;
             list.appendChild(option);

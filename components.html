@@ -111,20 +111,20 @@ ZionJS.log(String(box.length === 1 &amp;&amp; box.is(&quot;[role=dialog]&quot;))
     copy.remove();
 });</span></pre><p>Expected log: <code>0</code>. ZUI.mount extracts fragments and mounts the new nodes. Call ZUI.unmount before removing them.</p><h3>Request a layout pass</h3><pre><button>Copy</button><span>$(&quot;#status&quot;).text(&quot;Ready&quot;);
 ZUI.layout();
-ZionJS.log(String($(&quot;#a, #b&quot;).length));</span></pre><p>Expected log: <code>2</code>. Both counters are present. Call <code>ZUI.layout()</code> after changing content. The layout module handles hidden panels internally.</p><h3>How does part reuse a fragment?</h3><p>Store a fragment named badge in a detached container. Each call to <code>part</code> creates a new node.</p><pre><button>Copy</button><span>ZUI.install(function () {
+ZionJS.log(String($(&quot;#a, #b&quot;).length));</span></pre><p>Expected log: <code>2</code>. Both counters are present. Call <code>ZUI.layout()</code> after changing content. The layout module handles hidden panels internally.</p><h3>Copy a component fragment with ZUI.clone</h3><p>Store a fragment named badge in a detached container. Each call to <code>ZUI.clone</code> creates a new node.</p><pre><button>Copy</button><span>ZUI.install(function () {
     var box = $(&#x27;&lt;div&gt;&lt;span fragment=&quot;badge&quot;&gt;&lt;/span&gt;&lt;/div&gt;&#x27;);
     var root = box[0];
     ZUI.mount(root);
 
-    $(ZUI.part(root, &quot;badge&quot;)).text(&quot;A&quot;).appendTo(box);
-    $(ZUI.part(root, &quot;badge&quot;)).text(&quot;B&quot;).appendTo(box);
+    $(ZUI.clone(root, &quot;badge&quot;)).text(&quot;A&quot;).appendTo(box);
+    $(ZUI.clone(root, &quot;badge&quot;)).text(&quot;B&quot;).appendTo(box);
     ZUI.mount(root);
 
     ZionJS.log(box.children().first().text() + &quot; / &quot; +
                box.children().last().text());
     ZUI.unmount(root);
     box.empty();
-});</span></pre><p>The log reads <code>A / B</code>. <code>mount</code> extracts the fragment. ZUI.mount initializes controls in the copies. Release instances before clearing the container with jQuery.</p><h2>5. Update, release and remount</h2><p><code>ZUI.update</code> explicitly invokes the optional update hook. Editing an HTML attribute does not invoke it. Keep the instance when temporarily hiding a control. Before removing a subtree, call <code>ZUI.unmount</code> to release children before their parent. It leaves the DOM in place. The application owns its own event listeners.</p><pre><button>Copy</button><span>var root = $(&quot;#a&quot;);
+});</span></pre><p>The log reads <code>A / B</code>. <code>mount</code> extracts the fragment. ZUI.mount initializes controls in the copies. Release instances before clearing the container with jQuery.</p><p>The second argument to <code>ZUI.clone(owner, fragment)</code> names the fragment. Missing, blank or unknown names throw. Use jQuery’s <code>box.clone()</code> to copy the entire container.</p><h2>5. Update, release and remount</h2><p><code>ZUI.update</code> explicitly invokes the optional update hook. Editing an HTML attribute does not invoke it. Keep the instance when temporarily hiding a control. Before removing a subtree, call <code>ZUI.unmount</code> to release children before their parent. It leaves the DOM in place. The application owns its own event listeners.</p><pre><button>Copy</button><span>var root = $(&quot;#a&quot;);
 ZUI.update(root, {start: 8});
 ZUI.unmount(root);
 ZUI.mount(root);

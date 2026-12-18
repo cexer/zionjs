@@ -51,7 +51,7 @@
   ]]&gt;&lt;/script&gt;
 &lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a><details><summary>rows.js</summary><pre><button>复制</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
-    var notify=ZUI.notify, part=ZUI.part;
+    var notify=ZUI.notify;
     function mountCollection(node,body,key) {
         if (node._zuiParts &amp;&amp; node._zuiParts.menu) {
             $(node).on(&quot;showmenu.zionrows&quot;,function (event,anchor) {
@@ -64,7 +64,7 @@
         var items = $(body).children().get();
         if (key===&quot;item&quot; &amp;&amp; items.length) {
             // A single field-bearing item supplies the dynamic row prototype.
-            node._zuiParts = node._zuiParts || {};
+            node._zuiParts = node._zuiParts || Object.create(null);
             node._zuiParts.item = items[0].cloneNode(true);
             if (items.length===1 &amp;&amp; items[0].querySelector(&quot;[field]&quot;)) {
                 $(node).empty();
@@ -103,7 +103,7 @@
         $(body).children().each(function () { ZUI.unmount(this); });
         $(body).empty();
         records.forEach(function (record) {
-            var row = part(owner,key);
+            var row = ZUI.clone(owner,key);
             var fields = row.querySelectorAll(&quot;[field]&quot;);
             Array.prototype.forEach.call(fields,function (node) {
                 var value = record[node.getAttribute(&quot;field&quot;)];

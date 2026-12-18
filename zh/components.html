@@ -111,20 +111,20 @@ ZionJS.log(String(box.length === 1 &amp;&amp; box.is(&quot;[role=dialog]&quot;))
     copy.remove();
 });</span></pre><p>日志输出 <code>0</code>。ZUI.mount 提取片段并挂载新节点。销毁时先调用 ZUI.unmount，再移除节点。</p><h3>请求重新排版</h3><pre><button>复制</button><span>$(&quot;#status&quot;).text(&quot;Ready&quot;);
 ZUI.layout();
-ZionJS.log(String($(&quot;#a, #b&quot;).length));</span></pre><p>日志输出 <code>2</code>。窗口有两个计数器。内容变化后调用 <code>ZUI.layout()</code>，布局模块自己过滤隐藏面板。</p><h3>part 如何复用同一份片段？</h3><p>先在脱离页面的临时容器中保存一份名为 badge 的片段。每次调用 <code>part</code> 都会得到新的节点。</p><pre><button>复制</button><span>ZUI.install(function () {
+ZionJS.log(String($(&quot;#a, #b&quot;).length));</span></pre><p>日志输出 <code>2</code>。窗口有两个计数器。内容变化后调用 <code>ZUI.layout()</code>，布局模块自己过滤隐藏面板。</p><h3>用 ZUI.clone 复制组件片段</h3><p>先在脱离页面的临时容器中保存一份名为 badge 的片段。每次调用 <code>ZUI.clone</code> 都会得到新的节点。</p><pre><button>复制</button><span>ZUI.install(function () {
     var box = $(&#x27;&lt;div&gt;&lt;span fragment=&quot;badge&quot;&gt;&lt;/span&gt;&lt;/div&gt;&#x27;);
     var root = box[0];
     ZUI.mount(root);
 
-    $(ZUI.part(root, &quot;badge&quot;)).text(&quot;A&quot;).appendTo(box);
-    $(ZUI.part(root, &quot;badge&quot;)).text(&quot;B&quot;).appendTo(box);
+    $(ZUI.clone(root, &quot;badge&quot;)).text(&quot;A&quot;).appendTo(box);
+    $(ZUI.clone(root, &quot;badge&quot;)).text(&quot;B&quot;).appendTo(box);
     ZUI.mount(root);
 
     ZionJS.log(box.children().first().text() + &quot; / &quot; +
                box.children().last().text());
     ZUI.unmount(root);
     box.empty();
-});</span></pre><p>日志输出 <code>A / B</code>。<code>mount</code> 提取了片段。再次调用 ZUI.mount 处理副本中的组件。最后先释放实例，再用 jQuery 清空容器。</p><h2>5. 更新、销毁和重新挂载</h2><p><code>ZUI.update</code> 显式调用可选的更新钩子，修改 DOM 属性不会自动调用它。临时隐藏控件时保留实例即可。移除子树前调用 <code>ZUI.unmount</code>，它先释放子节点，再释放父节点，保留 DOM。业务自己绑定的监听器仍由业务管理。</p><pre><button>复制</button><span>var root = $(&quot;#a&quot;);
+});</span></pre><p>日志输出 <code>A / B</code>。<code>mount</code> 提取了片段。再次调用 ZUI.mount 处理副本中的组件。最后先释放实例，再用 jQuery 清空容器。</p><p><code>ZUI.clone(owner, fragment)</code> 的第二个参数是片段名，省略、只填空白或找不到片段都会报错。<code>box.clone()</code> 则是 jQuery 复制整个容器。</p><h2>5. 更新、销毁和重新挂载</h2><p><code>ZUI.update</code> 显式调用可选的更新钩子，修改 DOM 属性不会自动调用它。临时隐藏控件时保留实例即可。移除子树前调用 <code>ZUI.unmount</code>，它先释放子节点，再释放父节点，保留 DOM。业务自己绑定的监听器仍由业务管理。</p><pre><button>复制</button><span>var root = $(&quot;#a&quot;);
 ZUI.update(root, {start: 8});
 ZUI.unmount(root);
 ZUI.mount(root);
