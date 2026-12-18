@@ -33,7 +33,7 @@ areas={k:v for names,v in regions.items() for k in names.split()}
 
 
 def themes(lang):
-    return [('win98','Win98'),('winxp','Windows XP'),('default','现代主题' if lang else 'Modern')]
+    return [('win98','Win98'),('winxp','Windows XP'),('modern','现代主题' if lang else 'Modern')]
 
 
 def screenshot(lang,key,heading):

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="tooltip" src="tooltip.css"/>
+  <style for="tooltip" theme="win98" src="tooltip.win98.css"/>
+  <style for="tooltip" theme="winxp" src="tooltip.winxp.css"/>
+  <style for="tooltip" theme="modern" src="tooltip.modern.css"/>
+
+  <script for="tooltip" src="tooltip.js"/>
+
+  <template name="tooltip" private="true">
+    <div class="zui-tooltip" role="tooltip" hidden></div>
+  </template>
+</zui>

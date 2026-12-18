@@ -81,13 +81,17 @@
         var handler = listeners["$" + key];
         if (handler) handler(JSON.parse(json));
     };
+    var currentTheme = document.body ? document.body.className : null;
     function theme(name) {
+        if (!currentTheme) currentTheme=document.body.className.split(/\s+/)[0];
+        if (name === undefined) return currentTheme;
         name = String(name).replace(/\.css$/, "");
         if (!/^[a-zA-Z0-9_-]+$/.test(name)) throw Error("Invalid theme name");
         var css = global.wkeCallNative("window.readTheme",name);
         if (!css || css.indexOf('{"ok":false')===0) throw Error("Cannot load theme "+name);
         $("#zionjs-theme").text(css);
-        document.body.className = name;
+        $(document.body).removeClass(currentTheme).addClass(name);
+        currentTheme = name;
         if (ready) ZUI.layout();
     }
     api.call = call;

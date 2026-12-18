@@ -1,0 +1,38 @@
+.zui-gridbox {
+    background: white;
+    color: black;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+}
+
+.zui-gridcol {
+    background: -webkit-linear-gradient(top,#fff,#edece3);
+    font-weight: normal;
+    padding: 5px 7px;
+    border-right: 1px solid #d5d2c2;
+    border-bottom: 2px solid #cbc7b8;
+}
+
+.zui-gridcol:hover {
+    border-bottom-color: #f9a62a;
+    background: #faf7e7;
+}
+
+.zui-gridcell {
+    border-bottom: 1px solid #ebe9df;
+    padding: 3px 7px;
+}
+
+.winxp .zui-gridcell .zui-pushbutton {
+    height: 21px;
+    color: #111;
+}
+
+.zui-gridrow:hover .zui-gridcell {
+    background: #edf4ff;
+}
+
+.zui-gridrow.selected .zui-gridcell {
+    background: #316ac5;
+    color: white;
+}

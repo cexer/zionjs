@@ -22,7 +22,7 @@
 
 ## XML 与 ZUT 编译
 
-文件入口依次读取 `zionjs/components/` 和 XML 同级的 `components/`，在当前文档内编译模板。字符串入口仅读取框架目录。ZUT 由 template.cpp 扫描 zui 直属的 template 与 script 正文，自动包裹 CDATA，遇到 ]]> 时分段，缓存指纹使用原文件。普通应用 XML 不做这一步。pugixml 保留文字、CDATA 和元素的先后次序，Lua 按直接父组件解析局部标签，在过滤子节点前校验位置。业务 XML 使用无前缀标签。
+文件入口依次读取 `zionjs/components/` 和 XML 同级的 `components/`，在当前文档内编译模板。组件目录允许根级 ZUT 和一级子目录，组件脚本与样式相对各自的 ZUT 解析。组件依赖由 for、src 与可选的 theme 显式指定。宿主按文档记录主题样式路径，在实际切换时加载匹配的 CSS。字符串入口仅读取框架目录。ZUT 由 template.cpp 扫描 zui 直属的 template 与 script 正文，自动包裹 CDATA，遇到 ]]> 时分段，缓存指纹使用原文件。普通应用 XML 不做这一步。pugixml 保留文字、CDATA 和元素的先后次序，Lua 按直接父组件解析局部标签，在过滤子节点前校验位置。业务 XML 使用无前缀标签。
 
 `#{expr}` 对结果做 HTML 转义，`?{expr}` 决定输出属性，`if="?{expr}"` 决定是否输出整个子树，`@{name}` 按名称引用模板。`{{ code }}` 和 `{% code %}` 使用同一个 Lua 执行环境。模板生成的内容不进行二次求值。XML、模板定义或编译器内容发生变化时，缓存会自动失效。
 

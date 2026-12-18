@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <script for="tablayout" src="../tabstrip/tabstrip.js"/>
+
+  <template name="tablayout">
+    {{ this.axis = "vertical" }}
+    <div id="?{not id and 'page'}" @{root} @{attributes}></div>
+    {{ place("templates", "", function() }}
+      <div pages="true" host="#{id or 'page'}">
+        {{ children() }}
+      </div>
+    {{ end) }}
+  </template>
+</zui>

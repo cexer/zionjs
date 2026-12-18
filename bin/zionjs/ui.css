@@ -1,71 +1,15 @@
-* { -webkit-box-sizing:border-box; box-sizing:border-box }
-html,body { margin:0; height:100%; overflow:hidden }
-body { -webkit-user-select:none; font:11px/1.35 "Microsoft YaHei UI","Segoe UI",sans-serif }
-button,input,select,textarea { font:inherit; color:inherit }
-.zui-titlebar { color:white; font-weight:bold }
-[aria-label="Minimize"] i { background:currentColor }
-[aria-label="Maximize"] i { border:1px solid; border-top-width:2px }
-.zui-menubox i { font-style:normal }
-button,input,select,textarea { vertical-align:middle }
-button,select,input[type=text],input[type=number] { padding:4px 8px; height:28px }
-button { margin:0; cursor:default; white-space:nowrap; padding:0 12px }
-.zui-titlebar { line-height:38px; padding-left:6px }
-.zui-brand { width:16px; height:16px; vertical-align:middle; margin-right:10px }
-.zui-caption { vertical-align:middle }
-.zui-controls { position:absolute; right:6px; top:4px; height:29px; line-height:1 }
-.zui-controls button { position:relative; padding:0; width:42px; height:28px }
-.zui-controls i { position:absolute; left:50%; width:8px; margin-left:-4px; bottom:9px }
-[aria-label="Minimize"] i { height:2px }
-[aria-label="Maximize"] i { height:8px }
-[aria-label="Maximize"].restore i { width:7px; height:6px }
-.zui-tabstrip { white-space:nowrap; z-index:1 }
-.zui-tabstrip button { margin:0; vertical-align:top; height:31px; padding:0 14px }
-fieldset { margin:0; padding:7px 8px 8px; min-width:0 }
-legend { padding:0 5px; line-height:15px }
-label.zui-checkbox {display:inline-block;position:relative;vertical-align:middle;padding-left:18px;line-height:16px;min-height:15px;cursor:pointer}
-label.zui-checkbox > span {display:block}
-label.zui-checkbox > input[type=checkbox] {position:absolute;left:0;top:50%;margin:-6px 0 0;width:13px;height:13px}
-.link { padding:0; height:15px }
-pre { white-space:pre-wrap; word-wrap:break-word; margin:0; padding:8px; overflow:auto; -webkit-user-select:text }
-.zui-pane { overflow:auto }
-table { width:100%; border-spacing:0; table-layout:fixed }
-td,th { text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:6px 8px }
-td img { width:16px; height:16px; margin-right:4px; vertical-align:middle }
-.hint { line-height:14px; padding:0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.zui-listbox button { display:block; width:100%; text-align:left; padding:0 6px; overflow:hidden; text-overflow:ellipsis }
-[hidden] { display:none!important }
-.zui-messagebox { position:fixed; top:0; bottom:0; left:0; right:0; z-index:3 }
-.zui-messagebox-body,.zui-menubox { padding:4px }
-.zui-messagebox-body { position:absolute; top:35%; left:50%; margin-left:-160px; width:320px; padding:15px; text-align:center }
-.zui-messagebox-body button { min-width:70px }
-.zui-menubox { position:fixed; z-index:2; min-width:170px }
-.zui-menubox button { display:block; text-align:left; width:100%; padding-left:24px; position:relative }
-.zui-menubox .zui-shortcut { float:right; margin-left:18px }
-.zui-menubox button[disabled],.zui-menubox button[disabled]:hover { color:#808080; background:transparent }
-.zui-menubox i { position:absolute; left:5px }
-.zui-menubox hr { margin:3px 0 }
-.zui-gridbox tbody, .zui-listbox .zui-listitem { cursor:default }
-.zui-listbox .zui-listitem { position:relative }
-.zui-listbox .zui-listitem button:first-child { padding-right:36px }
-.zui-listbox .zui-listitem .remove { position:absolute; right:4px; top:2px; width:29px; height:23px; padding:0; text-align:center }
-.zui-messagebox-body>.zui-messagebox-text { display:block; white-space:pre-wrap; word-wrap:break-word; max-height:160px; overflow:auto; margin:12px 0 }
-.zui-messagebox-body button + button { margin-left:4px }
-.zui-window {position:relative;width:100%;height:100%;overflow:hidden}
-.zui-statusbar {line-height:15px;padding:0 6px;white-space:nowrap;overflow:hidden}
-pre[mode="lines"] {white-space:pre;padding:7px}
-.zui-hsplitter {cursor:col-resize}
-.zui-vsplitter {cursor:row-resize}
-.zui-vsplitter:before {content:"";position:absolute;top:50%;left:45%;width:10%;border-top:2px solid #808080;margin-top:-1px}
+* {
+    -webkit-box-sizing:border-box; box-sizing:border-box
+}
 
-[justify="end"] { text-align:right }
+html,body {
+    margin:0; height:100%; overflow:hidden
+}
 
-[flow="row"] { white-space:nowrap }
-[flow]> * {display:inline-block;vertical-align:middle;box-sizing:border-box}
-[flow] label {white-space:nowrap}
-[flow] input[type=range] {margin:0}
-[flow] output {width:24px;text-align:center}
-.zui-tooltip {
-    position:fixed; z-index:1000; pointer-events:none;
-    max-width:90%; max-height:80%; overflow:hidden; padding:3px 6px;
-    line-height:16px; white-space:normal; word-wrap:break-word;
+body {
+    -webkit-user-select:none; font:11px/1.35 "Microsoft YaHei UI","Segoe UI",sans-serif
+}
+
+[hidden] {
+    display:none!important
 }

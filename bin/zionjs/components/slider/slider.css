@@ -1,0 +1,14 @@
+.zui-slider {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+}
+
+[flow] .zui-slider {
+    margin: 0;
+}
+
+[flow] .zui-slider-output {
+    width: 24px;
+    text-align: center;
+}

@@ -31,7 +31,7 @@ Get-FileHash -Algorithm SHA256 bin/zionjs.dll, bin/tests.exe
 
 - Use [include/zionjs.h](../../../include/zionjs.h) for sizes, ownership, exports, calling convention and callback parameters. Check the native implementation, C host, tests and API reference together. Initialize the options size and pass opaque unchanged. Keep ABI 1.0 unless an ABI change is requested.
 - Verify `bin/` contains the executable and runtime DLLs at the same level. Framework resources live under `bin/zionjs/` and sample assets under `bin/tests/`. The executable loads WKE, LuaJIT and the companion runtime DLLs specified by [tools/package.py](../../../tools/package.py). Inspect [architecture](../../architecture.md) when tracing template compilation, hosting or lifecycle.
-- For a dependent application explicitly in scope, compare the complete resource tree, DLL and relevant SDK files against its pinned copy. Check deleted and renamed files as well as additions. Do not silently change a sibling repository.
+- For a dependent application explicitly in scope, compare the complete resource tree, DLL and relevant SDK files against its pinned copy. Check deleted and renamed files as well as additions. Include nested component CSS, scripts, ZUT files and the layout solver. A list of theme files alone does not cover component overrides. Do not silently change a sibling repository.
 
 ## Only for an SDK packaging request
 

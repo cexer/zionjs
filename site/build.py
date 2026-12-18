@@ -26,7 +26,7 @@ components = root/'bin/zionjs/components'
 rows = [line.split('|') for line in (base/'components.txt').read_text('utf8').splitlines() if line]
 # A compound component stores its child templates in the same ZUT source file.
 sources = {}
-for file in components.glob('*.zut'):
+for file in components.rglob('*.zut'):
     document=read_zut(file)
     assert document.tag=='zui'
     for node in document.findall('template'):
@@ -175,11 +175,19 @@ for zh in (0,1):
         path=sources[component_name(key)]
         text+='<h2 id="template">'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
         text+='<a href="'+source+path.relative_to(root).as_posix()+'">GitHub ↗</a>'
-        for script in read_zut(path).findall("script[@src]"):
+        declaration=read_zut(path)
+        for script in declaration.findall("script[@src]"):
             src=script.get("src")
-            if not src.startswith("components/"): continue
-            module=root/"bin/zionjs"/src
+            if src=="solver.js": continue
+            module=path.parent/src
             text+='<details><summary>'+module.name+'</summary>'+code(module.read_text('utf8'))+'</details>'
+        styles=declaration.findall("style[@src]")
+        if styles:
+            text+=md(t("### [Component styles](themes.html)", "### [组件样式](themes.html)"))
+        for style in styles:
+            css=(path.parent/style.get("src")).resolve()
+            assert css.is_relative_to(components.resolve()) and css.is_file(), css
+            text+='<details><summary>'+css.name+'</summary>'+code(css.read_text('utf8'))+'<a href="'+source+css.relative_to(root).as_posix()+'">GitHub ↗</a></details>'
         page(key,xml_names.get(key,key),text,group+' / '+labels[key])
 
     for slug,en,cn in guides[1:]:

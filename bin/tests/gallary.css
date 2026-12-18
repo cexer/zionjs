@@ -7,7 +7,7 @@
 #tabs button:hover {background:#e3effc}
 #tabs button.selected {background:#316ac5; color:white}
 .win98 #tabs button.selected {background:#000080}
-.default #tabs button.selected {background:#126656}
+.modern #tabs button.selected {background:#126656}
 #tabs button:focus {outline:1px dotted;outline-offset:-3px}
 #context > div, #page > div {width:100%;height:100%}
 .component-name {font:bold 18px/25px Consolas,monospace}

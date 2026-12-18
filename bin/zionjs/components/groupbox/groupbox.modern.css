@@ -1,0 +1,9 @@
+.zui-groupbox {
+    border: 1px solid #d2dae4;
+    background: #fff;
+    border-radius: 8px;
+}
+
+.zui-groupbox-label {
+    color: #1a3156;
+}

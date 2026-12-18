@@ -8,7 +8,7 @@ Read the linked SKILL.md when the task matches. The links work from a checkout w
 
 | Skill | When to use it | What it covers |
 | --- | --- | --- |
-| [zionjs-template](docs/skills/zionjs-template/SKILL.md) | Write XML, ZUT, component logic or a theme. Diagnose rendering or layout. | Naming and formatting, raw template bodies, Lua vs JS evaluation, component ownership, WKE behavior and a runnable two-instance example. |
+| [zionjs-template](docs/skills/zionjs-template/SKILL.md) | Write XML, ZUT, component logic or a theme. Diagnose rendering or layout. | Naming and formatting, raw template bodies, Lua vs JS evaluation, CSS ownership and theme overrides, WKE behavior and a runnable two-instance example. |
 | [zionjs-build](docs/skills/zionjs-build/SKILL.md) | Change native code, exported APIs, dependencies, projects or SDK packaging. | zmake, VS2022 x64 Release, runtime layout, binary verification, ABI and package versions. |
 | [zionjs-test](docs/skills/zionjs-test/SKILL.md) | Reproduce a bug or verify an implementation, build or archive. | Choosing and running WKE, interaction, drag-and-drop, rendering and relocation tests. Explains what each result establishes. |
 | [zionjs-repo](docs/skills/zionjs-repo/SKILL.md) | Review changes, commit, push, manage tags or publish GitHub releases. | Scope, secret checks, tracked binaries, license inventory, remote commit and asset verification. |

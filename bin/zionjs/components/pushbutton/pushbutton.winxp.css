@@ -1,0 +1,47 @@
+.winxp .zui-pushbutton {
+    color: #000;
+    height: 23px;
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    background: #f4f3ed;
+    background: -webkit-linear-gradient(top,white,#f6f6f2 54%,#e1dfcf);
+    -webkit-box-shadow: inset 1px 1px white,inset -1px -1px #d6d2c3;
+}
+
+.winxp .zui-pushbutton.primary, .winxp .zui-pushbutton:focus {
+    outline: none;
+    -webkit-box-shadow: inset 0 0 0 2px #80b9f5;
+}
+
+.winxp .zui-pushbutton:hover {
+    -webkit-box-shadow: inset 0 0 0 2px #ffbf54;
+}
+
+.winxp .zui-pushbutton:active {
+    background: -webkit-linear-gradient(top,#c8c5b5,#f4f3ea);
+    -webkit-box-shadow: inset 1px 1px 2px #999681;
+}
+
+.winxp .zui-pushbutton:disabled {
+    background: #f5f4ea;
+    color: #999787;
+    border-color: #c6c5b7;
+    -webkit-box-shadow: none;
+}
+
+.winxp .zui-pushbutton.link {
+    background: transparent;
+    color: #0000c8;
+    padding: 0;
+    height: 16px;
+    border: 0;
+    -webkit-box-shadow: none;
+}
+
+.winxp .zui-pushbutton.link:hover {
+    text-decoration: underline;
+}
+
+.winxp .zui-pushbutton.compact {
+    padding: 0;
+}

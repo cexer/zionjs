@@ -112,17 +112,17 @@ if (payload) {
 - `draggable` 默认开启。无标题栏时在顶部预留 8 像素拖动带。设为 false 后移除拖动带并关闭标题拖动。
 - `resizable` 默认开启。设为 false 禁用边框缩放，最大化由 max 按钮独立控制。
 - `icon="gallery.png"` 相对 XML 读取本地 .png 或 .ico，最大 1 MiB。空值表示不设置自定义图标。
-- `theme="win98"` 为默认主题，`theme="winxp"` 选择 XP 蓝色主题，`theme="default"` 选择现代主题。运行时也可调用 `ZUI.theme("winxp")`。
+- `theme="win98"` 为默认主题，`theme="winxp"` 选择 XP 蓝色主题，`theme="modern"` 选择现代主题。运行时也可调用 `ZUI.theme("winxp")`。
 
 ```xml
-<window theme="default" draggable="true" resizable="false" buttons="">
+<window theme="modern" draggable="true" resizable="false" buttons="">
   <static>拖动顶部移动面板，按 Alt+F4 关闭。</static>
 </window>
 ```
 
 窗口的 size、min、max 使用两个正整数表示逻辑像素，宽高之间用 x 分隔。省略时初始尺寸为 840×560，最小尺寸为 400×300，不设额外的最大尺寸。各维声明值上限为 8192；显式初始尺寸须在上下限之间，省略 size 时按上下限调整默认尺寸。最大化还受显示器工作区限制。子控件仍使用 width、height。
 
-省略 theme 时加载 bin/zionjs/themes/win98.css，与 theme="win98" 相同。theme="default" 加载同目录的 default.css。自定义主题如 theme="ink" 对应 ink.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 ui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZUI.theme("win98") 或 ZUI.theme("default")。标题栏命中区域随实际 DOM 位置同步。
+省略 theme 时加载 bin/zionjs/themes/win98.css，与 theme="win98" 相同。theme="modern" 加载同目录的 modern.css。自定义主题如 theme="ink" 对应 ink.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。加载顺序为 ui.css、组件基础、主题基础、组件主题、应用样式。组件在 ZUT 顶层通过 style 的 for、src 和可选 theme 显式引用外部 CSS。资源相对声明所在的 ZUT。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZUI.theme("win98") 或 ZUI.theme("modern")。标题栏命中区域随实际 DOM 位置同步。
 
 ### 生命周期
 
@@ -222,7 +222,7 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 
 宿主调用 zionjsPostToWeb 时，事件名和 JSON 字符串均在返回前按内容复制，可立即修改、复用或释放调用方缓冲区。只在 UI 线程调用。返回 1 只表示已入队，窗口在投递前销毁或页面没有监听器时不会收到。投递由页面 ZionJS.on 处理，不直接触发宿主 onWebCall。只有页面显式调用 ZionJS.call 请求宿主命令时才会回调，框架内部命令由框架自己处理。opaque 是原样传递的指针，所指对象不会被复制。
 
-原生端调用 zionjsPostToWeb(w, "progress", "{\"message\":\"OK\"}")。ZUI.theme("win98") 切换经典主题，ZUI.theme("default") 切回普通主题。修改内容后可调用 ZUI.layout()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见 bin/tests 下的 XML 和脚本。
+原生端调用 zionjsPostToWeb(w, "progress", "{\"message\":\"OK\"}")。ZUI.theme("win98") 切换经典主题，ZUI.theme("modern") 切回普通主题。修改内容后可调用 ZUI.layout()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见 bin/tests 下的 XML 和脚本。
 
 ## 模板与布局
 
@@ -252,5 +252,5 @@ ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显
 - listbox 下的 item 定义一条可重复的行模板。dropbox 下的 item 表示单个选项，也可写原生 option。menubox 下按顺序声明 item 和 separator。tab 必须位于 tabstrip 内。
 - editbox 省略 multiline 时为单行输入。multiline="true" 时可编辑版本生成 textarea；同时设 readonly="true" 时复用支持选择复制的 pre，读取或更新 textContent。单行只读用 readonly="true"。
 - 同一份 XML 中可以混排 HTML 文本、原生元素和组件。标签要闭合，特殊字符使用 XML 转义或 CDATA。脚本、样式正文和事件属性保留原文。ZUT 定界符只在 .zut 文件中求值。XML 属性是字符串，模板中的布尔条件应显式比较，例如 disabled="?{disabled=='true'}"。
-- 文件入口会读取 XML 同目录下的 components/*.zut，作用范围是该目录的窗口。每份 .zut 的顶层 template、script 正文直接按原文读取，不加 CDATA。外层使用 XML 声明和唯一的 `<zui>` 根节点，至少有一个 `<template name="…">` 的名称对应文件名，私有模板可以写在它前面。其余模板可以同级声明，默认实例也直接写在根下并提供唯一的 id。覆盖原生元素时在定义上写 override="true"，用 html:select 绕过覆盖。字符串解析接口没有应用目录，只读取框架目录。只加载可信的 XML 及相邻模板。
+- 文件入口会读取 XML 同目录下的 components/ 及其一级子目录中的 .zut 文件，作用范围是该目录的窗口。每份 .zut 的顶层 template、script 正文直接按原文读取，不加 CDATA。外层使用 XML 声明和唯一的 `<zui>` 根节点，至少有一个 `<template name="…">` 的名称对应文件名，私有模板可以写在它前面。其余模板可以同级声明，默认实例也直接写在根下并提供唯一的 id。覆盖原生元素时在定义上写 override="true"，用 html:select 绕过覆盖。字符串解析接口没有应用目录，只读取框架目录。只加载可信的 XML 及相邻模板。
 - 使用 {{ slot("scripts") }} 定位插槽，用 {{ place("scripts","once",function() }}...{{ end) }} 追加内容。同名槽内非空标识去重。不要重复输出同一份正文，{{ children() }} 已包含混合文本。

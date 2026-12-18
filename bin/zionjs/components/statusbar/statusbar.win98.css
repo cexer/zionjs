@@ -1,0 +1,8 @@
+.win98 .zui-statusbar {
+    line-height: 16px;
+    color: black;
+    border: 1px solid #808080;
+    border-right-color: white;
+    border-bottom-color: white;
+    height: 18px;
+}

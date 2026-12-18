@@ -1,0 +1,27 @@
+input.zui-editbox[type=text], input.zui-editbox[type=number] {
+    border: 1px solid #808080;
+    border-radius: 0;
+    background: white;
+    color: black;
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #dfdfdf;
+    height: 21px;
+    padding: 1px 4px;
+}
+
+pre.zui-editbox {
+    border: 1px solid #808080;
+    border-radius: 0;
+    background: white;
+    color: black;
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #dfdfdf;
+    font: 11px/13px Consolas,"Microsoft YaHei UI","SimSun",monospace;
+}
+
+pre.zui-editbox[mode="help"] {
+    padding: 5px;
+    line-height: 13px;
+}
+
+pre.zui-editbox[mode="lines"] {
+    line-height: 13px;
+}

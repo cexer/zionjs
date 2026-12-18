@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="vsplitter" src="vsplitter.css"/>
+
+  <script for="vsplitter" src="splitter.js"/>
+
+  <template name="vsplitter">
+    <div role="separator" aria-orientation="horizontal" @{root} @{attributes}
+         min-height="#{this['min-height']}" max-height="#{this['max-height']}"
+         initial-height="#{this['initial-height']}"></div>
+  </template>
+</zui>

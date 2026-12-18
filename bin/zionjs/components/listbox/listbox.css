@@ -1,0 +1,20 @@
+.zui-listbox {
+    overflow: auto;
+}
+
+.zui-listitem {
+    cursor: default;
+}
+
+.zui-listbox .zui-listitem {
+    position: relative;
+}
+
+.zui-listitem > .zui-pushbutton, .zui-listitem .zui-pushbutton.flat {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

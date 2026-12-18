@@ -1,0 +1,6 @@
+.zui-statusbar {
+    line-height: 15px;
+    padding: 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+}

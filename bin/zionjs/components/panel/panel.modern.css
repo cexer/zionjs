@@ -1,0 +1,9 @@
+.zui-panel.zui-frame {
+    background: white;
+    border: 1px solid #bbcbd6;
+    border-radius: 5px;
+}
+
+.zui-tabstrip + .zui-panel.zui-frame {
+    border-top-left-radius: 0;
+}

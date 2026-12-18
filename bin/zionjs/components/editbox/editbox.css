@@ -1,0 +1,24 @@
+input.zui-editbox, textarea.zui-editbox {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+}
+
+input.zui-editbox[type=text], input.zui-editbox[type=number] {
+    padding: 4px 8px;
+    height: 28px;
+}
+
+pre.zui-editbox {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    margin: 0;
+    padding: 8px;
+    overflow: auto;
+    -webkit-user-select: text;
+}
+
+pre.zui-editbox[mode="lines"] {
+    white-space: pre;
+    padding: 7px;
+}

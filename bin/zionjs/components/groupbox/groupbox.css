@@ -1,0 +1,10 @@
+.zui-groupbox {
+    margin: 0;
+    padding: 7px 8px 8px;
+    min-width: 0;
+}
+
+.zui-groupbox-label {
+    padding: 0 5px;
+    line-height: 15px;
+}

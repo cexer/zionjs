@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="checkbox" src="checkbox.css"/>
+  <style for="checkbox" theme="win98" src="checkbox.win98.css"/>
+  <style for="checkbox" theme="winxp" src="checkbox.winxp.css"/>
+
+  <template name="checkbox">
+    {{ this.customClass = true; local key = this.name or field }}
+    <label @{root} width="?{width}" height="?{height}" class="zui-checkbox#{full == 'true' and ' full' or ''}">
+      <input type="checkbox" @{attributes}
+             invoke="?{command}" field="?{field}" key="?{key}"
+             checked="?{checked == 'true'}" disabled="?{disabled == 'true'}">
+      <span if="?{title}" i18n="#{title}"></span>
+    </label>
+  </template>
+
+  <script for="checkbox">
+    ZUI.component("checkbox", {
+      mount: function (dom) {
+        var $input = $(dom).children("input");
+        var command = $input.attr("invoke");
+        if (command) {
+          $input.on("change.zioncheckbox", function () {
+            $input.trigger("command", [{action: command, checked: this.checked}]);
+          });
+        }
+        return {checked: function () { return $input.prop("checked"); }};
+      },
+      unmount: function (dom) { $(dom).children("input").off(".zioncheckbox"); }
+    });
+  </script>
+</zui>

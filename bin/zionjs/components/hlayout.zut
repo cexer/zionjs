@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<zui>
-  <template name="hlayout">
-    {{ if not flow then this.axis = "horizontal" end }}
-    <div @{root} @{attributes}>
-      {{ children() }}
-    </div>
-  </template>
-</zui>

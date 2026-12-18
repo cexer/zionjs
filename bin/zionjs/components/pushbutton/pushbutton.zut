@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="pushbutton" src="pushbutton.css"/>
+  <style for="pushbutton" theme="win98" src="pushbutton.win98.css"/>
+  <style for="pushbutton" theme="winxp" src="pushbutton.winxp.css"/>
+  <style for="pushbutton" theme="modern" src="pushbutton.modern.css"/>
+
+  <template name="pushbutton">
+    {{ this.preserveText = true }}
+    <button type="button" @{root} @{attributes} disabled="?{disabled == 'true'}"
+            invoke="?{command}" field="?{field}" i18n="?{label}">
+      {{ children() }}
+    </button>
+  </template>
+
+  <script for="pushbutton">
+    ZUI.component("pushbutton", {
+      mount: function (dom) {
+        var $button = $(dom);
+        var command = $button.attr("invoke");
+        if (command) {
+          $button.on("click.zionpushbutton", function () {
+            if (!this.disabled) $button.trigger("command", [{action: command}]);
+          });
+        }
+        return {click: function () { dom.click(); }};
+      },
+      unmount: function (dom) { $(dom).off(".zionpushbutton"); }
+    });
+  </script>
+</zui>

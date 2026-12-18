@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="listbox" src="listbox.css"/>
+  <style for="listbox" theme="win98" src="listbox.win98.css"/>
+  <style for="listbox" theme="winxp" src="listbox.winxp.css"/>
+  <style for="listbox" theme="modern" src="listbox.modern.css"/>
+
+  <script for="listbox" src="../rows.js"/>
+
+  <template name="listbox" children="item:listitem menubox">
+    {{
+      local seen = {}
+      for _, item in ipairs(items) do
+        if item.tag == "menubox" then
+          assert(not seen[item.tag], "duplicate child " .. item.tag)
+          seen[item.tag] = true
+        end
+      end
+    }}
+    <div @{root} @{attributes}>
+      {{ children("listitem") }}
+      {{ children("menubox") }}
+    </div>
+  </template>
+
+  <template name="listitem" private="true">
+    <div @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
+
+  <script for="listbox">
+    ZUI.install(function () {
+      var attachRows = ZUI.collection.attach;
+      ZUI.component("listbox", {
+        mount: function (dom) {
+          var list = attachRows(dom, dom, "item");
+          this.dispose = list.dispose;
+          return {rows: list.rows};
+        },
+        unmount: function () { this.dispose(); }
+      });
+    });
+  </script>
+</zui>

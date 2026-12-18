@@ -195,10 +195,18 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
     namespace fs = std::filesystem;
     std::string error;
     std::vector<fs::path> paths;
+    // A component is a single ZUT or one directory containing its ZUT and assets.
+    // Never follow reparse points while enumerating application-provided content.
+    auto collect = [&](const fs::directory_entry& entry) {
+        if (entry.path().extension()==L".zut" && entry.is_regular_file() &&
+            !(GetFileAttributesW(entry.path().c_str()) & FILE_ATTRIBUTE_REPARSE_POINT))
+            paths.push_back(entry.path());
+    };
     for (const auto& entry : fs::directory_iterator(directory)) {
-        const auto& path = entry.path();
-        if (path.extension() == L".zut"
-            && !entry.is_symlink() && entry.is_regular_file()) paths.push_back(path);
+        if (GetFileAttributesW(entry.path().c_str()) & FILE_ATTRIBUTE_REPARSE_POINT) continue;
+        if (entry.is_directory()) {
+            for (const auto& file : fs::directory_iterator(entry.path())) collect(file);
+        } else collect(entry);
     }
     std::sort(paths.begin(), paths.end());
     auto catalog = catalog_->document_element();
@@ -250,11 +258,27 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
                 if (!hasText) throw ZionJSError(name + ": empty template");
                 if (framework) item.append_attribute(L"framework") = true;
             }
+            // Component src is relative to the declaring file. Normalized output
+            // stays inside this components/ tree, including shared sibling modules.
+            auto tagName=std::wstring_view(item.name());
+            if (tagName==L"style" || tagName==L"script") {
+                if (auto src=item.attribute(L"src")) {
+                    auto value=pugi::as_utf8(src.value());
+                    auto asset=fs::u8path(value);
+                    if (asset.empty() || asset.has_root_path() || value.find_first_of(":\\")!=std::string::npos)
+                        throw ZionJSError(name + ": invalid component asset path");
+                    auto rel=(path.parent_path().lexically_relative(directory)/asset).lexically_normal();
+                    if (rel.empty() || *rel.begin()==L"..") throw ZionJSError(name + ": asset outside components");
+                    auto resource=(framework ? "zionjs/components/" : "components/") + rel.generic_u8string();
+                    if (!src.set_value(pugi::as_wide(resource).c_str())) throw ZionJSError("Cannot set component path");
+                }
+            }
             if (!catalog.append_copy(item)) throw ZionJSError("Cannot store ZUT declaration");
         }
         if (!hasFileTemplate) throw ZionJSError(name + ": missing template matching the file name");
         // Fingerprint file boundaries as well as the default instance declarations.
-        components_ += std::to_string(source.size()) + ":" + source;
+        auto key=path.lexically_relative(directory).generic_u8string();
+        components_ += std::to_string(key.size()) + ":" + key + std::to_string(source.size()) + ":" + source;
     }
     ZIONJS_DEBUG("Loaded %zu component templates", paths.size());
 }

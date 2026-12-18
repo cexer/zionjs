@@ -402,10 +402,24 @@ local function extractScripts(node)
     node.content,node.children=content,children
 end
 
--- A top-level script belongs to a template. Other siblings declare instances.
+-- Resource declarations describe dependencies, not component instances.
 local scripts,defaults,instanceIds,modules={},{},{},{}
 for _,instance in ipairs(instances) do
-    if instance.tag=="script" then
+    if instance.tag=="style" then
+        local target,src,theme=instance.attrs["for"],instance.attrs.src,instance.attrs.theme
+        assert(target and definitions[target],"style requires a declared template name")
+        for key in pairs(instance.attrs) do
+            assert(key=="for" or key=="src" or key=="theme","unexpected style attribute: "..key)
+        end
+        assert(#instance.children==0 and not table.concat(instance.content):find("%S"),
+               "component style requires an external CSS file")
+        assert(src and src:match("^[%w_./%-]+%.css$") and not src:find("..",1,true)
+               and not src:match("^/"),
+               "invalid component stylesheet: "..tostring(src))
+        assert(not theme or theme:match("^[%w_%-]+$"),"invalid component theme")
+        modules[#modules+1]={target=target,style=true,theme=theme,
+            src=src}
+    elseif instance.tag=="script" then
         local target=instance.attrs["for"]
         assert(target and definitions[target],"script requires a declared template name")
         for key in pairs(instance.attrs) do
@@ -417,9 +431,9 @@ for _,instance in ipairs(instances) do
         local src=instance.attrs.src
         if src then
             assert(not source:find("%S") and src:match("^[%w_./%-]+%.js$") and
-                   not src:find("..",1,true) and not src:match("^/") and not src:match("^zionjs/"),
+                   not src:find("..",1,true) and not src:match("^/"),
                    "invalid component source: "..src)
-            modules[#modules+1]={target=target,src=definitions[target].framework and ("zionjs/"..src) or src}
+            modules[#modules+1]={target=target,src=src}
         else
             assert(source:match("%S") and not source:lower():find("</script",1,true),"invalid component script: "..target)
             modules[#modules+1]={target=target,source=source}
@@ -701,13 +715,21 @@ render(root, root.tag)
 if document then
     for _,module in ipairs(modules) do
         if used[module.target] then
-            place("components",module.src or "",function()
-                if module.src then
-                    emit('<script src="'..module.src..'"></script>')
-                else
-                    emit('<script> '..module.source..'\n</script>')
-                end
-            end)
+            if module.style then
+                local theme=module.theme
+                place("componentStyles",(theme or "")..":"..module.src,function()
+                    local condition=theme and (' theme="'..theme..'"') or ""
+                    emit('<link rel="stylesheet" href="'..module.src..'"'..condition..'>')
+                end)
+            else
+                place("components",module.src or "",function()
+                    if module.src then
+                        emit('<script src="'..module.src..'"></script>')
+                    else
+                        emit('<script> '..module.source..'\n</script>')
+                    end
+                end)
+            end
         end
     end
 end

@@ -32,7 +32,7 @@ ZUT 采用 XML 外壳。`<zui>` 直属的 `<template>` 和非自闭合 `<script>
 - Lua 语句块单独成行，例如把 `{{ children() }}` 放在起始标签与结束标签之间的一行。标签和语句块之间用于排版的缩进不会变成额外文字。需要显式间隔时，可以写 HTML 实体 `&nbsp;`。
 - 模板内直接写 `{{ if n < 3 then }}`，脚本内可以写 `a < b && ready`。实体也按原文保留。例如要让 HTML 显示一个 &，在模板 HTML 中写 `&amp;`。正文中的 `]]>` 会自动处理。
 - 每个正文以对应的 `</template>` 或 `</script>` 结尾。结束标记是保留分隔符，字符串中也不要直接写出它。JavaScript 可以写 `"</" + "script>"`。同一文件可以并列声明多个模板。模板内可以使用其他组件标签，不能再嵌套 `<template>` 声明。
-- 模板里面的 HTML、CSS 和页面脚本整体保留。`<script for="counter" src="components/counter.js"/>` 仍按外层 XML 读取。
+- 模板里面的 HTML、CSS 和页面脚本整体保留。`<script for="counter" src="counter.js"/>` 仍按外层 XML 读取。
 - 起始标签的属性、默认实例和应用的 `app.xml` 仍按 XML 解析。例如在 XML 属性里写 `a &amp;&amp; b`，在应用 XML 的内联脚本中可用 CDATA。这里的原文规则只适用于 .zut。
 
 ### 第二步：在窗口中引用组件

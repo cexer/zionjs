@@ -1,110 +1,84 @@
-**A ZionJS theme is one CSS file.** To create a new look for the existing controls, add a file in `bin/zionjs/themes/`. The template compiler, JavaScript and native code stay the same. A window selects the file by name.
-
-## 1. Choose a starting point
-
-The same gallery XML is shown below. Select a theme to compare the title bar, buttons, field borders, tabs and scrollbars.
+A theme sets the shared document appearance. Each component owns its structure and any theme-specific details. Omit `theme` for Win98, use `theme="winxp"` for XP or `theme="modern"` for Modern.
 
 <!-- GALLERY_PREVIEW -->
 
-- [win98.css](bin/zionjs/themes/win98.css) uses compact controls and raised edges. Omitting `theme` selects this theme.
-- [winxp.css](bin/zionjs/themes/winxp.css) uses a blue title bar and rounded upper corners. The host composites the transparent corners.
-- [default.css](bin/zionjs/themes/default.css) is the Modern theme. Its name is `default` even though an unspecified theme selects Win98.
+## 1. Follow the cascade
 
-## 2. Create ink.css
+1. [ui.css](bin/zionjs/ui.css) sets document sizing, box sizing, inherited fonts and hidden behavior.
+2. Component base styles such as [gridbox.css](bin/zionjs/components/gridbox/gridbox.css) define structure and basic interaction states.
+3. The selected theme in `bin/zionjs/themes/` supplies document colors, typography and scrollbars. The built-in files are `win98.css`, `winxp.css` and `modern.css`.
+4. Component overrides such as [gridbox.win98.css](bin/zionjs/components/gridbox/gridbox.win98.css) draw the selected skin.
+5. Application styles describe application states. Later rules of equal specificity win.
 
-We will make a teal theme called `ink`. Copy `default.css` to `ink.css` in the same folder. Append the following rules to the copy. This gives every control a complete starting style while keeping the original theme intact.
+## 2. Declare component resources
+
+Place style references under the ZUT root above the template. This excerpt is from [gridbox.zut](bin/zionjs/components/gridbox/gridbox.zut).
+
+```xml
+<style for="gridbox" src="gridbox.css"/>
+<style for="gridbox" theme="win98" src="gridbox.win98.css"/>
+<style for="gridbox" theme="winxp" src="gridbox.winxp.css"/>
+<style for="gridbox" theme="modern" src="gridbox.modern.css"/>
+```
+
+`for` names the template. Omitting `theme` includes the file for every theme. Component styles require external files. The compiler only uses explicit declarations. It does not infer paths or rewrite selectors. Window XML still supports inline styles.
+
+Resolve component resources relative to their declaring ZUT. Use `../rows.js` for a shared file one folder up. Paths must stay inside components. Layout controls share `components/layout/` and dividers share `components/splitter/`. The common root.zut, attributes.zut and rows.js stay directly under components.
+
+The compiler collects dependencies of used templates including default instances and deferred panels. Repeated instances share a single copy per path and theme. The host combines adjacent base sheets for WKE. Target stable component classes such as `.zui-gridcell`, not a bare td selector or a translated accessibility label.
+
+### Choose the file to edit
+
+- Change shared grid header geometry in `components/gridbox/gridbox.css`. Draw a Win98 bevel in `gridbox.win98.css`.
+- See [tabstrip.modern.css](bin/zionjs/components/tabstrip/tabstrip.modern.css) and [panel.modern.css](bin/zionjs/components/panel/panel.modern.css) for the Modern tab seam. The 32 px selected tab extends 1 px beyond its 31 px strip to cover the top panel rule. The border stays visible outside the selection.
+- Application styles may color a business state such as `.managed`. Arrange actions with an `hlayout` inside the row rather than positioning a specific application button in framework CSS.
+
+## 3. Add a theme
+
+Create `bin/zionjs/themes/ink.css` for document-wide defaults.
 
 ```css
 body.ink {
-    background: #edf5f3;
-    color: #173c38;
-    font: 13px/1.4 "Segoe UI", "Microsoft YaHei UI", sans-serif;
-    border: 1px solid #285f56;
-}
-
-.ink .zui-titlebar {
-    background: #12584f;
-    color: white;
-    height: 38px;
-    line-height: 38px;
-}
-
-.ink fieldset {
-    background: white;
-    border: 1px solid #afccc5;
-    border-radius: 6px;
-}
-.ink legend { color: #12584f; }
-
-.ink input[type=text], .ink select, .ink textarea {
-    background: white;
-    color: #173c38;
-    border: 1px solid #769e96;
-}
-.ink input[type=text]:focus, .ink select:focus, .ink textarea:focus {
-    outline: 2px solid #287969;
-}
-
-.ink button.primary, .ink .zui-tabstrip button.selected {
-    background: #126655;
-    border: 1px solid #095140;
-    color: white;
-}
-.ink button.primary:hover { background: #187d69; }
-.ink button.primary:active { background: #084739; }
-.ink button.primary:disabled {
-    background: #dbe6e2;
-    color: #526963;
-    border-color: #bdcec8;
+  background: #eef7f5;
+  color: #153d38;
+  font: 13px/1.4 "Segoe UI", sans-serif;
 }
 ```
 
-The filename sets the theme name. Loading `ink.css` sets `body`’s class to `ink`. A selector such as `.ink .zui-titlebar` matches the generated title bar. When copying a theme with a prefix such as `.winxp`, change that prefix to `.ink` throughout the copy.
-
-Each window loads the shared [ui.css](bin/zionjs/ui.css), then one theme, then application styles. A theme switch replaces the theme stylesheet. Rules from the previous theme do not remain. A later application rule with equal specificity can override a theme rule.
-
-## 3. Preview the theme in a window
-
-Save this as `ink.xml`. Start `bin/tests.exe` and drop the file on its window. The preview reads `ink.css` from the host’s `zionjs/themes/` directory. You should see a teal title bar, a white group and a green Save button.
+For a custom primary button, add this line to `components/pushbutton/pushbutton.zut`.
 
 ```xml
-<window title="Ink" theme="ink" buttons="min|max|close" size="480x320">
-  <vlayout padding="16" spacing="12">
-    <groupbox label="Project" axis="vertical" padding="24 12 12" spacing="8">
-      <static for="name" height="22">Name</static>
-      <editbox id="name" value="Atlas" height="30"/>
-    </groupbox>
-    <hlayout height="32" spacing="8">
-      <pushbutton>Cancel</pushbutton>
-      <pushbutton class="primary">Save</pushbutton>
-    </hlayout>
-  </vlayout>
+<style for="pushbutton" theme="ink" src="pushbutton.ink.css"/>
+```
+
+Save the override next to it as `pushbutton.ink.css`.
+
+```css
+.zui-pushbutton.primary {
+  background: #12584f;
+  color: white;
+  border: 1px solid #09423b;
+}
+.zui-pushbutton.primary:hover {
+  background: #197265;
+}
+```
+
+Ship the component CSS with its ZUT. Adding only `ink.css` to themes does not load a button override.
+
+## 4. Test the result
+
+Drop the following XML file onto an open tests.exe window.
+
+```xml
+<window title="Ink" theme="ink" size="480x320" buttons="close">
+  <hlayout padding="16" spacing="8">
+    <pushbutton>Cancel</pushbutton>
+    <pushbutton class="primary">Save</pushbutton>
+  </hlayout>
 </window>
 ```
 
-Use the name without the extension in `theme="ink"`. Letters A–Z, digits, underscores and hyphens are valid. To check an edit, save the CSS and reopen the preview. There is no need to clear the HTML cache or rebuild the DLL.
+Read the name with `ZUI.theme()` or switch with `ZUI.theme("modern")`. The host loads the complete selected set before replacing the theme and reflowing. A component with no matching override retains its base style. A declared file that cannot load causes the switch to fail without replacing the previous theme.
 
-## 4. Find the right selector
-
-CSS matches the HTML produced by the template. Open the component reference and expand **Template**. The XML tag is the input to the template. Its generated HTML determines which selector to write.
-
-- [pushbutton](button.html) produces `button`. Scope a primary action with `button.primary` to avoid recoloring title bar buttons.
-- [editbox](input.html) uses `input[type=text]` for plain single-line text and `textarea` for editable multiline text. Read-only multiline output uses `pre`.
-- [gridbox](grid.html) uses `.zui-gridbox th` for headers and `tr.selected td` for a selected row.
-- [menubox](menu.html) uses `.zui-menubox button:hover`. [tabstrip](tabstrip.html) uses `.zui-tabstrip button.selected`.
-
-Keep the arrangement of controls in XML. Put colors, fonts, borders and interaction states in the theme. If the title bar or buttons change height, recheck the hit area and text alignment.
-
-## 5. Switch at runtime
-
-The XML example needs no JavaScript. For an in-app theme picker, call the following in the selection handler after the page is ready.
-
-```js
-ZUI.theme("ink");
-```
-
-The host loads the CSS, updates the body class and refreshes layout. The application decides which themes to list and whether to remember the selection. [ZTrayIt](https://github.com/cexer/ztrayit/blob/master/bin/ui/view.js) demonstrates a picker backed by CSS files. The gallery’s Theme button cycles through the three built-ins.
-
-## 6. Check the result in WKE
-
-Tab into the edit box, hover and press Save, then add `disabled="true"` to the button and reopen the preview. Check Chinese text, long labels, narrow windows and scrollbars. WKE uses an older WebKit. Prefer tested properties from the bundled themes, including `-webkit-linear-gradient` and `-webkit-box-shadow` for beveled surfaces.
+Reopening reads external CSS even on an HTML cache hit. Verify hover, focus, long text, resizing and selected tabs in WKE. The Modern tab has a blue top edge and joins the panel without a bottom divider.

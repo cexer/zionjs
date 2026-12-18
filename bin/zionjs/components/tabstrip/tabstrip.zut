@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="tabstrip" src="tabstrip.css"/>
+  <style for="tabstrip" theme="win98" src="tabstrip.win98.css"/>
+  <style for="tabstrip" theme="winxp" src="tabstrip.winxp.css"/>
+  <style for="tabstrip" theme="modern" src="tabstrip.modern.css"/>
+
+  <script for="tabstrip" src="tabstrip.js"/>
+
+  <template name="tabstrip" children="tab">
+    <div id="?{not id and 'tabs'}" @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
+</zui>

@@ -1,0 +1,32 @@
+.win98 .zui-slider {
+    -webkit-appearance: none;
+    height: 18px;
+    border: 0;
+    padding: 0;
+    background: -webkit-linear-gradient(top,
+        #808080, #808080 25%, #000 25%, #000 50%,
+        #dfdfdf 50%, #dfdfdf 75%, #fff 75%) no-repeat center;
+    -webkit-background-size: 100% 4px;
+    background-size: 100% 4px;
+}
+
+.win98 .zui-slider:focus {
+    outline: 1px dotted #000;
+    outline-offset: -1px;
+}
+
+.win98 .zui-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 16px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: #c0c0c0;
+    -webkit-box-shadow: inset -1px -1px #000,inset 1px 1px #fff,
+        inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+}
+
+.win98 .zui-slider:active::-webkit-slider-thumb {
+    background: #a9a9a9;
+}

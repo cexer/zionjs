@@ -11,12 +11,12 @@
 
 ## 1. 定义按钮的结构
 
-在可执行文件旁新建 `app` 目录。将下面的文件保存为 `app/components/counter.zut`。所有文件都用 UTF-8。
+在可执行文件旁新建 `app` 目录。将下面的文件保存为 `app/components/counter/counter.zut`。所有文件都用 UTF-8。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <script for="counter" src="components/counter.js"/>
+  <script for="counter" src="counter.js"/>
 
   <template name="counter">
     <button type="button" @{root} @{attributes} start="#{start or '0'}">
@@ -29,11 +29,11 @@
 
 ZionJS 用 XML 标签传入的参数调用模板，Lua 执行后生成一个原生按钮。`@{root}` 标记要挂载行为的元素，`@{attributes}` 转发 id、高度等通用属性。`start` 由模板显式输出，`children()` 放入按钮文字，`strong` 留给脚本显示数字。根节点与接收 id 的元素可以不同，选择组件时要选前者。
 
-`for="counter"` 控制脚本是否随页面加载。`src` 只指定代码来源，路径相对窗口 XML。两个实例共用一份脚本。内联写法也直接执行脚本，需显式调用 `ZUI.component`。ZUT 直属脚本正文直接写 JS，规则见[模板与 XML](templates.html)。写在窗口 XML 中的业务脚本在初次挂载之后执行。
+`for="counter"` 控制脚本是否随页面加载。`src` 只指定代码来源，组件脚本路径相对 ZUT 文件。两个实例共用一份脚本。内联写法也直接执行脚本，需显式调用 `ZUI.component`。ZUT 直属脚本正文直接写 JS，规则见[模板与 XML](templates.html)。写在窗口 XML 中的业务脚本在初次挂载之后执行。
 
 ## 2. 让每个按钮拥有自己的值
 
-保存为 `app/components/counter.js`。先看最外层的 `install`，再看每次挂载执行的 `mount`，最后看它返回了哪些方法。
+保存为 `app/components/counter/counter.js`。先看最外层的 `install`，再看每次挂载执行的 `mount`，最后看它返回了哪些方法。
 
 ```js
 ZUI.install(function () {

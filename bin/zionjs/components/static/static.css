@@ -1,0 +1,11 @@
+.zui-static.hint {
+    line-height: 14px;
+    padding: 0 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+[flow] .zui-static {
+    white-space: nowrap;
+}

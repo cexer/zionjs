@@ -3,22 +3,22 @@ ZionJS.ready(function () {
     console.info("Page ready:", document.title);
     ZionJS.log("info", "Demo ready: " + document.title, "demo.js");
     if (info.theme) ZUI.theme(info.theme);
-    var themes = ["win98", "winxp", "default"];
+    var themes = ["win98", "winxp", "modern"];
     $("#theme").on("click",function () {
-        var current = themes.indexOf(document.body.className);
+        var current = themes.indexOf(ZUI.theme());
         ZUI.theme(themes[(current + 1) % themes.length]);
     });
     $("#status").text( "ZionJS     /     WKE + LuaJIT     /     HTML cache: " + info.cache);
     ZionJS.on("verify", function () {
         var root = $(".zui-window")[0], theme = $("#theme")[0];
-        var before = document.body.className, seen = {};
+        var before = ZUI.theme(), seen = {};
         for (var i = 0; i < themes.length; ++i) {
             theme.click();
-            seen[document.body.className] = true;
+            seen[ZUI.theme()] = true;
         }
         var switched = themes.every(function (name) { return seen[name]; });
         var ok = info.answer === 42 && info.pid > 0 && root.offsetWidth > 0 && theme.offsetWidth > 0 &&
-            switched && before === document.body.className && window.verifyDemo();
+            switched && before === ZUI.theme() && window.verifyDemo();
         ZionJS.call("demo.checked", {ok:!!ok});
     });
 });

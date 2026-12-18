@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="panel" src="panel.css"/>
+  <style for="panel" theme="win98" src="panel.win98.css"/>
+  <style for="panel" theme="winxp" src="panel.winxp.css"/>
+  <style for="panel" theme="modern" src="panel.modern.css"/>
+
+  <template name="panel">
+    {{
+      if border == "true" or border == "1" then
+        this.class = class and ("zui-frame " .. class) or "zui-frame"
+      else
+        assert(not border or border == "false" or border == "0", "panel: invalid border")
+      end
+      for _, key in ipairs({"axis", "spacing", "distribute", "flow", "justify",
+                            "row-gap", "column-gap", "column-width", "columns"}) do
+        assert(not this[key], "panel: " .. key .. " belongs on a layout component")
+      end
+    }}
+    <div @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
+</zui>

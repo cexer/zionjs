@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="statusbar" src="statusbar.css"/>
+  <style for="statusbar" theme="win98" src="statusbar.win98.css"/>
+  <style for="statusbar" theme="winxp" src="statusbar.winxp.css"/>
+  <style for="statusbar" theme="modern" src="statusbar.modern.css"/>
+
+  <template name="statusbar">
+    <div @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
+</zui>

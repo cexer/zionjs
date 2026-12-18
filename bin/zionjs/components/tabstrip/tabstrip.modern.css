@@ -1,0 +1,27 @@
+.zui-tabstrip {
+    height: 31px;
+}
+
+.zui-tabstrip .zui-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #374963;
+    font-size: 13px;
+    border-radius: 5px 5px 0 0;
+}
+
+.zui-tabstrip .zui-tab:hover {
+    background: #e3e8ef;
+}
+
+.zui-tabstrip .zui-tab.selected {
+    position: relative;
+    z-index: 1;
+    height: 32px;
+    border-color: #bbcbd6;
+    border-bottom-color: white;
+    background: white;
+    color: #1656ac;
+    -webkit-box-shadow: inset 0 2px #508bfe;
+    padding-bottom: 1px;
+}

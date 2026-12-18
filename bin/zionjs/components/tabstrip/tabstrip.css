@@ -1,0 +1,22 @@
+.zui-tab {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+    padding: 0 12px;
+    height: 28px;
+    margin: 0;
+    cursor: default;
+    white-space: nowrap;
+}
+
+.zui-tabstrip {
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.zui-tabstrip .zui-tab {
+    margin: 0;
+    vertical-align: top;
+    height: 31px;
+    padding: 0 14px;
+}

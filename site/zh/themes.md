@@ -1,110 +1,84 @@
-**一套 ZionJS 主题就是一个 CSS 文件。** 如果要给现有控件换一套外观，只需在 `bin/zionjs/themes/` 里新增一个文件。组件模板、JavaScript 和原生代码都不用改。窗口通过主题名选择这份文件。
-
-## 1. 先选一套基础外观
-
-下面是同一份画廊 XML 在三套主题下的效果。点击主题名，可以逐项对比标题栏、按钮、输入框边线、页签和滚动条。
+主题负责文档的公共外观，组件负责自己的结构和各主题下的特殊画法。省略 `theme` 使用 Win98。XP 用 `theme="winxp"`，现代主题用 `theme="modern"`。
 
 <!-- GALLERY_PREVIEW -->
 
-- [win98.css](bin/zionjs/themes/win98.css) 使用紧凑控件和立体边框。省略 `theme` 时使用这套主题。
-- [winxp.css](bin/zionjs/themes/winxp.css) 使用蓝色标题栏，顶部两个圆角由宿主进行透明合成。
-- [default.css](bin/zionjs/themes/default.css) 是现代主题。虽然文件名叫 `default`，省略主题时使用的仍是 Win98。
+## 1. 样式按什么顺序生效
 
-## 2. 新建 ink.css
+1. [ui.css](bin/zionjs/ui.css) 提供页面尺寸、盒模型、字体继承和隐藏规则。
+2. 组件基础样式，例如 [gridbox.css](bin/zionjs/components/gridbox/gridbox.css)，负责结构和基本交互状态。
+3. 主题公共样式提供文档配色、字体和滚动条。内置主题在 `bin/zionjs/themes/` 下，分别是 `win98.css`、`winxp.css` 和 `modern.css`。
+4. 组件主题样式，例如 [gridbox.win98.css](bin/zionjs/components/gridbox/gridbox.win98.css)，负责该主题下的特殊外观。
+5. 应用样式表达业务状态。同等优先级下，后面的规则覆盖前面的规则。
 
-下面做一套名为 `ink` 的青绿色主题。在主题目录里把 `default.css` 复制为 `ink.css`，再把以下规则追加到副本末尾。这样没有单独修改的控件也有完整的样式，原来的现代主题保持原样。
+## 2. 在组件里声明依赖
+
+样式声明放在 ZUT 根下、模板前。以下内容摘自 [gridbox.zut](bin/zionjs/components/gridbox/gridbox.zut)。
+
+```xml
+<style for="gridbox" src="gridbox.css"/>
+<style for="gridbox" theme="win98" src="gridbox.win98.css"/>
+<style for="gridbox" theme="winxp" src="gridbox.winxp.css"/>
+<style for="gridbox" theme="modern" src="gridbox.modern.css"/>
+```
+
+`for` 指定所属模板，省略 `theme` 表示所有主题均生效。组件只支持外部 CSS。只加载显式声明的依赖，框架不推导文件名，也不自动改写选择器。窗口 XML 仍可使用内联样式。
+
+组件资源路径相对当前 ZUT。例如 `../rows.js` 引用上一级共享文件，路径不能越出 components。布局组件共用 `components/layout/`，两个分栏共用 `components/splitter/`。公共的 root.zut、attributes.zut 和 rows.js 直接放在 components 根目录。
+
+编译器收集实际使用的模板依赖，包括默认实例和懒加载页。多个实例按路径和主题去重。宿主在送入 WKE 前合并相邻的组件基础样式表。使用 `.zui-gridcell` 等组件类，不用裸 td 或翻译文案来定位控件。
+
+### 怎么选文件
+
+- 修改所有表格的表头尺寸，用 `components/gridbox/gridbox.css`。只改 Win98 的立体边缘，用 `gridbox.win98.css`。
+- 为现代主题调整选中页签，查看 [tabstrip.modern.css](bin/zionjs/components/tabstrip/tabstrip.modern.css) 和 [panel.modern.css](bin/zionjs/components/panel/panel.modern.css)。横排页签区域高 31 px，选中页签高 32 px，用白底覆盖面板顶边的 1 px。未选区域仍能看到边框。
+- 应用只为业务状态上色。例如托管行可以用 `.managed`，不要把删除按钮的位置写进框架。用 `hlayout` 声明按钮所在的行。
+
+## 3. 新建主题
+
+创建 `bin/zionjs/themes/ink.css`，定义页面公共外观。
 
 ```css
 body.ink {
-    background: #edf5f3;
-    color: #173c38;
-    font: 13px/1.4 "Segoe UI", "Microsoft YaHei UI", sans-serif;
-    border: 1px solid #285f56;
-}
-
-.ink .zui-titlebar {
-    background: #12584f;
-    color: white;
-    height: 38px;
-    line-height: 38px;
-}
-
-.ink fieldset {
-    background: white;
-    border: 1px solid #afccc5;
-    border-radius: 6px;
-}
-.ink legend { color: #12584f; }
-
-.ink input[type=text], .ink select, .ink textarea {
-    background: white;
-    color: #173c38;
-    border: 1px solid #769e96;
-}
-.ink input[type=text]:focus, .ink select:focus, .ink textarea:focus {
-    outline: 2px solid #287969;
-}
-
-.ink button.primary, .ink .zui-tabstrip button.selected {
-    background: #126655;
-    border: 1px solid #095140;
-    color: white;
-}
-.ink button.primary:hover { background: #187d69; }
-.ink button.primary:active { background: #084739; }
-.ink button.primary:disabled {
-    background: #dbe6e2;
-    color: #526963;
-    border-color: #bdcec8;
+  background: #eef7f5;
+  color: #153d38;
+  font: 13px/1.4 "Segoe UI", sans-serif;
 }
 ```
 
-文件名决定主题名。加载 `ink.css` 后，页面的 `body` 会带有 `ink` 类，因此 `.ink .zui-titlebar` 能选中生成的标题栏。如果从 XP 主题开始，记得把副本里的 `.winxp` 选择器前缀一起改为 `.ink`。
-
-窗口先加载公共 [ui.css](bin/zionjs/ui.css)，再加载一份主题 CSS，最后加载应用样式。切换时会替换当前主题样式表，上一套主题的规则不会保留。若应用样式和主题选择器优先级相同，后加载的应用规则生效。
-
-## 3. 在窗口中预览
-
-把下面的内容保存为 `ink.xml`，运行 `bin/tests.exe`，将文件拖到窗口中。预览使用宿主程序旁的 `zionjs/themes/ink.css`。你会看到青绿色标题栏、白色分组框和绿色的保存按钮。
+需要单独定制主按钮时，在 `components/pushbutton/pushbutton.zut` 内加一条声明。
 
 ```xml
-<window title="Ink" theme="ink" buttons="min|max|close" size="480x320">
-  <vlayout padding="16" spacing="12">
-    <groupbox label="Project" axis="vertical" padding="24 12 12" spacing="8">
-      <static for="name" height="22">Name</static>
-      <editbox id="name" value="Atlas" height="30"/>
-    </groupbox>
-    <hlayout height="32" spacing="8">
-      <pushbutton>Cancel</pushbutton>
-      <pushbutton class="primary">Save</pushbutton>
-    </hlayout>
-  </vlayout>
+<style for="pushbutton" theme="ink" src="pushbutton.ink.css"/>
+```
+
+在同目录保存 `pushbutton.ink.css`。
+
+```css
+.zui-pushbutton.primary {
+  background: #12584f;
+  color: white;
+  border: 1px solid #09423b;
+}
+.zui-pushbutton.primary:hover {
+  background: #197265;
+}
+```
+
+保存组件 CSS 后，还需把对应文件随 ZUT 一起交付。只把 `ink.css` 放进 themes 目录，主按钮不会自动加载额外样式。
+
+## 4. 实际预览
+
+将以下 XML 文件拖进已打开的 tests.exe 窗口。
+
+```xml
+<window title="Ink" theme="ink" size="480x320" buttons="close">
+  <hlayout padding="16" spacing="8">
+    <pushbutton>Cancel</pushbutton>
+    <pushbutton class="primary">Save</pushbutton>
+  </hlayout>
 </window>
 ```
 
-`theme="ink"` 里填文件名主体。主题名允许英文字母、数字、下划线和连字符。修改 CSS 后保存并重新打开预览即可，不需要清理 HTML 缓存或重新编译 DLL。
+用 `ZUI.theme()` 读当前名称，用 `ZUI.theme("modern")` 切换主题。宿主一次读齐主题公共样式及对应组件样式后再整体替换，随后重新布局。未声明对应样式的组件保留基础外观。已声明但文件加载失败时，切换报错并保留原主题。
 
-## 4. 怎样找到该写的选择器
-
-CSS 匹配的是模板生成的 HTML。打开对应的组件说明页，展开**模板源码**，查看实际生成的元素和类名，再写选择器。
-
-- [pushbutton](button.html) 生成 `button`。用 `button.primary` 单独设置主按钮，可以避免系统按钮跟着变色。
-- [editbox](input.html) 的普通单行文本用 `input[type=text]`，多行编辑用 `textarea`，多行只读用 `pre`。
-- [gridbox](grid.html) 的表头用 `.zui-gridbox th`，选中行用 `tr.selected td`。
-- [menubox](menu.html) 的悬停菜单项用 `.zui-menubox button:hover`，[tabstrip](tabstrip.html) 的当前页签用 `.zui-tabstrip button.selected`。
-
-控件排列和伸缩关系写在 XML 中。颜色、字体、边框和交互状态写在主题里。若改变了标题栏或按钮的高度，还要检查点击区域和文字是否居中。
-
-## 5. 运行时切换
-
-前面的 XML 示例不需要 JavaScript。如果应用提供了主题下拉框，页面就绪后可以在选择事件中调用下面的方法。
-
-```js
-ZUI.theme("ink");
-```
-
-宿主读取 CSS，更新页面的主题类并重新布局。由应用决定列出哪些主题、是否保存选择。[ZTrayIt](https://github.com/cexer/ztrayit/blob/master/bin/ui/view.js) 演示了按 CSS 文件列出主题的做法。画廊的切换按钮只轮换三套内置主题。
-
-## 6. 在 WKE 中验收
-
-先用 Tab 聚焦编辑框，再悬停、按下保存按钮。给按钮加上 `disabled="true"`，重新预览禁用态。再检查中文、长文本、窄窗口和滚动条。WKE 使用较早的 WebKit，立体边框和渐变可以参考内置主题已经验证的 `-webkit-box-shadow` 与 `-webkit-linear-gradient`。
+命中 HTML 缓存时，重新打开窗口仍会读取外部 CSS。用 WKE 检查悬停、键盘焦点、长文本、缩放与标签选中效果。现代主题选中页签顶部为蓝色，下方直接连接内容区。

@@ -1,0 +1,28 @@
+.zui-gridbox {
+    overflow: auto;
+}
+
+.zui-gridtable {
+    width: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+}
+
+.zui-gridcell, .zui-gridcol {
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 6px 8px;
+}
+
+.zui-gridcell-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+.zui-gridbox tbody {
+    cursor: default;
+}

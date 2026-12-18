@@ -1,0 +1,20 @@
+.zui-pushbutton {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+    padding: 0 12px;
+    height: 28px;
+    margin: 0;
+    cursor: default;
+    white-space: nowrap;
+}
+
+.zui-pushbutton.link {
+    padding: 0;
+    height: 15px;
+}
+
+.zui-pushbutton.compact {
+    padding: 0;
+    text-align: center;
+}

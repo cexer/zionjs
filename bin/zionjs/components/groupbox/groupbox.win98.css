@@ -1,0 +1,14 @@
+.zui-groupbox {
+    background: #c0c0c0;
+    border: 1px solid #808080;
+    border-radius: 7px;
+    padding: 7px 8px 8px;
+    -webkit-box-shadow: inset 1px 1px #fff, 1px 1px #fff;
+}
+
+.zui-groupbox-label {
+    background: #c0c0c0;
+    font-weight: normal;
+    color: black;
+    line-height: 15px;
+}

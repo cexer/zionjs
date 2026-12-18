@@ -9,8 +9,14 @@ description: Maintain the English and Chinese ZionJS READMEs, GitHub Pages guide
 
 - Use [README.md](../../../README.md) as the English entry and [README.zh_CN.md](../../../README.zh_CN.md) as its Chinese companion. Keep reciprocal links. The site generator extracts the introductory material up to the component index. If a heading changes, check the extraction logic in [site/build.py](../../../site/build.py).
 - Present the purpose, inputs and rendered output first. Then give one minimal runnable example with expected results. Explain one rule per section, then combinations and edge cases. Keep themes and localization separate. Cover Win98 as the default, XP and modern styles where relevant. Use the project's public WKE link `https://github.com/cexer/wke`.
-- Edit `site/en/` and `site/zh/` together. For shared content use `site/components.txt`, `controls.txt`, `parameters.txt`, `events.txt`, `options.txt`, `javascript.txt` and `c_api.txt`. Check `site/js_reference.py`, `site/c_api.py` and `site/build.py` for lookup keys, page groups and generated signatures. Preserve existing page slugs and cross-links. Component pages include source from actual ZUT and referenced scripts.
+- Edit `site/en/` and `site/zh/` together. For shared content use `site/components.txt`, `controls.txt`, `parameters.txt`, `events.txt`, `options.txt`, `javascript.txt` and `c_api.txt`. Check `site/js_reference.py`, `site/c_api.py` and `site/build.py` for lookup keys, page groups and generated signatures. Preserve existing page slugs and cross-links. Component pages include source from the actual ZUT, scripts and explicitly linked CSS. Confirm links resolve to current component subdirectories.
 - Match the [template skill](../zionjs-template/SKILL.md). Show declaration, generated markup, interactions and the API that owns each behavior. Use jQuery for UI examples. Explain instance access, shared methods, arguments, defaults, events, returns and failures. Link complete examples rather than presenting fragments as runnable files. Use safe synthetic data.
+
+## Theme updates
+
+- Update both theme tutorials, window option tables and README examples together. The identifier is `modern` and omitting the theme selects `win98`. Keep screenshot prefixes consistent with site/gallery.py and tests/gallary.py.
+- Show the CSS declaration and file side by side. Explain component source paths, cascade order, lazy pages, hot switches and unavailable overrides. Read the [component style rules](../zionjs-template/references/style.md).
+- Exercise the tutorial in a disposable SDK. Verify computed colors and that switching away removes the override without recreating controls. Review Markdown links and copied examples as well as the generated website.
 
 ## Prepare the website checkout
 

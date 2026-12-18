@@ -1,0 +1,28 @@
+.zui-checkbox > input {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+}
+
+.zui-checkbox {
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
+    padding-left: 18px;
+    line-height: 16px;
+    min-height: 15px;
+    cursor: pointer;
+}
+
+.zui-checkbox > span {
+    display: block;
+}
+
+.zui-checkbox > input[type=checkbox] {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    margin: -6px 0 0;
+    width: 13px;
+    height: 13px;
+}

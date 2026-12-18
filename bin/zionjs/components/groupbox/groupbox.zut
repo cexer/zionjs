@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="groupbox" src="groupbox.css"/>
+  <style for="groupbox" theme="win98" src="groupbox.win98.css"/>
+  <style for="groupbox" theme="winxp" src="groupbox.winxp.css"/>
+  <style for="groupbox" theme="modern" src="groupbox.modern.css"/>
+
+  <template name="groupbox">
+    <fieldset @{root} @{attributes}>
+      <legend class="zui-groupbox-label" i18n="#{label}"></legend>
+      {{ children() }}
+    </fieldset>
+  </template>
+</zui>

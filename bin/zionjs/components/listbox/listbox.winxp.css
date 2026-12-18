@@ -1,0 +1,22 @@
+.zui-listbox {
+    background: white;
+    color: black;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+}
+
+.winxp .zui-listitem > .zui-pushbutton, .winxp .zui-listitem .zui-pushbutton.flat {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    -webkit-box-shadow: none;
+}
+
+.winxp .zui-listitem > .zui-pushbutton:hover, .winxp .zui-listitem .zui-pushbutton.flat:hover {
+    background: #edf4ff;
+}
+
+.winxp .zui-listitem.selected, .winxp .zui-listitem.selected > .zui-pushbutton, .winxp .zui-listitem.selected .zui-pushbutton.flat {
+    background: #316ac5;
+    color: white;
+}

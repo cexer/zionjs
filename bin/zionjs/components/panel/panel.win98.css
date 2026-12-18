@@ -1,0 +1,6 @@
+.zui-panel.zui-frame {
+    border: 0;
+    -webkit-box-shadow: inset -1px 0 #000, inset 0 -1px #000,
+        inset 1px 0 #fff, inset 0 1px #fff,
+        inset -2px 0 #808080, inset 0 -2px #808080;
+}

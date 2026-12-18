@@ -10,10 +10,10 @@ Start at the repository root. Identify the XML caller, template, emitted HTML an
 ## Choose the owner
 
 - Application XML declares instances and passes parameters. ZionJS invokes the matching template with those parameters. Lua produces HTML, WKE creates the DOM and component scripts initialize behavior. A static component can stop at markup.
-- Put built-ins in `bin/zionjs/components/<name>.zut`. Put application components under `components/` beside the entry XML. Edit source files, never generated HTML caches. Load trusted content only.
+- Put built-ins in `bin/zionjs/components/<name>/<name>.zut`. Put application components under `components/` beside the entry XML. Edit source files, never generated HTML caches. Load trusted content only.
 - Keep parsing, generic UI operations and layout primitives in `compiler.lua`, `ui.js` and `layout.js`. Implement control-specific logic in the corresponding ZUT or its companion JS. Compose existing components in templates. Declare child aliases in the parent. Avoid hard-coded control names in the compiler and handwritten control trees in application JS.
-- Use [window.zut](../../../bin/zionjs/components/window.zut) for private templates and composition, [editbox.zut](../../../bin/zionjs/components/editbox.zut) for the shared editing menu, and [gridbox.zut](../../../bin/zionjs/components/gridbox.zut) for row fragments. Declare named defaults directly under `<zui>` with unique IDs.
-- Keep shared presentation in `bin/zionjs/ui.css` and theme overrides in `bin/zionjs/themes/`. Application styles describe business states. Prefer CSS for visual changes and test with the shipped WKE.
+- Use [window.zut](../../../bin/zionjs/components/window/window.zut) for private templates and composition, [editbox.zut](../../../bin/zionjs/components/editbox/editbox.zut) for the shared editing menu, and [gridbox.zut](../../../bin/zionjs/components/gridbox/gridbox.zut) for row fragments. Declare named defaults directly under `<zui>` with unique IDs.
+- Keep document rules in ui.css and shared theme rules in themes/. Declare external CSS in ZUT with style for and src. Add a theme attribute only for explicit overrides. Paths resolve relative to the ZUT. Use components/layout/ for layout components and components/splitter/ for both dividers. Shared root.zut, attributes.zut and rows.js live in components/. Use component classes, never application selectors or unscoped element rules.
 
 ## Implement the behavior
 

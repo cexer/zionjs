@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="dropbox" src="dropbox.css"/>
+  <style for="dropbox" theme="win98" src="dropbox.win98.css"/>
+  <style for="dropbox" theme="winxp" src="dropbox.winxp.css"/>
+  <style for="dropbox" theme="modern" src="dropbox.modern.css"/>
+
+  <script for="dropbox" src="dropbox.js"/>
+
+  <template name="dropbox" children="item:dropitem option optgroup">
+    <select @{root} @{attributes}>
+      <option class="zui-dropitem" fragment="option"></option>
+      {{ children() }}
+    </select>
+  </template>
+
+  <template name="dropitem" private="true">
+    <option @{root} class="zui-dropitem" value="?{value}"
+            selected="?{selected == 'true'}" disabled="?{disabled == 'true'}">#{label or text()}</option>
+  </template>
+</zui>

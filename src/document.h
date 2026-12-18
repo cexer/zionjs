@@ -1,6 +1,8 @@
 #pragma once
 #include "wke_host.h"
 #include "template.h"
+#include <map>
+#include <vector>
 
 // Owns one template VM and its source snapshot. Native handles belong to the host.
 class ZionJSDocument final {
@@ -15,6 +17,10 @@ public:
 
 private:
     const std::filesystem::path bin_;
+    std::filesystem::path app_;
+    std::map<std::string, std::vector<std::string>> themeFiles_;
+    std::string inlineAssets(const std::string& html);
+    std::string readStyle(const std::string& src) const;
     ZionJSTemplate renderer_;
     ZionJSHostConfig config_;
     std::string html_;

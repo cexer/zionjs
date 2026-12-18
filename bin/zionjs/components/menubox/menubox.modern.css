@@ -1,0 +1,18 @@
+.zui-menubox {
+    background: #fff;
+    border: 1px solid #8798aa;
+    -webkit-box-shadow: 1px 2px 6px rgba(0,0,0,.3);
+}
+
+.zui-menuitem {
+    border: 0;
+}
+
+.zui-menusep {
+    border: 0;
+    border-top: 1px solid #ccc;
+}
+
+.zui-menuitem:hover {
+    background: #e0ebfa;
+}

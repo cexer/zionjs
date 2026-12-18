@@ -231,7 +231,7 @@ ZionJS.ready(function () {
     ZionJS.on("languageChanged",function () {tabs.translate();show("sample-"+active);filterTabs();record("language",t("g.heading"),"window");});
     // Read the applied theme after the button handler, not before it.
     document.addEventListener("click",function (e) {
-        if (e.target === el("theme")) record("theme",document.body.className,"window");
+        if (e.target === el("theme")) record("theme",ZUI.theme(),"window");
     },false);
     page.addEventListener("mouseover",function (e) {
         if ((active==="tooltip" || active==="all") && e.target.hasAttribute("tooltip")) record("mouseover",e.target.title);

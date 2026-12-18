@@ -1,0 +1,42 @@
+.zui-tab {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+    height: 23px;
+    padding: 0 12px;
+}
+
+.zui-tab:active {
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.zui-tab:disabled {
+    color: #808080;
+    text-shadow: 1px 1px white;
+}
+
+.zui-tabstrip .zui-tab {
+    height: 25px;
+    background: #c0c0c0;
+    font-size: 11px;
+    border-radius: 3px 3px 0 0;
+    padding: 0 9px 2px;
+    color: black;
+    -webkit-box-shadow: inset 1px 1px white,inset -1px 0 black,inset -2px 0 #808080;
+}
+
+.zui-tabstrip .zui-tab.selected {
+    height: 27px;
+    border-bottom: 1px solid #c0c0c0;
+}
+
+.zui-tabstrip .zui-tab:hover {
+    background: #c0c0c0;
+}
+
+.win98 .zui-tabstrip {
+    height: 33px;
+    padding-top: 8px;
+}

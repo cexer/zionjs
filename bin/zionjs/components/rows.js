@@ -72,7 +72,10 @@ ZUI.install(function () {
             bindRow(owner,body,row,record,options);
             body.appendChild(row);
             if (options.decorate) options.decorate(row, record);
-            if ($(row).hasClass("selected")) row.scrollIntoView(false);
+        });
+        if (body.querySelector("[axis],[layout-engine]")) ZUI.emit("requestLayout");
+        $(body).children(".selected").each(function () {
+            this.scrollIntoView(false);
         });
     }
     function attach(owner, body, key) {

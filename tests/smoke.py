@@ -591,6 +591,8 @@ def abi(bin_dir):
     verify('$("#enabled").prop("checked") && $("#top")[0].offsetHeight===90')
     assert z.zionjsDestroyWindow(auto)
     print("XML-only controls, slider output, splitters, grid resize, selection, menu and retained tabs passed",flush=True)
+    from component_styles import verify_styles
+    verify_styles(z,bin_dir,create,pa,wke)
     assert list(contexts)==[101,202]
     print("opaque pointers preserved for both windows",flush=True)
     assert not z.zionjsQuitLoop()
@@ -665,7 +667,7 @@ def run(root):
         import re
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
         from zut_source import read_zut
-        components={node.attrib["name"] for f in (home/"zionjs/components").glob("*.zut")
+        components={node.attrib["name"] for f in (home/"zionjs/components").rglob("*.zut")
                     for node in read_zut(f).findall("template")}
         components.add("editbox-readonly")  # second demo of editbox, same template
         targets=re.findall(r'<tab target="sample-([a-z-]+)"',source)

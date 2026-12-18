@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="gridbox" src="gridbox.css"/>
+  <style for="gridbox" theme="win98" src="gridbox.win98.css"/>
+  <style for="gridbox" theme="winxp" src="gridbox.winxp.css"/>
+  <style for="gridbox" theme="modern" src="gridbox.modern.css"/>
+
+  <script for="gridbox" src="../rows.js"/>
+  <script for="gridbox" src="gridbox.js"/>
+
+  <template name="gridbox" children="column:gridcol row:gridrow menubox">
+    {{
+      local seen = {}
+      for _, item in ipairs(items) do
+        if item.tag == "menubox" then
+          assert(not seen[item.tag], "duplicate child " .. item.tag)
+          seen[item.tag] = true
+        end
+      end
+    }}
+    <div @{root} @{attributes} resizable="?{resizable}" widths="?{preferences}">
+      <table class="zui-gridtable">
+        <colgroup>
+          {{ for _, col in ipairs(items) do }}
+            <col if="?{col.tag == 'gridcol'}" column-width="?{col.attrs.width}">
+          {{ end }}
+        </colgroup>
+
+        <thead>
+          <tr>
+            {{ children("gridcol") }}
+          </tr>
+        </thead>
+        <tbody>
+          {{ children("gridrow") }}
+        </tbody>
+
+        <tbody hidden fragment-owner=".zui-gridbox" fragment-first fragment="row">
+          <tr class="zui-gridrow">
+            {{ children("gridcol", "gridcell") }}
+          </tr>
+        </tbody>
+        <tbody hidden fragment-owner=".zui-gridbox" fragment-first fragment="empty">
+          <tr>
+            <td class="zui-gridcell" i18n="#{empty}"></td>
+          </tr>
+        </tbody>
+      </table>
+      {{ children("menubox") }}
+    </div>
+  </template>
+
+  <template name="gridcol" private="true">
+    <th @{root} class="zui-gridcol" i18n="#{title}"></th>
+  </template>
+
+  <template name="gridrow" private="true" children="cell:gridcell">
+    <tr @{root} class="zui-gridrow">
+      {{ children() }}
+    </tr>
+  </template>
+
+  <template name="gridcell" private="true">
+    <td @{root} class="zui-gridcell" field="?{field}">
+      {{ if image then }}
+        <img class="zui-gridcell-icon" alt="" image="#{image}" hidden><span></span>
+      {{ end }}
+      {{ children() }}
+    </td>
+  </template>
+</zui>

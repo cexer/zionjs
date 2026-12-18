@@ -135,7 +135,13 @@ ZUI.install(function () {
             node.style.overflowY = "auto";
         } else node.style.overflow = mode;
     }
+    // Coalesce content changes. An explicit layout in this turn satisfies the request.
+    var pending = null;
+    ZUI.on("requestLayout",function () {
+        if (pending === null) pending = setTimeout(refresh,0);
+    });
     function refresh() {
+        if (pending !== null) { clearTimeout(pending); pending = null; }
         var root = document.querySelector("[layout-root]");
         // Ordinary containers use the CSS content box. Managed tracks handle their own padding.
         each.call(shown(root,"[padding]:not([axis]):not([layout-engine])"), function (node) {

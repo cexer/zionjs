@@ -7,9 +7,13 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+import shutil
+import subprocess
+import sys
 
 root = Path(__file__).resolve().parents[1]
-binary = root / "bin"
+theme_probe = sys.argv[1:2] == ["--theme-probe"]
+binary = Path(sys.argv[2]) if theme_probe else root / "bin"
 ptr, string = c.c_void_p, c.c_char_p
 handler = c.CFUNCTYPE(ptr, ptr, string, string, ptr)
 
@@ -71,8 +75,8 @@ def run(page):
             (folder / "app.xml").write_text(parts[-2], "utf8")
             (folder / "jobs.js").write_text(parts[-1], "utf8")
         else:
-            components = folder / "components"
-            components.mkdir()
+            components = folder / "components" / "counter"
+            components.mkdir(parents=True)
             (components / "counter.zut").write_text(parts[1 if intro else 0], "utf8")
             if not intro:
                 (components / "counter.js").write_text(parts[1], "utf8")
@@ -119,6 +123,59 @@ def run(page):
     print(page.relative_to(root), "WKE example passed")
 
 
-for lang in ("", "zh"):
-    for name in ("index.html", "components.html", "root.html"):
-        run(root / "build/pages" / lang / name)
+def run_theme():
+    # Only the child process loads the DLL from the disposable SDK.
+    options = Options(c.sizeof(Options), b"ink.xml")
+    window = z.zionjsCreateWindow(c.byref(options))
+    assert window, z.zionjsGetLastError()
+    try:
+        pump()
+        view = z.zionjsGetWebView(window)
+        script = b"""(function(){
+            var save=$(".primary")[0];
+            function ink() {
+                return ZUI.theme()==="ink" &&
+                    $("body").css("background-color")==="rgb(238, 247, 245)" &&
+                    $(save).css("background-color")==="rgb(18, 88, 79)";
+            }
+            if (!ink()) return false;
+            ZUI.theme("modern");
+            if ($(save).css("background-color")!=="rgb(255, 255, 255)") return false;
+            ZUI.theme("ink");
+            return ink() && save===$(".primary")[0];
+        })()"""
+        result = wke.wkeRunJS(view, script)
+        assert wke.wkeJSIsTrue(wke.wkeGlobalExec(view), result)
+    finally:
+        assert z.zionjsDestroyWindow(window)
+
+
+def check_theme(page):
+    blocks = [html.unescape(x) for x in re.findall(
+        r"<button>[^<]+</button><span>(.*?)</span>", page.read_text("utf8"), re.S)]
+    grid, base, declaration, override, xml = blocks
+    assert grid in (binary/"zionjs/components/gridbox/gridbox.zut").read_text("utf8").replace(
+        "\n  <style", "\n<style")
+    with tempfile.TemporaryDirectory() as tmp:
+        sdk = Path(tmp)
+        for dll in binary.glob("*.dll"):
+            shutil.copyfile(dll, sdk/dll.name)
+        shutil.copytree(binary/"zionjs", sdk/"zionjs")
+        (sdk/"zionjs/themes/ink.css").write_text(base, "utf8")
+        button = sdk/"zionjs/components/pushbutton"
+        zut = button/"pushbutton.zut"
+        zut.write_text(zut.read_text("utf8").replace("<zui>", "<zui>\n  "+declaration, 1), "utf8")
+        (button/"pushbutton.ink.css").write_text(override, "utf8")
+        (sdk/"ink.xml").write_text(xml, "utf8")
+        subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()),
+                        "--theme-probe", str(sdk)], cwd=sdk, check=True, timeout=15)
+    print(page.relative_to(root), "ink/modern/ink WKE example passed")
+
+
+if theme_probe:
+    run_theme()
+else:
+    for lang in ("", "zh"):
+        for name in ("index.html", "components.html", "root.html"):
+            run(root / "build/pages" / lang / name)
+        check_theme(root / "build/pages" / lang / "themes.html")

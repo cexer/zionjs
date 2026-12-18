@@ -114,9 +114,9 @@ def gallery(lang,theme,home,*,cover_only=False):
     dest.mkdir(parents=True,exist_ok=True)
     with opened(home,'gallary.xml',*args) as h:
         assert gui.GetClientRect(h)==(0,0,1140,680)
-        dy={'win98':0, 'winxp':8, 'default':15}[theme]
+        dy={'win98':0, 'winxp':8, 'modern':15}[theme]
         mouse(h,276,350+dy)
-        mouse(h,478,420 if theme=='default' else 384+dy)
+        mouse(h,478,420 if theme=='modern' else 384+dy)
         gui.PostMessage(h,0x200,0,748 | (645 << 16))
         time.sleep(.15)
         cover=theme+'-gallery.png'
@@ -129,7 +129,7 @@ def gallery(lang,theme,home,*,cover_only=False):
 def gallery_details(lang,theme,home,args):
     dest=root/'build/pages/gallery'/lang
     dest.mkdir(parents=True,exist_ok=True)
-    modern=theme=='default'
+    modern=theme=='modern'
     with opened(home,'overview.xml',*args,'--preview-tip') as h:
         assert gui.GetClientRect(h)==(0,0,760,470)
         assert gui.SendMessage(h,0x7f,0,0) and gui.SendMessage(h,0x7f,1,0)
@@ -168,5 +168,5 @@ if __name__=='__main__':
         home=Path(tmp)/"bin"
         shutil.copytree(root/"bin",home,ignore=shutil.ignore_patterns("log","*.html","*.pdb"))
         for language in ('en_US','zh_CN'):
-            for skin in ('win98','winxp','default'):
+            for skin in ('win98','winxp','modern'):
                 gallery(language,skin,home)

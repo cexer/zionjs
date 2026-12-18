@@ -69,6 +69,24 @@ Windows use `size="800x600"` and optional min/max pairs. Omit the default win98 
 
 Choose an explicit layout for siblings. Use width on horizontal tracks and height on vertical tracks. Omit fill. Bare `32` means pixels, `32%` means a percentage. Check the native interpretation of borrowed attributes such as width, height and size against measured rectangles. Splitters resize the preceding pane. Sliders use native min, max and value.
 
-Scope AutoLayout to a coherent group. Reference direct child names in VFL. Set gaps in the constraints, omit spacing and fallback, and surface constraint errors. Check [the implementation](../../../../bin/zionjs/components/autolayout.zut).
+Scope AutoLayout to a coherent group. Reference direct child names in VFL. Set gaps in the constraints, omit spacing and fallback, and surface constraint errors. Check [the implementation](../../../../bin/zionjs/components/layout/autolayout.zut).
 
-Use ES5-compatible code and CSS tested with the bundled WKE. Check hover, focus, disabled, drag, scrolling and resize. Verify Win98 bevels, XP corners and text, and the default theme individually. Prefer a default arrow for ordinary buttons, tabs and list rows and a resize cursor at drag handles.
+Use ES5-compatible code and CSS tested with the bundled WKE. Check hover, focus, disabled, drag, scrolling and resize. Verify Win98 bevels, XP corners and text, and the modern theme individually. Prefer a default arrow for ordinary buttons, tabs and list rows and a resize cursor at drag handles.
+
+## Component CSS and theme ownership
+
+Keep the document baseline in `bin/zionjs/ui.css`. Only shared typography, backgrounds, colors and scrollbars belong in `themes/win98.css`, `themes/winxp.css` or `themes/modern.css`. The default selection is win98. Modern uses the literal identifier `modern`. The application owns business states. Scope all control geometry and interaction rules to the owning component.
+
+Use the [gridbox declaration](../../../../bin/zionjs/components/gridbox/gridbox.zut) as a pattern. In a ZUT file, put explicit external references directly under `<zui>` above the template.
+
+```xml
+<style for="gridbox" src="gridbox.css"/>
+<style for="gridbox" theme="modern" src="gridbox.modern.css"/>
+```
+
+- Component CSS requires src. Keep styles in separate files. The loader resolves paths relative to the declaring ZUT, including `../rows.js` for a shared script. Stay within the components tree. Window XML uses its own directory.
+- A missing theme attribute applies to all themes. A missing declaration contributes no override. A missing declared stylesheet should fail when selected. A file name alone never registers an override. Use one declaration per needed file. No directory scan for skins.
+- Order rules by document baseline, component base, document theme, component theme and application. Keep selectors low in specificity. Use stable classes such as `.zui-gridcol`. Avoid application IDs, translated captions, accidental sibling order and global button or table rules. Check nested native HTML for leakage.
+- Use `ZUI.theme()` to read the selected name and `ZUI.theme("modern")` to switch. Preserve unrelated body classes, input values and live component roots. A failed switch must leave the active set intact.
+- The host combines adjacent component CSS before WKE processes the page. Splitting that bundle into numerous style nodes can change font fallback in WKE. Test actual text widths. Compare the selected tab and panel edges in CSS pixels and rendered pixels. Test controls inside lazy tabs and dynamically generated rows.
+- When adding a new skin, start with one public theme file. Add overrides only for controls that need them. Cover the runtime paths in [the CSS regression](../../../../tests/component_styles.py) and keep the [theme tutorial](../../../../site/en/themes.md) executable.

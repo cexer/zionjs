@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="slider" src="slider.css"/>
+  <style for="slider" theme="win98" src="slider.win98.css"/>
+  <style for="slider" theme="winxp" src="slider.winxp.css"/>
+
+  <template name="slider">
+    <input type="range" @{root} @{attributes} field="?{field}"
+           min="?{min}" max="?{max}" step="?{step}" value="?{value}" output="?{output}">
+    {{ if output then }}
+      <output class="zui-slider-output" width="auto" id="#{output}" for="#{id}"></output>
+    {{ end }}
+  </template>
+
+  <script for="slider">
+    ZUI.component("slider", {
+      mount: function (dom) {
+        var $input = $(dom);
+        var target = $input.attr("output");
+        var $output = $input.next("output");
+
+        function sync() {
+          if (!target) return;
+          if ($output.attr("id") !== target) $output = $("#" + $.escapeSelector(target));
+          $output.text($input.val());
+        }
+
+        $input.on("input.zionslider change.zionslider valuechange.zionslider", sync);
+        $input.on("mouseup.zionslider", function (event) {
+          if (event.button === 0) this.focus();
+        });
+        sync();
+        return {value: function (v) {
+          if (arguments.length) $input.val(v).trigger("valuechange");
+          return $input.val();
+        }};
+      },
+      unmount: function (dom) { $(dom).off(".zionslider"); }
+    });
+  </script>
+</zui>

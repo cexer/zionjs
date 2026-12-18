@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="static" src="static.css"/>
+  <style for="static" theme="winxp" src="static.winxp.css"/>
+  <style for="static" theme="modern" src="static.modern.css"/>
+
+  <template name="static">
+    {{ this.preserveText = true }}
+    <label @{root} @{attributes} for="?{this['for']}" i18n="?{label}">
+      {{ children() }}
+    </label>
+  </template>
+</zui>

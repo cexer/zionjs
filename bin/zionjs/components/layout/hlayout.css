@@ -1,0 +1,11 @@
+.zui-hlayout[justify="end"] {
+    text-align:right
+}
+
+.zui-hlayout[flow="row"] {
+    white-space:nowrap
+}
+
+.zui-hlayout[flow] > * {
+    display:inline-block;vertical-align:middle;box-sizing:border-box
+}

@@ -7,6 +7,6 @@
 3rdparty/** -text
 include/wke.h -text
 include/luajit/** -text
-bin/zionjs/autolayout/** -text
+bin/zionjs/components/layout/solver.js -text
 licenses/** -text
 bin/zionjs/jquery.js -text

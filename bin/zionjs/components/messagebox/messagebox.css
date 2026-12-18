@@ -1,0 +1,35 @@
+.zui-messagebox {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+}
+
+.zui-messagebox-body {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    margin-left: -160px;
+    width: 320px;
+    padding: 15px;
+    text-align: center;
+}
+
+.zui-messagebox-body .zui-pushbutton {
+    min-width: 70px;
+}
+
+.zui-messagebox-body>.zui-messagebox-text {
+    display: block;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 160px;
+    overflow: auto;
+    margin: 12px 0;
+}
+
+.zui-messagebox-body .zui-pushbutton + .zui-pushbutton {
+    margin-left: 4px;
+}

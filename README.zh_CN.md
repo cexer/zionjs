@@ -6,7 +6,9 @@ ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScr
 
 [下载 x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [JavaScript API](https://cexer.github.io/zionjs/zh/javascript.html) · [模板语法](https://cexer.github.io/zionjs/zh/templates.html) · [C 接口与事件](https://cexer.github.io/zionjs/zh/bridge.html) · [C 函数参考](https://cexer.github.io/zionjs/zh/api.html) · [多语言](https://cexer.github.io/zionjs/zh/locale.html) · [主题](https://cexer.github.io/zionjs/zh/themes.html)
 
-同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZUI.theme("winxp")`。现代主题用 `theme="default"`。
+同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZUI.theme("winxp")`。现代主题用 `theme="modern"`。
+
+[主题与组件样式](https://cexer.github.io/zionjs/zh/themes.html) 分开管理。页面配色和字体放在 `themes/modern.css` 等公共主题文件。组件把基础样式及主题覆盖放在自己的目录里，通过 ZUT 的 `<style for="gridbox" theme="modern" src="gridbox.modern.css"/>` 显式加载。
 
 左侧每个组件一个页签，中间可直接操作。右侧事件框跨页保留最近 200 条记录，支持复制和清空。运行 `bin\tests.exe overview.xml` 可打开组件参考页使用的紧凑示例。
 
@@ -14,7 +16,7 @@ ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScr
 
 | Windows XP · Luna | 现代主题 |
 | --- | --- |
-| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png) | [![ZionJS · 现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/default-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/default-gallery.png) |
+| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png) | [![ZionJS · 现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/modern-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/modern-gallery.png) |
 
 ```bat
 bin\tests.exe gallary.xml --lang=zh_CN

@@ -32,7 +32,7 @@ ZUT uses an XML envelope. Write HTML, Lua or JavaScript directly in the bodies o
 - Give Lua statements their own lines. For example, place `{{ children() }}` on a separate line between the opening and closing tags. Formatting whitespace between tags and standalone statements adds no extra text. Use `&nbsp;` for an explicit nonbreaking space.
 - Use `{{ if n < 3 then }}` in a template or `a < b && ready` in a script. Entity references remain literal at this stage. For example, use `&amp;` in template HTML to display an ampersand. ZionJS handles `]]>` automatically.
 - The corresponding `</template>` or `</script>` ends the body even inside a string. Construct a literal closing tag from separate pieces, for example `"</" + "script>"` in JavaScript. Declare multiple templates as siblings. Use component tags inside a template, but do not nest `<template>` declarations.
-- HTML, CSS and page scripts inside a template stay together. External declarations such as `<script for="counter" src="components/counter.js"/>` use normal XML syntax.
+- HTML, CSS and page scripts inside a template stay together. External declarations such as `<script for="counter" src="counter.js"/>` use normal XML syntax.
 - Opening tag attributes, default instances and application files such as `app.xml` still use XML. Write `a &amp;&amp; b` in XML attributes and use CDATA as needed in inline application scripts. The raw body rule applies only to ZUT.
 
 ### Use the component

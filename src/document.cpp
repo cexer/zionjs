@@ -10,12 +10,20 @@
 
 namespace fs = std::filesystem;
 using namespace ZResources;
-namespace {
+std::string ZionJSDocument::readStyle(const std::string& src) const {
+    auto css=read(localFile(src.rfind("zionjs/",0)==0 ? bin_ : app_,src,".css"));
+    auto lower=css;
+    for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
+    if (lower.find("</style")!=std::string::npos) throw ZionJSError("Unsafe stylesheet: "+src);
+    if (css.compare(0,3,"\xEF\xBB\xBF")==0) css.erase(0,3);
+    return css;
+}
+
 // Only expand ZUT's local script and stylesheet tags. Never scan injected bytes again.
-std::string inlineAssets(const fs::path& bin,const fs::path& app,const std::string& html) {
+std::string ZionJSDocument::inlineAssets(const std::string& html) {
     const std::string js="<script src=\"", css="<link rel=\"stylesheet\" href=\"";
     std::string result;
-    size_t pos=0;
+    size_t pos=0, componentEnd=std::string::npos;
     for (;;) {
         auto at=std::min(html.find(js,pos),html.find(css,pos));
         // Inline CDATA may contain examples of external resource tags.
@@ -34,25 +42,55 @@ std::string inlineAssets(const fs::path& bin,const fs::path& app,const std::stri
         auto begin=at+(script?js:css).size();
         auto quote=html.find('"',begin);
         std::string end=script?"\"></script>":"\">";
-        if (quote==std::string::npos || html.compare(quote,end.size(),end)!=0)
-            throw ZionJSError("Malformed local asset tag");
+        if (quote==std::string::npos) throw ZionJSError("Malformed local asset tag");
         auto name=html.substr(begin,quote-begin);
-        // zionjs/ is reserved for the runtime. User assets are relative to the XML.
-        auto file=localFile(name.rfind("zionjs/",0)==0 ? bin : app,name,script?".js":".css");
-        auto bytes=read(file);
-        ZIONJS_DEBUG("Inline asset %s bytes=%zu",name.c_str(),bytes.size());
-        auto tag=script?"script":"style";
-        std::string close=std::string("</")+tag;
-        std::string lower=bytes;
-        for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
-        if (lower.find(close)!=std::string::npos || result.size()+bytes.size()>16*1024*1024)
-            throw ZionJSError("Unsafe inline asset or document too large: "+file.u8string());
         result.append(html,pos,at-pos);
-        bool theme=!script && name.rfind("zionjs/themes/",0)==0;
-        result+="<"+std::string(tag)+(theme?" id=\"zionjs-theme\"":"")+">\n"+bytes+"\n"+close+">";
+        // The template slot precedes the theme link. Keep only explicit paths
+        // for this document. Inactive theme files are not opened until selected.
+        const std::string condition="\" theme=\"";
+        if (!script && html.compare(quote,condition.size(),condition)==0) {
+            auto first=quote+condition.size(), last=html.find("\">",first);
+            if (last==std::string::npos) throw ZionJSError("Malformed component theme");
+            auto key=html.substr(first,last-first);
+            if (key.empty() || key.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=std::string::npos)
+                throw ZionJSError("Invalid component theme");
+            themeFiles_[key].push_back(name);
+            pos=last+2;
+            continue;
+        }
+        if (html.compare(quote,end.size(),end)!=0) throw ZionJSError("Malformed local asset tag");
+        const std::string prefix="zionjs/themes/";
+        bool theme=!script && name.rfind(prefix,0)==0;
+        std::string bytes;
+        if (script) {
+            bytes=read(localFile(name.rfind("zionjs/",0)==0 ? bin_ : app_,name,".js"));
+            auto lower=bytes;
+            for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
+            if (lower.find("</script")!=std::string::npos) throw ZionJSError("Unsafe script: "+name);
+        } else if (theme) {
+            if (name.size()<=prefix.size()+4 || name.substr(name.size()-4)!=".css")
+                throw ZionJSError("Invalid theme link");
+            bytes=themeCss(name.substr(prefix.size(),name.size()-prefix.size()-4));
+        } else bytes=readStyle(name);
+        if (result.size()+bytes.size()>16*1024*1024) throw ZionJSError("Document too large");
+        ZIONJS_DEBUG("Inline asset %s bytes=%zu",name.c_str(),bytes.size());
+        if (script) {
+            result+="<script>\n"+bytes+"\n</script>";
+        } else if (theme) {
+            result+="<style id=\"zionjs-theme\">\n"+bytes+"\n</style>";
+        } else {
+            // WKE can change font fallback with many small style elements.
+            // Coalesce adjacent component sheets only, preserving cascade order.
+            bool component=name.rfind("zionjs/components/",0)==0 || name.rfind("components/",0)==0;
+            if (component && componentEnd==result.size()) result.resize(result.size()-8);
+            else result+="<style>";
+            result+="\n"+bytes+"\n</style>";
+            componentEnd=component ? result.size() : std::string::npos;
+        }
         pos=quote+end.size();
     }
 }
+namespace {
 struct Extent { int width, height; };
 Extent dimensions(pugi::xml_node el,const wchar_t* attr,Extent fallback) {
     auto value=el.attribute(attr);
@@ -138,7 +176,16 @@ void loadIcon(ZionJSHostConfig& config, const fs::path& folder, const std::strin
 std::string ZionJSDocument::themeCss(const std::string& name) const {
     if (name.empty() || name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")!=std::string::npos)
         throw ZionJSError("Invalid theme name");
-    return read(localFile(bin_,"zionjs/themes/"+name+".css",".css"));
+    std::string css=readStyle("zionjs/themes/"+name+".css");
+    auto matches=themeFiles_.find(name);
+    if (matches!=themeFiles_.end()) {
+        for (const auto& file:matches->second) {
+            css+="\n";
+            css+=readStyle(file);
+            if (css.size()>4*1024*1024) throw ZionJSError("Theme too large");
+        }
+    }
+    return css;
 }
 
 ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
@@ -168,7 +215,8 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
     renderer_.loadLocalComponents(path.parent_path());
     auto cache = path;
     cache.replace_extension(L".html");
-    html_ = inlineAssets(bin_,path.parent_path(),preview ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
+    app_ = path.parent_path();
+    html_ = inlineAssets(preview ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
     loadIcon(config_,path.parent_path(),pugi::as_utf8(window.attribute(L"icon").value()),html_);
     ZIONJS_DEBUG("Document %s size=%dx%d bytes=%zu elapsed=%llums",entry.c_str(),
                  config_.width,config_.height,html_.size(),GetTickCount64()-start);

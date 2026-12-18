@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<zui>
-  <template name="static">
-    {{ this.preserveText = true }}
-    <label @{root} @{attributes} for="?{this['for']}" i18n="?{label}">
-      {{ children() }}
-    </label>
-  </template>
-</zui>

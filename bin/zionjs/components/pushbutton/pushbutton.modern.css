@@ -1,0 +1,27 @@
+.zui-pushbutton {
+    color: #172031;
+    border: 1px solid #bfc7d6;
+    background: white;
+    border-radius: 4px;
+}
+
+.zui-pushbutton:hover {
+    background: #e0ebfa;
+}
+
+.zui-pushbutton:disabled {
+    color: #888;
+}
+
+.zui-pushbutton.selected, .zui-pushbutton.selected:hover {
+    background: #508bfe;
+    color: white;
+    border-color: #508bfe;
+}
+
+.zui-pushbutton.link {
+    color: #134ea5;
+    border: 0;
+    background: transparent;
+    text-decoration: underline;
+}

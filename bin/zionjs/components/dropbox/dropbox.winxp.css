@@ -1,0 +1,23 @@
+.zui-dropbox {
+    background: white;
+    color: black;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+    height: 22px;
+    padding: 1px 4px;
+    -webkit-appearance: none;
+    padding-right: 22px;
+    background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAECAQAAADoz+32AAAAFklEQVR4nGNg+I8CGRhQOQgBJADlAABr7A/xe+OdiwAAAABJRU5ErkJggg==") no-repeat 98% center,
+        -webkit-linear-gradient(left,#e2edff,#b5ccf6) no-repeat right center #fff;
+    -webkit-background-size: 7px 4px,18px 100%;
+}
+
+.zui-dropbox:focus {
+    outline: none;
+    border-color: #2561bd;
+}
+
+.zui-dropbox:disabled {
+    background: #ece9d8;
+    color: #777;
+}

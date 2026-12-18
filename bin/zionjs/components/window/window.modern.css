@@ -1,0 +1,33 @@
+body.modern {
+    border: 1px solid #616975;
+}
+
+.zui-titlebar {
+    background: #303541;
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.zui-controls .zui-system {
+    color: #eef0f6;
+    background: transparent;
+    border: 0;
+    font: bold 15px/1 Arial;
+}
+
+.zui-controls .zui-system:hover {
+    background: #4a5568;
+}
+
+.zui-controls .zui-system:active {
+    background: #20252d;
+}
+
+.restore .zui-maximize-icon {
+    box-shadow: 2px -2px 0 -1px #303541,2px -2px 0 0 currentColor;
+}
+
+.zui-titlebar {
+    height: 38px;
+}

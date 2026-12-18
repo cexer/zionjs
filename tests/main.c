@@ -32,7 +32,7 @@ static const char* __cdecl handle(ZionJSWindow* window, const char* method, cons
         int answer=(int)lua_tointeger(host->lua,-1);
         lua_pop(host->lua,1);
         sprintf_s(host->reply,REPLY_BYTES,
-            "{\"answer\":%d,\"pid\":%lu,\"cache\":\"%s\",\"theme\":\"%s\"}",answer,GetCurrentProcessId(),zionjsGetCacheState(window),host->alternate?"default":"");
+            "{\"answer\":%d,\"pid\":%lu,\"cache\":\"%s\",\"theme\":\"%s\"}",answer,GetCurrentProcessId(),zionjsGetCacheState(window),host->alternate?"modern":"");
         return host->reply;
     }
     if (!strcmp(method,"demo.checked") && host->smoke) {

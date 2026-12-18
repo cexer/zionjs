@@ -1,0 +1,26 @@
+input.zui-editbox[type=text], input.zui-editbox[type=number] {
+    background: white;
+    color: black;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+    height: 22px;
+    padding: 1px 4px;
+}
+
+pre.zui-editbox {
+    background: white;
+    color: black;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+    font: 11px/16px Consolas,"Microsoft YaHei UI","SimSun",monospace;
+}
+
+input.zui-editbox:focus {
+    outline: none;
+    border-color: #2561bd;
+}
+
+input.zui-editbox:disabled {
+    background: #ece9d8;
+    color: #777;
+}

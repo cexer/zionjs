@@ -1,0 +1,45 @@
+.zui-menuitem {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+    height: 23px;
+    padding: 0 12px;
+}
+
+.zui-menuitem:active {
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.zui-menuitem:disabled {
+    color: #808080;
+    text-shadow: 1px 1px white;
+}
+
+.zui-menubox {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+}
+
+.win98 .zui-menubox {
+    padding: 3px;
+}
+
+.zui-menubox .zui-menuitem {
+    height: 21px;
+    -webkit-box-shadow: none;
+}
+
+.zui-menubox .zui-menuitem:hover {
+    background: #000080;
+    color: white;
+}
+
+.zui-menusep {
+    border-top-color: #808080;
+    border-bottom: 1px solid white;
+}

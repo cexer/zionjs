@@ -1,0 +1,82 @@
+body.win98 {
+    border: 0;
+    padding: 3px;
+    -webkit-box-shadow: inset -1px -1px #000, inset 1px 1px #adadad,
+        inset -2px -2px #808080, inset 2px 2px #fff;
+}
+
+.win98 .zui-titlebar {
+    height: 18px;
+    line-height: 18px;
+    font-size: 11px;
+    padding-left: 5px;
+    background: #000080;
+    background: -webkit-linear-gradient(left,#000080,#1084d0);
+}
+
+.win98 .zui-brand {
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+}
+
+.win98 .zui-brand, .win98 .zui-caption {
+    position: relative;
+    top: -1px;
+}
+
+.zui-system {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+    height: 23px;
+    padding: 0 12px;
+}
+
+.zui-system:active {
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.zui-system:disabled {
+    color: #808080;
+    text-shadow: 1px 1px white;
+}
+
+.win98 .zui-controls {
+    top: 2px;
+    right: 5px;
+    height: 14px;
+}
+
+.win98 .zui-system {
+    width: 16px;
+    height: 14px;
+    background: #c0c0c0;
+    color: black;
+    margin-left: 2px;
+    padding: 0;
+    font: bold 14px/12px Arial;
+}
+
+.win98 .zui-system:hover {
+    background: #dfdfdf;
+}
+
+.win98 .zui-system:active {
+    background: #b0b0b0;
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.win98 .zui-system-icon {
+    bottom: 3px;
+}
+
+.restore .zui-maximize-icon {
+    -webkit-box-shadow: 2px -2px 0 -1px #c0c0c0,2px -2px 0 0 #000;
+}
+
+.zui-system:first-child {
+    margin-left: 0;
+}

@@ -6,7 +6,9 @@ Build a Windows x64 desktop tool from a C host, an XML view and a few lines of J
 
 [Download the x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [JavaScript API](https://cexer.github.io/zionjs/javascript.html) · [Template syntax](https://cexer.github.io/zionjs/templates.html) · [C API and events](https://cexer.github.io/zionjs/bridge.html) · [C reference](https://cexer.github.io/zionjs/api.html) · [Languages](https://cexer.github.io/zionjs/locale.html) · [Themes](https://cexer.github.io/zionjs/themes.html)
 
-The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `window` or call `ZUI.theme("winxp")` at runtime. Modern uses `theme="default"`.
+The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `window` or call `ZUI.theme("winxp")` at runtime. Modern uses `theme="modern"`.
+
+See [Themes and component styles](https://cexer.github.io/zionjs/themes.html). Shared theme files such as `themes/modern.css` set document colors and fonts. Each component keeps its base styles and overrides beside the template and explicitly declares them with tags such as `<style for="gridbox" theme="modern" src="gridbox.modern.css"/>`.
 
 Each component has its own tab. Choose one on the left and interact with it in the middle. The shared event log on the right keeps the latest 200 entries across tabs. Run `bin\tests.exe overview.xml` for the compact example used in the component reference.
 
@@ -14,7 +16,7 @@ Each component has its own tab. Choose one on the left and interact with it in t
 
 | Windows XP · Luna | Modern |
 | --- | --- |
-| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png) | [![ZionJS · Modern](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/default-gallery.png) |
+| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/winxp-gallery.png) | [![ZionJS · Modern](https://cexer.github.io/zionjs/gallery/en_US/modern-gallery.png)](https://cexer.github.io/zionjs/gallery/en_US/modern-gallery.png) |
 
 ```bat
 bin\tests.exe gallary.xml --lang=en_US

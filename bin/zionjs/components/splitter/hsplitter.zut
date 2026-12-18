@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="hsplitter" src="hsplitter.css"/>
+
+  <script for="hsplitter" src="splitter.js"/>
+
+  <template name="hsplitter">
+    <div role="separator" aria-orientation="vertical" @{root} @{attributes}
+         min-width="#{this['min-width']}" max-width="#{this['max-width']}"
+         initial-width="#{this['initial-width']}"></div>
+  </template>
+</zui>

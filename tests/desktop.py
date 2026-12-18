@@ -50,7 +50,7 @@ if __name__ == "__main__":
         for alternate in [False, True]:
             args = [str(root/"bin/tests.exe"), name+".xml"] + (["--alternate"] if alternate else [])
             p = subprocess.Popen(args, cwd=root/"build")
-            key = name + ("-default" if alternate else "-win98")
+            key = name + ("-modern" if alternate else "-win98")
             try:
                 for i in range(100):
                     h = window(p.pid)

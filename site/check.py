@@ -58,7 +58,7 @@ def check_tutorial(doc, lang):
         out = render('<window><select id="a"/><html:select id="b"/></window>')
         assert '<section><select id="a"></select></section>' in out
         assert '<select id="b"></select>' in out and out.count('<section>') == 1
-        assert blocks[13].strip()==(root/'bin/zionjs/components/messagebox.zut').read_text('utf8').strip()
+        assert blocks[13].strip()==(root/'bin/zionjs/components/messagebox/messagebox.zut').read_text('utf8').strip()
     print(lang, len(blocks), 'tutorial blocks verified')
 
 
@@ -71,6 +71,10 @@ dll.zionjsParseTemplateFile.restype=c.c_char_p
 for p in files:
     text=p.read_text(encoding="utf8")
     assert "document.getElementById(" not in text, p
+    assert all(old not in text for old in ("themes/default.css", "theme=&quot;default&quot;",
+                                           "win98, winxp, default", "win98、winxp、default")), p
+    for target in re.findall(r'href="https://github.com/cexer/zionjs/blob/master/([^"]+)"', text):
+        assert (root/target.split("#")[0]).exists(), (p,target)
     assert not re.search(r"\b(?:window\.onTop|ZUI\.(?:rows|messageBox|tabStrip|options|closeMenu|[hv]splitter(?!\.)))\b",text),p
     for asset in re.findall(r'<script src="([^"]+)"',text):
         assert (p.parent/asset).is_file(), (p,asset)
@@ -120,12 +124,12 @@ for p in files:
         images=re.findall(r'<img [^>]*src="([^"]+)"',text)
         lang="en_US" if p.parent==pages else "zh_CN"
         assert len(images)==3 and all((p.parent/src).is_file() and "/"+lang+"/" in src for src in images),p
-        assert "win98-" in images[0] and "winxp-" in images[1] and "default-" in images[2]
+        assert "win98-" in images[0] and "winxp-" in images[1] and "modern-" in images[2]
         if p.stem in ("index","themes"):
             assert all(x.endswith("-gallery.png") for x in images)
             continue
         template=re.search(r'<summary>([a-z-]+\.zut)</summary>',text)[1]
-        assert (root/'bin/zionjs/components'/template).is_file(),template
+        assert len(list((root/"bin/zionjs/components").rglob(template)))==1,template
         assert 'id="parameters"' in text and 'id="events"' in text and '<table>' in text,p
         examples_html=text.partition('<h2 id="template">')[0]
         if p.stem in ("root","attributes"):

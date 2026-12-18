@@ -11,12 +11,12 @@ Build two counting buttons. A starts at 2 and B starts at 10. Clicking A once di
 
 ## 1. Define the structure
 
-Create an `app` directory beside the executable. Save the following file as `app/components/counter.zut`. Use UTF-8 throughout.
+Create an `app` directory beside the executable. Save the following file as `app/components/counter/counter.zut`. Use UTF-8 throughout.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <script for="counter" src="components/counter.js"/>
+  <script for="counter" src="counter.js"/>
 
   <template name="counter">
     <button type="button" @{root} @{attributes} start="#{start or '0'}">
@@ -29,11 +29,11 @@ Create an `app` directory beside the executable. Save the following file as `app
 
 ZionJS passes the attributes of the XML tag to the template. Lua renders a native button. `@{root}` identifies the element to mount. `@{attributes}` forwards common attributes such as id and height. The template emits start explicitly, inserts the caption with `children()` and leaves a strong element for the number. When the ID and the component root belong to different elements, select the root to get the instance.
 
-`for="counter"` includes this script when the page uses the template. `src` gives the source path relative to the window XML. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with `ZUI.component`. Write inline ZUT scripts as raw JavaScript. See [ZUT body rules](templates.html). Application scripts declared in the window run after the initial mount.
+`for="counter"` includes this script when the page uses the template. `src` gives the source path relative to the declaring ZUT. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with `ZUI.component`. Write inline ZUT scripts as raw JavaScript. See [ZUT body rules](templates.html). Application scripts declared in the window run after the initial mount.
 
 ## 2. Give each button its own count
 
-Save this as `app/components/counter.js`. Read it from the outside in. First find the module setup in `install`, then the instance setup in `mount`, then the public methods it returns.
+Save this as `app/components/counter/counter.js`. Read it from the outside in. First find the module setup in `install`, then the instance setup in `mount`, then the public methods it returns.
 
 ```js
 ZUI.install(function () {

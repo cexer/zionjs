@@ -1,0 +1,48 @@
+.zui-menuitem {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+    padding: 0 12px;
+    height: 28px;
+    margin: 0;
+    cursor: default;
+    white-space: nowrap;
+}
+
+.zui-menumark {
+    font-style: normal;
+}
+
+.zui-menubox {
+    padding: 4px;
+    position: fixed;
+    z-index: 2;
+    min-width: 170px;
+}
+
+.zui-menubox .zui-menuitem {
+    display: block;
+    text-align: left;
+    width: 100%;
+    padding-left: 24px;
+    position: relative;
+}
+
+.zui-menubox .zui-shortcut {
+    float: right;
+    margin-left: 18px;
+}
+
+.zui-menubox .zui-menuitem:disabled, .zui-menubox .zui-menuitem:disabled:hover {
+    color: #808080;
+    background: transparent;
+}
+
+.zui-menubox .zui-menumark {
+    position: absolute;
+    left: 5px;
+}
+
+.zui-menubox .zui-menusep {
+    margin: 3px 0;
+}

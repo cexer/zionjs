@@ -22,7 +22,7 @@ def verify(z, home):
           '<tbody><tr class="zui-gridrow"><td class="zui-gridcell">A &amp; B</td></tr></tbody>')
     parse('<menubox><item label="Run" command="run"/><separator/><item label="Exit" command="exit"/></menubox>',
           'Run</span>', '</button><hr class="zui-menusep"><button', 'Exit</span>')
-    parse('<slider id="volume" output="reading"/>', 'output="reading"><output width="auto" id="reading" for="volume"></output>')
+    parse('<slider id="volume" output="reading"/>', 'output="reading"><output class="zui-slider-output" width="auto" id="reading" for="volume"></output>')
     # A condition belongs to the component root, not its inner input.
     markup=z.zionjsParseTemplate(b"""<checkbox id="notify" disabled="eval:data.readonly"
         visible="eval:data.count &lt; 3 &amp;&amp; this.title !== &quot;hide&quot;"
@@ -49,20 +49,20 @@ def verify(z, home):
         parse(bad)
 
     templates = home / "zionjs/components"
-    assert "messagebox" not in (templates/"window.zut").read_text("utf8")
-    assert 'id="zui-okcancelbox"' in (templates/"messagebox.zut").read_text("utf8")
+    assert "messagebox" not in (templates/"window/window.zut").read_text("utf8")
+    assert 'id="zui-okcancelbox"' in (templates/"messagebox/messagebox.zut").read_text("utf8")
     default=z.zionjsParseTemplate(b'<window id="root"><static>content</static></window>')
     assert default.count(b'class="zui-messagebox"')==1 and default.count(b'id="root"')==1
     assert default.count(b'>content</label>')==1
     assert b'zui-messagebox' not in z.zionjsParseTemplate(b'<static>plain</static>')
 
     # Only the frame layout owns the title/content tracks.
-    assert not (templates/"titlebar.zut").exists()
-    shell=(templates/"window.zut").read_text("utf8")
+    assert not (templates/"titlebar/titlebar.zut").exists()
+    shell=(templates/"window/window.zut").read_text("utf8")
     assert shell.index('<template name="titlebar" private="true">') < shell.index('<template name="window"')
     assert all(word not in shell for word in ('editmenu','menubox','editbox.js','id="menu"'))
-    assert '<menubox id="editmenu">' in (templates/"editbox.zut").read_text("utf8")
-    assert '<menubox id="menu"/>' in (templates/"menubox.zut").read_text("utf8")
+    assert '<menubox id="editmenu">' in (templates/"editbox/editbox.zut").read_text("utf8")
+    assert '<menubox id="menu"/>' in (templates/"menubox/menubox.zut").read_text("utf8")
     assert default.count(b'id="editmenu"')==1 and default.count(b'id="menu"')==1
     parse('<window axis="vertical"/>')
     parse('<panel border="round"/>')
@@ -94,7 +94,7 @@ def verify(z, home):
     parse('<window><panel id="zui-okcancelbox"/></window>')
 
     # Reject the prefix at the XML boundary, even inside native subtrees.
-    for file in (home/"zionjs/components").glob("*.zut"):
+    for file in (home/"zionjs/components").rglob("*.zut"):
         parse("<zui-"+file.stem+"/>")
     for bad in ("<window><div><zui-static/></div></window>",
                 "<listbox><zui-listitem/></listbox>",
@@ -154,7 +154,7 @@ def verify(z, home):
     html=z.zionjsParseTemplateFile(b'app/mixed.xml')
     assert html,z.zionjsGetLastError()
     for expected in (b'A &amp; B', b'<i>]]></i>', b'if (a < b && b > 1)', b'var sentinel = "]]>";',
-                     b'if (1 < 2 && 2 > 1)', b'<script src="sample.js"></script>'):
+                     b'if (1 < 2 && 2 > 1)', b'<script src="components/sample.js"></script>'):
         assert expected in html,expected
     for bad in [raw.replace("</template >", ""), raw.replace("</script>", "", 2),
                 raw.replace('id="a"', 'invalid')]:

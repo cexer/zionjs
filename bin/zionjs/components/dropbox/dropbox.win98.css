@@ -1,0 +1,9 @@
+.zui-dropbox {
+    border: 1px solid #808080;
+    border-radius: 0;
+    background: white;
+    color: black;
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #dfdfdf;
+    height: 21px;
+    padding: 1px 4px;
+}

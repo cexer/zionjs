@@ -1,0 +1,27 @@
+.zui-gridbox {
+    background: #fff;
+    border: 1px solid #d0d9e4;
+    border-radius: 6px;
+}
+
+.zui-gridcell, .zui-gridcol {
+    border-right: 1px solid #d5dbe2;
+    border-bottom: 1px solid #e6ebf2;
+}
+
+.zui-gridcol {
+    background: #eef1f6;
+}
+
+.zui-gridrow:hover .zui-gridcell {
+    background: #e9f1ff;
+}
+
+.zui-gridrow.selected .zui-gridcell {
+    background: #225ca0;
+    color: white;
+}
+
+.zui-gridrow.selected .zui-pushbutton {
+    color: #172031;
+}

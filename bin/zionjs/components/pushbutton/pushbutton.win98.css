@@ -1,0 +1,30 @@
+.zui-pushbutton {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+    height: 23px;
+    padding: 0 12px;
+}
+
+.zui-pushbutton:active {
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.zui-pushbutton:disabled {
+    color: #808080;
+    text-shadow: 1px 1px white;
+}
+
+.win98 .zui-pushbutton.link {
+    height: 15px;
+    padding: 0;
+    color: #0000ee;
+    background: transparent;
+    -webkit-box-shadow: none;
+}
+
+.win98 .zui-pushbutton.compact {
+    padding: 0;
+}

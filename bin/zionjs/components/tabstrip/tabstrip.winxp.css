@@ -1,0 +1,57 @@
+.winxp .zui-tab {
+    height: 23px;
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    background: #f4f3ed;
+    background: -webkit-linear-gradient(top,white,#f6f6f2 54%,#e1dfcf);
+    -webkit-box-shadow: inset 1px 1px white,inset -1px -1px #d6d2c3;
+}
+
+.winxp .zui-tab.primary, .winxp .zui-tab:focus {
+    outline: none;
+    -webkit-box-shadow: inset 0 0 0 2px #80b9f5;
+}
+
+.winxp .zui-tab:hover {
+    -webkit-box-shadow: inset 0 0 0 2px #ffbf54;
+}
+
+.winxp .zui-tab:active {
+    background: -webkit-linear-gradient(top,#c8c5b5,#f4f3ea);
+    -webkit-box-shadow: inset 1px 1px 2px #999681;
+}
+
+.winxp .zui-tab:disabled {
+    background: #f5f4ea;
+    color: #999787;
+    border-color: #c6c5b7;
+    -webkit-box-shadow: none;
+}
+
+.winxp .zui-tabstrip {
+    height: 31px;
+    padding-top: 6px;
+}
+
+.winxp .zui-tabstrip .zui-tab {
+    height: 25px;
+    margin: 0;
+    color: #000;
+    border: 1px solid #91a7b4;
+    border-radius: 3px 3px 0 0;
+    padding: 0 11px 2px;
+    background: -webkit-linear-gradient(top,#fff,#eeede5);
+    -webkit-box-shadow: none;
+}
+
+.winxp .zui-tabstrip .zui-tab:hover {
+    -webkit-box-shadow: inset 0 3px #ffc45e;
+}
+
+.winxp .zui-tabstrip .zui-tab.selected {
+    height: 28px;
+    margin-top: -2px;
+    background: white;
+    border-bottom-color: white;
+    -webkit-box-shadow: inset 0 3px #ffad36,inset 0 1px #ffda89;
+}

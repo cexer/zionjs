@@ -1,0 +1,42 @@
+.zui-gridbox {
+    border: 2px inset #c0c0c0;
+    border-radius: 0;
+    background: white;
+    color: black;
+    -webkit-box-shadow: none;
+}
+
+.zui-gridrow.selected .zui-gridcell {
+    background: #000080;
+    color: white;
+}
+
+.zui-gridcol {
+    padding: 4px 6px;
+    line-height: 16px;
+    text-align: left;
+    font-weight: normal;
+    background: #c0c0c0;
+    color: #000;
+    border: 0;
+    -webkit-box-shadow: inset 1px 1px #fff,inset -1px -1px #808080;
+}
+
+.zui-gridcell {
+    padding: 2px 6px;
+    line-height: 16px;
+    border-right: 1px solid #ddd;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.zui-gridbox {
+    border-right: 2px solid #fff;
+}
+
+.zui-gridcell:last-child {
+    border-right: 0;
+}
+
+.zui-gridcell .zui-pushbutton {
+    height: 23px;
+}

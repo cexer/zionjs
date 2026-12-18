@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <script for="tilelayout" src="tilelayout.js"/>
+
+  <template name="tilelayout">
+    <div @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
+</zui>

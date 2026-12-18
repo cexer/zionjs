@@ -23,7 +23,7 @@ window.title|ZionJS|Window caption. Supply text to show it in the custom title b
 size|840x560|Initial logical width x height, each 1–8192. An explicit size must fit min and max.|初始逻辑尺寸，每边 1–8192。显式尺寸必须在 min 与 max 范围内。
 min|400x300|Smallest window size, e.g. 480x320.|最小窗口尺寸，如 480x320。
 max|—|Largest window size. Both dimensions must be at least min.|最大窗口尺寸，两边分别不能小于 min。
-theme|win98|win98, winxp, default or the stem of a CSS file under zionjs/themes.|win98、winxp、default 或 zionjs/themes 下的 CSS 文件名去掉扩展名。
+theme|win98|win98, winxp, modern or the stem of a CSS file under zionjs/themes.|win98、winxp、modern 或 zionjs/themes 下的 CSS 文件名去掉扩展名。
 resizable|true|Allow border resizing. Use true/false or 1/0.|允许拖动窗口边框，支持 true/false 或 1/0。
 draggable|true|Allow title dragging or reserve an 8 px drag strip without a title bar.|允许拖动标题栏。无标题栏时顶部保留 8px 拖动区。
 icon|—|XML-relative .png or .ico, up to 1 MiB. Use window.icon for a runtime PNG.|相对于 XML 的 .png 或 .ico，最大 1 MiB。运行时 PNG 用 window.icon。
