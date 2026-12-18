@@ -124,28 +124,145 @@ On a fresh launch the log should read `3 / 10 / a = 3`. Both accessors require e
 
 ## 4. Who owns runtime?
 
-Loading `runtime.js` creates one runtime per window document. `ZUI.install(fn)` immediately calls `fn(runtime)`. Every module in that document receives the same object. Calling install twice runs the callback twice. External script paths are deduplicated separately. Reloading or opening another window creates a fresh runtime.
+`runtime` is the JavaScript object shared by modules in a single document. Lua generates the HTML, component scripts register definitions, and `ZUI.mount(document)` initializes the first set of controls. Application scripts then run. Try each snippet separately inside the `ready` callback of the two-counter example, starting with a fresh page.
 
-- The runtime maintains shared module exports, event subscriptions, layout engines and template nodes. `runtime.bank` holds the detached template container. `runtime.instances` indexes its direct children by ID. To find a live control, use its component accessor.
-- Keep helpers shared by one component type inside its install closure. Here `number` belongs there. Avoid adding fields to runtime.
-- Keep values, listeners and cleanup functions in the mount closure or the instance context. A count declared in the install closure would make A and B share one number.
+### How many runtimes does one page have?
 
-### From page load to mounted instances
+```js
+var first;
+ZUI.install(function (runtime) {
+    first = runtime;
+});
+ZUI.install(function (runtime) {
+    ZionJS.log(String(first === runtime));
+});
+```
 
-1. Lua generates the document and collects the scripts required by its components. JavaScript runs later.
-2. WKE loads the framework and component scripts. `install` supplies the runtime and `component` registers the definition. No counter has mounted yet.
-3. `ZUI.mount(document)` extracts template fragments and initializes marked controls in the current document. A deferred panel may mount during background preparation or when selected.
-4. Application code subscribes in `ZionJS.ready`. Clicking A invokes the handler for A and updates only that count.
+Expected log: `true`. Both callbacks run immediately with the same object. Opening a window or reloading creates a fresh runtime. The native ZionJSRuntime manages windows and the message loop.
 
-A component that only counts locally can call `ZUI.component` directly. This example uses `install` to access `runtime.notify`. The JavaScript runtime belongs to this document. The native C++ ZionJSRuntime manages windows and the message loop.
+### Where should state live?
 
-### Choosing the right tool
+```js
+$counter("#a").reset();
+ZionJS.log($("#a").counter.value() + " / " + $("#b").counter.value());
+```
 
-Use `runtime.notify(dom, type, detail)` to deliver a component event to application code. Use `runtime.on(name, fn)` and `runtime.emit(name, value)` to communicate between modules in one document without dispatching a DOM event. Register page-wide listeners in install so each mount does not add another listener. Use jQuery `.on()` for application events.
+Expected log: `0 / 10`. Only A resets. Keep shared helpers in the install closure. Each mount creates a separate count. Lifecycle hooks share private state through the instance context.
 
-For shared implementations, a provider registers a function with `runtime.provide("rows", attachRows)`. Grid and list modules get it with `runtime.require("rows")` and pass their own roots. Duplicate registrations and missing dependencies raise errors. Declare the provider script first. Calling require never loads a file.
+### Notify the application
 
-`runtime.part(owner, key)` clones a stored fragment. `runtime.mount(root)` extracts fragments and mounts a new subtree. `runtime.mountControls(root)` only initializes marked roots. `runtime.element` unwraps a single match. `runtime.clear` removes children, so unmount them first. Layout modules use `runtime.shown` and `runtime.engines`. Applications usually just call `ZUI.layout()`.
+```js
+ZUI.install(function (runtime) {
+    var button = $counter("#a");
+    runtime.notify(button.dom[0], "counted", 7);
+    ZionJS.log($("#status").text());
+});
+```
+
+Expected log: `a = 7`. The button still reads 2. notify sends a bubbling event with the given node, name and payload. The application reads 7 from event.originalEvent.detail.
+
+### Send notifications between modules
+
+```js
+ZUI.install(function (runtime) {
+    runtime.on("demo:format", function (unit) {
+        ZionJS.log(unit);
+    });
+});
+ZUI.install(function (runtime) {
+    runtime.emit("demo:format", "px");
+});
+```
+
+Expected log: `px`. Subscribe first, then emit. The notification stays inside this document without using the DOM. Subscribe in install to avoid adding a listener on every mount.
+
+### Share a helper with provide and require
+
+```js
+ZUI.install(function (runtime) {
+    runtime.provide("demo:formatCount", function (n) {
+        return "[" + n + "]";
+    });
+});
+ZUI.install(function (runtime) {
+    var format = runtime.require("demo:formatCount");
+    ZionJS.log(format($counter("#b").value()));
+});
+```
+
+Expected log: `[10]`. Load the provider first. require looks up a module without reading a file. Duplicate and missing names throw. The grid and list share their row helper this way.
+
+### Unwrap a single element
+
+```js
+ZUI.install(function (runtime) {
+    var node = runtime.element($("#a"));
+    ZionJS.log(String(node === $counter("#a").dom[0]));
+});
+```
+
+Expected log: `true`. Pass a native node or a single-element jQuery selection. Empty or multiple matches throw.
+
+### What do bank and instances contain?
+
+```js
+ZUI.install(function (runtime) {
+    var node = runtime.instances["zui-okcancelbox"];
+    ZionJS.log(String($(node).parent()[0] === runtime.bank));
+});
+```
+
+Expected log: `true`. Before its first display the built-in dialog sits in the detached template bank. The instances index holds the original direct children. Use $counter("#a") for a mounted instance.
+
+### Mount and release a clone
+
+```js
+ZUI.install(function (runtime) {
+    var copy = $("#a").clone().attr("id", "copy");
+    copy.insertAfter("#a");
+    runtime.mount(copy[0]);
+    copy.counter.reset();
+    ZionJS.log(String(copy.counter.value()));
+    ZUI.unmount(copy);
+    copy.remove();
+});
+```
+
+Expected log: `0`. mount collects fragments before mounting. mountControls only mounts. clear removes children, so release nested components first.
+
+### Filter nodes during layout
+
+```js
+ZUI.install(function (runtime) {
+    var nodes = runtime.shown(document.body, "#a, #b");
+    ZionJS.log(String(nodes.length));
+});
+```
+
+Expected log: `2`. shown skips elements with hidden on themselves or an ancestor within the scope. It does not detect occlusion. Layout engines live in engines. Applications normally call ZUI.layout() after changes.
+
+### How does part reuse a fragment?
+
+Store a fragment named badge in a detached container. Each call to `part` creates a new node.
+
+```js
+ZUI.install(function (runtime) {
+    var box = $('<div><span fragment="badge"></span></div>');
+    var root = box[0];
+    runtime.mount(root);
+
+    $(runtime.part(root, "badge")).text("A").appendTo(box);
+    $(runtime.part(root, "badge")).text("B").appendTo(box);
+    runtime.mountControls(root);
+
+    ZionJS.log(box.children().first().text() + " / " +
+               box.children().last().text());
+    ZUI.unmount(root);
+    runtime.clear(root);
+});
+```
+
+The log reads `A / B`. `mount` extracts the fragment. `mountControls` initializes marked controls in the copies. Release instances before emptying the container with `clear`.
 
 ## 5. Update, release and remount
 

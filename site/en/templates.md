@@ -174,17 +174,153 @@ Use an override when every native select in one application needs the same wrapp
 
 In window XML, `<select>` now uses this definition. Write `<html:select>` to bypass it. The HTML returned by the template is never compiled again, so the inner `select` stays native. The override applies to windows that load this directory.
 
-### Component roots and forwarded attributes
+## 9. @{attributes} forwards common attributes
 
-`@{root}` receives dynamic bindings and `@{attributes}` forwards common static attributes. Place them together or on different elements. A checkbox uses the outer label as its root and forwards ordinary attributes to its input. In this case this refers to the label. See [dynamic menu bindings](menuitem.html).
+`@{attributes}` includes [attributes.zut](attributes.html). Put it on the HTML element that should receive common attributes. For example, `<pushbutton id="save" width="96" command="save">Save</pushbutton>` renders a button. The fragment supplies `id` and `width`. The button template explicitly maps `command` to `invoke`.
 
-Both `@{root}` and `@{attributes}` resolve to named private templates. See [root.zut](root.html) for the actual rules. The current component exposes its bindings as `context.bindings`. Embedded scripts also supply `context.scope` and `context.script`. The helper `attribute(key, value)` adds a separator, escapes the value and omits nil or false.
+```xml
+<pushbutton id="save" width="96" command="save" tooltip="Save">Save</pushbutton>
+```
+
+Generated HTML
+
+```html
+<button type="button" zui-init="pushbutton" id="save" class="zui-pushbutton" width="96" tooltip="Save"
+            invoke="save">Save</button>
+```
+
+### Which attributes are forwarded?
+
+- Identity and styling include `id`, `name`, `class` and `tooltip`.
+- Size and orientation include `width`, `height`, `axis`, `align`, `minimum` and `share`.
+- Layout includes `spacing`, `padding`, `inset`, `distribute`, `columns`, `column-width`, `column-gap`, `row-gap` and `scroll`.
+
+Ordinary components use this list. Built-in templates normally prepend a component class unless they manage the class themselves. A template that overrides a native tag forwards all ordinary attributes through this fragment. The helper `attribute(key, value)` adds spacing, escapes the value and omits Lua nil and false. The string `"false"` is preserved. Handle component-specific attributes explicitly in the template.
+
+### The fragments can target different elements
+
+```html
+<label zui-init="checkbox" class="zui-checkbox">
+  <input type="checkbox" id="pin">
+  <span i18n="Pin"></span>
+</label>
+```
+
+The checkbox puts `@{root}` on its outer label and `@{attributes}` on the inner input. Given `<checkbox id="pin" title="Pin"/>`, `$("#pin")` selects the input and `$("#pin").closest("label").checkbox` returns the component instance. A dynamic expression receives the outer label as `this`. Read the checked state with `$("#pin").closest("label").checkbox.checked()`.
+
+When designing a template, choose the element that owns events, instance state and dynamic bindings. Then decide where id and dimensions belong. If both decisions point to the same element, write `<button @{root} @{attributes}>`.
+
+## 10. @{root} marks the root and its bindings
+
+Place `@{root}` in the opening tag of the element that owns component behavior and dynamic bindings. This private template from [root.zut](root.html) writes attributes on that element without adding a wrapper.
+
+### From XML to runtime
+
+The same menu item can have different states for different rows. With `disabled="true"`, the template emits a disabled control. With `disabled="eval:data.locked"`, the Lua compiler moves the binding out of the ordinary attributes into `context.bindings`. The root emits `disabled-if="eval:data.locked"`. No JavaScript runs at this point and the browser receives no native disabled attribute for that expression.
+
+```xml
+<item title="Run" command="run" disabled="eval:data.locked"/>
+```
+
+Generated button attributes (excerpt)
+
+```html
+<button type="button" disabled-if="eval:data.locked"
+        class="zui-menuitem" invoke="run">…</button>
+```
+
+When the component needs a decision, it calls `ZUI.resolve(dom, "disabled", data, false)`. This reads the element's `disabled-if` binding and returns the result. The menu applies it to the button each time the menu opens for a row. A custom component decides which attributes it consumes, when to read them and how to apply them. Writing `visible="eval:..."` alone does not toggle every control.
+
+- `dom` is the element marked with `@{root}`. A menu item uses the button cloned for the current popup.
+- `data` is supplied by the caller. The menu passes the row record. A component that omits this argument leaves it `undefined`.
+- The fourth argument applies only if the binding is absent. A result of `false`, `0` or `null` is preserved. Evaluation errors throw. The menu logs the error and skips that item.
+
+### eval: Evaluate a JavaScript expression
+
+```xml
+<item title="Run" command="run"
+      disabled="eval:data &amp;&amp; data.locked"/>
+```
+
+`disabled="eval:data &amp;&amp; data.locked"` disables the item when the current record is locked. XML decodes `&amp;&amp;` to JavaScript `&&`. In the expression, `this` refers to the root element and `data` to the supplied record. Conditions can be combined, for example `eval:this.checked && data && data.editable`. In XML also escape less-than as `&lt;`.
+
+The runtime caches the function by expression text and computes the value on every call. Use `data.locked` explicitly. An unqualified `locked` can read a global variable. Use JavaScript supported by WKE. Load trusted templates only and pass external data as arguments.
+
+### call: Call a named function
+
+```xml
+<item title="Pin" command="pin" checked="call:isPinned">
+  <script embed="true"><![CDATA[
+    function isPinned(dom, data) {
+        return !!data && data.pinned === true;
+    }
+  ]]></script>
+</item>
+```
+
+Write `checked="call:isPinned"` with a function name, without parentheses or a property path. When the component calls `ZUI.resolve`, the function receives `isPinned(dom, data)` with `this === dom`. For complex conditions, place a `<script embed="true">` directly inside the declaration. The root stores the script and its scope ID in `zui-embed` and `zui-scope`.
+
+Lookup starts in the declaration's embedded scope and falls back to a global function on the current window only if the local function is absent. Two menu items may each define `isPinned`. A false result or exception never retries the global function. Clones of the same declaration share its cached scope. Keep row state in data.
+
+### attr: Read an HTML attribute on the root
+
+```xml
+<item title="Run" command="run" visible="attr:invoke"/>
+```
+
+`visible="attr:invoke"` reads the button's `invoke` attribute. The template maps `command="run"` to `invoke="run"`. The result is the string `"run"`, which makes the item visible. Missing attributes return `null`. The string `"false"` is truthy. Compare strings explicitly when a boolean is needed.
+
+`attr:value` reads the HTML attribute. `eval:this.value` reads the current input value. These can differ after an edit. Use `eval:this.checked` for the live checked state when the root is the input.
+
+### Try it with two records
+
+Save both files in the same directory. Start with `jobs.xml`.
+
+```xml
+<window title="Jobs" buttons="close" size="480x320">
+  <listbox id="jobs">
+    <item><span field="name"/></item>
+    <menubox>
+      <item title="Run" command="run"
+            visible="attr:invoke"
+            disabled="eval:data &amp;&amp; data.locked"
+            checked="call:isPinned">
+        <script embed="true"><![CDATA[
+          function isPinned(dom, data) {
+              return !!data && data.pinned === true;
+          }
+        ]]></script>
+      </item>
+    </menubox>
+  </listbox>
+  <script src="jobs.js"/>
+</window>
+```
+
+Save `jobs.js` and drop the XML onto an open `tests.exe` window.
+
+```js
+ZionJS.ready(function () {
+    $listbox("#jobs").rows([
+        {name: "Atlas", locked: false, pinned: true},
+        {name: "Boreal", locked: true, pinned: false}
+    ], {
+        choose: function (action, row) {
+            ZionJS.log(action + " " + row.name);
+        }
+    });
+});
+```
+
+Right-click Atlas. Run is enabled and checked. Choosing it logs `run Atlas`. Right-click Boreal. Run is disabled and unchecked. Both show Run because the button has `invoke="run"`. Open Atlas again to see its state recomputed.
+
+Inspect the generated menu button for `visible-if="attr:invoke"`, `disabled-if="eval:data &amp;&amp; data.locked"` and `checked-if="call:isPinned"`. Use the plain attribute name in XML. The template adds `-if`. For decisions already known when generating HTML, use Lua's `#{...}`, `?{...}` and `if="?{...}"` template forms.
 
 ### From markup to behavior
 
 A static template can stop here. To handle interaction, mark the root with `@{root}` and register behavior in a component script. The next chapter, [Build a component](components.html), uses two buttons to explain module sharing, instance state, events and public methods. First inspect the generated markup below.
 
-## 9. Inspect the generated HTML
+## 11. Inspect the generated HTML
 
 Call `zionjsParseTemplateFile("app/app.xml")` to inspect the generated document without opening a window. Check `zionjsGetLastError()` on failure. The string-only API has no application directory, so use the file API for local components.
 

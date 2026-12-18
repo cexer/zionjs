@@ -157,6 +157,11 @@ for zh in (0,1):
             text+=md((base/t("en","zh")/"messagebox.md").read_text("utf8"))
         if key=="window":
             text+=md((base/t("en","zh")/"window.md").read_text("utf8"))
+        if key in ("root","attributes"):
+            lesson=(base/("zh" if zh else "en")/"templates.md").read_text("utf8")
+            start="## 9." if key=="attributes" else "## 10."
+            end="## 10." if key=="attributes" else "### "+("从静态" if zh else "From markup")
+            text+='<section class="lesson">'+md(lesson.split(start,1)[1].split(end,1)[0].split("\n",1)[1].strip())+'</section>'
         text+=js_reference.component(key,zh)
         text+='<div class="detail">'+esc(r[6+zh])+'</div>'
         text+='<h2 id="example">'+t('Example','用法示例')+'</h2>'+code(examples.get(r[8],r[8]).replace('~','\n').replace('§','|'))
@@ -183,6 +188,8 @@ for zh in (0,1):
             if slug=='templates':
                 guide=guide.replace('<!-- MESSAGEBOX_ZUT -->',sources['messagebox'].read_text('utf8').strip())
             body=md(guide)
+            if slug=="templates":
+                body=body.replace("<h2>9. ", '<section class="lesson"><h2>9. ').replace("<h2>11. ", '</section><h2>11. ')
             if slug=='themes':
                 body=body.replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh,preview_only=True))
         page(slug,t(en,cn),body,sections[0][0])

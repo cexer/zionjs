@@ -174,17 +174,153 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 
 窗口 XML 里的 `<select>` 会使用这份模板。如果某处仍需要原生元素，可以写 `<html:select>`。模板输出的 HTML 不会再次编译，所以模板内部的 `select` 不会递归调用自己。覆盖范围限于加载该目录的窗口。
 
-### 组件根节点与普通属性
+## 9. @{attributes} 转发通用属性
 
-`@{root}` 接收动态属性，`@{attributes}` 接收通用静态属性。两者可以写在同一元素，也可以分开。例如 checkbox 的根是 label，普通属性转给内部 input。动态表达式的 this 指向 label。具体用法见[菜单项的动态属性](menuitem.html)。
+`@{attributes}` 引用 [attributes.zut](attributes.html)。把它放在要接收通用属性的 HTML 元素上。例如 `<pushbutton id="save" width="96" command="save">Save</pushbutton>` 会生成按钮。`id` 和 `width` 由此片段输出。`command` 由按钮模板显式转换成 `invoke`。
 
-`@{root}` 和 `@{attributes}` 都按名称查找普通私有模板。打开 [root.zut](root.html) 可以查看具体规则。模板中的 `context.bindings` 保存当前组件声明的动态属性。`context.scope` 和 `context.script` 仅在存在内嵌脚本时提供。使用 `attribute(key, value)` 输出属性时会自动添加分隔空格并转义值，nil 和 false 会省略。
+```xml
+<pushbutton id="save" width="96" command="save" tooltip="Save">Save</pushbutton>
+```
+
+生成的 HTML
+
+```html
+<button type="button" zui-init="pushbutton" id="save" class="zui-pushbutton" width="96" tooltip="Save"
+            invoke="save">Save</button>
+```
+
+### 哪些属性会被转发
+
+- 标识和样式包括 `id`、`name`、`class`、`tooltip`。
+- 尺寸与方向包括 `width`、`height`、`axis`、`align`、`minimum`、`share`。
+- 排版包括 `spacing`、`padding`、`inset`、`distribute`、`columns`、`column-width`、`column-gap`、`row-gap`、`scroll`。
+
+普通组件按这份清单转发。框架组件通常会给 class 加上组件类名，自行管理 class 的模板可以关闭这一步。覆盖原生标签的模板通过此片段转发全部普通属性。辅助函数 `attribute(key, value)` 负责分隔空格和转义，省略 Lua 的 nil 和 false。字符串 `"false"` 会保留。组件自己的属性要在模板里单独处理。
+
+### 两个片段可以放在不同元素上
+
+```html
+<label zui-init="checkbox" class="zui-checkbox">
+  <input type="checkbox" id="pin">
+  <span i18n="Pin"></span>
+</label>
+```
+
+复选框把 `@{root}` 放在外层 label，把 `@{attributes}` 放在内部 input。写 `<checkbox id="pin" title="Pin"/>` 时，`$("#pin")` 选中输入框，`$("#pin").closest("label").checkbox` 取得组件实例。动态表达式的 `this` 指向外层 label。要取勾选状态可以调用 `$("#pin").closest("label").checkbox.checked()`。
+
+编写新模板时，先决定哪一个元素负责事件、实例和动态属性，再决定 id、宽高等通用属性应该落在哪里。两者相同时，直接写 `<button @{root} @{attributes}>`。
+
+## 10. @{root} 标记根元素与动态绑定
+
+在 ZUT 的起始标签里写 `@{root}`，就指定了组件行为和动态属性落在哪个元素上。它引用 [root.zut](root.html) 里的私有模板。模板在已有元素上写属性，不会增加一层 div。
+
+### 从 XML 到运行时
+
+同一个菜单项可以对不同记录显示不同状态。如果写 `disabled="true"`，模板直接生成禁用状态。如果写 `disabled="eval:data.locked"`，Lua 编译器把这项从普通属性中取出，放进 `context.bindings`。`@{root}` 输出 `disabled-if="eval:data.locked"`。此时没有执行 JavaScript，也没有把字符串写到原生 disabled 上。
+
+```xml
+<item title="Run" command="run" disabled="eval:data.locked"/>
+```
+
+生成按钮时写入的属性节选
+
+```html
+<button type="button" disabled-if="eval:data.locked"
+        class="zui-menuitem" invoke="run">…</button>
+```
+
+组件需要状态时调用 `ZUI.resolve(dom, "disabled", data, false)`。它读取该节点的 `disabled-if` 并返回求值结果。菜单把结果应用到按钮，每次打开时用当前行重新计算。自定义控件要自己决定读取什么属性、何时读取、如何应用。仅写 `visible="eval:..."` 不会让所有控件自动显隐。
+
+- `dom` 是写了 `@{root}` 的元素。对于菜单项，它是本次打开时克隆出来的按钮。
+- `data` 是调用方传来的数据。菜单传当前行，其他组件可能不传，此时为 `undefined`。
+- 第四个参数只在没有对应绑定时返回。求值结果为 `false`、`0` 或 `null` 时保留该结果。求值出错会抛出异常，菜单会记录错误并跳过这一项。
+
+### eval: 计算一个 JavaScript 表达式
+
+```xml
+<item title="Run" command="run"
+      disabled="eval:data &amp;&amp; data.locked"/>
+```
+
+`disabled="eval:data &amp;&amp; data.locked"` 在有记录且记录被锁定时禁用按钮。XML 中的 `&amp;&amp;` 到 JavaScript 中就是 `&&`。表达式里的 `this` 是根元素，`data` 是本次传入的记录。可以组合判断，例如 `eval:this.checked && data && data.editable`。写入 XML 时还要将小于号写成 `&lt;`。
+
+框架按表达式文本缓存函数，每次调用都会重新计算。显式写 `data.locked`，裸写 `locked` 可能读到同名全局变量。`eval:` 使用当前 WKE 能执行的 JavaScript，仅加载可信模板，外部数据通过参数传入。
+
+### call: 调用具名函数
+
+```xml
+<item title="Pin" command="pin" checked="call:isPinned">
+  <script embed="true"><![CDATA[
+    function isPinned(dom, data) {
+        return !!data && data.pinned === true;
+    }
+  ]]></script>
+</item>
+```
+
+`checked="call:isPinned"` 只写函数名，不写括号或对象路径。组件调用 `ZUI.resolve` 时，框架按 `isPinned(dom, data)` 传参，函数内 `this === dom`。复杂条件可写在当前声明的直接子节点 `<script embed="true">` 中。`@{root}` 把脚本和作用域编号保存为 `zui-embed` 和 `zui-scope`。
+
+查找顺序是当前声明的内嵌函数、当前窗口的同名全局函数。两个菜单项可以分别定义 `isPinned`。局部函数返回假或抛错时不会再尝试全局函数。内嵌作用域按声明缓存，同一菜单项的多份克隆会共用它。行状态应从 data 读取。
+
+### attr: 读取当前根元素的 HTML 属性
+
+```xml
+<item title="Run" command="run" visible="attr:invoke"/>
+```
+
+`visible="attr:invoke"` 读取按钮上的 `invoke`。例如模板把 `command="run"` 输出成 `invoke="run"`，读取结果是字符串 `"run"`，菜单据此显示该项。属性不存在返回 `null`。字符串 `"false"` 仍为真值，如需布尔判断应显式比较。
+
+`attr:value` 读取 HTML 属性，`eval:this.value` 读取输入框当前值。输入后两者可能不同。要读同一控件的实时勾选状态，可在 input 根上用 `eval:this.checked`。
+
+### 实测示例：同一菜单，两条记录
+
+把以下两个文件保存到同一目录。先保存 `jobs.xml`。
+
+```xml
+<window title="Jobs" buttons="close" size="480x320">
+  <listbox id="jobs">
+    <item><span field="name"/></item>
+    <menubox>
+      <item title="Run" command="run"
+            visible="attr:invoke"
+            disabled="eval:data &amp;&amp; data.locked"
+            checked="call:isPinned">
+        <script embed="true"><![CDATA[
+          function isPinned(dom, data) {
+              return !!data && data.pinned === true;
+          }
+        ]]></script>
+      </item>
+    </menubox>
+  </listbox>
+  <script src="jobs.js"/>
+</window>
+```
+
+再保存 `jobs.js`，把 XML 拖入 `tests.exe` 窗口。
+
+```js
+ZionJS.ready(function () {
+    $listbox("#jobs").rows([
+        {name: "Atlas", locked: false, pinned: true},
+        {name: "Boreal", locked: true, pinned: false}
+    ], {
+        choose: function (action, row) {
+            ZionJS.log(action + " " + row.name);
+        }
+    });
+});
+```
+
+右击 Atlas 时，Run 可用且打勾。点它会记录 `run Atlas`。右击 Boreal 时，Run 禁用且没有勾。两次均显示 Run，因为两个按钮的 `invoke` 都是 `run`。按 Atlas、Boreal、Atlas 的顺序打开，可以看到条件每次都重新求值。
+
+检查生成的菜单按钮，可看到 `visible-if="attr:invoke"`、`disabled-if="eval:data &amp;&amp; data.locked"` 和 `checked-if="call:isPinned"`。业务 XML 只写原属性名，`-if` 由模板生成。`#{...}`、`?{...}` 和 `if="?{...}"` 在生成 HTML 时由 Lua 处理，适合那时就能确定的内容。
 
 ### 从静态模板到交互组件
 
 到这里，模板已经能生成完整的 HTML。需要响应用户操作时，在根元素写 `@{root}`，再由组件脚本登记行为。下一章[定义组件与运行时](components.html) 用两个按钮演示模块共享、实例状态、事件和公开接口。先用下面的方法核对生成结果。
 
-## 9. 检查生成的 HTML
+## 11. 检查生成的 HTML
 
 调用 `zionjsParseTemplateFile("app/app.xml")` 可以不打开窗口就查看生成的文档。失败时用 `zionjsGetLastError()` 查看原因。字符串解析接口没有应用目录，使用本地组件时要选文件接口。
 

@@ -1,6 +1,7 @@
 """Run the published copy blocks against the local x64 Release DLL and WKE."""
 import ctypes as c
 import html
+import json
 import os
 from pathlib import Path
 import re
@@ -48,7 +49,14 @@ def run(page):
     parts = [html.unescape(x) for x in re.findall(
         r"<button>[^<]+</button><span>(.*?)</span>", page.read_text("utf8"), re.S)]
     intro = page.stem == "index"
-    assert len(parts) == (5 if intro else 6)
+    menu = page.stem == "root"
+    if menu:
+        parts = [html.unescape(x) for x in re.findall(
+            r"<button>[^<]+</button><span>(.*?)</span>",
+            page.read_text("utf8").split('<section class="lesson">')[1].split('</section>')[0], re.S)]
+        assert len(parts) == 7
+    else:
+        assert len(parts) == (5 if intro else 16)
     reply = c.create_string_buffer(b"true")
 
     @handler
@@ -59,13 +67,17 @@ def run(page):
 
     with tempfile.TemporaryDirectory(dir=binary) as temp:
         folder = Path(temp)
-        components = folder / "components"
-        components.mkdir()
-        (components / "counter.zut").write_text(parts[1 if intro else 0], "utf8")
-        if not intro:
-            (components / "counter.js").write_text(parts[1], "utf8")
-        (folder / "app.xml").write_text(parts[2], "utf8")
-        (folder / "app.js").write_text(parts[3], "utf8")
+        if menu:
+            (folder / "app.xml").write_text(parts[-2], "utf8")
+            (folder / "jobs.js").write_text(parts[-1], "utf8")
+        else:
+            components = folder / "components"
+            components.mkdir()
+            (components / "counter.zut").write_text(parts[1 if intro else 0], "utf8")
+            if not intro:
+                (components / "counter.js").write_text(parts[1], "utf8")
+            (folder / "app.xml").write_text(parts[2], "utf8")
+            (folder / "app.js").write_text(parts[3], "utf8")
         opts = Options(c.sizeof(Options), (folder.name + "/app.xml").encode(), receive)
         window = z.zionjsCreateWindow(c.byref(opts))
         assert window, (page, z.zionjsGetLastError())
@@ -77,13 +89,29 @@ def run(page):
                 result = wke.wkeRunJS(view, code.encode())
                 assert wke.wkeJSIsTrue(wke.wkeGlobalExec(view), result), (page,code)
 
-            if intro:
+            if menu:
+                verify('$("#jobs .zui-listitem").length===2')
+                for index in (0,1,0):
+                    verify('$("#jobs .zui-listitem").eq(%d).trigger($.Event("contextmenu",'
+                           '{clientX:20,clientY:20})); $("#menu button").length===1 && '
+                           '$("#menu button").attr("invoke")==="run" && '
+                           '$("#menu button").prop("disabled")===%s && '
+                           '$("#menu button i").prop("hidden")===%s' %
+                           (index, json.dumps(bool(index)), json.dumps(bool(index))))
+            elif intro:
                 verify('$("#add").trigger("click").prop("disabled")')
                 pump()
                 verify('$("#total").text()==="1" && !$("#add").prop("disabled")')
             else:
                 verify(parts[4] + '\na===$("#a").counter && a.value()===3 && b.value()===10 && $("#status").text()==="a = 3"')
-                verify(parts[5] + '\nfresh!==a && fresh.value()===3 && b.value()===10')
+                expected = ["true","0 / 10","a = 7","px","[10]","true","true","0","2","A / B"]
+                for snippet, value in zip(parts[5:-1], expected):
+                    verify('(function(){var original=ZionJS.log, output=[];'
+                           'ZionJS.log=function(s){output.push(s);return original(s);};'
+                           'try {\n' + snippet + '\n} finally {ZionJS.log=original;}'
+                           'return output.length===1 && output[0]===' + json.dumps(value) + ';})()')
+                print(len(expected), "runtime snippets passed")
+                verify(parts[-1] + '\nfresh!==a && fresh.value()===3 && b.value()===10')
                 verify('ZUI.update($("#a"),{start:8}); fresh.value()===8 && b.value()===10')
         finally:
             assert z.zionjsDestroyWindow(window)
@@ -91,5 +119,5 @@ def run(page):
 
 
 for lang in ("", "zh"):
-    for name in ("index.html", "components.html"):
+    for name in ("index.html", "components.html", "root.html"):
         run(root / "build/pages" / lang / name)

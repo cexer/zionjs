@@ -94,8 +94,18 @@ for p in files:
         entries=re.findall(r'<article id="(zionjs\w+)">',text)
         assert len(entries)==len(signatures)==24 and set(entries)==set(signatures)
         assert all(getattr(dll, name) for name in entries)
+    if p.stem in ("templates","root","attributes"):
+        lesson=re.search(r'<section class="lesson">(.*?)</section>',text,re.S)
+        assert lesson,p
+        samples=[html.unescape(x) for x in re.findall(r'<button>[^<]+</button><span>(.*?)</span>',lesson[1],re.S)]
+        if p.stem=="attributes":
+            result=dll.zionjsParseTemplate(("<window>"+samples[0]+"</window>").encode())
+            assert result and samples[1] in result.decode(),p
+        if p.stem=="root":
+            for item in (samples[0],*samples[2:5]):
+                assert dll.zionjsParseTemplate(("<window><listbox><menubox>"+item+"</menubox></listbox></window>").encode()),p
     if p.stem=="templates":
-        check_tutorial(text,"zh" if p.parent!=pages else "en")
+        check_tutorial(text.replace(lesson[0],""),"zh" if p.parent!=pages else "en")
     assert text.count('aria-current="page"')==1
     for link in re.findall(r'href="(.*?)"',text):
         if not link.startswith("https://"):
@@ -114,7 +124,10 @@ for p in files:
         template=re.search(r'<summary>([a-z-]+\.zut)</summary>',text)[1]
         assert (root/'bin/zionjs/components'/template).is_file(),template
         assert 'id="parameters"' in text and 'id="events"' in text and '<table>' in text,p
-        parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text.partition('<h2 id="template">')[0],re.S)
+        examples_html=text.partition('<h2 id="template">')[0]
+        if p.stem in ("root","attributes"):
+            examples_html=examples_html.replace(lesson[0],"")
+        parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',examples_html,re.S)
         assert parts,p
         for part in parts:
             snippet=html.unescape(part)
