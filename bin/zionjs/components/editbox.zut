@@ -15,7 +15,7 @@
          mode="#{mode or 'help'}" i18n="?{label}">#{value or text()}</pre>
   </template>
 
-  <menubox id="edit-menu">
+  <menubox id="editmenu">
     <item command="cut" label="edit.cut" shortcut="Ctrl+X"
           hidden="eval:data.readonly" disabled="eval:!data.selected">Cut</item>
     <item command="copy" label="edit.copy" shortcut="Ctrl+C"

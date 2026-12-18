@@ -60,10 +60,10 @@ def verify(z, home):
     assert not (templates/"titlebar.zut").exists()
     shell=(templates/"window.zut").read_text("utf8")
     assert shell.index('<template name="titlebar" private="true">') < shell.index('<template name="window"')
-    assert all(word not in shell for word in ('edit-menu','menubox','editbox.js','id="menu"'))
-    assert '<menubox id="edit-menu">' in (templates/"editbox.zut").read_text("utf8")
+    assert all(word not in shell for word in ('editmenu','menubox','editbox.js','id="menu"'))
+    assert '<menubox id="editmenu">' in (templates/"editbox.zut").read_text("utf8")
     assert '<menubox id="menu"/>' in (templates/"menubox.zut").read_text("utf8")
-    assert default.count(b'id="edit-menu"')==1 and default.count(b'id="menu"')==1
+    assert default.count(b'id="editmenu"')==1 and default.count(b'id="menu"')==1
     parse('<window axis="vertical"/>')
     parse('<panel border="round"/>')
     parse('<panel border="true" class="demo"/>', 'class="zui-panel zui-frame demo"')

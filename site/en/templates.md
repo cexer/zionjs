@@ -342,7 +342,7 @@ During a normal launch, ZionJS caches the generated HTML beside the XML. Edit th
 
 ## Templates and default instances
 
-For example, `menubox.zut` declares the shared popup `menu`. The editor declares `edit-menu` with `menubox`, `item` and `separator` in `editbox.zut`. Opening it resolves the available actions against the current selection and read-only state.
+For example, `menubox.zut` declares the shared popup `menu`. The editor declares `editmenu` with `menubox`, `item` and `separator` in `editbox.zut`. Opening it resolves the available actions against the current selection and read-only state.
 
 Each `<template name="…">` under `<zui>` defines how to render a component. Sibling component elements declare default instances. Each instance needs a unique id. The compiler registers all templates before resolving instances so declaration order does not matter. Most files contain only templates.
 

@@ -34,7 +34,7 @@ ZUI.install(function () {
         closeMenu();
         if (document.activeElement !== node) node.focus();
         ZUI.emit("popup",{
-            template:ZUI.templates("#edit-menu"),
+            template:ZUI.templates("#editmenu"),
             event:event,
             record:{selected:hasSelection(node), readonly:!!node.readOnly || node.tagName === "PRE"},
             keepFocus:true,

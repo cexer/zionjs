@@ -342,7 +342,7 @@ ZionJS.ready(function () {
 
 ## 模板定义与默认实例
 
-例如 `menubox.zut` 声明共用浮层 `menu`，`editbox.zut` 用 `menubox`、`item` 和 `separator` 声明 `edit-menu`。右键打开编辑菜单时，组件根据选区和只读状态计算可用项。
+例如 `menubox.zut` 声明共用浮层 `menu`，`editbox.zut` 用 `menubox`、`item` 和 `separator` 声明 `editmenu`。右键打开编辑菜单时，组件根据选区和只读状态计算可用项。
 
 `<zui>` 下的 `<template name="…">` 定义生成 HTML 的规则。与它并列的组件标签声明默认实例。编译器先登记全部模板，再解析实例。每个顶层实例必须有唯一 id，顺序不限。普通组件只需要定义模板。
 
