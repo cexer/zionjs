@@ -52,3 +52,20 @@ output{display:block;margin:5px 5% 20px}
 .api-group h3{overflow-wrap:anywhere}
 .api-group article:target{background:var(--soft)}
 .api-group pre span{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.spec{overflow:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:9px}
+.spec table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;line-height:1.55}
+.spec th,.spec td{padding:11px 14px;vertical-align:top;overflow-wrap:anywhere}
+.spec thead{background:var(--soft);color:#36505d}
+.spec tbody tr+tr,.spec thead{border-bottom:1px solid var(--line)}
+.spec tbody tr+tr{border-top:1px solid var(--line);border-bottom:0}
+.spec tbody th{font-weight:400;width:26%}
+.spec td:nth-child(2):not(:last-child){width:19%}
+.shared summary{overflow-wrap:anywhere}
+.api-group,h2[id]{scroll-margin-top:82px}
+.api-group h3 a{text-decoration:none}
+.api-group h3 a:hover{text-decoration:underline}
+.jump{display:flex;flex-wrap:wrap;gap:6px}
+.jump a{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 10px;text-decoration:none;font-size:14px}
+.jump a:hover{background:#dcf3ed}
+@media(max-width:600px){.spec th,.spec td{padding:8px 6px;font-size:14px}.spec code{font-size:12px}.spec tbody th{width:31%}.spec table{table-layout:fixed}.spec thead th:first-child{width:31%}.spec thead th:nth-child(2):not(:last-child){width:22%}}
