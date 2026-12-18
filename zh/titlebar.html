@@ -1,33 +1,143 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>titlebar · ZionJS</title><link rel="stylesheet" href="../site.css">
-<header><button id="toggle" aria-label="目录">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.17 · x64 / ABI 1.0</small><a href="../titlebar.html">English</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
+<header><button id="toggle" aria-label="目录">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.18 · x64 / ABI 1.0</small><a href="../titlebar.html">English</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
 <div class="wrap"><aside><input type="search" aria-label="筛选" placeholder="查找指南或组件…"><nav><section><b>指南</b><a data-key="index index" href="index.html">快速开始</a><a data-key="templates templates" href="templates.html">模板与 XML</a><a data-key="components components" href="components.html">定义组件与运行时</a><a data-key="bridge bridge" href="bridge.html">C 接口与事件</a><a data-key="api api" href="api.html">C 函数参考</a><a data-key="javascript javascript" href="javascript.html">JavaScript 接口</a><a data-key="locale locale" href="locale.html">多语言</a><a data-key="themes themes" href="themes.html">主题</a><a data-key="release release" href="release.html">构建与发布</a></section><section><b>窗口</b><a data-key="window window" href="window.html">window · 窗口</a><a data-key="panel panel" href="panel.html">panel · 面板</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox · 分组框</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar · 状态栏</a></section><section><b>排版</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout · 横向布局</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout · 纵向布局</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout · 平铺布局</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout · 约束布局</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter · 水平分隔条</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter · 垂直分隔条</a></section><section><b>表单</b><a data-key="label static" href="label.html">static · 标签</a><a data-key="button pushbutton" href="button.html">pushbutton · 按钮</a><a data-key="input editbox" href="input.html">editbox · 单行输入</a><a data-key="check checkbox" href="check.html">checkbox · 复选框</a><a data-key="select dropbox" href="select.html">dropbox · 下拉选择</a><a data-key="slider slider" href="slider.html">slider · 滑块</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline · 只读文本框</a></section><section><b>数据</b><a data-key="grid gridbox" href="grid.html">gridbox · 表格</a><a data-key="column column" href="column.html">column · 表格列</a><a data-key="row row" href="row.html">row · 行片段</a><a data-key="cell cell" href="cell.html">cell · 单元格片段</a><a data-key="listbox listbox" href="listbox.html">listbox · 列表框</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item · 列表项</a><a data-key="option dropbox / item" href="option.html">dropbox / item · 下拉选项</a><a data-key="image imagebox" href="image.html">imagebox · 图片</a></section><section><b>导航</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip · 页签栏</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout · 页签内容区</a><a data-key="tab tab" href="tab.html">tab · 页签</a></section><section><b>对话框与菜单</b><a data-key="confirm messagebox" href="confirm.html">messagebox · 消息框</a><a data-key="menu menubox" href="menu.html">menubox · 右键菜单</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item · 菜单项</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator · 菜单分隔线</a></section><section><b>内部模板</b><a data-key="attributes attributes" href="attributes.html">attributes · 属性转发</a><a data-key="root root" href="root.html">root · 根节点绑定</a><a aria-current="page" data-key="titlebar titlebar" href="titlebar.html">titlebar · 标题栏</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip · 悬停提示</a></section></nav></aside>
 <main><div class="eyebrow">内部模板 / titlebar · 标题栏</div><h1>titlebar</h1><p class="lead">指定系统按钮时窗口自动注入标题、图标位和系统按钮。不能再手工声明一个标题栏。</p><p class="jump"><a href="#parameters">参数</a><a href="#events">事件</a><a href="#example">用法示例</a><a href="#template">模板源码</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">现代主题</button></div><a href="../gallery/zh_CN/win98-main.png" class="sample" style="max-width:760px;aspect-ratio:760/42">
 <img src="../gallery/zh_CN/win98-main.png" alt="标题栏 · Win98" style="width:100.0%;left:0.0%;top:0.0%"></a><a hidden href="../gallery/zh_CN/winxp-main.png" class="sample" style="max-width:760px;aspect-ratio:760/42">
 <img src="../gallery/zh_CN/winxp-main.png" alt="标题栏 · Windows XP" style="width:100.0%;left:0.0%;top:0.0%"></a><a hidden href="../gallery/zh_CN/default-main.png" class="sample" style="max-width:760px;aspect-ratio:760/42">
 <img src="../gallery/zh_CN/default-main.png" alt="标题栏 · 现代主题" style="width:100.0%;left:0.0%;top:0.0%"></a><small>单击图片查看完整窗口</small></div><h2 id="parameters">参数</h2><div class="spec"><table><thead><tr><th scope="col">属性</th><th scope="col">默认值或格式</th><th scope="col">作用</th></tr></thead><tbody><tr><th scope="row"><code>title</code></th><td>ZionJS</td><td>原生窗口标题。自绘标题栏要显示文字时请显式填写。</td></tr><tr><th scope="row"><code>buttons</code></th><td>—</td><td>用竖线连接 min、max、close。指定任意按钮即显示标题栏。</td></tr><tr><th scope="row"><code>icon</code></th><td>—</td><td>相对于 XML 的 .png 或 .ico，最大 1 MiB。运行时 PNG 用 window.icon。</td></tr><tr><th scope="row"><code>draggable</code></th><td>true</td><td>允许拖动标题栏。无标题栏时顶部保留 8px 拖动区。</td></tr></tbody></table></div><h2 id="events">事件与回调</h2><div class="spec"><table><thead><tr><th scope="col">事件或回调</th><th scope="col">触发时机与处理方式</th></tr></thead><tbody><tr><th scope="row"><code>click / dblclick</code></th><td>系统按钮触发宿主命令。启用 max 时可双击可拖动标题区切换最大化。</td></tr></tbody></table></div><p><a href="javascript.html#window.sync">window.sync ↗</a></p><div class="detail">宿主处理拖动和系统按钮。需要动态标题时由应用更新标题文字。</div><h2 id="example">用法示例</h2><pre><button>复制</button><span>&lt;window title=&quot;Studio&quot; buttons=&quot;close&quot;/&gt;</span></pre><p>在窗口加载的业务脚本中绑定</p><pre><button>复制</button><span>ZionJS.ready(function () {
     $(&quot;#caption&quot;).text(&quot;Studio&quot;);
-});</span></pre><h2 id="template">模板源码</h2><details><summary>titlebar.zut</summary><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+});</span></pre><h2 id="template">模板源码</h2><details><summary>window.zut</summary><pre><button>复制</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
+  &lt;script for=&quot;window&quot; src=&quot;components/window.js&quot;/&gt;
+
   &lt;template name=&quot;titlebar&quot; private=&quot;true&quot;&gt;
     &lt;div class=&quot;zui-titlebar&quot; id=&quot;titlebar&quot; height=&quot;auto&quot;&gt;
-      &lt;img class=&quot;zui-brand&quot; id=&quot;brand&quot; alt=&quot;&quot;
-           hidden=&quot;?{not icon or icon == &#x27;&#x27;}&quot;&gt;&lt;span class=&quot;zui-caption&quot; id=&quot;caption&quot;&gt;#{title}&lt;/span&gt;
+      &lt;img class=&quot;zui-brand&quot; id=&quot;brand&quot; alt=&quot;&quot; hidden=&quot;?{not icon or icon == &#x27;&#x27;}&quot;&gt;
+      {{ local caption = title or &quot;&quot; }}
+      &lt;span class=&quot;zui-caption&quot; id=&quot;caption&quot;&gt;#{caption}&lt;/span&gt;
       &lt;div class=&quot;zui-controls&quot; id=&quot;controls&quot;&gt;
         {{ local enabled = &quot;|&quot; .. buttons .. &quot;|&quot; }}
         {{ for _, key in ipairs({&quot;min&quot;, &quot;max&quot;, &quot;close&quot;}) do }}
           {{
             local action = key == &quot;min&quot; and &quot;minimize&quot; or key == &quot;max&quot; and &quot;maximize&quot; or &quot;close&quot;
-            local caption = action:gsub(&quot;^%l&quot;, string.upper)
+            local label = action:gsub(&quot;^%l&quot;, string.upper)
           }}
           &lt;button if=&quot;?{enabled:find(&#x27;|&#x27; .. key .. &#x27;|&#x27;, 1, true)}&quot;
                   id=&quot;#{action}&quot;
-                  aria-label=&quot;#{caption}&quot;&gt;#{action == &quot;close&quot; and &quot;×&quot; or &quot;&quot;}&lt;i
-                    if=&quot;?{action ~= &#x27;close&#x27;}&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+                  aria-label=&quot;#{label}&quot;&gt;
+            {{ if action == &quot;close&quot; then }}
+              {{ write(&quot;×&quot;) }}
+            {{ else }}
+              &lt;i&gt;&lt;/i&gt;
+            {{ end }}
+          &lt;/button&gt;
         {{ end }}
       &lt;/div&gt;
     &lt;/div&gt;
   &lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/titlebar.zut">GitHub ↗</a>
+
+  &lt;template name=&quot;window&quot; document=&quot;true&quot;&gt;
+    {{
+      assert(not this.stylesheet and not this.scripts, &quot;use style/script children&quot;)
+      for _, key in ipairs({&quot;axis&quot;, &quot;spacing&quot;, &quot;distribute&quot;, &quot;flow&quot;, &quot;justify&quot;,
+                            &quot;row-gap&quot;, &quot;column-gap&quot;, &quot;column-width&quot;, &quot;columns&quot;}) do
+        assert(not this[key], &quot;window: &quot; .. key .. &quot; belongs on a layout component&quot;)
+      end
+      if theme then
+        this.theme = theme:gsub(&quot;%.css$&quot;, &quot;&quot;)
+        assert(this.theme:match(&quot;^[%w_-]+$&quot;), &quot;invalid window theme&quot;)
+      end
+    }}
+    &lt;!doctype html&gt;
+    &lt;html&gt;
+      &lt;head&gt;
+        &lt;meta charset=&quot;utf-8&quot;&gt;
+        &lt;title&gt;#{title}&lt;/title&gt;
+        &lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/ui.css&quot;&gt;
+        &lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/themes/#{theme or &#x27;win98&#x27;}.css&quot;&gt;
+        {{ slot(&quot;styles&quot;) }}
+        &lt;script src=&quot;zionjs/jquery.js&quot;&gt;&lt;/script&gt;
+        &lt;script src=&quot;zionjs/i18n.js&quot;&gt;&lt;/script&gt;
+        &lt;script src=&quot;zionjs/native.js&quot;&gt;&lt;/script&gt;
+      &lt;/head&gt;
+
+      &lt;body class=&quot;#{theme or &#x27;win98&#x27;}&quot;&gt;
+        &lt;div @{root} @{attributes} layout-root role=&quot;application&quot; aria-label=&quot;#{title}&quot;&gt;
+          &lt;vlayout&gt;
+            {{ if buttons and buttons ~= &quot;&quot; then }}
+              @{titlebar}
+            {{ elseif draggable ~= &quot;false&quot; and draggable ~= &quot;0&quot; then }}
+              &lt;div class=&quot;zui-dragstrip&quot; height=&quot;8&quot;&gt;&lt;/div&gt;
+            {{ end }}
+            &lt;panel class=&quot;zui-window-content&quot;&gt;
+              {{ children() }}
+            &lt;/panel&gt;
+          &lt;/vlayout&gt;
+        &lt;/div&gt;
+
+        &lt;div id=&quot;zui-templates&quot; hidden&gt;
+          {{ slot(&quot;templates&quot;) }}
+        &lt;/div&gt;
+        {{ slot(&quot;popups&quot;) }}
+
+        @{tooltip}
+        &lt;script src=&quot;zionjs/ui.js&quot;&gt;&lt;/script&gt;
+        &lt;script src=&quot;zionjs/layout.js&quot;&gt;&lt;/script&gt;
+        {{ slot(&quot;components&quot;) }}
+        &lt;script&gt;ZUI.mount(document);&lt;/script&gt;
+        {{ slot(&quot;scripts&quot;) }}
+      &lt;/body&gt;
+    &lt;/html&gt;
+  &lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a><details><summary>window.js</summary><pre><button>复制</button><span>ZUI.install(function () {
+    &quot;use strict&quot;;
+    // Geometry and visibility requests run on the host message queue.
+    window.resize = function (width,height) { return ZionJS.call(&quot;window.resize&quot;,{width:width,height:height}); };
+    window.move = function (x,y) { return ZionJS.call(&quot;window.move&quot;,{x:x,y:y}); };
+    window.show = function (state) { return ZionJS.call(&quot;window.show&quot;,{state:state===undefined ? &quot;normal&quot; : state}); };
+    window.hide = function () { return ZionJS.call(&quot;window.hide&quot;); };
+    window.ontop = function (enabled) {
+        return typeof enabled === &quot;boolean&quot; &amp;&amp; ZionJS.call(&quot;window.ontop&quot;,{enabled:enabled ? 1 : 0});
+    };
+    window.icon = function (icon) {
+        if (typeof icon !== &quot;string&quot; || ZionJS.call(&quot;window.icon&quot;,{icon:icon}) !== true) return false;
+        var image = $(&quot;.zui-titlebar .zui-brand&quot;);
+        if (icon) image.attr(&quot;src&quot;,icon).removeAttr(&quot;hidden&quot;);
+        else image.removeAttr(&quot;src&quot;).attr(&quot;hidden&quot;,&quot;&quot;);
+        return true;
+    };
+    // Each ZUI document owns one window. Its controls also work without an app view.
+    var $titlebar = $(&quot;#titlebar&quot;);
+    var language = &quot;en_US&quot;;
+    var $maximize = $titlebar.find(&quot;#maximize&quot;);
+    window.sync = syncWindow;
+    function syncWindow(locale) {
+        if (locale) language = locale;
+        if (!$titlebar.length) return;
+        var state = ZionJS.call(&quot;getWindowState&quot;,{}), zh = /^zh(?:[-_]|$)/i.test(language);
+        if (state.maximized) $(&quot;html&quot;).attr(&quot;maximized&quot;, &quot;&quot;);
+        else $(&quot;html&quot;).removeAttr(&quot;maximized&quot;);
+        $maximize.toggleClass(&quot;restore&quot;,state.maximized).attr(&quot;title&quot;,state.maximized ?
+            ZT(&quot;window.restore&quot;,zh ? &quot;还原&quot; : &quot;Restore&quot;) : ZT(&quot;window.maximize&quot;,zh ? &quot;最大化&quot; : &quot;Maximize&quot;));
+        $titlebar.find(&quot;#minimize&quot;).attr(&quot;title&quot;,ZT(&quot;window.minimize&quot;,zh ? &quot;最小化&quot; : &quot;Minimize&quot;));
+        $titlebar.find(&quot;#close&quot;).attr(&quot;title&quot;,ZT(&quot;window.close&quot;,zh ? &quot;关闭&quot; : &quot;Close&quot;));
+    }
+    $titlebar.on(&quot;click&quot;,&quot;#minimize,#maximize,#close&quot;,function () {
+        ZionJS.call(&quot;window.&quot; + (this.id===&quot;maximize&quot; ? &quot;toggleMaximize&quot; : this.id));
+    });
+    $(window).on(&quot;resize&quot;,function () {
+        syncWindow();
+        ZUI.layout();
+        ZUI.emit(&quot;dismiss&quot;);
+    });
+    $(document).on(&quot;zion-language&quot;,function (e,lang) { syncWindow(lang); });
+    ZUI.on(&quot;layout&quot;,function(root) {
+        var title = root.querySelector(&quot;.zui-titlebar, .zui-dragstrip&quot;), controls = root.querySelector(&quot;.zui-controls&quot;);
+        ZionJS.call(&quot;window.frame&quot;,[title ? Math.round(title.getBoundingClientRect().bottom) : 0,
+            controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth,
+            parseInt(getComputedStyle(document.body, null).borderTopLeftRadius,10) || 0]);
+    });
+});</span></pre></details>
 <footer><span><a href="attributes.html">← attributes · 属性转发</a></span><a href="tooltip.html">tooltip · 悬停提示 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>
