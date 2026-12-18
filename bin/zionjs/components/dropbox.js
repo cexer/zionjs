@@ -1,10 +1,9 @@
 ZUI.install(function () {
     "use strict";
-    var part=ZUI.part;
     function setOptions(list, items, value, change) {
         $(list).empty();
         items.forEach(function (item) {
-            var option = part(list,"option");
+            var option = ZUI.clone(list,"option");
             option.textContent = item.displayName || item.name || item;
             option.value = item.name || item;
             list.appendChild(option);

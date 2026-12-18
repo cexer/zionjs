@@ -1,6 +1,6 @@
 ZUI.install(function () {
     "use strict";
-    var part=ZUI.part, resolve=ZUI.resolve;
+    var resolve=ZUI.resolve;
     var popup = $("#menu")[0];
     function closeMenu() {
         ZUI.emit("hideTip");
@@ -17,7 +17,7 @@ ZUI.install(function () {
     function menu(owner, event, record, choose) {
         event.preventDefault();
         closeMenu();
-        var source = part(owner,"menu"), separator = null;
+        var source = ZUI.clone(owner,"menu"), separator = null;
         Array.prototype.slice.call(source.children).forEach(function (button) {
             if (button.tagName === "HR") { separator = button; return; }
             try {

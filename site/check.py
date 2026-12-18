@@ -77,7 +77,7 @@ for p in files:
     if p.stem=="javascript":
         api_ids=re.findall(r'<article id="([^"]+)">',text)
         groups={"ZionJS":"ready call log on","window":"sync icon resize move show hide ontop",
-                "ZUI":"install notify on emit templates part component update unmount mount layout pixels theme translate resolve tie",
+                "ZUI":"install notify on emit templates clone component update unmount mount layout pixels theme translate resolve tie",
                 "ZI18N":"get text table init has apply","tabs":"has prepare select translate",
                 "box":"show dismiss","jquery":"tie translate",
                 "ZUI.hsplitter":"dragOwner","ZUI.vsplitter":"dragOwner","ZUI.messagebox":"active",

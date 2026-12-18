@@ -331,7 +331,7 @@ def abi(bin_dir):
                 before_up()
             wke.wkeFireMouseEvent(wa,msg,round((x+a1)*dpi/96),round((y+a2)*dpi/96),flags)
     verify("""Object.getOwnPropertyNames(ZUI).filter(function(k){return typeof ZUI[k]==="function";})
-        .sort().join(",")==="component,emit,install,layout,mount,notify,on,part,pixels,resolve,templates,theme,tie,translate,unmount,update"
+        .sort().join(",")==="clone,component,emit,install,layout,mount,notify,on,pixels,resolve,templates,theme,tie,translate,unmount,update"
         && !("state" in ZUI) && !("provider" in ZUI) && !("requires" in ZUI)""")
     verify("""(function(){
         var errors=0, source={}, seen, hooks=[], detail, target=$("<button>");
@@ -345,6 +345,21 @@ def abi(bin_dir):
             hooks.join(",")==="1,2" && detail===source &&
             ZUI.templates("#zui-okcancelbox").length===1;
     })()""")
+    verify("""(function(){
+        var box=$('<div id="test-owner"><span fragment="badge"><b>A</b></span></div>');
+        ZUI.mount(box);
+        var first=ZUI.clone(box,"badge"), second=ZUI.clone(box[0],"badge");
+        $(first).find("b").text("B");
+        if (first===second || second.parentNode || $(second).text()!=="A" ||
+            $(ZUI.clone(box,"badge")).text()!=="A" || $(first).text()!=="B") return false;
+        var failures=0;
+        try { ZUI.clone(box); } catch(e) { if (/Expected a fragment name/.test(e.message)) failures++; }
+        try { ZUI.clone(box,"  "); } catch(e) { if (/Expected a fragment name/.test(e.message)) failures++; }
+        try { ZUI.clone(box,"unknown"); } catch(e) { if (/Missing fragment unknown/.test(e.message)) failures++; }
+        try { ZUI.clone(box,"constructor"); } catch(e) { if (/Missing fragment constructor/.test(e.message)) failures++; }
+        return failures===4 && !("part" in ZUI);
+    })()""")
+    print("WKE clone: independent deep copies, DOM and jQuery, required and missing fragment checks passed",flush=True)
     verify("""window.savedSizes=[];
         window.releaseH=$hsplitter("#horizontal").bind($("#left"),120,function(w){savedSizes.push(w);});
         window.releaseV=$("#vertical").vsplitter.bind($("#upper"),999,function(h){savedSizes.push(h);});

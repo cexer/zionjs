@@ -106,7 +106,7 @@ ZUI.install(function () {
                 columns(owner,options.widths,options.onColumnResize);
                 collection.rows(records,options);
                 if (!records.length) {
-                    var empty = ZUI.part(owner,"empty");
+                    var empty = ZUI.clone(owner,"empty");
                     empty.cells[0].colSpan = body.parentNode.tHead.rows[0].cells.length;
                     body.appendChild(empty);
                 }

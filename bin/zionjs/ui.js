@@ -20,8 +20,8 @@
             var node = parts[i], owner = node.parentNode, key = node.getAttribute("fragment");
             if (node.hasAttribute("fragment-owner")) owner=$(node).closest(node.getAttribute("fragment-owner"))[0];
             if (!owner) throw Error("Missing fragment owner: "+key);
-            var store = owner._zuiParts || (owner._zuiParts = {});
-            if (store[key]) throw Error("Duplicate control part: " + key);
+            var store = owner._zuiParts || (owner._zuiParts = Object.create(null));
+            if (store[key]) throw Error("Duplicate fragment: " + key);
             node.removeAttribute("fragment");
             store[key] = node.hasAttribute("fragment-first") ? node.firstElementChild : node;
             node.parentNode.removeChild(node);
@@ -103,13 +103,16 @@
         if (scope.nodeType===1) mountControl(scope);
         Array.prototype.forEach.call(scope.querySelectorAll("[zui-init]"),mountControl);
     }
-    function part(owner, key) {
+    function clone(owner, fragment) {
         owner = element(owner);
-        var source = owner._zuiParts && owner._zuiParts[key];
-        if (!source) throw Error("Missing " + key + " on " + owner.id);
-        var clone = source.cloneNode(true);
-        translateTree(clone, ZT);
-        return clone;
+        if (typeof fragment !== "string" || !fragment.trim())
+            throw Error("Expected a fragment name");
+        var parts = owner._zuiParts;
+        if (!parts || !own.call(parts, fragment) || !parts[fragment])
+            throw Error("Missing fragment " + fragment + " on " + owner.id);
+        var copy = parts[fragment].cloneNode(true);
+        translateTree(copy, ZT);
+        return copy;
     }
     function translateTree(copy, translate) {
         translate = translate || ZT;
@@ -220,6 +223,6 @@
     ui.notify = notify;
     ui.on = on;
     ui.emit = emit;
-    ui.part = part;
+    ui.clone = clone;
     ui.install = function (install) { install(ui); };
 }( $("#zui-templates")[0],ZUI,jQuery ));

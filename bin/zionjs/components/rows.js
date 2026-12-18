@@ -1,6 +1,6 @@
 ZUI.install(function () {
     "use strict";
-    var notify=ZUI.notify, part=ZUI.part;
+    var notify=ZUI.notify;
     function mountCollection(node,body,key) {
         if (node._zuiParts && node._zuiParts.menu) {
             $(node).on("showmenu.zionrows",function (event,anchor) {
@@ -13,7 +13,7 @@ ZUI.install(function () {
         var items = $(body).children().get();
         if (key==="item" && items.length) {
             // A single field-bearing item supplies the dynamic row prototype.
-            node._zuiParts = node._zuiParts || {};
+            node._zuiParts = node._zuiParts || Object.create(null);
             node._zuiParts.item = items[0].cloneNode(true);
             if (items.length===1 && items[0].querySelector("[field]")) {
                 $(node).empty();
@@ -52,7 +52,7 @@ ZUI.install(function () {
         $(body).children().each(function () { ZUI.unmount(this); });
         $(body).empty();
         records.forEach(function (record) {
-            var row = part(owner,key);
+            var row = ZUI.clone(owner,key);
             var fields = row.querySelectorAll("[field]");
             Array.prototype.forEach.call(fields,function (node) {
                 var value = record[node.getAttribute("field")];

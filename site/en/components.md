@@ -241,9 +241,9 @@ ZionJS.log(String($("#a, #b").length));
 
 Expected log: `2`. Both counters are present. Call `ZUI.layout()` after changing content. The layout module handles hidden panels internally.
 
-### How does part reuse a fragment?
+### Copy a component fragment with ZUI.clone
 
-Store a fragment named badge in a detached container. Each call to `part` creates a new node.
+Store a fragment named badge in a detached container. Each call to `ZUI.clone` creates a new node.
 
 ```js
 ZUI.install(function () {
@@ -251,8 +251,8 @@ ZUI.install(function () {
     var root = box[0];
     ZUI.mount(root);
 
-    $(ZUI.part(root, "badge")).text("A").appendTo(box);
-    $(ZUI.part(root, "badge")).text("B").appendTo(box);
+    $(ZUI.clone(root, "badge")).text("A").appendTo(box);
+    $(ZUI.clone(root, "badge")).text("B").appendTo(box);
     ZUI.mount(root);
 
     ZionJS.log(box.children().first().text() + " / " +
@@ -263,6 +263,8 @@ ZUI.install(function () {
 ```
 
 The log reads `A / B`. `mount` extracts the fragment. ZUI.mount initializes controls in the copies. Release instances before clearing the container with jQuery.
+
+The second argument to `ZUI.clone(owner, fragment)` names the fragment. Missing, blank or unknown names throw. Use jQuery’s `box.clone()` to copy the entire container.
 
 ## 5. Update, release and remount
 

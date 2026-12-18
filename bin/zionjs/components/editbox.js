@@ -1,6 +1,5 @@
 ZUI.install(function () {
     "use strict";
-    var part=ZUI.part;
     function closeMenu() { ZUI.emit("closeMenu"); }
     function editor(node) {
         if (!node || node.disabled) return false;
@@ -35,7 +34,7 @@ ZUI.install(function () {
         closeMenu();
         if (document.activeElement !== node) node.focus();
         var selected = hasSelection(node), readonly = node.readOnly || node.tagName === "PRE";
-        var source = part(document.body,"edit-menu"), popup = document.createDocumentFragment();
+        var source = ZUI.clone(document.body,"edit-menu"), popup = document.createDocumentFragment();
         Array.prototype.slice.call(source.children).forEach(function (button) {
             var command = button.getAttribute("invoke");
             if (!command) { popup.appendChild(button); return; }

@@ -241,9 +241,9 @@ ZionJS.log(String($("#a, #b").length));
 
 日志输出 `2`。窗口有两个计数器。内容变化后调用 `ZUI.layout()`，布局模块自己过滤隐藏面板。
 
-### part 如何复用同一份片段？
+### 用 ZUI.clone 复制组件片段
 
-先在脱离页面的临时容器中保存一份名为 badge 的片段。每次调用 `part` 都会得到新的节点。
+先在脱离页面的临时容器中保存一份名为 badge 的片段。每次调用 `ZUI.clone` 都会得到新的节点。
 
 ```js
 ZUI.install(function () {
@@ -251,8 +251,8 @@ ZUI.install(function () {
     var root = box[0];
     ZUI.mount(root);
 
-    $(ZUI.part(root, "badge")).text("A").appendTo(box);
-    $(ZUI.part(root, "badge")).text("B").appendTo(box);
+    $(ZUI.clone(root, "badge")).text("A").appendTo(box);
+    $(ZUI.clone(root, "badge")).text("B").appendTo(box);
     ZUI.mount(root);
 
     ZionJS.log(box.children().first().text() + " / " +
@@ -263,6 +263,8 @@ ZUI.install(function () {
 ```
 
 日志输出 `A / B`。`mount` 提取了片段。再次调用 ZUI.mount 处理副本中的组件。最后先释放实例，再用 jQuery 清空容器。
+
+`ZUI.clone(owner, fragment)` 的第二个参数是片段名，省略、只填空白或找不到片段都会报错。`box.clone()` 则是 jQuery 复制整个容器。
 
 ## 5. 更新、销毁和重新挂载
 
