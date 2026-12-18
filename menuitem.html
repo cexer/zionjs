@@ -5,8 +5,8 @@
 <div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a data-key="components components" href="components.html">Build a component</a><a data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="javascript javascript" href="javascript.html">JavaScript API</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">window</a><a data-key="panel panel" href="panel.html">panel</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">static</a><a data-key="button pushbutton" href="button.html">pushbutton</a><a data-key="input editbox" href="input.html">editbox</a><a data-key="check checkbox" href="check.html">checkbox</a><a data-key="select dropbox" href="select.html">dropbox</a><a data-key="slider slider" href="slider.html">slider</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">gridbox</a><a data-key="column column" href="column.html">column</a><a data-key="row row" href="row.html">row</a><a data-key="cell cell" href="cell.html">cell</a><a data-key="listbox listbox" href="listbox.html">listbox</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item</a><a data-key="option dropbox / item" href="option.html">dropbox / item</a><a data-key="image imagebox" href="image.html">imagebox</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout</a><a data-key="tab tab" href="tab.html">tab</a></section><section><b>Dialogs and menus</b><a data-key="confirm messagebox" href="confirm.html">messagebox</a><a data-key="menu menubox" href="menu.html">menubox</a><a aria-current="page" data-key="menuitem menubox / item" href="menuitem.html">menubox / item</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">attributes</a><a data-key="root root" href="root.html">root</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip</a></section></nav></aside>
 <main><div class="eyebrow">Dialogs and menus / menubox / item</div><h1>menubox / item</h1><p class="lead">Choose which actions a row offers when the menu opens.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-menu.png" class="sample" style="max-width:443px;aspect-ratio:443/197">
 <img src="gallery/en_US/win98-menu.png" alt="Menu command · Win98" style="width:171.55756207674943%;left:-66.81715575620767%;top:-84.26395939086295%"></a><a hidden href="gallery/en_US/winxp-menu.png" class="sample" style="max-width:443px;aspect-ratio:443/197">
-<img src="gallery/en_US/winxp-menu.png" alt="Menu command · Windows XP" style="width:171.55756207674943%;left:-66.81715575620767%;top:-84.26395939086295%"></a><a hidden href="gallery/en_US/default-menu.png" class="sample" style="max-width:443px;aspect-ratio:443/197">
-<img src="gallery/en_US/default-menu.png" alt="Menu command · Modern" style="width:171.55756207674943%;left:-66.81715575620767%;top:-84.26395939086295%"></a><small>Open full window</small></div><h2>Dynamic attributes</h2><p>A single menu can serve many rows. A completed job can show a check mark, while only incomplete jobs offer Run. Lua preserves the binding when it creates the page. The menu evaluates it against the clicked row each time it opens.</p><ul><li><code>checked=&quot;true&quot;</code> always shows the mark.</li><li><code>checked=&quot;eval:data.done&quot;</code> reads the completion flag on the row.</li><li><code>visible=&quot;call:canRun&quot;</code> calls a local or global function.</li><li><code>visible=&quot;attr:invoke&quot;</code> reads the button&#x27;s invoke attribute. A nonempty command is truthy.</li></ul><h3>Choosing a source</h3><p><strong>eval:</strong> takes a trusted JavaScript expression. The framework caches the function, binds <code>this</code> to the current root DOM element and passes the business object as <code>data</code>. For example, <code>visible=&quot;eval:data &amp;amp;&amp;amp; !data.done&quot;</code>. Escape &amp; and &lt; in XML attributes. Use syntax supported by WKE. There is no with block. Bare names can resolve to globals.</p><p><strong>attr:</strong> reads an HTML attribute from the root. On an input, <code>attr:value</code> reads the declared value and <code>eval:this.value</code> reads the live edit. Missing attributes return null. The string &quot;false&quot; is truthy. Use an expression for explicit string comparisons.</p><p><strong>call:</strong> takes a function name without parentheses. Define it in a direct <code>&lt;script embed=&quot;true&quot;&gt;</code> child with CDATA around the code. Each declaration has a private scope, so two items can both define canRun. Only a missing local function falls back to the current window&#x27;s global function. A false return or exception never triggers a second call.</p><h3>Timing and errors</h3><p>When the menu calls <code>canRun(dom, data)</code>, dom is the cloned button and data is the triggering record. The button is not yet in the popup. Avoid measuring it here. Return quickly and leave the business action to choose. A failed evaluation skips that item and logs the control and attribute.</p><p>In custom templates, place <code>@{root}</code> on the element that carries dynamic bindings. Keep <code>@{attributes}</code> on the element receiving ordinary attributes. Call <code>ZUI.resolve(dom, name, data, fallback)</code> when the component needs a value. Missing data is undefined. The framework does not poll or implement arbitrary component behavior. Use trusted XML and ZUT only. Pass business data as arguments, never as executable source.</p><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>title</code></th><td>key / text</td><td>Caption or translation key.</td></tr><tr><th scope="row"><code>label</code></th><td>key / text</td><td>Text or translation key for the caption.</td></tr><tr><th scope="row"><code>command</code></th><td>string</td><td>Action name passed to a row callback. Inside a messagebox this is the result sent to the callback.</td></tr><tr><th scope="row"><code>shortcut</code></th><td>text</td><td>Right-aligned key label on a menu item. The label alone does not register a shortcut.</td></tr><tr><th scope="row"><code>visible</code></th><td>true</td><td>Show when truthy. Use eval:data.hasProfile for a per-row condition.</td></tr><tr><th scope="row"><code>hidden</code></th><td>false</td><td>Hide when truthy. A hidden item wins over visible.</td></tr><tr><th scope="row"><code>checked</code></th><td>false</td><td>Show a check mark. Recomputed on each opening.</td></tr><tr><th scope="row"><code>disabled</code></th><td>false</td><td>Keep the item visible but block its action when true.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>choose(action, record)</code></th><td>Selecting a visible menu item closes the popup, then calls the rows handler with its command and record.</td></tr></tbody></table></div><p><a href="javascript.html#gridbox.rows">gridbox.rows ↗</a></p><div class="detail">The command goes to choose(action, record) when the user clicks the item. Disabled items cannot invoke it.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;gridbox id=&quot;jobs&quot;&gt;
+<img src="gallery/en_US/winxp-menu.png" alt="Menu command · Windows XP" style="width:171.55756207674943%;left:-66.81715575620767%;top:-84.26395939086295%"></a><a hidden href="gallery/en_US/modern-menu.png" class="sample" style="max-width:443px;aspect-ratio:443/197">
+<img src="gallery/en_US/modern-menu.png" alt="Menu command · Modern" style="width:171.55756207674943%;left:-66.81715575620767%;top:-84.26395939086295%"></a><small>Open full window</small></div><h2>Dynamic attributes</h2><p>A single menu can serve many rows. A completed job can show a check mark, while only incomplete jobs offer Run. Lua preserves the binding when it creates the page. The menu evaluates it against the clicked row each time it opens.</p><ul><li><code>checked=&quot;true&quot;</code> always shows the mark.</li><li><code>checked=&quot;eval:data.done&quot;</code> reads the completion flag on the row.</li><li><code>visible=&quot;call:canRun&quot;</code> calls a local or global function.</li><li><code>visible=&quot;attr:invoke&quot;</code> reads the button&#x27;s invoke attribute. A nonempty command is truthy.</li></ul><h3>Choosing a source</h3><p><strong>eval:</strong> takes a trusted JavaScript expression. The framework caches the function, binds <code>this</code> to the current root DOM element and passes the business object as <code>data</code>. For example, <code>visible=&quot;eval:data &amp;amp;&amp;amp; !data.done&quot;</code>. Escape &amp; and &lt; in XML attributes. Use syntax supported by WKE. There is no with block. Bare names can resolve to globals.</p><p><strong>attr:</strong> reads an HTML attribute from the root. On an input, <code>attr:value</code> reads the declared value and <code>eval:this.value</code> reads the live edit. Missing attributes return null. The string &quot;false&quot; is truthy. Use an expression for explicit string comparisons.</p><p><strong>call:</strong> takes a function name without parentheses. Define it in a direct <code>&lt;script embed=&quot;true&quot;&gt;</code> child with CDATA around the code. Each declaration has a private scope, so two items can both define canRun. Only a missing local function falls back to the current window&#x27;s global function. A false return or exception never triggers a second call.</p><h3>Timing and errors</h3><p>When the menu calls <code>canRun(dom, data)</code>, dom is the cloned button and data is the triggering record. The button is not yet in the popup. Avoid measuring it here. Return quickly and leave the business action to choose. A failed evaluation skips that item and logs the control and attribute.</p><p>In custom templates, place <code>@{root}</code> on the element that carries dynamic bindings. Keep <code>@{attributes}</code> on the element receiving ordinary attributes. Call <code>ZUI.resolve(dom, name, data, fallback)</code> when the component needs a value. Missing data is undefined. The framework does not poll or implement arbitrary component behavior. Use trusted XML and ZUT only. Pass business data as arguments, never as executable source.</p><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>title</code></th><td>key / text</td><td>Caption or translation key.</td></tr><tr><th scope="row"><code>label</code></th><td>key / text</td><td>Text or translation key for the caption.</td></tr><tr><th scope="row"><code>command</code></th><td>string</td><td>Action name passed to a row callback. Inside a messagebox this is the result sent to the callback.</td></tr><tr><th scope="row"><code>shortcut</code></th><td>text</td><td>Right-aligned key label on a menu item. The label alone does not register a shortcut.</td></tr><tr><th scope="row"><code>visible</code></th><td>true</td><td>Show when truthy. Use eval:data.hasProfile for a per-row condition.</td></tr><tr><th scope="row"><code>hidden</code></th><td>false</td><td>Hide when truthy. A hidden item wins over visible.</td></tr><tr><th scope="row"><code>checked</code></th><td>false</td><td>Show a check mark. Recomputed on each opening.</td></tr><tr><th scope="row"><code>disabled</code></th><td>false</td><td>Keep the item visible but block its action when true.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>choose(action, record)</code></th><td>Selecting a visible menu item closes the popup, then calls the rows handler with its command and record.</td></tr></tbody></table></div><p><a href="javascript.html#gridbox.rows">gridbox.rows ↗</a></p><div class="detail">The command goes to choose(action, record) when the user clicks the item. Disabled items cannot invoke it.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;gridbox id=&quot;jobs&quot;&gt;
   &lt;column width=&quot;100%&quot; title=&quot;Job&quot; field=&quot;name&quot;/&gt;
   &lt;menubox&gt;
     &lt;item command=&quot;done&quot; title=&quot;Done&quot; checked=&quot;eval:data.done&quot;/&gt;
@@ -25,7 +25,12 @@
     });
 });</span></pre><h2 id="template">Template</h2><details><summary>menubox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;script for=&quot;menubox&quot; src=&quot;components/menubox.js&quot;/&gt;
+  &lt;style for=&quot;menubox&quot; src=&quot;menubox.css&quot;/&gt;
+  &lt;style for=&quot;menubox&quot; theme=&quot;win98&quot; src=&quot;menubox.win98.css&quot;/&gt;
+  &lt;style for=&quot;menubox&quot; theme=&quot;winxp&quot; src=&quot;menubox.winxp.css&quot;/&gt;
+  &lt;style for=&quot;menubox&quot; theme=&quot;modern&quot; src=&quot;menubox.modern.css&quot;/&gt;
+
+  &lt;script for=&quot;menubox&quot; src=&quot;menubox.js&quot;/&gt;
 
   &lt;template name=&quot;menubox&quot; children=&quot;item:menuitem separator:menusep&quot;&gt;
     &lt;div @{root} @{attributes} role=&quot;menu&quot; hidden fragment=&quot;?{not id and &#x27;menu&#x27;}&quot;&gt;
@@ -39,7 +44,7 @@
             hidden=&quot;?{visible == &#x27;false&#x27; or hidden == &#x27;true&#x27;}&quot;
             disabled=&quot;?{disabled == &#x27;true&#x27;}&quot;&gt;
       &lt;span if=&quot;?{shortcut}&quot; class=&quot;zui-shortcut&quot;&gt;#{shortcut}&lt;/span&gt;
-      &lt;span i18n=&quot;#{caption}&quot;&gt;#{text() ~= &quot;&quot; and text() or caption}&lt;/span&gt;&lt;i hidden=&quot;?{checked ~= &#x27;true&#x27;}&quot;&gt;&amp;#10003;&lt;/i&gt;
+      &lt;span i18n=&quot;#{caption}&quot;&gt;#{text() ~= &quot;&quot; and text() or caption}&lt;/span&gt;&lt;i class=&quot;zui-menumark&quot; hidden=&quot;?{checked ~= &#x27;true&#x27;}&quot;&gt;&amp;#10003;&lt;/i&gt;
     &lt;/button&gt;
   &lt;/template&gt;
 
@@ -48,7 +53,7 @@
   &lt;/template&gt;
 
   &lt;menubox id=&quot;menu&quot;/&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menubox.zut">GitHub ↗</a><details><summary>menubox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menubox/menubox.zut">GitHub ↗</a><details><summary>menubox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var resolve=ZUI.resolve;
     var popup = ZUI.templates(&quot;#menu&quot;).appendTo(document.body)[0];
@@ -113,5 +118,165 @@
     ZUI.on(&quot;dismiss&quot;,closeMenu);
     $(document).on(&quot;zion-language&quot;,closeMenu);
     ZUI.on(&quot;popup&quot;,menu);
-});</span></pre></details>
+});</span></pre></details><h3><a href="themes.html">Component styles</a></h3><details><summary>menubox.css</summary><pre><button>Copy</button><span>.zui-menuitem {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+    padding: 0 12px;
+    height: 28px;
+    margin: 0;
+    cursor: default;
+    white-space: nowrap;
+}
+
+.zui-menumark {
+    font-style: normal;
+}
+
+.zui-menubox {
+    padding: 4px;
+    position: fixed;
+    z-index: 2;
+    min-width: 170px;
+}
+
+.zui-menubox .zui-menuitem {
+    display: block;
+    text-align: left;
+    width: 100%;
+    padding-left: 24px;
+    position: relative;
+}
+
+.zui-menubox .zui-shortcut {
+    float: right;
+    margin-left: 18px;
+}
+
+.zui-menubox .zui-menuitem:disabled, .zui-menubox .zui-menuitem:disabled:hover {
+    color: #808080;
+    background: transparent;
+}
+
+.zui-menubox .zui-menumark {
+    position: absolute;
+    left: 5px;
+}
+
+.zui-menubox .zui-menusep {
+    margin: 3px 0;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menubox/menubox.css">GitHub ↗</a></details><details><summary>menubox.win98.css</summary><pre><button>Copy</button><span>.zui-menuitem {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+    height: 23px;
+    padding: 0 12px;
+}
+
+.zui-menuitem:active {
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.zui-menuitem:disabled {
+    color: #808080;
+    text-shadow: 1px 1px white;
+}
+
+.zui-menubox {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+}
+
+.win98 .zui-menubox {
+    padding: 3px;
+}
+
+.zui-menubox .zui-menuitem {
+    height: 21px;
+    -webkit-box-shadow: none;
+}
+
+.zui-menubox .zui-menuitem:hover {
+    background: #000080;
+    color: white;
+}
+
+.zui-menusep {
+    border-top-color: #808080;
+    border-bottom: 1px solid white;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menubox/menubox.win98.css">GitHub ↗</a></details><details><summary>menubox.winxp.css</summary><pre><button>Copy</button><span>.winxp .zui-menuitem {
+    height: 23px;
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    background: #f4f3ed;
+    background: -webkit-linear-gradient(top,white,#f6f6f2 54%,#e1dfcf);
+    -webkit-box-shadow: inset 1px 1px white,inset -1px -1px #d6d2c3;
+}
+
+.winxp .zui-menuitem.primary, .winxp .zui-menuitem:focus {
+    outline: none;
+    -webkit-box-shadow: inset 0 0 0 2px #80b9f5;
+}
+
+.winxp .zui-menuitem:hover {
+    -webkit-box-shadow: inset 0 0 0 2px #ffbf54;
+}
+
+.winxp .zui-menuitem:active {
+    background: -webkit-linear-gradient(top,#c8c5b5,#f4f3ea);
+    -webkit-box-shadow: inset 1px 1px 2px #999681;
+}
+
+.winxp .zui-menuitem:disabled {
+    background: #f5f4ea;
+    color: #999787;
+    border-color: #c6c5b7;
+    -webkit-box-shadow: none;
+}
+
+.zui-menubox .zui-menuitem {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    -webkit-box-shadow: none;
+}
+
+.zui-menubox .zui-menuitem:hover {
+    background: #316ac5;
+    color: white;
+}
+
+.winxp .zui-menubox {
+    background: white;
+    border: 1px solid #aca899;
+    padding: 2px;
+    -webkit-box-shadow: 2px 2px 3px rgba(0,0,0,.25);
+}
+
+.zui-menusep {
+    border: 0;
+    border-top: 1px solid #d8d5c7;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menubox/menubox.winxp.css">GitHub ↗</a></details><details><summary>menubox.modern.css</summary><pre><button>Copy</button><span>.zui-menubox {
+    background: #fff;
+    border: 1px solid #8798aa;
+    -webkit-box-shadow: 1px 2px 6px rgba(0,0,0,.3);
+}
+
+.zui-menuitem {
+    border: 0;
+}
+
+.zui-menusep {
+    border: 0;
+    border-top: 1px solid #ccc;
+}
+
+.zui-menuitem:hover {
+    background: #e0ebfa;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menubox/menubox.modern.css">GitHub ↗</a></details>
 <footer><span><a href="menu.html">← menubox</a></span><a href="menusep.html">menubox / separator →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

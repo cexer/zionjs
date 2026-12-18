@@ -5,8 +5,8 @@
 <div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a data-key="components components" href="components.html">Build a component</a><a data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="javascript javascript" href="javascript.html">JavaScript API</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a aria-current="page" data-key="window window" href="window.html">window</a><a data-key="panel panel" href="panel.html">panel</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">static</a><a data-key="button pushbutton" href="button.html">pushbutton</a><a data-key="input editbox" href="input.html">editbox</a><a data-key="check checkbox" href="check.html">checkbox</a><a data-key="select dropbox" href="select.html">dropbox</a><a data-key="slider slider" href="slider.html">slider</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">gridbox</a><a data-key="column column" href="column.html">column</a><a data-key="row row" href="row.html">row</a><a data-key="cell cell" href="cell.html">cell</a><a data-key="listbox listbox" href="listbox.html">listbox</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item</a><a data-key="option dropbox / item" href="option.html">dropbox / item</a><a data-key="image imagebox" href="image.html">imagebox</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout</a><a data-key="tab tab" href="tab.html">tab</a></section><section><b>Dialogs and menus</b><a data-key="confirm messagebox" href="confirm.html">messagebox</a><a data-key="menu menubox" href="menu.html">menubox</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">attributes</a><a data-key="root root" href="root.html">root</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip</a></section></nav></aside>
 <main><div class="eyebrow">Window / window</div><h1>window</h1><p class="lead">One root creates a document, a Win32 window and an optional title bar. Specify dimensions as WxH. The initial size must fit the bounds. Omit theme for win98.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-main.png" class="sample" style="max-width:760px;aspect-ratio:760/470">
 <img src="gallery/en_US/win98-main.png" alt="Window · Win98" style="width:100.0%;left:0.0%;top:0.0%"></a><a hidden href="gallery/en_US/winxp-main.png" class="sample" style="max-width:760px;aspect-ratio:760/470">
-<img src="gallery/en_US/winxp-main.png" alt="Window · Windows XP" style="width:100.0%;left:0.0%;top:0.0%"></a><a hidden href="gallery/en_US/default-main.png" class="sample" style="max-width:760px;aspect-ratio:760/470">
-<img src="gallery/en_US/default-main.png" alt="Window · Modern" style="width:100.0%;left:0.0%;top:0.0%"></a><small>Open full window</small></div><h2>Window and content area</h2><p>In <code>window.zut</code> the private <code>titlebar</code> precedes <code>window</code>. The window provides the frame. An internal <code>vlayout</code> places the title bar or drag strip above a borderless <code>panel</code> that fills the available space. Neither the window nor the content panel chooses a layout direction for application controls.</p><p>Choose a layout explicitly to arrange multiple controls. This window uses an <code>hlayout</code> with a framed panel on the left and a borderless panel on the right. The Win98 theme gives <code>border=&quot;true&quot;</code> the same bevel as the tab content area.</p><pre><button>Copy</button><span>&lt;window title=&quot;Panels&quot; buttons=&quot;close&quot;&gt;
+<img src="gallery/en_US/winxp-main.png" alt="Window · Windows XP" style="width:100.0%;left:0.0%;top:0.0%"></a><a hidden href="gallery/en_US/modern-main.png" class="sample" style="max-width:760px;aspect-ratio:760/470">
+<img src="gallery/en_US/modern-main.png" alt="Window · Modern" style="width:100.0%;left:0.0%;top:0.0%"></a><small>Open full window</small></div><h2>Window and content area</h2><p>In <code>window.zut</code> the private <code>titlebar</code> precedes <code>window</code>. The window provides the frame. An internal <code>vlayout</code> places the title bar or drag strip above a borderless <code>panel</code> that fills the available space. Neither the window nor the content panel chooses a layout direction for application controls.</p><p>Choose a layout explicitly to arrange multiple controls. This window uses an <code>hlayout</code> with a framed panel on the left and a borderless panel on the right. The Win98 theme gives <code>border=&quot;true&quot;</code> the same bevel as the tab content area.</p><pre><button>Copy</button><span>&lt;window title=&quot;Panels&quot; buttons=&quot;close&quot;&gt;
   &lt;hlayout padding=&quot;12&quot; spacing=&quot;8&quot;&gt;
     &lt;panel border=&quot;true&quot; padding=&quot;8&quot;&gt;
       &lt;static&gt;Files&lt;/static&gt;
@@ -15,13 +15,18 @@
       &lt;static&gt;Preview&lt;/static&gt;
     &lt;/panel&gt;
   &lt;/hlayout&gt;
-&lt;/window&gt;</span></pre><h2>Frame and theme</h2><ul><li><code>buttons=&quot;min|max|close&quot;</code> shows all three buttons. Use any subset, such as <code>buttons=&quot;close&quot;</code>. Omit buttons or set it to an empty string for a panel without a title bar.</li><li><code>draggable</code> defaults to true. A panel reserves an 8 px drag strip at the top. Set false to remove the strip and turn off title dragging.</li><li><code>resizable</code> defaults to true. Set false to disable border resizing. Maximizing is controlled separately by max.</li><li><code>icon=&quot;gallery.png&quot;</code> resolves a local .png or .ico beside the XML, up to 1 MiB. Empty means no custom icon.</li><li><code>theme=&quot;win98&quot;</code> is the default. Use <code>theme=&quot;winxp&quot;</code> for Windows XP or <code>theme=&quot;default&quot;</code> for Modern, or call <code>ZUI.theme(&quot;default&quot;)</code> after loading.</li></ul><pre><button>Copy</button><span>&lt;window theme=&quot;default&quot; draggable=&quot;true&quot; resizable=&quot;false&quot; buttons=&quot;&quot;&gt;
+&lt;/window&gt;</span></pre><h2>Frame and theme</h2><ul><li><code>buttons=&quot;min|max|close&quot;</code> shows all three buttons. Use any subset, such as <code>buttons=&quot;close&quot;</code>. Omit buttons or set it to an empty string for a panel without a title bar.</li><li><code>draggable</code> defaults to true. A panel reserves an 8 px drag strip at the top. Set false to remove the strip and turn off title dragging.</li><li><code>resizable</code> defaults to true. Set false to disable border resizing. Maximizing is controlled separately by max.</li><li><code>icon=&quot;gallery.png&quot;</code> resolves a local .png or .ico beside the XML, up to 1 MiB. Empty means no custom icon.</li><li><code>theme=&quot;win98&quot;</code> is the default. Use <code>theme=&quot;winxp&quot;</code> for Windows XP or <code>theme=&quot;modern&quot;</code> for Modern, or call <code>ZUI.theme(&quot;modern&quot;)</code> after loading.</li></ul><pre><button>Copy</button><span>&lt;window theme=&quot;modern&quot; draggable=&quot;true&quot; resizable=&quot;false&quot; buttons=&quot;&quot;&gt;
   &lt;static&gt;Drag the top strip. Alt+F4 closes this panel.&lt;/static&gt;
-&lt;/window&gt;</span></pre><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>title</code></th><td>ZionJS</td><td>Window caption. Supply text to show it in the custom title bar.</td></tr><tr><th scope="row"><code>size</code></th><td>840x560</td><td>Initial logical width x height, each 1–8192. An explicit size must fit min and max.</td></tr><tr><th scope="row"><code>min</code></th><td>400x300</td><td>Smallest window size, e.g. 480x320.</td></tr><tr><th scope="row"><code>max</code></th><td>—</td><td>Largest window size. Both dimensions must be at least min.</td></tr><tr><th scope="row"><code>resizable</code></th><td>true</td><td>Allow border resizing. Use true/false or 1/0.</td></tr><tr><th scope="row"><code>draggable</code></th><td>true</td><td>Allow title dragging or reserve an 8 px drag strip without a title bar.</td></tr><tr><th scope="row"><code>buttons</code></th><td>—</td><td>Join min, max and close with vertical bars. Any button enables the title bar.</td></tr><tr><th scope="row"><code>theme</code></th><td>win98</td><td>win98, winxp, default or the stem of a CSS file under zionjs/themes.</td></tr><tr><th scope="row"><code>icon</code></th><td>—</td><td>XML-relative .png or .ico, up to 1 MiB. Use window.icon for a runtime PNG.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>ZionJS.ready(fn)</code></th><td>The language table is installed. Bind controls here. Initial layout follows the queued callbacks.</td></tr><tr><th scope="row"><code>resize</code></th><td>Listen on window. The framework syncs the frame and recalculates layout.</td></tr><tr><th scope="row"><code>languageChanged</code></th><td>ZionJS.on receives the language string after the dictionary and labels change.</td></tr></tbody></table></div><p><a href="javascript.html#window.show">window.show ↗</a></p><div class="detail">Direct style and script children accept a local src or inline text. Paths start beside the XML. Use CDATA for JS comparisons. Styles precede content and scripts follow framework code.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;window title=&quot;Notes&quot; buttons=&quot;min|max|close&quot; size=&quot;640x420&quot; min=&quot;400x300&quot;&gt;
+&lt;/window&gt;</span></pre><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>title</code></th><td>ZionJS</td><td>Window caption. Supply text to show it in the custom title bar.</td></tr><tr><th scope="row"><code>size</code></th><td>840x560</td><td>Initial logical width x height, each 1–8192. An explicit size must fit min and max.</td></tr><tr><th scope="row"><code>min</code></th><td>400x300</td><td>Smallest window size, e.g. 480x320.</td></tr><tr><th scope="row"><code>max</code></th><td>—</td><td>Largest window size. Both dimensions must be at least min.</td></tr><tr><th scope="row"><code>resizable</code></th><td>true</td><td>Allow border resizing. Use true/false or 1/0.</td></tr><tr><th scope="row"><code>draggable</code></th><td>true</td><td>Allow title dragging or reserve an 8 px drag strip without a title bar.</td></tr><tr><th scope="row"><code>buttons</code></th><td>—</td><td>Join min, max and close with vertical bars. Any button enables the title bar.</td></tr><tr><th scope="row"><code>theme</code></th><td>win98</td><td>win98, winxp, modern or the stem of a CSS file under zionjs/themes.</td></tr><tr><th scope="row"><code>icon</code></th><td>—</td><td>XML-relative .png or .ico, up to 1 MiB. Use window.icon for a runtime PNG.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>ZionJS.ready(fn)</code></th><td>The language table is installed. Bind controls here. Initial layout follows the queued callbacks.</td></tr><tr><th scope="row"><code>resize</code></th><td>Listen on window. The framework syncs the frame and recalculates layout.</td></tr><tr><th scope="row"><code>languageChanged</code></th><td>ZionJS.on receives the language string after the dictionary and labels change.</td></tr></tbody></table></div><p><a href="javascript.html#window.show">window.show ↗</a></p><div class="detail">Direct style and script children accept a local src or inline text. Paths start beside the XML. Use CDATA for JS comparisons. Styles precede content and scripts follow framework code.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;window title=&quot;Notes&quot; buttons=&quot;min|max|close&quot; size=&quot;640x420&quot; min=&quot;400x300&quot;&gt;
   &lt;static&gt;Ready&lt;/static&gt;
 &lt;/window&gt;</span></pre><h2 id="template">Template</h2><details><summary>window.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;script for=&quot;window&quot; src=&quot;components/window.js&quot;/&gt;
+  &lt;style for=&quot;window&quot; src=&quot;window.css&quot;/&gt;
+  &lt;style for=&quot;window&quot; theme=&quot;win98&quot; src=&quot;window.win98.css&quot;/&gt;
+  &lt;style for=&quot;window&quot; theme=&quot;winxp&quot; src=&quot;window.winxp.css&quot;/&gt;
+  &lt;style for=&quot;window&quot; theme=&quot;modern&quot; src=&quot;window.modern.css&quot;/&gt;
+
+  &lt;script for=&quot;window&quot; src=&quot;window.js&quot;/&gt;
 
   &lt;template name=&quot;titlebar&quot; private=&quot;true&quot;&gt;
     &lt;div class=&quot;zui-titlebar&quot; id=&quot;titlebar&quot; height=&quot;auto&quot;&gt;
@@ -36,12 +41,12 @@
             local label = action:gsub(&quot;^%l&quot;, string.upper)
           }}
           &lt;button if=&quot;?{enabled:find(&#x27;|&#x27; .. key .. &#x27;|&#x27;, 1, true)}&quot;
-                  id=&quot;#{action}&quot;
+                  class=&quot;zui-system zui-#{action}&quot; id=&quot;#{action}&quot;
                   aria-label=&quot;#{label}&quot;&gt;
             {{ if action == &quot;close&quot; then }}
               {{ write(&quot;×&quot;) }}
             {{ else }}
-              &lt;i&gt;&lt;/i&gt;
+              &lt;i class=&quot;zui-system-icon zui-#{action}-icon&quot;&gt;&lt;/i&gt;
             {{ end }}
           &lt;/button&gt;
         {{ end }}
@@ -67,6 +72,7 @@
         &lt;meta charset=&quot;utf-8&quot;&gt;
         &lt;title&gt;#{title}&lt;/title&gt;
         &lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/ui.css&quot;&gt;
+        {{ slot(&quot;componentStyles&quot;) }}
         &lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/themes/#{theme or &#x27;win98&#x27;}.css&quot;&gt;
         {{ slot(&quot;styles&quot;) }}
         &lt;script src=&quot;zionjs/jquery.js&quot;&gt;&lt;/script&gt;
@@ -102,7 +108,7 @@
       &lt;/body&gt;
     &lt;/html&gt;
   &lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a><details><summary>window.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window/window.zut">GitHub ↗</a><details><summary>window.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     // Geometry and visibility requests run on the host message queue.
     window.resize = function (width,height) { return ZionJS.call(&quot;window.resize&quot;,{width:width,height:height}); };
@@ -150,5 +156,331 @@
             controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth,
             parseInt(getComputedStyle(document.body, null).borderTopLeftRadius,10) || 0]);
     });
-});</span></pre></details>
+});</span></pre></details><h3><a href="themes.html">Component styles</a></h3><details><summary>window.css</summary><pre><button>Copy</button><span>.zui-system {
+    font: inherit;
+    color: inherit;
+    vertical-align: middle;
+    padding: 0 12px;
+    height: 28px;
+    margin: 0;
+    cursor: default;
+    white-space: nowrap;
+}
+
+.zui-titlebar {
+    color: white;
+    font-weight: bold;
+    line-height: 38px;
+    padding-left: 6px;
+}
+
+.zui-brand {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+.zui-caption {
+    vertical-align: middle;
+}
+
+.zui-controls {
+    position: absolute;
+    right: 6px;
+    top: 4px;
+    height: 29px;
+    line-height: 1;
+}
+
+.zui-window {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.zui-minimize-icon {
+    background: currentColor;
+}
+
+.zui-maximize-icon {
+    border: 1px solid;
+    border-top-width: 2px;
+}
+
+.zui-controls .zui-system {
+    position: relative;
+    padding: 0;
+    width: 42px;
+    height: 28px;
+}
+
+.zui-system-icon {
+    position: absolute;
+    left: 50%;
+    width: 8px;
+    margin-left: -4px;
+    bottom: 9px;
+}
+
+.zui-minimize-icon {
+    height: 2px;
+}
+
+.zui-maximize-icon {
+    height: 8px;
+}
+
+.restore .zui-maximize-icon {
+    width: 7px;
+    height: 6px;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window/window.css">GitHub ↗</a></details><details><summary>window.win98.css</summary><pre><button>Copy</button><span>body.win98 {
+    border: 0;
+    padding: 3px;
+    -webkit-box-shadow: inset -1px -1px #000, inset 1px 1px #adadad,
+        inset -2px -2px #808080, inset 2px 2px #fff;
+}
+
+.win98 .zui-titlebar {
+    height: 18px;
+    line-height: 18px;
+    font-size: 11px;
+    padding-left: 5px;
+    background: #000080;
+    background: -webkit-linear-gradient(left,#000080,#1084d0);
+}
+
+.win98 .zui-brand {
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+}
+
+.win98 .zui-brand, .win98 .zui-caption {
+    position: relative;
+    top: -1px;
+}
+
+.zui-system {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+    height: 23px;
+    padding: 0 12px;
+}
+
+.zui-system:active {
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.zui-system:disabled {
+    color: #808080;
+    text-shadow: 1px 1px white;
+}
+
+.win98 .zui-controls {
+    top: 2px;
+    right: 5px;
+    height: 14px;
+}
+
+.win98 .zui-system {
+    width: 16px;
+    height: 14px;
+    background: #c0c0c0;
+    color: black;
+    margin-left: 2px;
+    padding: 0;
+    font: bold 14px/12px Arial;
+}
+
+.win98 .zui-system:hover {
+    background: #dfdfdf;
+}
+
+.win98 .zui-system:active {
+    background: #b0b0b0;
+    -webkit-box-shadow: inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;
+}
+
+.win98 .zui-system-icon {
+    bottom: 3px;
+}
+
+.restore .zui-maximize-icon {
+    -webkit-box-shadow: 2px -2px 0 -1px #c0c0c0,2px -2px 0 0 #000;
+}
+
+.zui-system:first-child {
+    margin-left: 0;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window/window.win98.css">GitHub ↗</a></details><details><summary>window.winxp.css</summary><pre><button>Copy</button><span>body.winxp {
+    padding: 0 3px 3px;
+    border-radius: 8px 8px 0 0;
+}
+
+body.winxp:before {
+    content: &quot;&quot;;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: #ece9d8;
+    border-radius: inherit;
+    -webkit-box-shadow: inset 1px 0 #003dc0,inset -1px -1px #00138c,
+        inset 2px 0 #298aff,inset -2px -2px #003fcb,
+        inset 3px 0 #0453de,inset -3px -3px #0055ea;
+}
+
+.winxp .zui-titlebar {
+    height: 29px;
+    line-height: 28px;
+    padding-left: 4px;
+    font-family: &quot;Trebuchet MS&quot;,&quot;Microsoft YaHei UI&quot;,sans-serif;
+    font-size: 13px;
+    color: white;
+    text-shadow: 1px 1px #003080;
+    background: #0055ed;
+    background: -webkit-linear-gradient(top,#43abff,#0674fa 7%,#0054ed 16%,#0055ee 45%,#006bff 86%,#0048d7 96%,#00339e);
+    border-top: 1px solid #003db7;
+    border-radius: 6px 6px 0 0;
+}
+
+.winxp .zui-brand {
+    margin-right: 5px;
+}
+
+.winxp .zui-system {
+    height: 23px;
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    background: #f4f3ed;
+    background: -webkit-linear-gradient(top,white,#f6f6f2 54%,#e1dfcf);
+    -webkit-box-shadow: inset 1px 1px white,inset -1px -1px #d6d2c3;
+}
+
+.winxp .zui-system.primary, .winxp .zui-system:focus {
+    outline: none;
+    -webkit-box-shadow: inset 0 0 0 2px #80b9f5;
+}
+
+.winxp .zui-system:hover {
+    -webkit-box-shadow: inset 0 0 0 2px #ffbf54;
+}
+
+.winxp .zui-system:active {
+    background: -webkit-linear-gradient(top,#c8c5b5,#f4f3ea);
+    -webkit-box-shadow: inset 1px 1px 2px #999681;
+}
+
+.winxp .zui-system:disabled {
+    background: #f5f4ea;
+    color: #999787;
+    border-color: #c6c5b7;
+    -webkit-box-shadow: none;
+}
+
+.winxp .zui-controls {
+    top: 3px;
+    right: 2px;
+    height: 22px;
+}
+
+.winxp .zui-controls .zui-system {
+    width: 21px;
+    height: 21px;
+    margin-left: 2px;
+    padding: 0;
+    color: white;
+    border: 1px solid white;
+    border-radius: 3px;
+    font: bold 20px/17px Arial;
+    background: -webkit-linear-gradient(-55deg,#acd4ff,#467ff7 46%,#154ad1 95%);
+    -webkit-box-shadow: inset 1px 1px #b1d4ff,inset -1px -1px #0742b6;
+}
+
+.winxp .zui-controls .zui-system:hover {
+    background: -webkit-linear-gradient(-55deg,#d4edff,#679fff 52%,#2462eb);
+}
+
+.winxp .zui-controls .zui-system:active {
+    background: #1543ae;
+    -webkit-box-shadow: inset 1px 1px 3px #002483;
+}
+
+.winxp .zui-controls .zui-close {
+    background: -webkit-linear-gradient(-55deg,#ffceb4,#ed6339 44%,#c52908 90%);
+    -webkit-box-shadow: inset 1px 1px #ffaf90,inset -1px -1px #a91b02;
+}
+
+.winxp .zui-controls .zui-close:hover {
+    background: -webkit-linear-gradient(-55deg,#ffe5c4,#ff895e 45%,#f1390b);
+}
+
+.winxp .zui-controls .zui-close:active {
+    background: #ba2605;
+    -webkit-box-shadow: inset 1px 1px 3px #881b02;
+}
+
+.winxp .zui-controls .zui-system-icon {
+    bottom: 4px;
+    width: 11px;
+    margin-left: -6px;
+}
+
+.winxp .zui-controls .zui-minimize-icon {
+    height: 3px;
+    width: 8px;
+}
+
+.winxp .zui-maximize-icon {
+    height: 11px;
+    border-width: 1px;
+    border-top-width: 3px;
+}
+
+.winxp .restore .zui-maximize-icon {
+    width: 8px;
+    height: 8px;
+    -webkit-box-shadow: 2px -2px 0 -1px #3062de,2px -2px white;
+}
+
+html[maximized] body.winxp, html[maximized] .winxp .zui-titlebar {
+    border-radius: 0;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window/window.winxp.css">GitHub ↗</a></details><details><summary>window.modern.css</summary><pre><button>Copy</button><span>body.modern {
+    border: 1px solid #616975;
+}
+
+.zui-titlebar {
+    background: #303541;
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.zui-controls .zui-system {
+    color: #eef0f6;
+    background: transparent;
+    border: 0;
+    font: bold 15px/1 Arial;
+}
+
+.zui-controls .zui-system:hover {
+    background: #4a5568;
+}
+
+.zui-controls .zui-system:active {
+    background: #20252d;
+}
+
+.restore .zui-maximize-icon {
+    box-shadow: 2px -2px 0 -1px #303541,2px -2px 0 0 currentColor;
+}
+
+.zui-titlebar {
+    height: 38px;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window/window.modern.css">GitHub ↗</a></details>
 <footer><span><a href="release.html">← Build & deploy</a></span><a href="panel.html">panel →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

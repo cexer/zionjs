@@ -5,8 +5,8 @@
 <div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a data-key="components components" href="components.html">Build a component</a><a data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="javascript javascript" href="javascript.html">JavaScript API</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">window</a><a data-key="panel panel" href="panel.html">panel</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">static</a><a data-key="button pushbutton" href="button.html">pushbutton</a><a data-key="input editbox" href="input.html">editbox</a><a data-key="check checkbox" href="check.html">checkbox</a><a data-key="select dropbox" href="select.html">dropbox</a><a data-key="slider slider" href="slider.html">slider</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">gridbox</a><a data-key="column column" href="column.html">column</a><a data-key="row row" href="row.html">row</a><a data-key="cell cell" href="cell.html">cell</a><a data-key="listbox listbox" href="listbox.html">listbox</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item</a><a data-key="option dropbox / item" href="option.html">dropbox / item</a><a data-key="image imagebox" href="image.html">imagebox</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout</a><a data-key="tab tab" href="tab.html">tab</a></section><section><b>Dialogs and menus</b><a aria-current="page" data-key="confirm messagebox" href="confirm.html">messagebox</a><a data-key="menu menubox" href="menu.html">menubox</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">attributes</a><a data-key="root root" href="root.html">root</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip</a></section></nav></aside>
 <main><div class="eyebrow">Dialogs and menus / messagebox</div><h1>messagebox</h1><p class="lead">Call $messagebox().show for the built-in OK and Cancel dialog. Declare a messagebox only to customize the contents or buttons.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
 <img src="gallery/en_US/win98-confirm.png" alt="Message box · Win98" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><a hidden href="gallery/en_US/winxp-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
-<img src="gallery/en_US/winxp-confirm.png" alt="Message box · Windows XP" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><a hidden href="gallery/en_US/default-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
-<img src="gallery/en_US/default-confirm.png" alt="Message box · Modern" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><small>Open full window</small></div><h2>Show the built-in dialog</h2><p>Every window supplies a message box. This example needs no additional XML. Button captions can change with the language. Clicking OK always returns the command <code>accept</code>.</p><pre><button>Copy</button><span>ZionJS.ready(function () {
+<img src="gallery/en_US/winxp-confirm.png" alt="Message box · Windows XP" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><a hidden href="gallery/en_US/modern-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
+<img src="gallery/en_US/modern-confirm.png" alt="Message box · Modern" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><small>Open full window</small></div><h2>Show the built-in dialog</h2><p>Every window supplies a message box. This example needs no additional XML. Button captions can change with the language. Clicking OK always returns the command <code>accept</code>.</p><pre><button>Copy</button><span>ZionJS.ready(function () {
     $messagebox().show(&quot;Save changes?&quot;, function (command) {
         if (command === &quot;accept&quot;) {
             ZionJS.log(&quot;Save confirmed&quot;);
@@ -34,7 +34,12 @@
     });
 });</span></pre><h2 id="template">Template</h2><details><summary>messagebox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;script for=&quot;messagebox&quot; src=&quot;components/messagebox.js&quot;/&gt;
+  &lt;style for=&quot;messagebox&quot; src=&quot;messagebox.css&quot;/&gt;
+  &lt;style for=&quot;messagebox&quot; theme=&quot;win98&quot; src=&quot;messagebox.win98.css&quot;/&gt;
+  &lt;style for=&quot;messagebox&quot; theme=&quot;winxp&quot; src=&quot;messagebox.winxp.css&quot;/&gt;
+  &lt;style for=&quot;messagebox&quot; theme=&quot;modern&quot; src=&quot;messagebox.modern.css&quot;/&gt;
+
+  &lt;script for=&quot;messagebox&quot; src=&quot;messagebox.js&quot;/&gt;
 
   &lt;template name=&quot;messagebox&quot;&gt;
     {{
@@ -59,7 +64,7 @@
     &lt;pushbutton command=&quot;accept&quot; label=&quot;button.ok&quot;/&gt;
     &lt;pushbutton command=&quot;cancel&quot; label=&quot;button.cancel&quot;/&gt;
   &lt;/messagebox&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox.zut">GitHub ↗</a><details><summary>messagebox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox/messagebox.zut">GitHub ↗</a><details><summary>messagebox.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var translateTree=ZUI.translate;
     function ZionJSMessageBox() {}
@@ -142,5 +147,62 @@
         mount:messageBox
     });
     ZUI.messagebox.active = null;
-});</span></pre></details>
+});</span></pre></details><h3><a href="themes.html">Component styles</a></h3><details><summary>messagebox.css</summary><pre><button>Copy</button><span>.zui-messagebox {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+}
+
+.zui-messagebox-body {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    margin-left: -160px;
+    width: 320px;
+    padding: 15px;
+    text-align: center;
+}
+
+.zui-messagebox-body .zui-pushbutton {
+    min-width: 70px;
+}
+
+.zui-messagebox-body&gt;.zui-messagebox-text {
+    display: block;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 160px;
+    overflow: auto;
+    margin: 12px 0;
+}
+
+.zui-messagebox-body .zui-pushbutton + .zui-pushbutton {
+    margin-left: 4px;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox/messagebox.css">GitHub ↗</a></details><details><summary>messagebox.win98.css</summary><pre><button>Copy</button><span>.zui-messagebox-body {
+    background: #c0c0c0;
+    border-radius: 0;
+    color: black;
+    border: 0;
+    -webkit-box-shadow: inset -1px -1px black,inset 1px 1px white,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox/messagebox.win98.css">GitHub ↗</a></details><details><summary>messagebox.winxp.css</summary><pre><button>Copy</button><span>.winxp .zui-messagebox {
+    background: rgba(0,0,0,.18);
+}
+
+.winxp .zui-messagebox-body {
+    background: #ece9d8;
+    border: 3px solid #0055e5;
+    border-radius: 5px;
+    -webkit-box-shadow: 2px 3px 8px rgba(0,0,0,.35);
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox/messagebox.winxp.css">GitHub ↗</a></details><details><summary>messagebox.modern.css</summary><pre><button>Copy</button><span>.zui-messagebox {
+    background: rgba(0,0,0,.25);
+}
+
+.zui-messagebox-body {
+    background: #fff;
+    border: 1px solid #8798aa;
+    -webkit-box-shadow: 1px 2px 6px rgba(0,0,0,.3);
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox/messagebox.modern.css">GitHub ↗</a></details>
 <footer><span><a href="tab.html">← tab</a></span><a href="menu.html">menubox →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

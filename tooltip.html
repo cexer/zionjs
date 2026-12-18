@@ -5,15 +5,20 @@
 <div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a data-key="components components" href="components.html">Build a component</a><a data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="javascript javascript" href="javascript.html">JavaScript API</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">window</a><a data-key="panel panel" href="panel.html">panel</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">static</a><a data-key="button pushbutton" href="button.html">pushbutton</a><a data-key="input editbox" href="input.html">editbox</a><a data-key="check checkbox" href="check.html">checkbox</a><a data-key="select dropbox" href="select.html">dropbox</a><a data-key="slider slider" href="slider.html">slider</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">gridbox</a><a data-key="column column" href="column.html">column</a><a data-key="row row" href="row.html">row</a><a data-key="cell cell" href="cell.html">cell</a><a data-key="listbox listbox" href="listbox.html">listbox</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item</a><a data-key="option dropbox / item" href="option.html">dropbox / item</a><a data-key="image imagebox" href="image.html">imagebox</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout</a><a data-key="tab tab" href="tab.html">tab</a></section><section><b>Dialogs and menus</b><a data-key="confirm messagebox" href="confirm.html">messagebox</a><a data-key="menu menubox" href="menu.html">menubox</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">attributes</a><a data-key="root root" href="root.html">root</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar</a><a aria-current="page" data-key="tooltip tooltip" href="tooltip.html">tooltip</a></section></nav></aside>
 <main><div class="eyebrow">Framework parts / tooltip</div><h1>tooltip</h1><p class="lead">The window creates one shared tooltip. Supply the tooltip key on the owning control.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-tooltip.png" class="sample" style="max-width:509px;aspect-ratio:509/76">
 <img src="gallery/en_US/win98-tooltip.png" alt="Tooltip · Win98" style="width:149.3123772102161%;left:-5.50098231827112%;top:-497.36842105263156%"></a><a hidden href="gallery/en_US/winxp-tooltip.png" class="sample" style="max-width:509px;aspect-ratio:509/76">
-<img src="gallery/en_US/winxp-tooltip.png" alt="Tooltip · Windows XP" style="width:149.3123772102161%;left:-5.50098231827112%;top:-497.36842105263156%"></a><a hidden href="gallery/en_US/default-tooltip.png" class="sample" style="max-width:509px;aspect-ratio:509/76">
-<img src="gallery/en_US/default-tooltip.png" alt="Tooltip · Modern" style="width:149.3123772102161%;left:-5.50098231827112%;top:-497.36842105263156%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>tooltip</code></th><td>key / text</td><td>Hover hint. A matching translation key resolves in the current language.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>mousemove / mouseout</code></th><td>The framework tracks the pointer on the owner. Moving away, scrolling or resizing dismisses the hint.</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.translate">ZUI.translate ↗</a></p><div class="detail">The script delays display and hides on exit, scroll or resize. Prefer short hints that describe the effect of an action.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;pushbutton tooltip=&quot;Save the current file&quot;&gt;Save&lt;/pushbutton&gt;</span></pre><h2 id="template">Template</h2><details><summary>tooltip.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+<img src="gallery/en_US/winxp-tooltip.png" alt="Tooltip · Windows XP" style="width:149.3123772102161%;left:-5.50098231827112%;top:-497.36842105263156%"></a><a hidden href="gallery/en_US/modern-tooltip.png" class="sample" style="max-width:509px;aspect-ratio:509/76">
+<img src="gallery/en_US/modern-tooltip.png" alt="Tooltip · Modern" style="width:149.3123772102161%;left:-5.50098231827112%;top:-497.36842105263156%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>tooltip</code></th><td>key / text</td><td>Hover hint. A matching translation key resolves in the current language.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>mousemove / mouseout</code></th><td>The framework tracks the pointer on the owner. Moving away, scrolling or resizing dismisses the hint.</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.translate">ZUI.translate ↗</a></p><div class="detail">The script delays display and hides on exit, scroll or resize. Prefer short hints that describe the effect of an action.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;pushbutton tooltip=&quot;Save the current file&quot;&gt;Save&lt;/pushbutton&gt;</span></pre><h2 id="template">Template</h2><details><summary>tooltip.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
-  &lt;script for=&quot;tooltip&quot; src=&quot;components/tooltip.js&quot;/&gt;
+  &lt;style for=&quot;tooltip&quot; src=&quot;tooltip.css&quot;/&gt;
+  &lt;style for=&quot;tooltip&quot; theme=&quot;win98&quot; src=&quot;tooltip.win98.css&quot;/&gt;
+  &lt;style for=&quot;tooltip&quot; theme=&quot;winxp&quot; src=&quot;tooltip.winxp.css&quot;/&gt;
+  &lt;style for=&quot;tooltip&quot; theme=&quot;modern&quot; src=&quot;tooltip.modern.css&quot;/&gt;
+
+  &lt;script for=&quot;tooltip&quot; src=&quot;tooltip.js&quot;/&gt;
 
   &lt;template name=&quot;tooltip&quot; private=&quot;true&quot;&gt;
     &lt;div class=&quot;zui-tooltip&quot; role=&quot;tooltip&quot; hidden&gt;&lt;/div&gt;
   &lt;/template&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip.zut">GitHub ↗</a><details><summary>tooltip.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip/tooltip.zut">GitHub ↗</a><details><summary>tooltip.js</summary><pre><button>Copy</button><span>ZUI.install(function () {
     &quot;use strict&quot;;
     var shared = ZUI.tooltip = {dragging:false, timer:null, point:null};
     ZUI.on(&quot;dragstart&quot;,function () { shared.dragging=true; });
@@ -78,5 +83,32 @@
     ZUI.on(&quot;dismiss&quot;,hideTip);
     ZUI.on(&quot;hideTip&quot;,hideTip);
     ZUI.on(&quot;beforeRows&quot;,function(owner){ if(shared.point &amp;&amp; owner.contains(shared.point.node)) hideTip(); });
-});</span></pre></details>
+});</span></pre></details><h3><a href="themes.html">Component styles</a></h3><details><summary>tooltip.css</summary><pre><button>Copy</button><span>.zui-tooltip {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    max-width: 90%;
+    max-height: 80%;
+    overflow: hidden;
+    padding: 3px 6px;
+    line-height: 16px;
+    white-space: normal;
+    word-wrap: break-word;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip/tooltip.css">GitHub ↗</a></details><details><summary>tooltip.win98.css</summary><pre><button>Copy</button><span>.win98 .zui-tooltip {
+    background: #ffffe1;
+    color: #000;
+    border: 1px solid #000;
+    border-radius: 0;
+    padding: 2px 4px;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip/tooltip.win98.css">GitHub ↗</a></details><details><summary>tooltip.winxp.css</summary><pre><button>Copy</button><span>.winxp .zui-tooltip {
+    background: #ffffe1;
+    color: black;
+    border: 1px solid #000;
+    padding: 2px 4px;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip/tooltip.winxp.css">GitHub ↗</a></details><details><summary>tooltip.modern.css</summary><pre><button>Copy</button><span>.zui-tooltip {
+    background: #fff;
+    color: #172031;
+    border: 1px solid #8798aa;
+    border-radius: 3px;
+}</span></pre><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tooltip/tooltip.modern.css">GitHub ↗</a></details>
 <footer><span><a href="titlebar.html">← titlebar</a></span><a href="cell.html">cell →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>
