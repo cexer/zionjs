@@ -18,17 +18,18 @@ Create an `app` directory beside the executable. Save the following file as `app
 <zui>
   <script for="counter" src="components/counter.js"/>
 
-  <template name="counter"><![CDATA[
+  <template name="counter">
     <button type="button" @{root} @{attributes} start="#{start or '0'}">
-      {{ children() }} <strong></strong>
+      {{ children() }}
+      &nbsp;<strong></strong>
     </button>
-  ]]></template>
+  </template>
 </zui>
 ```
 
 ZionJS passes the attributes of the XML tag to the template. Lua renders a native button. `@{root}` identifies the element to mount. `@{attributes}` forwards common attributes such as id and height. The template emits start explicitly, inserts the caption with `children()` and leaves a strong element for the number. When the ID and the component root belong to different elements, select the root to get the instance.
 
-`for="counter"` includes this script when the page uses the template. `src` gives the source path relative to the window XML. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with `ZUI.component`. Wrap inline code containing XML metacharacters in CDATA. Application scripts declared in the window run after the initial mount.
+`for="counter"` includes this script when the page uses the template. `src` gives the source path relative to the window XML. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with `ZUI.component`. Write inline ZUT scripts as raw JavaScript. See [ZUT body rules](templates.html). Application scripts declared in the window run after the initial mount.
 
 ## 2. Give each button its own count
 

@@ -40,7 +40,7 @@ def check_tutorial(doc, lang):
         assert blocks[2] in render(blocks[4], blocks[3])
 
         def fragment(index, instance):
-            wrapper = '<?xml version="1.0" encoding="UTF-8"?><zui><template name="notice"><![CDATA['+blocks[index]+']]></template></zui>'
+            wrapper = '<?xml version="1.0" encoding="UTF-8"?><zui><template name="notice">'+blocks[index]+'</template></zui>'
             return render('<window>'+instance+'</window>', wrapper)
 
         assert '<strong title="Local">OK</strong>' in fragment(5, '<notice message="OK" hint="Local"/>')

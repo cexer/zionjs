@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="imagebox"><![CDATA[
+  <template name="imagebox">
     <img @{root} @{attributes} src="?{src}" alt="#{alt}">
-  ]]></template>
+  </template>
 </zui>

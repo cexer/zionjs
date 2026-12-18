@@ -2,7 +2,7 @@
 <zui>
   <script for="listbox" src="components/rows.js"/>
 
-  <template name="listbox" children="item:listitem menubox"><![CDATA[
+  <template name="listbox" children="item:listitem menubox">
     {{
       local seen = {}
       for _, item in ipairs(items) do
@@ -17,13 +17,15 @@
       {{ children("listitem") }}
       {{ children("menubox") }}
     </div>
-  ]]></template>
+  </template>
 
-  <template name="listitem" private="true"><![CDATA[
-    <div @{root} @{attributes}>{{ children() }}</div>
-  ]]></template>
+  <template name="listitem" private="true">
+    <div @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
 
-  <script for="listbox"><![CDATA[
+  <script for="listbox">
     ZUI.install(function () {
       var attachRows = ZUI.collection.attach;
       ZUI.component("listbox", {
@@ -35,5 +37,5 @@
         unmount: function () { this.dispose(); }
       });
     });
-  ]]></script>
+  </script>
 </zui>

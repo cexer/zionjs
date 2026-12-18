@@ -3,7 +3,7 @@
   <script for="autolayout" src="autolayout/solver.js"/>
   <script for="autolayout" src="components/autolayout.js"/>
 
-  <template name="autolayout"><![CDATA[
+  <template name="autolayout">
     {{
       assert(not spacing, "autolayout: declare spacing in VFL")
       assert(not fallback, "autolayout: fallback is unsupported")
@@ -17,6 +17,8 @@
         end
       end
     }}
-    <div @{root} @{attributes} layout-engine="autolayout" vfl="#{rules}">{{ children() }}</div>
-  ]]></template>
+    <div @{root} @{attributes} layout-engine="autolayout" vfl="#{rules}">
+      {{ children() }}
+    </div>
+  </template>
 </zui>

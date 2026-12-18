@@ -3,7 +3,7 @@
   <script for="gridbox" src="components/rows.js"/>
   <script for="gridbox" src="components/gridbox.js"/>
 
-  <template name="gridbox" children="column:gridcol row:gridrow menubox"><![CDATA[
+  <template name="gridbox" children="column:gridcol row:gridrow menubox">
     {{
       local seen = {}
       for _, item in ipairs(items) do
@@ -23,12 +23,18 @@
         </colgroup>
 
         <thead>
-          <tr>{{ children("gridcol") }}</tr>
+          <tr>
+            {{ children("gridcol") }}
+          </tr>
         </thead>
-        <tbody>{{ children("gridrow") }}</tbody>
+        <tbody>
+          {{ children("gridrow") }}
+        </tbody>
 
         <tbody hidden fragment-owner=".zui-gridbox" fragment-first fragment="row">
-          <tr class="zui-gridrow">{{ children("gridcol", "gridcell") }}</tr>
+          <tr class="zui-gridrow">
+            {{ children("gridcol", "gridcell") }}
+          </tr>
         </tbody>
         <tbody hidden fragment-owner=".zui-gridbox" fragment-first fragment="empty">
           <tr>
@@ -38,21 +44,24 @@
       </table>
       {{ children("menubox") }}
     </div>
-  ]]></template>
+  </template>
 
-  <template name="gridcol" private="true"><![CDATA[
+  <template name="gridcol" private="true">
     <th @{root} class="zui-gridcol" i18n="#{title}"></th>
-  ]]></template>
+  </template>
 
-  <template name="gridrow" private="true" children="cell:gridcell"><![CDATA[
-    <tr @{root} class="zui-gridrow">{{ children() }}</tr>
-  ]]></template>
+  <template name="gridrow" private="true" children="cell:gridcell">
+    <tr @{root} class="zui-gridrow">
+      {{ children() }}
+    </tr>
+  </template>
 
-  <template name="gridcell" private="true"><![CDATA[
-    <td @{root} class="zui-gridcell" field="?{field}">{{
-      if image then
-    }}<img alt="" image="#{image}" hidden><span></span>{{
-      end
-    }}{{ children() }}</td>
-  ]]></template>
+  <template name="gridcell" private="true">
+    <td @{root} class="zui-gridcell" field="?{field}">
+      {{ if image then }}
+        <img alt="" image="#{image}" hidden><span></span>
+      {{ end }}
+      {{ children() }}
+    </td>
+  </template>
 </zui>

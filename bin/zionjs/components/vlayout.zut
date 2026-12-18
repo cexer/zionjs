@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="vlayout"><![CDATA[
+  <template name="vlayout">
     {{ this.axis = "vertical" }}
-    <div @{root} @{attributes}>{{ children() }}</div>
-  ]]></template>
+    <div @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
 </zui>

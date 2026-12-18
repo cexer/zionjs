@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="checkbox"><![CDATA[
+  <template name="checkbox">
     {{ this.customClass = true; local key = this.name or field }}
     <label @{root} width="?{width}" height="?{height}" class="zui-checkbox#{full == 'true' and ' full' or ''}">
       <input type="checkbox" @{attributes}
@@ -8,9 +8,9 @@
              checked="?{checked == 'true'}" disabled="?{disabled == 'true'}">
       <span if="?{title}" i18n="#{title}"></span>
     </label>
-  ]]></template>
+  </template>
 
-  <script for="checkbox"><![CDATA[
+  <script for="checkbox">
     ZUI.component("checkbox", {
       mount: function (dom) {
         var $input = $(dom).children("input");
@@ -24,5 +24,5 @@
       },
       unmount: function (dom) { $(dom).children("input").off(".zioncheckbox"); }
     });
-  ]]></script>
+  </script>
 </zui>

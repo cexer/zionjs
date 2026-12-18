@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="menubox" children="item:menuitem separator:menusep"><![CDATA[
-    <div @{root} hidden fragment="menu">{{ children() }}</div>
-  ]]></template>
+  <template name="menubox" children="item:menuitem separator:menusep">
+    <div @{root} hidden fragment="menu">
+      {{ children() }}
+    </div>
+  </template>
 
-  <template name="menuitem" private="true"><![CDATA[
+  <template name="menuitem" private="true">
     {{ local caption = title or label or text() }}
     <button type="button" @{root} @{attributes} invoke="?{command}"
             hidden="?{visible == 'false' or hidden == 'true'}"
             disabled="?{disabled == 'true'}">
       <span i18n="#{caption}">#{caption}</span><i hidden="?{checked ~= 'true'}">&#10003;</i>
     </button>
-  ]]></template>
+  </template>
 
-  <template name="menusep" private="true"><![CDATA[
+  <template name="menusep" private="true">
     <hr @{root} class="zui-menusep">
-  ]]></template>
+  </template>
 </zui>

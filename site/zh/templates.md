@@ -14,16 +14,26 @@
 
 ### 第一步：写模板
 
-新建 `app/components/notice.zut`。文件使用 UTF-8 编码，唯一根节点是 `<zui>`。第一个模板的 `name="notice"` 对应文件名 `notice.zut`。`template` 里面写要生成的 HTML。这里用 `CDATA` 包住它，让 XML 解析器把 `<strong>` 当作模板源码交给编译器。
+新建 `app/components/notice.zut`。文件使用 UTF-8 编码，唯一根节点是 `<zui>`。第一个模板的 `name="notice"` 对应文件名 `notice.zut`。`template` 里面写要生成的 HTML。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="notice"><![CDATA[
+  <template name="notice">
     <strong>已保存</strong>
-  ]]></template>
+  </template>
 </zui>
 ```
+
+### ZUT 的特殊规则：正文按原文读取
+
+ZUT 采用 XML 外壳。`<zui>` 直属的 `<template>` 和非自闭合 `<script>` 的正文可以直接写 HTML、Lua 或 JavaScript。ZionJS 先保护这两个区域的原文，再让 pugixml 读取外层结构。无需手写 CDATA。通用 XML 工具直接读取整个 .zut 时可能报错。
+
+- Lua 语句块单独成行，例如把 `{{ children() }}` 放在起始标签与结束标签之间的一行。标签和语句块之间用于排版的缩进不会变成额外文字。需要显式间隔时，可以写 HTML 实体 `&nbsp;`。
+- 模板内直接写 `{{ if n < 3 then }}`，脚本内可以写 `a < b && ready`。实体也按原文保留。例如要让 HTML 显示一个 &，在模板 HTML 中写 `&amp;`。正文中的 `]]>` 会自动处理。
+- 每个正文以对应的 `</template>` 或 `</script>` 结尾。结束标记是保留分隔符，字符串中也不要直接写出它。JavaScript 可以写 `"</" + "script>"`。同一文件可以并列声明多个模板。模板内可以使用其他组件标签，不能再嵌套 `<template>` 声明。
+- 模板里面的 HTML、CSS 和页面脚本整体保留。`<script for="counter" src="components/counter.js"/>` 仍按外层 XML 读取。
+- 起始标签的属性、默认实例和应用的 `app.xml` 仍按 XML 解析。例如在 XML 属性里写 `a &amp;&amp; b`，在应用 XML 的内联脚本中可用 CDATA。这里的原文规则只适用于 .zut。
 
 ### 第二步：在窗口中引用组件
 
@@ -54,9 +64,9 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="notice"><![CDATA[
+  <template name="notice">
     <strong>#{message}</strong>
-  ]]></template>
+  </template>
 </zui>
 ```
 
@@ -72,7 +82,7 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 
 ## 4. 按条件生成内容
 
-接下来的片段都写在 `notice.zut` 的 `CDATA` 内。保留 XML 声明、`<zui>` 和 `<template name="notice">`。
+接下来的片段都写在 `notice.zut` 的 `<template>` 正文内。保留 XML 声明、`<zui>` 和 `<template name="notice">`。
 
 ### 用 ?{expr} 决定是否保留属性
 
@@ -121,7 +131,9 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 如果提示中有需要加粗的文字，可以让调用方提供内容。在模板中用 `{{ children() }}` 指定插入位置。这个函数会直接输出子节点，保留标签前后的文字和顺序。
 
 ```html
-<div @{attributes}>{{ children() }}</div>
+<div @{attributes}>
+  {{ children() }}
+</div>
 ```
 
 写 `<notice>文件 <strong>Atlas</strong> 已保存。</notice>`，会得到 `<div>文件 <strong>Atlas</strong> 已保存。</div>`。如果只需要直接文本，不需要嵌套标签，再用 `text()`。
@@ -166,9 +178,11 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="select" override="true"><![CDATA[
-    <section><select @{attributes}>{{ children() }}</select></section>
-  ]]></template>
+  <template name="select" override="true">
+    <section><select @{attributes}>
+      {{ children() }}
+    </select></section>
+  </template>
 </zui>
 ```
 
@@ -324,7 +338,7 @@ ZionJS.ready(function () {
 
 调用 `zionjsParseTemplateFile("app/app.xml")` 可以不打开窗口就查看生成的文档。失败时用 `zionjsGetLastError()` 查看原因。字符串解析接口没有应用目录，使用本地组件时要选文件接口。
 
-正常启动时，ZionJS 在 XML 旁缓存生成的 HTML。需要改界面时请编辑 XML 或 ZUT 源文件。拖放预览只在内存中生成文档。内联脚本、样式正文和事件属性保留原文。脚本中出现 XML 特殊字符时可以用 CDATA 包裹。
+正常启动时，ZionJS 在 XML 旁缓存生成的 HTML。需要改界面时请编辑 XML 或 ZUT 源文件。拖放预览只在内存中生成文档。内联脚本、样式正文和事件属性保留原文。应用 XML 的脚本中出现特殊字符时可用 CDATA 包裹。
 
 ## 模板定义与默认实例
 

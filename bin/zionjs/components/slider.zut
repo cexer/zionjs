@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="slider"><![CDATA[
+  <template name="slider">
     <input type="range" @{root} @{attributes} field="?{field}"
-           min="?{min}" max="?{max}" step="?{step}" value="?{value}" output="?{output}"><output
-           if="?{output}" width="auto" id="#{output}" for="#{id}"></output>
-  ]]></template>
+           min="?{min}" max="?{max}" step="?{step}" value="?{value}" output="?{output}">
+    {{ if output then }}
+      <output width="auto" id="#{output}" for="#{id}"></output>
+    {{ end }}
+  </template>
 
-  <script for="slider"><![CDATA[
+  <script for="slider">
     ZUI.component("slider", {
       mount: function (dom) {
         var $input = $(dom);
@@ -31,5 +33,5 @@
       },
       unmount: function (dom) { $(dom).off(".zionslider"); }
     });
-  ]]></script>
+  </script>
 </zui>

@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="pushbutton"><![CDATA[
+  <template name="pushbutton">
     {{ this.preserveText = true }}
     <button type="button" @{root} @{attributes} disabled="?{disabled == 'true'}"
-            invoke="?{command}" field="?{field}" i18n="?{label}">{{ children() }}</button>
-  ]]></template>
+            invoke="?{command}" field="?{field}" i18n="?{label}">
+      {{ children() }}
+    </button>
+  </template>
 
-  <script for="pushbutton"><![CDATA[
+  <script for="pushbutton">
     ZUI.component("pushbutton", {
       mount: function (dom) {
         var $button = $(dom);
@@ -20,5 +22,5 @@
       },
       unmount: function (dom) { $(dom).off(".zionpushbutton"); }
     });
-  ]]></script>
+  </script>
 </zui>

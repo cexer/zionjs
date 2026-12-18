@@ -20,6 +20,93 @@ extern "C" {
 }
 
 namespace {
+// Only direct children of <zui> have raw bodies. Their end tags are reserved
+// delimiters, independent of the embedded language. All other XML goes to pugi.
+std::string protectZutBodies(std::string_view text, const std::string& file)
+{
+    constexpr auto missing = std::string_view::npos;
+    constexpr auto space = " \t\r\n";
+    std::string result;
+    result.reserve(text.size());
+    size_t pos = 0, copied = 0, depth = 0;
+    auto fail = [&](size_t at, const std::string& message) {
+        throw ZionJSError(file + " offset " + std::to_string(at) + ": " + message);
+    };
+    auto skip = [&](size_t at, std::string_view end) {
+        size_t stop = text.find(end, at);
+        if (stop == missing) fail(pos, "expected " + std::string(end));
+        pos = stop + end.size();
+    };
+    while ((pos = text.find('<', pos)) != missing) {
+        if (text.compare(pos, 4, "<!--") == 0) { skip(pos + 4, "-->"); continue; }
+        if (text.compare(pos, 2, "<?") == 0) { skip(pos + 2, "?>"); continue; }
+        if (text.compare(pos, 9, "<![CDATA[") == 0) { skip(pos + 9, "]]>"); continue; }
+        if (text.compare(pos, 2, "<!") == 0) fail(pos, "unsupported ZUT declaration");
+
+        size_t start = pos++;
+        bool closing = pos < text.size() && text[pos] == '/';
+        if (closing) ++pos;
+        size_t nameEnd = text.find_first_of(" \t\r\n/>", pos);
+        if (nameEnd == missing) fail(start, "unterminated tag");
+        auto name = text.substr(pos, nameEnd - pos);
+        pos = nameEnd;
+        while (pos < text.size() && text[pos] != '>') {
+            char ch = text[pos++];
+            if (ch == '"' || ch == '\'') skip(pos, text.substr(pos - 1, 1));
+        }
+        if (pos == text.size()) fail(start, "unterminated tag");
+        bool empty = text[pos - 1] == '/';
+        ++pos;
+        if (closing) {
+            if (!depth) fail(start, "unexpected closing tag");
+            --depth;
+            continue;
+        }
+        if (empty) continue;
+        if (depth != 1 || (name != "template" && name != "script")) {
+            ++depth;
+            continue;
+        }
+
+        std::string end = "</" + std::string(name);
+        size_t stop = pos;
+        for (;;) {
+            stop = text.find(end, stop);
+            if (stop == missing) fail(start, "expected " + end + ">");
+            size_t last = text.find_first_not_of(space, stop + end.size());
+            if (last != missing && text[last] == '>') {
+                result.append(text.substr(copied, pos - copied));
+                result += "<![CDATA[";
+                // Split the XML representation, never the text received by Lua.
+                auto body = text.substr(pos, stop - pos);
+                // A missing end tag must not swallow a sibling declaration.
+                if (name == "template") {
+                    size_t next = 0;
+                    while ((next = body.find("<template", next)) != missing) {
+                        next += 9;
+                        if (next < body.size() && std::string_view(" \t\r\n/>").find(body[next]) != missing)
+                            fail(pos + next - 9, "nested <template> or missing </template>");
+                    }
+                }
+                size_t cut;
+                while ((cut = body.find("]]>")) != missing) {
+                    result.append(body.substr(0, cut));
+                    result += "]]]]><![CDATA[>";
+                    body.remove_prefix(cut + 3);
+                }
+                result.append(body);
+                result += "]]>";
+                copied = stop;
+                pos = last + 1;
+                break;
+            }
+            stop += end.size();
+        }
+    }
+    result.append(text.substr(copied));
+    return result;
+}
+
 bool parse(pugi::xml_document& doc, const std::string& source, const char* file, std::string& error)
 {
     auto result = doc.load_buffer(source.data(), source.size(), pugi::parse_default | pugi::parse_ws_pcdata, pugi::encoding_utf8);
@@ -130,7 +217,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             throw ZionJSError(error);
         }
         pugi::xml_document doc;
-        if (!parse(doc,source,name.c_str(),error)) throw ZionJSError(error);
+        if (!parse(doc,protectZutBodies(source,name),name.c_str(),error)) throw ZionJSError(error);
         auto root = doc.document_element();
         if (std::wstring_view(root.name()) != L"zui" || root.first_attribute())
             throw ZionJSError(name + ": expected <zui> root");
@@ -157,7 +244,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
                 bool hasText = false;
                 for (auto part : item.children()) {
                     if (part.type() == pugi::node_element)
-                        throw ZionJSError(name + ": wrap template markup in CDATA");
+                        throw ZionJSError(name + ": unexpected element in template body");
                     if (std::wstring_view(part.value()).find_first_not_of(L" \r\n\t") != std::wstring_view::npos)
                         hasText = true;
                 }

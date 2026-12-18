@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="tab" private="true"><![CDATA[
+  <template name="tab" private="true">
     <button @{root} class="zui-tab" type="button" id="#{id or ('tab-' .. target)}"
             page="#{target}" i18n="#{title}"></button>
-  ]]></template>
+  </template>
 </zui>

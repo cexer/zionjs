@@ -2,12 +2,14 @@
 from pathlib import Path
 from html import escape as esc
 import re, shutil
-import xml.etree.ElementTree as ET
+import sys
 from gallery import screenshot, overview
 from c_api import reference
 import js_reference
 base = Path(__file__).resolve().parent
 root = base.parent
+sys.path.insert(0, str(root / 'tools'))
+from zut_source import read_zut
 out = root/'build/pages'
 out.mkdir(exist_ok=True,parents=True)
 (out/'.nojekyll').touch()
@@ -23,7 +25,7 @@ rows = [line.split('|') for line in (base/'components.txt').read_text('utf8').sp
 # A compound component stores its child templates in the same ZUT source file.
 sources = {}
 for file in components.glob('*.zut'):
-    document=ET.parse(file).getroot()
+    document=read_zut(file)
     assert document.tag=='zui'
     for node in document.findall('template'):
         name=node.attrib['name']
@@ -171,7 +173,7 @@ for zh in (0,1):
         path=sources[component_name(key)]
         text+='<h2 id="template">'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
         text+='<a href="'+source+path.relative_to(root).as_posix()+'">GitHub ↗</a>'
-        for script in ET.parse(path).getroot().findall("script[@src]"):
+        for script in read_zut(path).findall("script[@src]"):
             src=script.get("src")
             if not src.startswith("components/"): continue
             module=root/"bin/zionjs"/src

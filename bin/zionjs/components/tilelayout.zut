@@ -2,7 +2,9 @@
 <zui>
   <script for="tilelayout" src="components/tilelayout.js"/>
 
-  <template name="tilelayout"><![CDATA[
-    <div @{root} @{attributes}>{{ children() }}</div>
-  ]]></template>
+  <template name="tilelayout">
+    <div @{root} @{attributes}>
+      {{ children() }}
+    </div>
+  </template>
 </zui>

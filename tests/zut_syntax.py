@@ -22,6 +22,7 @@ def verify(z, home):
           '<tbody><tr class="zui-gridrow"><td class="zui-gridcell">A &amp; B</td></tr></tbody>')
     parse('<menubox><item label="Run" command="run"/><separator/><item label="Exit" command="exit"/></menubox>',
           'Run</span>', '</button><hr class="zui-menusep"><button', 'Exit</span>')
+    parse('<slider id="volume" output="reading"/>', 'output="reading"><output width="auto" id="reading" for="volume"></output>')
     # A condition belongs to the component root, not its inner input.
     markup=z.zionjsParseTemplate(b"""<checkbox id="notify" disabled="eval:data.readonly"
         visible="eval:data.count &lt; 3 &amp;&amp; this.title !== &quot;hide&quot;"
@@ -93,7 +94,7 @@ def verify(z, home):
     sample=home/"app/mixed.xml"
     sample.write_text('<window><select name="id"><option>One</option></select><html:select id="original"/></window>',"utf8")
     override=local/"select.zut"
-    template='<?xml version="1.0" encoding="UTF-8"?><zui><template name="select" override="true"><![CDATA[<section><select @{attributes}>{{ children() }}</select></section>]]></template></zui>'
+    template='<?xml version="1.0" encoding="UTF-8"?><zui><template name="select" override="true"><section><select @{attributes}>{{ children() }}</select></section></template></zui>'
     override.write_text(template.replace(' override="true"',''),"utf8")
     assert not z.zionjsParseTemplateFile(b"app/mixed.xml")
     override.write_text(template,"utf8")
@@ -105,7 +106,7 @@ def verify(z, home):
     test_file=local/"sample.zut"
     sample.write_text('<window/>',"utf8")
     declaration='<?xml version="1.0" encoding="UTF-8"?>'
-    definition='<template name="sample"><![CDATA[<b @{attributes}>{{ children() }}</b>]]></template>'
+    definition='<template name="sample"><b @{attributes}>{{ children() }}</b></template>'
     test_file.write_text(declaration+'<zui><sample id="first">A</sample>'+definition+
                          '<sample id="second">B</sample></zui>',"utf8")
     html=z.zionjsParseTemplateFile(b'app/mixed.xml')
@@ -118,13 +119,41 @@ def verify(z, home):
                     '<zui>'+definition.replace('name="sample"','name="wrong"')+'</zui>'):
         test_file.write_text(declaration+invalid,'utf8')
         assert not z.zionjsParseTemplateFile(b'app/mixed.xml'),invalid
+    # Only direct template/script bodies are raw. The outer attributes and app XML stay XML.
+    raw = declaration + """<zui>
+        <!-- <template name="ignored"> -->
+        <script for="sample" src="sample.js"/>
+        <template name='sample' >
+            <b @{root} title="#{title}">{{ if 1 < 2 then }}A &amp; B{{ end }}</b>
+            <script>if (a < b && b > 1) run();</script>
+            <i>]]></i>
+        </template >
+        <script for="sample">
+            var sentinel = "]]>";
+            if (1 < 2 && 2 > 1) ZUI.component("sample", {mount:function () {}});
+        </script>
+        <template name="other" private="true"><small>OK</small></template>
+        <sample id="a" title="x > y &amp; z"/>
+    </zui>"""
+    test_file.write_text(raw,"utf8")
+    html=z.zionjsParseTemplateFile(b'app/mixed.xml')
+    assert html,z.zionjsGetLastError()
+    for expected in (b'A &amp; B', b'<i>]]></i>', b'if (a < b && b > 1)', b'var sentinel = "]]>";',
+                     b'if (1 < 2 && 2 > 1)', b'<script src="sample.js"></script>'):
+        assert expected in html,expected
+    for bad in [raw.replace("</template >", ""), raw.replace("</script>", "", 2),
+                raw.replace('id="a"', 'invalid')]:
+        test_file.write_text(bad,"utf8")
+        assert not z.zionjsParseTemplateFile(b'app/mixed.xml'),bad
+    assert not z.zionjsParseTemplate(b'<window><script>if (a < b) go()</script></window>')
+    print("Raw ZUT bodies, inline and external scripts, CDATA terminators and XML boundaries passed")
     test_file.unlink()
     print("ZUT root, named templates, forward defaults, duplicate and unknown instance rejection passed")
     # Parent-owned aliases also work for application templates, with no compiler table.
     custom=local/"tools.zut"
     custom.write_text(declaration+"""<zui>
-      <template name="tools" children="item:tool"><![CDATA[<aside>{{ children() }}</aside>]]></template>
-      <template name="tool" private="true"><![CDATA[<b>#{title}</b>]]></template>
+      <template name="tools" children="item:tool"><aside>{{ children() }}</aside></template>
+      <template name="tool" private="true"><b>#{title}</b></template>
     </zui>""","utf8")
     sample.write_text('<window><tools><item title="Copy"/></tools></window>',"utf8")
     assert b'<aside><b>Copy</b></aside>' in z.zionjsParseTemplateFile(b'app/mixed.xml')
@@ -133,12 +162,12 @@ def verify(z, home):
         assert not z.zionjsParseTemplateFile(b'app/mixed.xml')
     custom.unlink()
     custom.write_text(declaration+"""<zui>
-      <template name="tools"><![CDATA[
+      <template name="tools">
         <pushbutton command="test" visible="call:allowed">
           <script embed="true">function allowed(dom,data){return data.count < 2;}</script>
           Test
         </pushbutton>
-      ]]></template>
+      </template>
     </zui>""","utf8")
     sample.write_text('<window><tools/></window>',"utf8")
     html=z.zionjsParseTemplateFile(b'app/mixed.xml')
@@ -147,11 +176,11 @@ def verify(z, home):
     custom.unlink()
     # The include edge, not the XML parent or the source node, supplies includedBy.
     chain=local/"outer.zut"
-    chain.write_text("""<?xml version="1.0" encoding="UTF-8"?><zui><template name="outer"><![CDATA[<div>@{middle}{{ children() }}{{ children("leaf","alternate") }}</div>]]></template>
-<template name="middle"><![CDATA[<i>#{includedBy}</i>@{leaf}<i>#{includedBy}</i>]]></template>
-<template name="leaf"><![CDATA[<b>#{includedBy or "none"}</b>]]></template>
-<template name="alternate"><![CDATA[<u>#{includedBy or "none"}</u>]]></template>
-<template name="notice"><![CDATA[<small @{attributes}>#{includedBy or "none"}</small>]]></template><notice id="local-notice"/></zui>""","utf8")
+    chain.write_text("""<?xml version="1.0" encoding="UTF-8"?><zui><template name="outer"><div>@{middle}{{ children() }}{{ children("leaf","alternate") }}</div></template>
+<template name="middle"><i>#{includedBy}</i>@{leaf}<i>#{includedBy}</i></template>
+<template name="leaf"><b>#{includedBy or "none"}</b></template>
+<template name="alternate"><u>#{includedBy or "none"}</u></template>
+<template name="notice"><small @{attributes}>#{includedBy or "none"}</small></template><notice id="local-notice"/></zui>""","utf8")
     sample.write_text('<window><outer><leaf includedBy="spoof"/></outer></window>',"utf8")
     output=z.zionjsParseTemplateFile(b"app/mixed.xml")
     assert output, z.zionjsGetLastError()
@@ -162,18 +191,18 @@ def verify(z, home):
     parent=local/"a-card.zut"
     child=local/"z-actions.zut"
     sample.write_text('<window><a-card id="root" title="A &amp; &quot;B&quot;" value="&lt;pushbutton/&gt;">body</a-card></window>',"utf8")
-    parent.write_text("""<?xml version="1.0" encoding="UTF-8"?><zui><template name="a-card"><![CDATA[<section @{attributes}>
+    parent.write_text("""<?xml version="1.0" encoding="UTF-8"?><zui><template name="a-card"><section @{attributes}>
 <z-actions label="Buy #{title}" value="#{value}"/>
 <panel id="wrapper"><strong>before</strong><static>{{ children() }}</static>after</panel>
 <pushbutton command="next">before@{caption-part}after</pushbutton>
 <dropbox><item value="1">A &amp; B</item><item value="2">Second</item></dropbox>
 <gridbox><column title="Name" field="name"/><row><cell>One</cell></row></gridbox>
 <script>var text = '<pushbutton/>';</script><style>/* <pushbutton/> */</style><!-- <pushbutton/> -->
-</section>]]></template></zui>""","utf8")
-    child.write_text("""<?xml version="1.0" encoding="UTF-8"?><zui><template name="z-actions"><![CDATA[{{ for i=1,2 do }}
+</section></template></zui>""","utf8")
+    child.write_text("""<?xml version="1.0" encoding="UTF-8"?><zui><template name="z-actions">{{ for i=1,2 do }}
 <pushbutton if="?{i==1}" command="save" tooltip="#{label}" disabled="?{true}" field="?{false}">#{value}</pushbutton>
-{{ end }}]]></template>
-<template name="caption-part"><![CDATA[<em>#{includedBy}</em>]]></template></zui>""","utf8")
+{{ end }}</template>
+<template name="caption-part"><em>#{includedBy}</em></template></zui>""","utf8")
     out=z.zionjsParseTemplateFile(b"app/mixed.xml")
     assert out,z.zionjsGetLastError()
     assert out.count(b'invoke="save"')==1 and out.count(b'id="root"')==1
@@ -185,7 +214,7 @@ def verify(z, home):
     assert b"var text = '<pushbutton/>';" in out and b'/* <pushbutton/> */' in out and b'<!-- <pushbutton/> -->' in out
     for markup,expected in [('<a-card/>',b'dependency cycle'),('<z-actions/>',b'dependency cycle'),
                             ('<pushbutton></static>',b'expected </pushbutton>')]:
-        child.write_text('<?xml version="1.0" encoding="UTF-8"?><zui><template name="z-actions"><![CDATA['+markup+']]></template></zui>',"utf8")
+        child.write_text('<?xml version="1.0" encoding="UTF-8"?><zui><template name="z-actions">'+markup+'</template></zui>',"utf8")
         assert not z.zionjsParseTemplateFile(b"app/mixed.xml")
         assert expected in z.zionjsGetLastError(),z.zionjsGetLastError()
     parent.unlink()
@@ -193,7 +222,7 @@ def verify(z, home):
     print("Nested templates: forward references, loop, escaping, scoped children and cycles passed")
     part=local/"badge.zut"
     sample.write_text('<window><badge title="A &amp; B"/></window>',"utf8")
-    part.write_text('''<?xml version="1.0" encoding="UTF-8"?><zui><template name="badge"><![CDATA[{{ local t={data={1,2}} -- }} ignored
+    part.write_text('''<?xml version="1.0" encoding="UTF-8"?><zui><template name="badge">{{ local t={data={1,2}} -- }} ignored
         local v=[=[ } ]=] }}
         <b title="?{title}" if="?{#t.data==2}">#{title}:#{v}</b>
         <input disabled="?{false}" readonly="?{true}" value="?{0}">
@@ -201,16 +230,31 @@ def verify(z, home):
         <script>const s = `${name}`; var o=ok?{x:1}:{};</script>
         <style>.a{color:red} 0%{opacity:0}</style>
         <button onclick="a=?{x}">#{t.data[1]}</button>
-    ]]></template></zui>''',"utf8")
+    </template></zui>''',"utf8")
     out=z.zionjsParseTemplateFile(b"app/mixed.xml")
     assert out, z.zionjsGetLastError()
     for token in [b'<b title="A &amp; B">A &amp; B: } </b>',b'<input readonly value="0">',
                   b'${name}',b'0%{opacity:0}',b'onclick="a=?{x}"',b'>1</button>']:
         assert token in out, token
     def render_block(body):
-        part.write_text('<?xml version="1.0" encoding="UTF-8"?><zui><template name="badge"><![CDATA['+body+']]></template></zui>', 'utf8')
+        part.write_text('<?xml version="1.0" encoding="UTF-8"?><zui><template name="badge">'+body+'</template></zui>', 'utf8')
         return z.zionjsParseTemplateFile(b'app/mixed.xml')
 
+    # Standalone statement lines do not introduce text around inline markup.
+    html=render_block("""<td>
+      {{ if title then }}
+        <img hidden><span></span>
+      {{ end }}
+      {{ children() }}
+    </td>""")
+    assert b'<td><img hidden><span></span></td>' in html, html[:300]
+    assert b'<b>Left  Right</b>' in render_block('<b>Left {{ local x=1 }} Right</b>')
+    assert b'<div>OK</div>' in render_block("""<div>
+        {% if title then %}
+            <i if="?{false}"></i>
+        {% end %}
+        {{ write("OK") }}
+    </div>""")
     # Source spacing must not create doubled separators or empty trailing space.
     assert b'<strong>OK</strong>' in render_block('<strong @{attributes}>OK</strong>')
     sample.write_text('<window><badge id="state" class="notice"/></window>', 'utf8')

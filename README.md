@@ -60,14 +60,18 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
 
 **Define the component.** Save `app/components/counter.zut` beside the executable. The window XML supplies the caption and dimensions. Lua produces the button markup. `@{root}` identifies the mount target and `@{attributes}` forwards the ID and height. The component emits an `increment` event. The application decides what to do with it.
 
+In a `.zut` file, `<template>` and `<script>` directly under `<zui>` take raw HTML, Lua or JS without CDATA wrappers. Outer attributes, default instances and `app.xml` follow XML rules. See [ZUT body rules](https://cexer.github.io/zionjs/templates.html).
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="counter"><![CDATA[
-    <button type="button" @{root} @{attributes}>{{ children() }}</button>
-  ]]></template>
+  <template name="counter">
+    <button type="button" @{root} @{attributes}>
+      {{ children() }}
+    </button>
+  </template>
 
-  <script for="counter"><![CDATA[
+  <script for="counter">
     ZUI.install(function () {
       ZUI.component("counter", {
         mount: function (dom) {
@@ -83,7 +87,7 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
         }
       });
     });
-  ]]></script>
+  </script>
 </zui>
 ```
 

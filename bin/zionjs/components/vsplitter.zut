@@ -2,9 +2,9 @@
 <zui>
   <script for="vsplitter" src="components/splitter.js"/>
 
-  <template name="vsplitter"><![CDATA[
+  <template name="vsplitter">
     <div role="separator" aria-orientation="horizontal" @{root} @{attributes}
          min-height="#{this['min-height']}" max-height="#{this['max-height']}"
          initial-height="#{this['initial-height']}"></div>
-  ]]></template>
+  </template>
 </zui>

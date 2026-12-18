@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="root" private="true"><![CDATA[
+  <template name="root" private="true">
     {{
       attribute("zui-init", context.initializer)
 
@@ -15,5 +15,5 @@
         attribute("zui-embed", context.script)
       end
     }}
-  ]]></template>
+  </template>
 </zui>

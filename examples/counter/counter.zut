@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="counter"><![CDATA[
-    <button type="button" @{attributes}>{{ children() }}</button>
-  ]]></template>
+  <template name="counter">
+    <button type="button" @{attributes}>
+      {{ children() }}
+    </button>
+  </template>
 </zui>

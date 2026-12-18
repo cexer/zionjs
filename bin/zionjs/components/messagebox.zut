@@ -2,7 +2,7 @@
 <zui>
   <script for="messagebox" src="components/messagebox.js"/>
 
-  <template name="messagebox"><![CDATA[
+  <template name="messagebox">
     {{
       local action = false
       for _, item in ipairs(items) do
@@ -19,7 +19,7 @@
         {{ children() }}
       </div>
     </div>
-  ]]></template>
+  </template>
 
   <messagebox id="zui-okcancelbox">
     <pushbutton command="accept" label="button.ok"/>

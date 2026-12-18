@@ -4,7 +4,7 @@
   <script for="window" src="components/menubox.js"/>
   <script for="window" src="components/editbox.js"/>
 
-  <template name="window" document="true"><![CDATA[
+  <template name="window" document="true">
     {{
       assert(not this.stylesheet and not this.scripts, "use style/script children")
       if theme then
@@ -58,5 +58,5 @@
         {{ slot("scripts") }}
       </body>
     </html>
-  ]]></template>
+  </template>
 </zui>

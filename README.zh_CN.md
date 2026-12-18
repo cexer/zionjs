@@ -60,14 +60,18 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 **定义组件**。在可执行文件旁创建 `app/components/counter.zut`。窗口 XML 传入按钮文字和尺寸，Lua 按模板生成 HTML。`@{root}` 指定挂载行为的按钮，`@{attributes}` 转发 ID 和高度。组件把点击转换成 `increment` 事件，业务决定如何处理它。
 
+在 `.zut` 中，`<zui>` 直属的 `<template>` 与 `<script>` 正文按原文读取，直接写 HTML、Lua 和 JS，无需 CDATA。外层属性、默认实例与 `app.xml` 仍遵循 XML 规则。见 [ZUT 正文规则](https://cexer.github.io/zionjs/zh/templates.html)。
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="counter"><![CDATA[
-    <button type="button" @{root} @{attributes}>{{ children() }}</button>
-  ]]></template>
+  <template name="counter">
+    <button type="button" @{root} @{attributes}>
+      {{ children() }}
+    </button>
+  </template>
 
-  <script for="counter"><![CDATA[
+  <script for="counter">
     ZUI.install(function () {
       ZUI.component("counter", {
         mount: function (dom) {
@@ -83,7 +87,7 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
         }
       });
     });
-  ]]></script>
+  </script>
 </zui>
 ```
 

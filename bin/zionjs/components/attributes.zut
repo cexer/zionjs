@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="attributes" private="true"><![CDATA[
+  <template name="attributes" private="true">
     {{
       if context.override then
         for _, key in ipairs(sortedKeys(this)) do
@@ -23,5 +23,5 @@
         attribute(key, value)
       end
     }}
-  ]]></template>
+  </template>
 </zui>

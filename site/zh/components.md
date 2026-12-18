@@ -18,17 +18,18 @@
 <zui>
   <script for="counter" src="components/counter.js"/>
 
-  <template name="counter"><![CDATA[
+  <template name="counter">
     <button type="button" @{root} @{attributes} start="#{start or '0'}">
-      {{ children() }} <strong></strong>
+      {{ children() }}
+      &nbsp;<strong></strong>
     </button>
-  ]]></template>
+  </template>
 </zui>
 ```
 
 ZionJS 用 XML 标签传入的参数调用模板，Lua 执行后生成一个原生按钮。`@{root}` 标记要挂载行为的元素，`@{attributes}` 转发 id、高度等通用属性。`start` 由模板显式输出，`children()` 放入按钮文字，`strong` 留给脚本显示数字。根节点与接收 id 的元素可以不同，选择组件时要选前者。
 
-`for="counter"` 控制脚本是否随页面加载。`src` 只指定代码来源，路径相对窗口 XML。两个实例共用一份脚本。内联写法也直接执行脚本，需显式调用 `ZUI.component`。包含 XML 特殊字符时用 CDATA。写在窗口 XML 中的业务脚本在初次挂载之后执行。
+`for="counter"` 控制脚本是否随页面加载。`src` 只指定代码来源，路径相对窗口 XML。两个实例共用一份脚本。内联写法也直接执行脚本，需显式调用 `ZUI.component`。ZUT 直属脚本正文直接写 JS，规则见[模板与 XML](templates.html)。写在窗口 XML 中的业务脚本在初次挂载之后执行。
 
 ## 2. 让每个按钮拥有自己的值
 

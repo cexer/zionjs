@@ -2,11 +2,13 @@
 <zui>
   <script for="tablayout" src="components/tabstrip.js"/>
 
-  <template name="tablayout"><![CDATA[
+  <template name="tablayout">
     {{ this.axis = "vertical" }}
     <div id="?{not id and 'page'}" @{root} @{attributes}></div>
     {{ place("templates", "", function() }}
-      <div pages="true" host="#{id or 'page'}">{{ children() }}</div>
+      <div pages="true" host="#{id or 'page'}">
+        {{ children() }}
+      </div>
     {{ end) }}
-  ]]></template>
+  </template>
 </zui>

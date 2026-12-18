@@ -238,11 +238,25 @@ local function compile(name, s, resolve)
         local i=s:find("[<#@{?]",pos)
         if not i then break end
         if tokenAt(i) then
-            flush(i)
             local stop,line=token(i)
+            local before=i
+            -- A statement on its own line contributes no indentation between
+            -- tags. Never trim inline text, escaped values, or script/style bodies.
+            if s:sub(i,i)=="{" then
+                local left=i
+                while left>1 and s:sub(left-1,left-1):match("[ \t]") do left=left-1 end
+                local right=s:match("^[ \t]*\n[ \t]*()",stop)
+                if (left==1 or s:sub(left-1,left-1)=="\n") and (right or stop>#s) then
+                    if left>start and s:sub(left-2,left-2)==">" then
+                        before=left-1
+                    end
+                    if right and (i==1 or s:sub(right,right)=="<" or s:sub(right,right)=="{") then
+                        stop=right
+                    end
+                end
+            end
+            flush(before)
             add(line)
-            -- A standalone leading Lua setup block contributes no inline space.
-            if i==1 and s:sub(i,i)=="{" then stop=s:match("^\n[ \t]*()",stop) or stop end
             start,pos=stop,stop
         elseif s:find("^%?{",i) then
             error(name..": ?{} is only valid as a whole attribute value")
@@ -321,7 +335,7 @@ local function build(name)
     visiting[name]=true
     path[#path+1]=name
     local def=assert(definitions[name],"missing component: "..name)
-    -- Exclude indentation around multiline CDATA, including attribute partials.
+    -- Exclude indentation around multiline template bodies, including attribute partials.
     -- Preserve text inside the template and any intentionally inline spaces.
     local source=def.source:gsub("^%s*\n%s*",""):gsub("%s*\n%s*$","")
     compiled[name]=compile(name,source,function(tag,parent)
@@ -397,7 +411,7 @@ for _,instance in ipairs(instances) do
         for key in pairs(instance.attrs) do
             assert(key=="for" or key=="src","unexpected script attribute: "..key)
         end
-        assert(#instance.children==0,"component scripts must be text or CDATA")
+        assert(#instance.children==0,"invalid component script body")
         local source=table.concat(instance.content)
         scripts[target]=true
         local src=instance.attrs.src

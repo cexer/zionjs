@@ -14,16 +14,26 @@ We’ll build a status notice that says **Saved** in bold. Start with fixed text
 
 ### Define the template
 
-Create `app/components/notice.zut`. Save as UTF-8 with a single `<zui>` root. The first template name, `notice`, matches the file stem. The `template` element holds the HTML to generate. Wrapping it in `CDATA` keeps the XML reader from treating `strong` as part of the template definition itself.
+Create `app/components/notice.zut`. Save as UTF-8 with a single `<zui>` root. The first template name, `notice`, matches the file stem. The `template` element holds the HTML to generate.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="notice"><![CDATA[
+  <template name="notice">
     <strong>Saved</strong>
-  ]]></template>
+  </template>
 </zui>
 ```
+
+### ZUT reads declaration bodies as raw text
+
+ZUT uses an XML envelope. Write HTML, Lua or JavaScript directly in the bodies of `<template>` and non-self-closing `<script>` declarations directly under `<zui>`. ZionJS protects those bodies before pugixml parses the surrounding structure. Omit CDATA wrappers. A generic XML reader may reject the unprocessed .zut file.
+
+- Give Lua statements their own lines. For example, place `{{ children() }}` on a separate line between the opening and closing tags. Formatting whitespace between tags and standalone statements adds no extra text. Use `&nbsp;` for an explicit nonbreaking space.
+- Use `{{ if n < 3 then }}` in a template or `a < b && ready` in a script. Entity references remain literal at this stage. For example, use `&amp;` in template HTML to display an ampersand. ZionJS handles `]]>` automatically.
+- The corresponding `</template>` or `</script>` ends the body even inside a string. Construct a literal closing tag from separate pieces, for example `"</" + "script>"` in JavaScript. Declare multiple templates as siblings. Use component tags inside a template, but do not nest `<template>` declarations.
+- HTML, CSS and page scripts inside a template stay together. External declarations such as `<script for="counter" src="components/counter.js"/>` use normal XML syntax.
+- Opening tag attributes, default instances and application files such as `app.xml` still use XML. Write `a &amp;&amp; b` in XML attributes and use CDATA as needed in inline application scripts. The raw body rule applies only to ZUT.
 
 ### Use the component
 
@@ -54,9 +64,9 @@ The fixed notice always says Saved. To reuse it for another state, give the XML 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="notice"><![CDATA[
+  <template name="notice">
     <strong>#{message}</strong>
-  ]]></template>
+  </template>
 </zui>
 ```
 
@@ -72,7 +82,7 @@ The result is still `<strong>Saved</strong>`. Change only the attribute to `mess
 
 ## 4. Add optional content
 
-The following examples replace only the HTML inside the `CDATA` section of `notice.zut`. Keep the XML declaration, `<zui>` and `<template name="notice">`.
+The following examples replace only the HTML in the template body of `notice.zut`. Keep the XML declaration, `<zui>` and `<template name="notice">`.
 
 ### Omit an attribute with ?{expr}
 
@@ -121,7 +131,9 @@ A code block can compute a value without writing anything to the page. Here `loc
 A message can also contain markup. Put `{{ children() }}` where you want the content from the XML to appear. This function writes the children directly, including text between tags.
 
 ```html
-<div @{attributes}>{{ children() }}</div>
+<div @{attributes}>
+  {{ children() }}
+</div>
 ```
 
 For `<notice>File <strong>Atlas</strong> saved.</notice>` the result is `<div>File <strong>Atlas</strong> saved.</div>`. Use `text()` only when you need the direct text without the nested markup.
@@ -166,9 +178,11 @@ Use an override when every native select in one application needs the same wrapp
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="select" override="true"><![CDATA[
-    <section><select @{attributes}>{{ children() }}</select></section>
-  ]]></template>
+  <template name="select" override="true">
+    <section><select @{attributes}>
+      {{ children() }}
+    </select></section>
+  </template>
 </zui>
 ```
 
@@ -324,7 +338,7 @@ A static template can stop here. To handle interaction, mark the root with `@{ro
 
 Call `zionjsParseTemplateFile("app/app.xml")` to inspect the generated document without opening a window. Check `zionjsGetLastError()` on failure. The string-only API has no application directory, so use the file API for local components.
 
-During a normal launch, ZionJS caches the generated HTML beside the XML. Edit the XML or ZUT source. Drag-and-drop preview renders in memory. Inline JS, CSS and event attributes keep their literal source. Use CDATA when a script contains XML-sensitive characters.
+During a normal launch, ZionJS caches the generated HTML beside the XML. Edit the XML or ZUT source. Drag-and-drop preview renders in memory. Inline JS, CSS and event attributes keep their literal source. In application XML, use CDATA when a script contains XML-sensitive characters.
 
 ## Templates and default instances
 

@@ -649,9 +649,10 @@ def run(root):
         # Start directly in Luna as well as switching to it from the default theme.
         source=(ui/"gallary.xml").read_text("utf8")
         import re
-        import xml.etree.ElementTree as ET
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+        from zut_source import read_zut
         components={node.attrib["name"] for f in (home/"zionjs/components").glob("*.zut")
-                    for node in ET.parse(f).getroot().findall("template")}
+                    for node in read_zut(f).findall("template")}
         components.add("editbox-readonly")  # second demo of editbox, same template
         targets=re.findall(r'<tab target="sample-([a-z-]+)"',source)
         assert targets[0]=="all" and set(targets[1:])==components and len(targets)==len(components)+1
@@ -662,7 +663,7 @@ def run(root):
         local = ui/"components"
         local.mkdir()
         (local/"select.zut").write_text(
-            '<?xml version="1.0" encoding="UTF-8"?><zui><template name="select" override="true"><![CDATA[<section id="wrapped"><select @{attributes}>{{ children() }}</select></section>]]></template></zui>', "utf8")
+            '<?xml version="1.0" encoding="UTF-8"?><zui><template name="select" override="true"><section id="wrapped"><select @{attributes}>{{ children() }}</select></section></template></zui>', "utf8")
         (ui/"mixed.xml").write_text("""<window title="Mixed">
           <script><![CDATA[ZionJS.ready(function(){window.inlineReady=true;});]]></script>
           <script src="mixed.js"/><script src="demo.js"/>
