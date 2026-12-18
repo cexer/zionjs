@@ -1,13 +1,13 @@
 ZionJS.ready(function () {
-    function el(id) { return document.getElementById(id); }
+    function el(id) { return $("#" + $.escapeSelector(id))[0]; }
     function t(id) { return ZT("g."+id); }
-    var ui = ZUI, active = "studio", release, folder = 0, paneWidth = 175;
+    var ui = ZUI, active = "studio", folder = 0;
     var model = {name:"Atlas",format:"PNG",notify:true,quality:80};
     var jobs = ["Cover.png","Atlas.png","Poster.jpg","Preview.png","Banner.jpg","Icon.png"].map(function (file,i) {
         return {file:file,done:i<2};
     });
-    var tabs = ui.tabStrip(el("tabs"), el("page"), ZT, show);
-    var dialog = ZUI.messageBox();
+    var tabs = $tabstrip("#tabs").bind(el("page"), ZT, show);
+    var dialog = $messagebox();
     function action(cmd,item) {
         if (cmd === "remove") {
             dialog.show(t("confirm")+" "+item.file+"?",function (command) {
@@ -26,7 +26,7 @@ ZionJS.ready(function () {
             j.icon = el("brand").src;
             j.state = ZT(j.done ? "demo.done" : "demo.pending");
         });
-        ui.rows(el("jobs"),jobs,{command:action, choose:action, selectable:true});
+        $gridbox("#jobs").rows(jobs,{command:action, choose:action, selectable:true});
         ZUI.layout();
     }
     function settings() {
@@ -34,7 +34,7 @@ ZionJS.ready(function () {
         el("project").oninput=function () { model.name=this.value; };
         el("notify").checked=model.notify;
         el("notify").onchange=function () { model.notify=this.checked; };
-        ui.options(el("preset"),["PNG","JPEG","WebP"],model.format,function (v) { model.format=v; });
+        $dropbox("#preset").options(["PNG","JPEG","WebP"],model.format,function (v) { model.format=v; });
         ui.tie(el("quality"),model.quality,function (v) { model.quality=+v; });
         el("reset").onclick=function () {
             dialog.show(t("resetAsk"),function (command) {
@@ -48,17 +48,17 @@ ZionJS.ready(function () {
             var name=model.name+"."+model.format.toLowerCase();
             jobs.unshift({file:name,done:false});
             render();
-            el("notes").textContent=t("added")+" "+name+"   /   "+model.quality+"%";
-            if (model.notify) el("status").textContent=t("added")+" "+name;
+            $("#notes").text(t("added")+" "+name+"   /   "+model.quality+"%");
+            if (model.notify) $("#status").text(t("added")+" "+name);
         };
     }
     function panes() {
         var list=el("folders"), input=el("source");
-        function preview() { el("result").textContent=input.value.toUpperCase(); }
+        function preview() { $("#result").text(input.value.toUpperCase()); }
         function select(i) { folder=i; input.value=t("folder"+i); preview(); }
         input.oninput=preview;
         function folders() {
-            ui.rows(list,[0,1,2,3,4].map(function (i) { return {i:i,name:t("folder"+i)}; }), {
+            $(list).listbox.rows([0,1,2,3,4].map(function (i) { return {i:i,name:t("folder"+i)}; }), {
                 selected:function (row) { return row.i===folder; },
                 command:function (cmd,row) { select(row.i); folders(); }
             });
@@ -67,10 +67,8 @@ ZionJS.ready(function () {
         select(folder);
         var checks=el("tiles").querySelectorAll("input");
         for (var i=0;i<checks.length;i++) checks[i].checked=i%3!==2;
-        release=ui.splitter(el("split"),list,paneWidth,function (width) { paneWidth=width; });
     }
     function show(name) {
-        if (release) { release(); release=null; }
         active=name;
         tabs.select(name);
         if (name==="studio") { settings(); render(); } else panes();

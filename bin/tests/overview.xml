@@ -58,7 +58,7 @@
               <pushbutton field="name" command="select"/>
             </item>
           </listbox>
-          <splitter id="split" min-width="120" max-width="240" initial-width="175" width="9"/>
+          <hsplitter id="split" min-width="120" max-width="240" initial-width="175" width="9"/>
           <vlayout spacing="12">
             <autolayout id="pair" height="155" layout="H:|[a]-10-[b(==a)]|;V:|[a]|;V:|[b]|">
               <groupbox name="a" label="g.source" axis="vertical" padding="28 10 12" spacing="8">

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
+  <script for="tabstrip" src="components/tabstrip.js"/>
+
   <template name="tabstrip" children="tab"><![CDATA[
     <div id="?{not id and 'tabs'}" @{root} @{attributes}>{{ children() }}</div>
   ]]></template>

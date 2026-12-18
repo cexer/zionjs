@@ -58,14 +58,32 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
 
 ## One click, end to end
 
-**Define** `zionjs/components/counter.zut`. Use the component name as the file stem. `@{attributes}` forwards the ID and height. `{{ children() }}` inserts the button content.
+**Define the component.** Save `app/components/counter.zut` beside the executable. The window XML supplies the caption and dimensions. Lua produces the button markup. `@{root}` identifies the mount target and `@{attributes}` forwards the ID and height. The component emits an `increment` event. The application decides what to do with it.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
   <template name="counter"><![CDATA[
-    <button type="button" @{attributes}>{{ children() }}</button>
+    <button type="button" @{root} @{attributes}>{{ children() }}</button>
   ]]></template>
+
+  <script for="counter"><![CDATA[
+    ZUI.install(function (runtime) {
+      ZUI.component("counter", {
+        mount: function (dom) {
+          $(dom).on("click.counter", function () {
+            runtime.notify(dom, "increment", 1);
+          });
+          return {
+            enable: function (yes) { $(dom).prop("disabled", !yes); }
+          };
+        },
+        unmount: function (dom) {
+          $(dom).off(".counter");
+        }
+      });
+    });
+  ]]></script>
 </zui>
 ```
 
@@ -85,16 +103,24 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
 
 ```js
 ZionJS.ready(function () {
-    $("#add").on("click", function () {
-        if (!ZionJS.call("increment", {})) ZionJS.log("error", "Post failed");
+    var button = $counter("#add");
+    button.dom.on("increment", function () {
+        button.enable(false);
+        if (!ZionJS.call("increment", {})) {
+            button.enable(true);
+            ZionJS.log("error", "Post failed");
+        }
     });
     ZionJS.on("count", function (value) {
         $("#total").text(value);
+        $("#add").counter.enable(true);
     });
 });
 ```
 
-ZionJS bundles jQuery 3.7.1 locally. Use `ZUI` for controls and layout, `ZI18N` for dictionaries and `ZT(key)` for cached text. For example, `$("#files").rows(records)` fills a list and `$("#volume").tie(40, changed)` initializes a slider and listens for edits. The [JavaScript reference](https://cexer.github.io/zionjs/javascript.html) lists arguments, return values and examples by object.
+`ZUI.install` passes the shared page runtime to the module immediately. `ZUI.component` registers behavior and `mount` returns an API for each instance. `$counter("#add")` and `$("#add").counter` return the same object. Use `button.dom` to listen through jQuery. The example disables the button until the host sends the updated count.
+
+Follow [Build a component](https://cexer.github.io/zionjs/components.html) to explore two independent instances, shared modules, updates and cleanup. The [JavaScript reference](https://cexer.github.io/zionjs/javascript.html) lists framework and component methods separately.
 
 **Load** the window in C. The callback receives the host pointer unchanged. Posting copies the JSON bytes, so the local buffer may expire. Closing the window ends this loop.
 
@@ -150,7 +176,7 @@ Menu items can depend on the current row. Use `visible="eval:data.hasProfile"` f
 
 **Layout**
 
-[hlayout](https://cexer.github.io/zionjs/hlayout.html) · [vlayout](https://cexer.github.io/zionjs/vlayout.html) · [tilelayout](https://cexer.github.io/zionjs/tilelayout.html) · [autolayout](https://cexer.github.io/zionjs/autolayout.html) · [splitter](https://cexer.github.io/zionjs/splitter.html)
+[hlayout](https://cexer.github.io/zionjs/hlayout.html) · [vlayout](https://cexer.github.io/zionjs/vlayout.html) · [tilelayout](https://cexer.github.io/zionjs/tilelayout.html) · [autolayout](https://cexer.github.io/zionjs/autolayout.html) · [hsplitter](https://cexer.github.io/zionjs/hsplitter.html) · [vsplitter](https://cexer.github.io/zionjs/vsplitter.html)
 
 **Forms**
 
@@ -170,4 +196,4 @@ Menu items can depend on the current row. Use `visible="eval:data.hasProfile"` f
 
 **Framework parts**
 
-[attributes](https://cexer.github.io/zionjs/attributes.html) · [titlebar](https://cexer.github.io/zionjs/titlebar.html) · [tooltip](https://cexer.github.io/zionjs/tooltip.html)
+[attributes](https://cexer.github.io/zionjs/attributes.html) · [root](https://cexer.github.io/zionjs/root.html) · [titlebar](https://cexer.github.io/zionjs/titlebar.html) · [tooltip](https://cexer.github.io/zionjs/tooltip.html)

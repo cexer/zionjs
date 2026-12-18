@@ -6,20 +6,21 @@ hlayout|spacing padding distribute flow justify|layout
 vlayout|spacing padding distribute|layout
 tilelayout|columns column-width column-gap row-gap|layout
 autolayout|layout padding|layout
-splitter|min-width max-width initial-width|drag
+hsplitter|min-width max-width initial-width|drag
+vsplitter|min-height max-height initial-height|vdrag
 label|label for share|label
 button|label disabled command field|click command
 input|kind value placeholder multiline readonly disabled field|input change focus edit
 check|title checked disabled full command field|check command
 select||select focus
-slider|slider.min slider.max step output field|range change
+slider|slider.min slider.max step value output field|range change
 textbox|multiline readonly mode label value|scroll copy
 grid|grid.resizable empty preferences|row menu columns scroll
 column|title field image column.width|columns command
 listbox||row menu scroll
 listitem||row command
 tabstrip|tabstrip.id scroll|tab
-tablayout|tablayout.id scroll padding|prepare scroll
+tablayout|tablayout.id scroll padding|pageselect prepare scroll
 tab|tab.id title target|tab
 confirm|id|action escape dismiss
 menu||menu choose
@@ -32,3 +33,4 @@ cell|field image|cell
 row||cell
 image|src alt|image
 option|option.label option.value selected disabled|option
+root|context.initializer context.bindings context.scope context.script|internal

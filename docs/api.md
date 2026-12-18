@@ -199,6 +199,12 @@ ZionJS.ready(function () {
 
 ZI18N.get 的第三个参数也可指定语言。实时查询和整表查询都是框架内置桥接方法，不触发宿主的 onWebCall。语言切换立即改变原生查询结果，再通过窗口消息队列通知页面。每个窗口在 ready 前及切换时各取一次当前表，重新翻译 i18n、placeholder、tooltip 和窗口按钮，再触发 languageChanged 和排版。不会重新加载文档。ZI18N.init 可提供页面本地缺省词条，原生表优先；JS 本地词条不影响原生实时查询。
 
+## 组件与运行时
+
+[定义组件与运行时](https://cexer.github.io/zionjs/zh/components.html) 给出完整的双实例示例。应用用 XML 传参，通过 jQuery 订阅事件。`$gridbox("#files")` 与 `$("#files").gridbox` 访问同一个表格实例。`.dom` 返回它的 jQuery 根节点，`.dom[0]` 取原生元素。
+
+`ZUI.install(fn)` 立即将当前文档的共享运行时传给模块。`ZUI.component(name, definition)` 登记组件行为。每个根节点首次挂载时调用 `mount(dom)`，返回公开接口。把状态放进挂载闭包或实例的 `this`。`ZUI.update` 按需传入变更，`ZUI.unmount` 在移除节点前释放订阅。模板、事件及模块的分工见[组件开发章节](../site/zh/components.md)。
+
 ## 页面与宿主
 
 在 window 下直接声明 `<style src="first.css"/>` 和 `<script src="first.js"/>`，也可在节点内写文本或 CDATA。窗口直属的 src 样式进入 head，直属的 src 脚本在框架脚本之后执行。内联正文在原位置输出。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
@@ -207,7 +213,7 @@ ZI18N.get 的第三个参数也可指定语言。实时查询和整表查询都�
 ZionJS.ready(function () {
     var info = ZionJS.call("host.info", {});
     ZionJS.on("progress", function (data) {
-        document.getElementById("status").textContent = data.message;
+        $("#status").text(data.message);
     });
 });
 ```
@@ -240,7 +246,7 @@ ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显
 
 业务 XML 中使用 window、static、pushbutton、checkbox、editbox、dropbox、imagebox、messagebox、gridbox 和 menubox。布局和容器使用 hlayout、vlayout、panel 等标签。ZUT 双花括号只执行 Lua 语句，表达式输出用 #{expr}。
 
-- gridbox 下写 column 和 row，row 下写 cell。静态行直接输出，动态表格继续用 column 声明字段并调用 ZUI.rows 绑定记录。
+- gridbox 下写 column 和 row，row 下写 cell。静态行直接输出，动态表格继续用 column 声明字段并调用 gridbox 实例的 rows 方法 绑定记录。
 - listbox 下的 item 定义一条可重复的行模板。dropbox 下的 item 表示单个选项，也可写原生 option。menubox 下按顺序声明 item 和 separator。tab 必须位于 tabstrip 内。
 - editbox 省略 multiline 时为单行输入。multiline="true" 时可编辑版本生成 textarea；同时设 readonly="true" 时复用支持选择复制的 pre，读取或更新 textContent。单行只读用 readonly="true"。
 - 同一份 XML 中可以混排 HTML 文本、原生元素和组件。标签要闭合，特殊字符使用 XML 转义或 CDATA。脚本、样式正文和事件属性保留原文。ZUT 定界符只在 .zut 文件中求值。XML 属性是字符串，模板中的布尔条件应显式比较，例如 disabled="?{disabled=='true'}"。

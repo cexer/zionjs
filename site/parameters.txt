@@ -49,8 +49,8 @@ mode|help|help wraps long lines. lines preserves line breaks and allows horizont
 slider.min|0|Lower bound of the range input.|滑块最小值。
 slider.max|100|Upper bound of the range input.|滑块最大值。
 step|1|Increment for the range input.|滑块步长。
-output|id|Creates a sibling output element with this ID. tie updates its text.|生成指定 ID 的相邻 output 元素，tie 同步其数值。
-grid.resizable|false|true enables header dragging when rows receives onColumnResize.|设为 true 且 rows 提供 onColumnResize 时可以拖动表头边界。
+output|id|Creates a sibling output with this ID. The slider updates it automatically.|生成指定 ID 的相邻 output，滑块自动同步数值。
+grid.resizable|false|true enables header dragging. onColumnResize is optional.|设为 true 即可拖动表头边界。onColumnResize 为可选回调。
 preferences|key|First argument of onColumnResize. Save the width string under this key.|作为 onColumnResize 首参，应用可据此保存列宽串。
 empty|key / text|Message displayed for an empty records array.|记录数组为空时显示的提示。
 column.width|px / %|Initial column width. The last column takes any unassigned space.|初始列宽，可用像素或百分比。末列吸收未分配空间。
@@ -68,3 +68,10 @@ alt|""|Alternative text for the image.|图像替代文本。
 selected|false|true selects this item initially.|true 表示默认选中。
 option.value|text|Submitted value. Defaults to the option text.|选项值，省略时使用选项文字。
 option.label|text|Visible option text. Defaults to the element body.|选项显示文字，省略时取标签正文。
+min-height|px|Minimum height of the upper pane.|上方面板最小高度。
+max-height|px|Maximum height of the upper pane.|上方面板最大高度。
+initial-height|px|Initial height if a saved value is absent or outside the bounds.|未传入保存值或其越界时使用的初始高度。
+context.bindings|table|Dynamic values keyed by property. root.zut emits them in sorted order.|以属性名为键的动态值，root.zut 按名称排序输出。
+context.scope|string|Identity shared by clones of an embedded script declaration.|同一内嵌脚本声明的副本共享的标识。
+context.script|string|Source of the embedded script, escaped for attribute output.|内嵌脚本源码，作为属性输出时自动转义。
+context.initializer|string|Name of the component initializer declared by script for.|由 script for 指定的组件初始化器名称。

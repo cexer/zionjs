@@ -178,6 +178,12 @@ In window XML, `<select>` now uses this definition. Write `<html:select>` to byp
 
 `@{root}` receives dynamic bindings and `@{attributes}` forwards common static attributes. Place them together or on different elements. A checkbox uses the outer label as its root and forwards ordinary attributes to its input. In this case this refers to the label. See [dynamic menu bindings](menuitem.html).
 
+Both `@{root}` and `@{attributes}` resolve to named private templates. See [root.zut](root.html) for the actual rules. The current component exposes its bindings as `context.bindings`. Embedded scripts also supply `context.scope` and `context.script`. The helper `attribute(key, value)` adds a separator, escapes the value and omits nil or false.
+
+### From markup to behavior
+
+A static template can stop here. To handle interaction, mark the root with `@{root}` and register behavior in a component script. The next chapter, [Build a component](components.html), uses two buttons to explain module sharing, instance state, events and public methods. First inspect the generated markup below.
+
 ## 9. Inspect the generated HTML
 
 Call `zionjsParseTemplateFile("app/app.xml")` to inspect the generated document without opening a window. Check `zionjsGetLastError()` on failure. The string-only API has no application directory, so use the file API for local components.
@@ -194,7 +200,7 @@ Here is the complete `messagebox.zut`. The template defines the structure. The d
 <!-- MESSAGEBOX_ZUT -->
 ```
 
-Every window stores its defaults and tab panels in `#zui-templates`. Initialization detaches the container and retains its nodes. `ZUI.messageBox()` gets the built-in controller. The first show attaches its instance. Declare a [custom message box](confirm.html) in application XML to supply your own buttons.
+Every window stores its defaults and tab panels in `#zui-templates`. Initialization detaches the container and retains its nodes. `$messagebox()` gets the built-in controller. The first show attaches its root to the document. Declare a [custom message box](confirm.html) in application XML to supply your own buttons.
 
 ### Local child tags
 

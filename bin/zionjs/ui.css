@@ -53,7 +53,9 @@ td img { width:16px; height:16px; margin-right:4px; vertical-align:middle }
 .zui-window {position:relative;width:100%;height:100%;overflow:hidden}
 .zui-statusbar {line-height:15px;padding:0 6px;white-space:nowrap;overflow:hidden}
 pre[mode="lines"] {white-space:pre;padding:7px}
-[role="separator"] {cursor:col-resize}
+.zui-hsplitter {cursor:col-resize}
+.zui-vsplitter {cursor:row-resize}
+.zui-vsplitter:before {content:"";position:absolute;top:50%;left:45%;width:10%;border-top:2px solid #808080;margin-top:-1px}
 
 [justify="end"] { text-align:right }
 

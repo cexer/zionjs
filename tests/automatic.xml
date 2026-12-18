@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window title="XML controls" buttons="min|max|close" size="760x600">
+  <tabstrip height="34">
+    <tab target="widgets" title="Controls"/>
+    <tab target="second" title="More"/>
+  </tabstrip>
+  <tablayout>
+    <panel id="widgets">
+      <vlayout spacing="4" padding="6">
+        <hlayout height="30" flow="row">
+          <slider id="volume" value="50" min="0" max="100" output="reading"/>
+        </hlayout>
+        <hlayout height="120">
+          <listbox id="files">
+            <item>First</item>
+            <item>Second</item>
+            <menubox>
+              <item title="Open" command="open"/>
+              <separator/>
+              <item title="Pin" command="pin" checked="true"/>
+            </menubox>
+          </listbox>
+          <hsplitter id="bar-x" width="10" min-width="100" max-width="240" initial-width="160"/>
+          <gridbox id="table" resizable="true">
+            <column title="Name" width="160"/>
+            <column title="Value" width="200"/>
+            <row><cell>Volume</cell><cell>50</cell></row>
+          </gridbox>
+        </hlayout>
+        <vlayout height="160">
+          <editbox id="top" multiline="true" readonly="true">Preview</editbox>
+          <vsplitter id="bar-y" height="10" min-height="40" max-height="110" initial-height="70"/>
+          <editbox multiline="true" id="bottom"/>
+        </vlayout>
+        <groupbox id="settings" label="Options" height="90" padding="24 8 8">
+          <tilelayout columns="2">
+            <checkbox id="enabled" title="Enabled" tooltip="Toggle option"/>
+            <dropbox id="format">
+              <item value="png">PNG</item>
+              <item value="jpg" selected="true">JPEG</item>
+            </dropbox>
+          </tilelayout>
+        </groupbox>
+        <autolayout height="60" layout="H:|[left]-8-[right(==left)]|;V:|[left]|;V:|[right]|">
+          <static id="left-vfl" name="left" for="enabled">Label</static>
+          <pushbutton id="right-vfl" name="right" command="apply">Apply</pushbutton>
+        </autolayout>
+      </vlayout>
+    </panel>
+    <panel id="second">
+      <vlayout>
+        <imagebox id="image" alt="Dot" width="16" height="16" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="/>
+        <static id="other">Second</static>
+      </vlayout>
+    </panel>
+  </tablayout>
+  <statusbar height="24">Ready</statusbar>
+  <messagebox id="ask">
+    <pushbutton command="accept" label="OK"/>
+    <pushbutton command="cancel" label="Cancel"/>
+  </messagebox>
+</window>

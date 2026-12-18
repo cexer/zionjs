@@ -5,4 +5,20 @@
     <button type="button" @{root} @{attributes} disabled="?{disabled == 'true'}"
             invoke="?{command}" field="?{field}" i18n="?{label}">{{ children() }}</button>
   ]]></template>
+
+  <script for="pushbutton"><![CDATA[
+    ZUI.component("pushbutton", {
+      mount: function (dom) {
+        var $button = $(dom);
+        var command = $button.attr("invoke");
+        if (command) {
+          $button.on("click.zionpushbutton", function () {
+            if (!this.disabled) $button.trigger("command", [{action: command}]);
+          });
+        }
+        return {click: function () { dom.click(); }};
+      },
+      unmount: function (dom) { $(dom).off(".zionpushbutton"); }
+    });
+  ]]></script>
 </zui>

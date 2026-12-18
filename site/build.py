@@ -12,6 +12,9 @@ out = root/'build/pages'
 out.mkdir(exist_ok=True,parents=True)
 (out/'.nojekyll').touch()
 shutil.copyfile(base/'site.css',out/'site.css')
+shutil.copyfile(base/'manual.js',out/'manual.js')
+shutil.copyfile(root/'bin/zionjs/jquery.js',out/'jquery.js')
+shutil.copyfile(root/'licenses/jquery.LICENSE.txt',out/'jquery.LICENSE.txt')
 repo = 'https://github.com/cexer/zionjs'
 source = repo+'/blob/master/'
 xml_names = {'button': 'pushbutton', 'label': 'static', 'input': 'editbox', 'textbox': 'editbox · multiline', 'check': 'checkbox', 'select': 'dropbox', 'option': 'dropbox / item', 'grid': 'gridbox', 'menu': 'menubox', 'menuitem': 'menubox / item', 'menusep': 'menubox / separator', 'listitem': 'listbox / item', 'image': 'imagebox', 'confirm': 'messagebox'}
@@ -35,11 +38,12 @@ def component_name(slug):
 
 
 assert {component_name(r[0]) for r in rows}==set(sources)
-groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版','hlayout vlayout tilelayout autolayout splitter'),('Forms','表单','label button input check select slider textbox'),('Data','数据','grid column row cell listbox listitem option image'),('Navigation','导航','tabstrip tablayout tab'),('Dialogs and menus','对话框与菜单','confirm menu menuitem menusep'),('Framework parts','内部模板','attributes titlebar tooltip')]
+groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版','hlayout vlayout tilelayout autolayout hsplitter vsplitter'),('Forms','表单','label button input check select slider textbox'),('Data','数据','grid column row cell listbox listitem option image'),('Navigation','导航','tabstrip tablayout tab'),('Dialogs and menus','对话框与菜单','confirm menu menuitem menusep'),('Framework parts','内部模板','attributes root titlebar tooltip')]
 
 guides=[
  ('index','Get started','快速开始'),
  ('templates','Templates & XML','模板与 XML'),
+ ('components','Build a component','定义组件与运行时'),
  ('bridge','C API & events','C 接口与事件'),
  ('api','C function reference','C 函数参考'),
  ('javascript','JavaScript API','JavaScript 接口'),
@@ -119,61 +123,7 @@ def page(key,title,body,section):
 <footer><span>"""
     if prev:doc+=f'<a href="{prev}.html">← {labels[prev]}</a>'
     doc+=f'</span><a href="{nex}.html">{labels[nex]} →</a></footer></main></div>'
-    doc+="""
-<script>
-const apiFilter=document.getElementById('api-filter');
-if(apiFilter){
- apiFilter.oninput=()=>{
-  const q=apiFilter.value.trim().toLowerCase();
-  let matches=0;
-  for(const group of document.querySelectorAll('.api-group')){
-   let visible=0;
-   for(const item of group.querySelectorAll('article')){
-    item.hidden=!item.textContent.toLowerCase().includes(q);
-    if(!item.hidden)visible++;
-   }
-   group.hidden=!visible;
-   matches+=visible;
-  }
-  document.getElementById('api-empty').hidden=matches!==0;
- };
- const other=document.querySelector('header a[href$=".html"]');
- if(other){
-  const target=other.getAttribute('href');
-  const sync=()=>other.href=target+location.hash;
-  sync();
-  window.addEventListener('hashchange',sync);
- }
-}
-document.querySelectorAll('.preview').forEach(box=>{
- const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
- buttons.forEach((button,i)=>button.onclick=()=>{
-  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
- });
-});
-const aside=document.querySelector('aside'),input=document.querySelector('input');
-function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
-reveal();
-document.getElementById('toggle').onclick=()=>{aside.classList.toggle('open');reveal()};
-document.onkeydown=e=>{if(e.key==='Escape')aside.classList.remove('open')};
-input.oninput=()=>{
- const q=input.value.toLowerCase().trim().replace(/^zui-/,'');
- for(const section of document.querySelectorAll('nav section')){
-  let count=0;
-  for(const a of section.querySelectorAll('a')){
-   a.hidden=!(a.dataset.key+' '+a.textContent).toLowerCase().includes(q);
-   if(!a.hidden)count++;
-  }
-  section.hidden=!count;
- }
-};
-for(const b of document.querySelectorAll('pre button'))b.onclick=async()=>{
- const old=b.textContent;
- try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='✓'}
- catch(e){window.getSelection().selectAllChildren(b.nextElementSibling)}
- setTimeout(()=>b.textContent=old,1400)
-};
-</script></html>"""
+    doc+=f'<script src="{prefix}jquery.js"></script><script src="{prefix}manual.js"></script></html>'
     (path/(key+'.html')).write_text(doc,encoding='utf8')
 
 controls_order = [row[0] for row in rows]
@@ -191,8 +141,8 @@ for zh in (0,1):
     intro=readme.split('\n\n',2)[2].split(t('## Component index','## 组件索引'))[0]
     first,rest=intro.split('\n\n',1)
     rest="## "+rest.split("## ",1)[1]
-    demo='<div class="demo"><div class="win"><strong>Counter</strong><button onclick="this.nextElementSibling.value++">+1</button><output>0</output></div></div>'
-    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download source and x64 binaries](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [Template syntax](templates.html) · [JavaScript API](javascript.html)','[下载源码和 x64 产物](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [模板语法](templates.html) · [JavaScript API](javascript.html)'))+overview(zh)+demo+
+    demo='<div class="demo"><div class="win"><strong>Counter</strong><button>+1</button><output>0</output></div></div>'
+    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download source and x64 binaries](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [Template syntax](templates.html) · [Build a component](components.html) · [JavaScript API](javascript.html)','[下载源码和 x64 产物](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [模板语法](templates.html) · [定义组件](components.html) · [JavaScript API](javascript.html)'))+overview(zh)+demo+
          '<small>'+t('Interactive browser illustration. Run the C example below to exercise the native bridge.','网页交互示意。运行下面的 C 示例可验证真实原生桥。')+'</small>'+md(rest),sections[0][0])
     for r in rows:
         key=r[0]
@@ -216,6 +166,11 @@ for zh in (0,1):
         path=sources[component_name(key)]
         text+='<h2 id="template">'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
         text+='<a href="'+source+path.relative_to(root).as_posix()+'">GitHub ↗</a>'
+        for script in ET.parse(path).getroot().findall("script[@src]"):
+            src=script.get("src")
+            if not src.startswith("components/"): continue
+            module=root/"bin/zionjs"/src
+            text+='<details><summary>'+module.name+'</summary>'+code(module.read_text('utf8'))+'</details>'
         page(key,xml_names.get(key,key),text,group+' / '+labels[key])
 
     for slug,en,cn in guides[1:]:

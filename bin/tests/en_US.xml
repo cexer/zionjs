@@ -115,8 +115,15 @@
     <S key="hint.listbox">Select a folder to preview its name.</S>
     <S key="gallery.listitem">List item</S>
     <S key="hint.listitem">Click a folder to see its command and index.</S>
-    <S key="gallery.splitter">Splitter</S>
-    <S key="hint.splitter">Drag the divider between the folder list and preview.</S>
+    <S key="gallery.hsplitter">Horizontal splitter</S>
+    <S key="hint.hsplitter">Drag left or right to resize the list.</S>
+    <S key="gallery.vsplitter">Vertical splitter</S>
+    <S key="hint.vsplitter">Drag up or down to resize the preview.</S>
+    <S key="gallery.preview">Type in the lower pane to preview your text here.</S>
+    <S key="gallery.bottom">Type in the lower pane</S>
+    <S key="gallery.root">Root bindings</S>
+    <S key="hint.root">Toggle the checkbox to evaluate a binding on the label that reads its inner input.</S>
+    <S key="gallery.rootCheck">Read the checkbox state</S>
     <S key="gallery.groupbox">Group box</S>
     <S key="hint.groupbox">Edit related settings inside the group.</S>
     <S key="gallery.panel">Panel</S>

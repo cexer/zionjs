@@ -2,6 +2,13 @@
 <zui>
   <template name="attributes" private="true"><![CDATA[
     {{
+      if context.override then
+        for _, key in ipairs(sortedKeys(this)) do
+          attribute(key, this[key])
+        end
+        return
+      end
+
       assert(not this.layout, "layout requires autolayout")
       local keys = {
         "id", "name", "class", "axis", "width", "height", "spacing", "padding", "inset",
@@ -10,10 +17,10 @@
       }
       for _, key in ipairs(keys) do
         local value = this[key]
-        if key == "class" and componentClass and componentClass ~= "zui-checkbox" then
+        if key == "class" and componentClass and not this.customClass then
           value = componentClass .. (value and (" " .. value) or "")
         end
-        if value then }} #{key}="#{value}"{{ end
+        attribute(key, value)
       end
     }}
   ]]></template>

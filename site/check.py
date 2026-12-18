@@ -9,7 +9,7 @@ import tempfile
 root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
-assert len(files)==84
+assert len(files)==90
 for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
     readme=(root/file).read_text("utf8")
     assert "(https://cexer.github.io/zionjs/"+lang+")" in readme.splitlines()[2]
@@ -70,13 +70,20 @@ dll.zionjsParseTemplate.restype=dll.zionjsGetLastError.restype=c.c_char_p
 dll.zionjsParseTemplateFile.restype=c.c_char_p
 for p in files:
     text=p.read_text(encoding="utf8")
+    assert "document.getElementById(" not in text, p
+    assert not re.search(r"\b(?:window\.onTop|ZUI\.(?:rows|messageBox|tabStrip|options|closeMenu|hsplitter|vsplitter))\b",text),p
+    for asset in re.findall(r'<script src="([^"]+)"',text):
+        assert (p.parent/asset).is_file(), (p,asset)
     if p.stem=="javascript":
         api_ids=re.findall(r'<article id="([^"]+)">',text)
-        groups={"ZionJS":"ready call log on","window":"sync icon resize move show hide onTop",
-                "ZUI":"layout pixels theme translate resolve tie options rows splitter tabStrip messageBox closeMenu",
+        groups={"ZionJS":"ready call log on","window":"sync icon resize move show hide ontop",
+                "ZUI":"install component update unmount mount layout pixels theme translate resolve tie",
                 "ZI18N":"get text table init has apply","tabs":"has prepare select translate",
-                "box":"show dismiss","jquery":"tie options rows translate splitter tabStrip messageBox"}
-        expected={k+"."+f for k,names in groups.items() for f in names.split()} | {"ZT"}
+                "box":"show dismiss","jquery":"tie translate",
+                "gridbox":"rows fit widths","listbox":"rows","menubox":"close","tabstrip":"bind",
+                "dropbox":"options","slider":"value","checkbox":"checked","pushbutton":"click",
+                "hsplitter":"bind value","vsplitter":"bind value"}
+        expected={k+"."+f for k,names in groups.items() for f in names.split()} | {"ZT","$messagebox"}
         assert len(api_ids)==len(expected) and set(api_ids)==expected, (p,expected.symmetric_difference(api_ids))
         snippets=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)
         assert len(snippets)==len(api_ids)
@@ -107,9 +114,9 @@ for p in files:
         template=re.search(r'<summary>([a-z-]+\.zut)</summary>',text)[1]
         assert (root/'bin/zionjs/components'/template).is_file(),template
         assert 'id="parameters"' in text and 'id="events"' in text and '<table>' in text,p
-        parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)
-        assert len(parts)>=2,p
-        for part in parts[:-1]:
+        parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text.partition('<h2 id="template">')[0],re.S)
+        assert parts,p
+        for part in parts:
             snippet=html.unescape(part)
             if snippet.startswith("ZionJS.ready"):
                 subprocess.run(["node","--check"],input=snippet.encode(),check=True)
@@ -118,5 +125,5 @@ for p in files:
                     snippet='<window>'+snippet+'</window>'
                 assert dll.zionjsParseTemplate(snippet.encode()),(p,dll.zionjsGetLastError())
         examples+=1
-assert examples==68
+assert examples==72
 print(len(files),"pages linked;",examples,"bilingual component pages checked")

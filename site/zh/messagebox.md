@@ -4,7 +4,7 @@
 
 ```js
 ZionJS.ready(function () {
-    ZUI.messageBox("保存修改吗？", function (command) {
+    $messagebox().show("保存修改吗？", function (command) {
         if (command === "accept") {
             ZionJS.log("用户确认保存");
         } else if (command === "cancel") {
@@ -22,7 +22,7 @@ ZionJS.ready(function () {
 
 ```js
 ZionJS.ready(function () {
-    var box = ZUI.messageBox();
+    var box = $messagebox();
     box.show("开始导出吗？", function (command) {
         if (command !== "accept") return;
         box.show("打开输出目录吗？", function (next) {
@@ -34,4 +34,4 @@ ZionJS.ready(function () {
 
 ## 自定义按钮
 
-下面的 XML 在正文下方添加两个按钮。`label` 控制显示文字，`command` 决定回调收到的字符串。写成 `command="save"` 就会收到 `"save"`，按钮本身不会调用宿主。用 `$("#ask").messageBox()` 获取此实例，或像下方示例一样带参数直接打开。
+下面的 XML 在正文下方添加两个按钮。`label` 控制显示文字，`command` 决定回调收到的字符串。写成 `command="save"` 就会收到 `"save"`，按钮本身不会调用宿主。用 `$messagebox("#ask")` 获取此实例，调用其 show 方法打开。

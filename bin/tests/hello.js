@@ -1,21 +1,21 @@
 ZionJS.ready(function () {
-    var input = document.getElementById("name"), out = document.getElementById("answer");
+    var input = $("#name"), out = $("#answer");
     function greet() {
         var info = ZionJS.call("host.info");
-        out.textContent = ZI18N.get("hello.prefix","Hello, ") + (input.value || ZT("hello.world")) + "!\n" +
+        out.text(ZI18N.get("hello.prefix","Hello, ") + (input.val() || ZT("hello.world")) + "!\n" +
             "JavaScript  →  C  →  LuaJIT  →  JavaScript\n6 × 7 = " + info.answer +
-            "        /        PID  " + info.pid;
+            "        /        PID  " + info.pid);
     }
-    document.getElementById("greet").onclick = greet;
-    document.getElementById("language").onclick = function () {
+    $("#greet").on("click",greet);
+    $("#language").on("click",function () {
         ZionJS.call("demo.language", ZT("hello.next"));
-    };
+    });
     ZionJS.on("languageChanged",greet);
-    input.onkeydown = function (event) { if (event.keyCode === 13) greet(); };
+    input.on("keydown",function (event) { if (event.keyCode === 13) greet(); });
     greet();
     window.verifyDemo = function () {
-        input.value = "测试";
-        document.getElementById("greet").click();
-        return out.textContent.indexOf("测试") >= 0 && out.textContent.indexOf("= 42") >= 0;
+        input.val("测试");
+        $("#greet").trigger("click");
+        return out.text().indexOf("测试") >= 0 && out.text().indexOf("= 42") >= 0;
     };
 });

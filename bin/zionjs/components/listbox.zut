@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
+  <script for="listbox" src="components/rows.js"/>
+
   <template name="listbox" children="item:listitem menubox"><![CDATA[
     {{
       local seen = {}
       for _, item in ipairs(items) do
-        if item.tag == "menubox" or item.tag == "listitem" then
+        if item.tag == "menubox" then
           assert(not seen[item.tag], "duplicate child " .. item.tag)
           seen[item.tag] = true
         end
@@ -12,7 +14,7 @@
       this.class = class and ("zui-pane " .. class) or "zui-pane"
     }}
     <div @{root} @{attributes}>
-      <div hidden fragment="item">{{ children("listitem") }}</div>
+      {{ children("listitem") }}
       {{ children("menubox") }}
     </div>
   ]]></template>
@@ -20,4 +22,18 @@
   <template name="listitem" private="true"><![CDATA[
     <div @{root} @{attributes}>{{ children() }}</div>
   ]]></template>
+
+  <script for="listbox"><![CDATA[
+    ZUI.install(function (runtime) {
+      var attachRows = runtime.require("rows");
+      ZUI.component("listbox", {
+        mount: function (dom) {
+          var list = attachRows(dom, dom, "item");
+          this.dispose = list.dispose;
+          return {rows: list.rows};
+        },
+        unmount: function () { this.dispose(); }
+      });
+    });
+  ]]></script>
 </zui>

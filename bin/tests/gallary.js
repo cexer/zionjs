@@ -1,9 +1,9 @@
 ZionJS.ready(function () {
     "use strict";
-    function el(id) { return document.getElementById(id); }
+    function el(id) { return $("#" + $.escapeSelector(id))[0]; }
     var ui = ZUI, t = ZT, strip = el("tabs"), page = el("page");
-    var log = el("events"), lines = [], sequence = 0, active, release, splitWidth = 150;
-    var tabs = $(strip).tabStrip($(page), t, show, {isolated:true}), dialog = $("#ask").messageBox();
+    var log = el("events"), lines = [], sequence = 0, active;
+    var tabs = $(strip).tabstrip.bind($(page), t, show, {isolated:true}), dialog = $("#ask").messagebox;
     var clicks = 0, draft = "Atlas", quality = 80, format = "PNG", checked = true;
     var jobs = ["Cover.png","Atlas.png","Poster.jpg","Preview.png","Banner.jpg","Icon.png"].map(function (file,i) {
         return {file:file,done:i<2};
@@ -34,6 +34,7 @@ ZionJS.ready(function () {
                 detail+=" = "+(node.type==="checkbox" ? node.checked : node.value);
                 if (node.tagName==="SELECT") detail+=" ["+node.selectedIndex+"]";
             }
+            if (type==="change" && node.getAttribute("role")==="separator") detail+=" = "+node.value+" px";
             if (type==="scroll") detail+=" y="+node.scrollTop;
             if (active==="attributes" && type==="click") {
                 ["name","height","tooltip","placeholder"].forEach(function (key) {
@@ -64,7 +65,7 @@ ZionJS.ready(function () {
             else item.done=!item.done;
             grid();
         }
-        ui.rows(el("jobs"),jobs,{
+        $gridbox("#jobs").rows(jobs,{
             selectable:true,command:command,choose:command,
             onColumnResize:function (_,widths) {record("resize",widths);},
             decorate:function (row,item) {
@@ -79,14 +80,10 @@ ZionJS.ready(function () {
     }
     function folders() {
         var rows=[0,1,2,3,4].map(function (i) {return {index:i,name:t("g.folder"+i)};});
-        ui.rows(el("folders"),rows,{selectable:true,command:function (cmd,item) {
-            el("preview").textContent=item.name;
+        $listbox("#folders").rows(rows,{selectable:true,command:function (cmd,item) {
+            $("#preview").text(item.name);
             record(cmd,item.index+" "+item.name);
         }});
-        if (el("split")) release=$("#split").splitter($("#folders"),splitWidth,function (width) {
-            splitWidth=width;
-            record("resize",width+" px");
-        });
     }
     function dimensions() {
         var layout=page.querySelector("[axis],[vfl]");
@@ -108,7 +105,7 @@ ZionJS.ready(function () {
             el("notify").onchange=function () {checked=this.checked;};
         }
         if (el("quality")) $("#quality").tie(quality,function (v) {quality=+v;});
-        if (el("preset")) $("#preset").options(["PNG","JPEG","WebP"],format,function (v) {format=v;});
+        if (el("preset")) $("#preset").dropbox.options(["PNG","JPEG","WebP"],format,function (v) {format=v;});
         if (el("add") && el("disable")) {
             el("disable").checked=disabled;
             el("disable").onchange=function () {disabled=el("add").disabled=this.checked;};
@@ -122,9 +119,6 @@ ZionJS.ready(function () {
         return aliases[key] || key;
     }
     function show(target) {
-        if (release) {release(); release=null;}
-        ui.closeMenu();
-        dialog.dismiss();
         active=target.slice(7);
         var selected=tabs.select(target);
         var context=el("context");
@@ -133,11 +127,25 @@ ZionJS.ready(function () {
             if (active==="all") node.setAttribute("hidden","");
             else node.removeAttribute("hidden");
         });
-        el("component").textContent=tagName(active);
-        el("hint").textContent=t("hint."+active);
+        $("#component").text(tagName(active));
+        $("#hint").text(t("hint."+active));
         record("select",target,"tab");
         if (el("jobs")) grid();
         if (el("folders")) folders();
+        if (active==="vsplitter") {
+            var input=el("bottom-pane"), preview=el("top-pane");
+            input.oninput=function () {preview.textContent=input.value || t("gallery.preview");};
+            input.oninput();
+        }
+        if (active==="root") {
+            var check=$("#root-check")[0];
+            check.onchange=function () {
+                var state=ZUI.resolve(check.parentNode,"state");
+                $("#root-value").text("ZUI.resolve(root, 'state') = "+state);
+                record("resolve",state);
+            };
+            check.onchange();
+        }
         var layouts;
         function selectLayout(name) {
             selected._layoutName=name;
@@ -147,23 +155,18 @@ ZionJS.ready(function () {
             record("select",name,"layout");
         }
         if (active==="all") {
-            layouts=selected._layouts || (selected._layouts=ui.tabStrip(el("layoutTabs"),
+            layouts=selected._layouts || (selected._layouts=$tabstrip("#layoutTabs").bind(
                 el("layoutPreview"),t,selectLayout,{isolated:true}));
             layouts.translate();
             selectLayout(selected._layoutName || "demo-settings");
-            el("actions").onclick=function () {
-                var row=el("jobs").querySelector("tbody tr.selected") || el("jobs").querySelector("tbody tr");
-                if (!row || !row.oncontextmenu) return;
-                var bounds=this.getBoundingClientRect(), event=document.createEvent("MouseEvents");
-                event.initMouseEvent("contextmenu",true,true,window,1,0,0,
-                    Math.round(bounds.left),Math.round(bounds.bottom),false,false,false,false,2,null);
-                row.dispatchEvent(event);
-            };
+            $("#actions").off("click.gallery").on("click.gallery",function () {
+                $("#jobs").trigger("showmenu",[this]);
+            });
         } else bindSettings();
         if (el("lines")) {
             var text=[];
             for (var i=1;i<=60;i++) text.push(i+"   "+t("g.preview")+" — Atlas.png");
-            el("lines").textContent=text.join("\n");
+            $("#lines").text(text.join("\n"));
         }
         if (el("add")) {
             el("add").disabled=disabled;
@@ -174,24 +177,24 @@ ZionJS.ready(function () {
                 jobs.unshift({file:file,done:false});
                 grid();
                 el("jobs").scrollTop=0;
-                el("preview").textContent=t("g.added")+" "+file+" / "+quality+"%";
-                if (checked) el("status").textContent=t("g.added")+" "+file;
+                $("#preview").text(t("g.added")+" "+file+" / "+quality+"%");
+                if (checked) $("#status").text(t("g.added")+" "+file);
                 record("add",file);
             };
         }
         if (el("counter")) {
-            el("counter").textContent=clicks;
-            el("zero").onclick=function () {clicks=0; el("counter").textContent=clicks;};
+            $("#counter").text(clicks);
+            el("zero").onclick=function () {clicks=0; $("#counter").text(clicks);};
             el("disable").onchange=function () {el("run").disabled=this.checked;};
         }
         if (el("run")) el("run").onclick=function () {
             clicks++;
-            if (el("counter")) el("counter").textContent=clicks;
-            el("status").textContent=tagName(active)+"   /   "+clicks;
+            if (el("counter")) $("#counter").text(clicks);
+            $("#status").text(tagName(active)+"   /   "+clicks);
             record("update",clicks,"statusbar");
         };
         if (el("reset")) el("reset").onclick=function () {
-            $("#ask").messageBox(t("g.resetAsk"),function (command) {
+            $("#ask").messagebox.show(t("g.resetAsk"),function (command) {
                 record(command,null,"messagebox");
                 if (command !== "accept") return;
                 draft="Atlas"; quality=80; format="PNG"; checked=true; disabled=false;
@@ -223,13 +226,6 @@ ZionJS.ready(function () {
             var first=strip.querySelector("button:not([hidden])");
             if (first) first.click();
         }
-    };
-    strip.onkeydown=function (e) {
-        if (e.keyCode!==38 && e.keyCode!==40) return;
-        e.preventDefault();
-        var next=e.keyCode===38 ? e.target.previousElementSibling : e.target.nextElementSibling;
-        while (next && next.hasAttribute("hidden")) next=e.keyCode===38 ? next.previousElementSibling : next.nextElementSibling;
-        if (next) {next.focus(); next.click();}
     };
     el("language").onclick=function () {ZionJS.call("demo.language",t("hello.next"));};
     ZionJS.on("languageChanged",function () {tabs.translate();show("sample-"+active);filterTabs();record("language",t("g.heading"),"window");});
@@ -270,7 +266,7 @@ ZionJS.ready(function () {
         items[0].click();
         el("actions").click();
         if (el("menu").querySelectorAll("button").length!==3) return false;
-        ui.closeMenu();
+        $menubox("#menu").close();
         var count=jobs.length;
         el("add").click();
         if (jobs.length!==count+1 || !el("preview").textContent) return false;
@@ -282,6 +278,11 @@ ZionJS.ready(function () {
             if (el("jobs") && !el("jobs").querySelector("tbody img").src.match(/^data:image/)) valid=false;
             if (el("folders") && el("folders").querySelectorAll("button").length!==5) valid=false;
         });
+        visit("root");
+        el("root-check").click();
+        if (el("root-value").textContent.indexOf("true")<0) return false;
+        visit("vsplitter");
+        if (el("top-pane").offsetHeight!==150 || !el("bottom-pane").offsetHeight) return false;
         visit("checkbox");
         el("notify").click();
         visit("messagebox");

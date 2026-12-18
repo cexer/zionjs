@@ -316,6 +316,35 @@ def abi(bin_dir):
             user.TranslateMessage(c.byref(msg))
             user.DispatchMessageW(c.byref(msg))
     verify("ZionJS.ui===ZUI && ZionJS.i18n===ZI18N && ZT===ZI18N.text && !ZionJS.bridge && !window.T && !window.ZionJSTemplate")
+    # Send pointer events to this WKE view, without moving the desktop cursor.
+    wke.wkeFireMouseEvent.argtypes=[ptr,c.c_uint,c.c_int,c.c_int,c.c_uint]
+    wke.wkeFireMouseEvent.restype=c.c_bool
+    wke.wkeJSToTempString.argtypes=[ptr,c.c_longlong]
+    wke.wkeJSToTempString.restype=string
+    def drag(selector, dx, dy, edge=False):
+        x0='r.right-2' if edge else 'r.left+r.width/2'
+        script='JSON.stringify((function(r){return ['+x0+',r.top+r.height/2];})(document.querySelector("'+selector+'").getBoundingClientRect()))'
+        value=wke.wkeRunJS(wa,script.encode())
+        x,y=json.loads(wke.wkeJSToTempString(wke.wkeGlobalExec(wa),value))
+        for msg,a1,a2,flags in [(0x200,0,0,0),(0x201,0,0,1),(0x200,dx,dy,1),(0x202,dx,dy,0)]:
+            wke.wkeFireMouseEvent(wa,msg,round((x+a1)*dpi/96),round((y+a2)*dpi/96),flags)
+    verify("""Object.getOwnPropertyNames(ZUI).sort().join(",")==="component,install,layout,mount,pixels,resolve,theme,tie,translate,unmount,update" """)
+    verify("""window.savedSizes=[];
+        window.releaseH=$hsplitter("#horizontal").bind($("#left"),120,function(w){savedSizes.push(w);});
+        window.releaseV=$("#vertical").vsplitter.bind($("#upper"),999,function(h){savedSizes.push(h);});
+        $("#left").width()===120 && $("#upper").height()===80 &&
+        $("#horizontal").css("cursor")==="col-resize" && $("#vertical").css("cursor")==="row-resize" """)
+    drag("#horizontal",35,5)
+    drag("#vertical",15,20)
+    verify('$("#left").width()===155 && $("#upper").height()===100 && savedSizes.join(",")==="155,100"')
+    drag("#vertical",0,40)
+    drag("#vertical",0,-90)
+    drag("#vertical",20,0)
+    verify('$("#upper").height()===40 && savedSizes.join(",")==="155,100,110,40"')
+    verify('releaseV(); releaseH(); true')
+    drag("#vertical",0,20)
+    verify('$("#upper").height()===40 && savedSizes.length===4')
+    print("WKE H/V splitter drags, clamping, one commit, cross-axis and disposal passed",flush=True)
     verify("""(function(){
         var fields=$('<input><input>'), last='';
         if (fields.tie('start',function(v){last=v;})!==fields || fields.eq(1).val()!=='start') return false;
@@ -338,7 +367,7 @@ def abi(bin_dir):
         var draft=$("#draft");
         if (ZUI.resolve(draft,"raw")!=="hello" || ZUI.resolve(draft,"live")!=="draft") return false;
         if (ZUI.resolve(draft,"missing")!==true) return false;
-        $("#records").rows(rows,{choose:function(){throw Error("disabled button clicked");}});
+        $("#records").listbox.rows(rows,{choose:function(){throw Error("disabled button clicked");}});
         function open(index) {
             var trigger=$("#records .zui-listitem")[index];
             trigger.oncontextmenu({preventDefault:function(){},clientX:15,clientY:15});
@@ -346,7 +375,7 @@ def abi(bin_dir):
             var result=buttons.map(function(){
                 return this.getAttribute("invoke")+":"+this.disabled+":"+!this.lastElementChild.hasAttribute("hidden");
             }).get().join(",");
-            ZUI.closeMenu();
+            $menubox('#menu').close();
             return result;
         }
         if (open(0)!=="edit:true:true,always:false:true,static:true:true") return false;
@@ -361,10 +390,10 @@ def abi(bin_dir):
     print("Bindings: root, eval, attr, local/global dispatch, scope reuse, menu errors and row switching passed",flush=True)
     verify("""(function(){
         var log=[], answer=function(cmd){log.push(cmd);};
-        var box=ZUI.messageBox(), custom=$("#ask").messageBox();
-        if (box!==ZUI.messageBox() || custom!==$("#ask").messageBox() ||
+        var box=$messagebox(), custom=$("#ask").messagebox;
+        if (box!==$messagebox() || custom!==$("#ask").messagebox ||
             $(".zui-messagebox:not([hidden])").length) return false;
-        if (ZUI.messageBox("<b>plain</b>",answer)!==box) return false;
+        if ($messagebox().show("<b>plain</b>",answer)!==box) return false;
         var host=$(".zui-messagebox:not([hidden])");
         if (host.find('[invoke="accept"]').text()!=="OK" || host.find('[invoke="cancel"]').text()!=="Cancel") return false;
         if (host.length!==1 || host.attr("id")!=="zui-okcancelbox" || host.find(".zui-messagebox-text").text()!=="<b>plain</b>" ||
@@ -377,13 +406,13 @@ def abi(bin_dir):
         host.find('[invoke="accept"]').click();
         if (host.find(".zui-messagebox-text").text()!=="step 2") return false;
         box.dismiss(); box.dismiss();
-        if ($("#ask").messageBox({text:"Try?",callback:answer})!==custom) return false;
+        if ($("#ask").messagebox.show({text:"Try?",callback:answer})!==custom) return false;
         if ($("#ask label").text()!=="Keep" || $("#ask .zui-messagebox-text").text()!=="Try?") return false;
         $("#ask [invoke=retry]").click();
         custom.show("cancel",answer);
         $("#ask [invoke=cancel]").click();
-        ZUI.messageBox({text:"replace",callback:answer});
-        $("#ask").messageBox("ESC",answer);
+        $messagebox().show({text:"replace",callback:answer});
+        $("#ask").messagebox.show("ESC",answer);
         box.dismiss();
         var esc=document.createEvent("Events");
         esc.initEvent("keydown",true,true);
@@ -396,11 +425,11 @@ def abi(bin_dir):
     verify("window.move(50,60) && window.resize(555,360)")
     assert user.GetWindowRect(ptr(ha),c.byref(rect)) and (rect.left,rect.top)==(50,60)
     assert abs(rect.right-rect.left-555*dpi/96)<1 and abs(rect.bottom-rect.top-360*dpi/96)<1
-    verify("window.onTop(true)")
+    verify("window.ontop(true)")
     assert user.GetWindowLongW(ptr(ha),-20)&8
-    verify("window.onTop(false)")
+    verify("window.ontop(false)")
     assert not user.GetWindowLongW(ptr(ha),-20)&8
-    verify("!window.resize(-1,0) && !window.show('unknown') && !window.onTop('true') && !window.icon('invalid')")
+    verify("!window.resize(-1,0) && !window.show('unknown') && !window.ontop('true') && !window.icon('invalid')")
     verify("window.icon('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=') && !!$('#brand').attr('src')")
     assert user.SendMessageW(ptr(ha),0x7f,0,0) and user.SendMessageW(ptr(ha),0x7f,1,0)
     verify("window.hide()")
@@ -432,6 +461,78 @@ def abi(bin_dir):
     assert z.zionjsRunLoop()==0 and records[-1][0:2]==(b,pb)
     assert z.zionjsGetWebView(b)==wb and lua.lua_gettop(lb)==0
     assert z.zionjsDestroyWindow(b) and not user.IsWindow(hb)
+    # No application scripts. Observe built-in behavior without wiring controllers.
+    auto=create(b"app/automatic.xml",pa)
+    assert auto,z.zionjsGetLastError()
+    ha,wa=z.zionjsGetHwnd(auto),z.zionjsGetWebView(auto)
+    dpi=user.GetDpiForWindow(ptr(ha))
+    thread=threading.Timer(.35,z.zionjsQuitLoop)
+    thread.start()
+    assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
+    thread.join()
+    verify("""$("#widgets").is(":visible") && $("#second").is("[hidden]") &&
+        $("#format").val()==="jpg" && $("#reading").text()==="50" &&
+        $("#files")[0].offsetWidth===160 && $("#top")[0].offsetHeight===70 &&
+        $("#settings .zui-checkbox").length===1 && $(".zui-statusbar").text()==="Ready" &&
+        $("#left-vfl")[0].offsetWidth===$("#right-vfl")[0].offsetWidth""")
+    verify("""(function(){
+        var a=$gridbox("#table"), b=$("#table").gridbox;
+        if (a!==b || a!==$gridbox($("#table")[0]) || typeof window.$window!=="undefined") return false;
+        if (a.dom[0]!==$("#table")[0] || a.dom.gridbox!==a || a.dom.width()!==$("#table").width()) return false;
+        a.dom.addClass("jq-roundtrip").attr("title","Round trip");
+        if (!$("#table").hasClass("jq-roundtrip") || b.dom.attr("title")!=="Round trip") return false;
+        b.dom.removeClass("jq-roundtrip").removeAttr("title");
+        if (Object.getOwnPropertyDescriptor(a,"dom").writable || $listbox("#files").dom.listbox.dom[0]!==$("#files")[0]) return false;
+        a.fit();
+        if (a.widths()[0]!==$("#table th")[0].offsetWidth || $listbox("#files")!==$("#files").listbox) return false;
+        var failures=0;
+        try { $gridbox("#files"); } catch(e) { ++failures; }
+        try { $("#missing").gridbox; } catch(e) { ++failures; }
+        try { $("#table,#files").gridbox; } catch(e) { ++failures; }
+        if(failures!==3) return false;
+        try { ZUI.component("width",{mount:function(){}}); } catch(e) { ++failures; }
+        window.$taken=42;
+        try { ZUI.component("taken",{mount:function(){}}); } catch(e) { ++failures; }
+        if (failures!==5 || window.$taken!==42 || "taken" in $.fn) return false;
+        delete window.$taken;
+        var count=0, disposed=0;
+        ZUI.component("sample",{mount:function(dom) {
+            this.id=++count;
+            var ctx=this;
+            return {width:function(){return ctx.id;}};
+        },update:function(dom,n){this.id=n;},unmount:function(){++disposed;}});
+        var pair=$('<div zui-init="sample"></div><div zui-init="sample"></div>').appendTo(document.body);
+        ZUI.mount(document);
+        var first=pair.eq(0), second=pair.eq(1);
+        ZUI.update(first,5);
+        var ok=first.sample.dom.width()===first.width() && first.sample.width()===5 && $sample(second).width()===2 && typeof first.width==="function";
+        ZUI.unmount(first); ZUI.unmount(second); pair.remove();
+        return ok && disposed===2 && a===$("#table").gridbox && $slider("#volume")===$("#volume").slider;
+    })()""")
+    print("WKE dual component access, jQuery dom roundtrip, identity, isolation, lifecycle, wrong targets passed",flush=True)
+    drag("#bar-x",36,0)
+    drag("#bar-y",0,20)
+    verify('$("#files")[0].offsetWidth===196 && $("#top")[0].offsetHeight===90')
+    drag("#volume",55,0)
+    verify('$("#volume").val()!=="50" && $("#reading").text()===$("#volume").val()')
+    verify('window.beforeWidth=$("#table th")[0].offsetWidth; beforeWidth>0')
+    drag("#table th",18,0,True)
+    verify('$("#table th")[0].offsetWidth===beforeWidth+18')
+    drag("#table td",0,0)
+    drag("#files .zui-listitem",0,0)
+    verify('$("#table tr.selected").length===1 && $("#files .selected").length===1')
+    verify("""$("#files .selected").trigger("contextmenu");
+        $("#menu button").length===2 && $("#menu hr").length===1 &&
+        !$("#menu i").last().is("[hidden]")""")
+    verify('$("#menu button").first().click(); $("#menu").is("[hidden]")')
+    drag("#enabled",0,0)
+    verify('$("#enabled").prop("checked")')
+    drag("#tab-second",0,0)
+    verify('$("#other").is(":visible") && $("#image")[0].complete && $("#widgets").is("[hidden]")')
+    drag("#tab-widgets",0,0)
+    verify('$("#enabled").prop("checked") && $("#top")[0].offsetHeight===90')
+    assert z.zionjsDestroyWindow(auto)
+    print("XML-only controls, slider output, splitters, grid resize, selection, menu and retained tabs passed",flush=True)
     assert list(contexts)==[101,202]
     print("opaque pointers preserved for both windows",flush=True)
     assert not z.zionjsQuitLoop()
@@ -580,11 +681,22 @@ def standalone(home):
     """Exercise just the runtime in a temporary copy, without tests.exe."""
     ui=home/"app"
     ui.mkdir()
+    shutil.copyfile(Path(__file__).with_name("automatic.xml"),ui/"automatic.xml")
     (home/"zionjs/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
     (ui/"badsize.xml").write_text('<window size="22%" />')
     (ui/"standalone.xml").write_text("""<window title="ABI" buttons="min|max|close" size="632x414"
         min="400x300" max="750x480" theme="ink">
       <script src="standalone.js"/>
+      <hlayout height="48">
+        <panel id="left"/>
+        <hsplitter id="horizontal" width="10" min-width="40" max-width="180" initial-width="90"/>
+        <panel/>
+      </hlayout>
+      <vlayout height="170">
+        <panel id="upper"/>
+        <vsplitter id="vertical" height="10" min-height="40" max-height="110" initial-height="80"/>
+        <panel/>
+      </vlayout>
       <static id="greeting" label="greet"/>
       <editbox id="draft" placeholder="greet" value="hello"
                raw="attr:value" live="eval:this.value" missing="eval:data === undefined"/>

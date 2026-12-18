@@ -29,7 +29,7 @@ end
 local nested = {}
 local function compile(name, s, resolve)
     local function tokenAt(i) return endings[s:sub(i,i+1)] end
-    local lines = {"return function(emit, write, include, children, slot, place, rootAttrs, beginNode, endNode, valueOf, embed)"}
+    local lines = {"return function(emit, write, include, children, slot, place, beginNode, endNode, valueOf, embed)"}
     local function add(line) lines[#lines+1] = line end
     local function check(ok, reason, at)
         if not ok then error(name..": "..reason.." at byte "..at) end
@@ -160,10 +160,11 @@ local function compile(name, s, resolve)
         local edits, guard = {}
         local function splice(at,lead)
             local stop,line,part=token(at)
-            -- The attributes fragment emits a separator for each present field.
-            -- Consume its source padding only between attributes, never inside quotes.
-            if lead and (part=="attributes" or part=="root") then at=lead end
-            if lead and part=="root" then line="rootAttrs()" end
+            -- A fragment between attributes may produce zero or more attributes.
+            if lead and part then
+                at=lead
+                line=("include(%q,true)"):format(part)
+            end
             edits[#edits+1]={at,stop,line}
             return stop
         end
@@ -354,8 +355,13 @@ local function bindings(node)
     end
 end
 
+local scopeId=0
 local function embedScript(node,source)
     assert(source:match("%S"),node.tag..": empty embedded script")
+    if not node.scope then
+        scopeId=scopeId+1
+        node.scope=tostring(scopeId)
+    end
     node.script=node.script and (node.script.."\n;\n"..source) or source
 end
 
@@ -382,14 +388,38 @@ local function extractScripts(node)
     node.content,node.children=content,children
 end
 
-local instanceIds={}
+-- A top-level script belongs to a template. Other siblings declare instances.
+local scripts,defaults,instanceIds,modules={},{},{},{}
 for _,instance in ipairs(instances) do
-    local id=instance.attrs.id
-    assert(public[instance.tag] and instance.tag~="window","unknown default component: "..instance.tag)
-    assert(id and id:match("^%S+$"),"missing or invalid default id: "..instance.tag)
-    assert(id~="zui-templates" and not instanceIds[id],"duplicate default id: "..id)
-    instanceIds[id]=instance
+    if instance.tag=="script" then
+        local target=instance.attrs["for"]
+        assert(target and definitions[target],"script requires a declared template name")
+        for key in pairs(instance.attrs) do
+            assert(key=="for" or key=="src","unexpected script attribute: "..key)
+        end
+        assert(#instance.children==0,"component scripts must be text or CDATA")
+        local source=table.concat(instance.content)
+        scripts[target]=true
+        local src=instance.attrs.src
+        if src then
+            assert(not source:find("%S") and src:match("^[%w_./%-]+%.js$") and
+                   not src:find("..",1,true) and not src:match("^/") and not src:match("^zionjs/"),
+                   "invalid component source: "..src)
+            modules[#modules+1]={target=target,src=definitions[target].framework and ("zionjs/"..src) or src}
+        else
+            assert(source:match("%S") and not source:lower():find("</script",1,true),"invalid component script: "..target)
+            modules[#modules+1]={target=target,source=source}
+        end
+    else
+        local id=instance.attrs.id
+        assert(public[instance.tag] and not definitions[instance.tag].document,"unknown default component: "..instance.tag)
+        assert(id and id:match("^%S+$"),"missing or invalid default id: "..instance.tag)
+        assert(id~="zui-templates" and not instanceIds[id],"duplicate default id: "..id)
+        instanceIds[id]=instance
+        defaults[#defaults+1]=instance
+    end
 end
+instances=defaults
 local function normalize(node,parent,foreign)
     local id=node.attrs.id
     if id and instanceIds[id] then
@@ -480,7 +510,7 @@ local function children(node,filter,asTemplate)
             end
         elseif part.markup then
             if not filter then emit(part.markup) end
-        elseif node.tag=="window" and (part.tag=="style" or part.tag=="script") and part.attrs.src then
+        elseif node==root and definitions[node.tag] and definitions[node.tag].document and (part.tag=="style" or part.tag=="script") and part.attrs.src then
             resource(part)
         elseif (not filter or part.tag==filter) and not part.skip then
             render(part,asTemplate or part.tag)
@@ -495,24 +525,15 @@ local function sortedKeys(attrs)
     return keys
 end
 
-local scopeId=0
-local function rootAttributes(node)
-    if node.bindings then
-        for _,key in ipairs(sortedKeys(node.bindings)) do
-            emit(" "..key..'-if="'..escape(node.bindings[key])..'"')
-        end
-    end
-    if node.script then
-        if not node.scope then
-            scopeId=scopeId+1
-            node.scope=tostring(scopeId)
-        end
-        emit(' zui-scope="'..node.scope..'" zui-embed="'..escape(node.script)..'"')
-    end
+-- Generic writer shared by native markup and attribute fragments.
+local function attribute(key,value)
+    if value==nil or value==false then return end
+    assert(type(key)=="string" and not key:find("[%s\"'<>/=]") and #key>0,"invalid attribute name")
+    emit(" "..key..'="'..escape(value)..'"')
 end
 
 local function htmlAttributes(attrs)
-    for _,k in ipairs(sortedKeys(attrs)) do emit(" "..k..'="'..escape(attrs[k])..'"') end
+    for _,key in ipairs(sortedKeys(attrs)) do attribute(key,attrs[key]) end
 end
 
 local function html(node)
@@ -550,12 +571,6 @@ render=function(node, name, includedBy)
                    name..": invalid attribute "..attr)
             assert(attr~="win98" and not attr:match("^win98%-"), name..": theme-specific attribute "..attr)
         end
-        assert(name~="window" or not (node.attrs.stylesheet or node.attrs.scripts), "use style/script children")
-        if name=="window" and node.attrs.theme then
-            local theme = node.attrs.theme:gsub("%.css$", "")
-            assert(theme:match("^[%w_-]+$"), "invalid window theme")
-            node.attrs.theme = theme
-        end
     end
     depth = depth+1
     assert(depth <= 64, "recursive include: "..name)
@@ -564,25 +579,30 @@ render=function(node, name, includedBy)
     local env = setmetatable({
         this=node.attrs, items=node.children, used=used, text=function() return node.text end,
         componentClass=definitions[node.tag].framework and "zui-"..node.tag or nil, includedBy=includedBy,
+        context={bindings=node.bindings, scope=node.scope, script=node.script,
+                 initializer=scripts[node.tag] and not definitions[node.tag].document and node.tag or nil,
+                 override=definitions[node.tag].override},
+        attribute=attribute, sortedKeys=sortedKeys,
         assert=assert, ipairs=ipairs, tonumber=tonumber, tostring=tostring, string=string
     }, {__index=function(_,key)
         -- A missing caller must remain nil even if the XML has a namesake attribute.
         if key ~= "includedBy" then return node.attrs[key] end
     end})
-    local function include(part)
+    local function include(part,betweenAttributes)
         assert(not part:match("^zui%-"),"use an unprefixed template reference")
-        if part=="attributes" and definitions[name].override then
-            htmlAttributes(node.attrs)
-            return
-        end
         -- Only an explicit include shares the node and supplies the direct caller.
+        local first=#out+1
         render(node,part,name)
+        if betweenAttributes and out[first] and not out[first]:match("^%s") then
+            out[first]=" "..out[first]
+            bytes=bytes+1
+            assert(bytes<=4194304,"template output limit")
+        end
     end
-    local function rootAttrs() rootAttributes(node) end
     if not nested[name] then
         setfenv(fn(), env)(emit, write, include, function(filter,asTemplate)
             children(node,filter,asTemplate)
-        end, slot, place, rootAttrs)
+        end, slot, place)
         depth=depth-1
         return
     end
@@ -616,13 +636,13 @@ render=function(node, name, includedBy)
     local function output(markup)
         if current then append({markup=markup}) else emit(markup) end
     end
-    local function fragment(part)
-        if not current then return include(part) end
+    local function fragment(part,betweenAttributes)
+        if not current then return include(part,betweenAttributes) end
         -- Keep an included fragment between its surrounding siblings, even
         -- when its parent controls where children() is expanded.
         local parent = out
         out = {}
-        include(part)
+        include(part,betweenAttributes)
         local markup = table.concat(out)
         out = parent
         output(markup)
@@ -643,18 +663,32 @@ render=function(node, name, includedBy)
             end
         end
     end
-    setfenv(fn(), env)(output, expression, fragment, content, slot, place, rootAttrs, beginNode, endNode, valueOf,
+    setfenv(fn(), env)(output, expression, fragment, content, slot, place, beginNode, endNode, valueOf,
         function(script) embedScript(current,script) end)
     assert(not current,"unfinished component in "..name)
     depth = depth-1
 end
 -- Default instances use the same normalized nodes as application XML.
-if root.tag == "window" then
+local document=definitions[root.tag] and definitions[root.tag].document
+if document then
     for _,instance in ipairs(instances) do
         place("templates", "", function() render(instance,instance.tag) end)
     end
 end
 render(root, root.tag)
+if document then
+    for _,module in ipairs(modules) do
+        if used[module.target] then
+            place("components",module.src or "",function()
+                if module.src then
+                    emit('<script src="'..module.src..'"></script>')
+                else
+                    emit('<script> '..module.source..'\n</script>')
+                end
+            end)
+        end
+    end
+end
 for key, values in pairs(slots) do
     assert(values.bound, "missing placeholder: "..key)
     for _,value in ipairs(values) do assert(type(value)=="string", "nested placeholder: "..key) end

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
+  <script for="autolayout" src="autolayout/solver.js"/>
+  <script for="autolayout" src="components/autolayout.js"/>
+
   <template name="autolayout"><![CDATA[
     {{
       assert(not spacing, "autolayout: declare spacing in VFL")
@@ -14,6 +17,6 @@
         end
       end
     }}
-    <div @{root} @{attributes} vfl="#{rules}">{{ children() }}</div>
+    <div @{root} @{attributes} layout-engine="constraints" vfl="#{rules}">{{ children() }}</div>
   ]]></template>
 </zui>

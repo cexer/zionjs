@@ -1,5 +1,5 @@
 ZionJS.ready(function () {
-    function el(id) { return document.getElementById(id); }
+    function el(id) { return $("#" + $.escapeSelector(id))[0]; }
     var input=el("message"), caps=el("caps"), slider=el("level"), preview=el("preview");
     function update() {
         var text=input.value || "Hello, ZionJS";
@@ -8,7 +8,7 @@ ZionJS.ready(function () {
     }
     function measure() {
         var boxes=el("split").children, left=boxes[0].getBoundingClientRect(), right=boxes[1].getBoundingClientRect();
-        el("geometry").textContent = left.width + " px   /   " + right.width + " px";
+        $("#geometry").text(left.width + " px   /   " + right.width + " px");
         return left.width>0 && Math.abs(left.width-right.width)<=1 && right.left-left.right===12;
     }
     input.oninput=update;

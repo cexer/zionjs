@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="root" private="true"><![CDATA[
+    {{
+      attribute("zui-init", context.initializer)
+
+      if context.bindings then
+        for _, key in ipairs(sortedKeys(context.bindings)) do
+          attribute(key .. "-if", context.bindings[key])
+        end
+      end
+
+      if context.script then
+        attribute("zui-scope", context.scope)
+        attribute("zui-embed", context.script)
+      end
+    }}
+  ]]></template>
+</zui>

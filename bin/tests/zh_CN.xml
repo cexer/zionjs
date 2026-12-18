@@ -115,8 +115,15 @@
     <S key="hint.listbox">选择文件夹，查看选中项。</S>
     <S key="gallery.listitem">列表项</S>
     <S key="hint.listitem">点击文件夹查看命令和序号。</S>
-    <S key="gallery.splitter">分栏条</S>
-    <S key="hint.splitter">拖动列表和预览之间的分栏条。</S>
+    <S key="gallery.hsplitter">水平分隔条</S>
+    <S key="hint.hsplitter">左右拖动，调整左侧列表宽度。</S>
+    <S key="gallery.vsplitter">垂直分隔条</S>
+    <S key="hint.vsplitter">上下拖动，调整顶部预览的高度。</S>
+    <S key="gallery.preview">上方预览区会同步显示下方输入的内容。</S>
+    <S key="gallery.bottom">在下方输入文字</S>
+    <S key="gallery.root">根节点属性</S>
+    <S key="hint.root">切换复选框，查看挂在外层标签上的表达式如何读取内部输入控件。</S>
+    <S key="gallery.rootCheck">读取复选框的选中状态</S>
     <S key="gallery.groupbox">分组框</S>
     <S key="hint.groupbox">在分组内修改相关选项。</S>
     <S key="gallery.panel">面板</S>

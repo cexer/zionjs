@@ -23,7 +23,9 @@ regions = {
     'confirm':('confirm',148,137,451,160),
     'listbox':('panes',20,117,184,318),
     'listitem':('panes',20,117,184,115),
-    'splitter':('panes',20,120,495,305),
+    'hsplitter':('panes',20,120,495,305),
+    'vsplitter':('vsplitter',190,75,570,515),
+    'root':('root',190,75,570,215),
     'autolayout':('panes',204,118,538,181),
     'tilelayout':('panes',203,280,539,111),
 }
@@ -36,6 +38,7 @@ def themes(lang):
 
 def screenshot(lang,key,heading):
     scene,x,y,w,h=areas[key]
+    full_width=1140 if scene in ('vsplitter','root') else 760
     url=('../' if lang else '')+'gallery/'+('zh_CN' if lang else 'en_US')+'/'
     hint='单击图片查看完整窗口' if lang else 'Open full window'
     block='<div class="preview"><div class="themes">'
@@ -46,7 +49,7 @@ def screenshot(lang,key,heading):
         path=f'{url}{skin}-{scene}.png'
         hidden='' if skin=='win98' else ' hidden'
         block+=f'''<a{hidden} href="{path}" class="sample" style="max-width:{w}px;aspect-ratio:{w}/{h}">
-<img src="{path}" alt="{heading} · {title}" style="width:{76000/w}%;left:{-100*x/w}%;top:{-100*y/h}%"></a>'''
+<img src="{path}" alt="{heading} · {title}" style="width:{full_width*100/w}%;left:{-100*x/w}%;top:{-100*y/h}%"></a>'''
     return block+f'<small>{hint}</small></div>'
 
 

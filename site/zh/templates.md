@@ -178,6 +178,12 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 
 `@{root}` 接收动态属性，`@{attributes}` 接收通用静态属性。两者可以写在同一元素，也可以分开。例如 checkbox 的根是 label，普通属性转给内部 input。动态表达式的 this 指向 label。具体用法见[菜单项的动态属性](menuitem.html)。
 
+`@{root}` 和 `@{attributes}` 都按名称查找普通私有模板。打开 [root.zut](root.html) 可以查看具体规则。模板中的 `context.bindings` 保存当前组件声明的动态属性。`context.scope` 和 `context.script` 仅在存在内嵌脚本时提供。使用 `attribute(key, value)` 输出属性时会自动添加分隔空格并转义值，nil 和 false 会省略。
+
+### 从静态模板到交互组件
+
+到这里，模板已经能生成完整的 HTML。需要响应用户操作时，在根元素写 `@{root}`，再由组件脚本登记行为。下一章[定义组件与运行时](components.html) 用两个按钮演示模块共享、实例状态、事件和公开接口。先用下面的方法核对生成结果。
+
 ## 9. 检查生成的 HTML
 
 调用 `zionjsParseTemplateFile("app/app.xml")` 可以不打开窗口就查看生成的文档。失败时用 `zionjsGetLastError()` 查看原因。字符串解析接口没有应用目录，使用本地组件时要选文件接口。
@@ -194,7 +200,7 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 <!-- MESSAGEBOX_ZUT -->
 ```
 
-每个窗口的 `#zui-templates` 保存默认实例和各组页签面板。初始化后容器移出文档树，JS 仍持有节点。`ZUI.messageBox()` 取得内置控制器，首次显示时挂载默认实例。业务 XML 也可声明自己的[消息框](confirm.html)，自行提供按钮。
+每个窗口的 `#zui-templates` 保存默认实例和各组页签面板。初始化后容器移出文档树，JS 仍持有节点。`$messagebox()` 取得内置控制器，首次显示时将其根节点放入文档。业务 XML 也可声明自己的[消息框](confirm.html)，自行提供按钮。
 
 ### 复合组件如何识别子标签
 

@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="window"><![CDATA[
+  <script for="window" src="components/window.js"/>
+  <script for="window" src="components/menubox.js"/>
+  <script for="window" src="components/editbox.js"/>
+
+  <template name="window" document="true"><![CDATA[
+    {{
+      assert(not this.stylesheet and not this.scripts, "use style/script children")
+      if theme then
+        this.theme = theme:gsub("%.css$", "")
+        assert(this.theme:match("^[%w_-]+$"), "invalid window theme")
+      end
+    }}
     <!doctype html>
     <html>
       <head>
@@ -16,7 +27,7 @@
 
       <body class="#{theme or 'win98'}">
         {{ this.axis="vertical" }}
-        <div @{root} @{attributes} role="application" aria-label="#{title}">
+        <div @{root} @{attributes} layout-root role="application" aria-label="#{title}">
           {{ if buttons and buttons ~= "" then }}
             @{titlebar}
           {{ elseif draggable ~= "false" and draggable ~= "0" then }}
@@ -30,7 +41,7 @@
         </div>
         {{ slot("popups") }}
 
-        <div class="zui-menubox" role="menu" id="menu" hidden></div>
+        <div class="zui-menubox" role="menu" zui-init="menubox" id="menu" hidden></div>
         <div hidden fragment="edit-menu">
           <button type="button" invoke="cut"><span class="edit-shortcut">Ctrl+X</span></button>
           <button type="button" invoke="copy"><span class="edit-shortcut">Ctrl+C</span></button>
@@ -40,10 +51,10 @@
         </div>
 
         @{tooltip}
-        <script src="zionjs/controls.js"></script>
+        <script src="zionjs/runtime.js"></script>
         <script src="zionjs/layout.js"></script>
-        <script if="?{used['autolayout']}" src="zionjs/autolayout/solver.js"></script>
-        <script if="?{used['autolayout']}" src="zionjs/autolayout.js"></script>
+        {{ slot("components") }}
+        <script>ZUI.mount(document);</script>
         {{ slot("scripts") }}
       </body>
     </html>

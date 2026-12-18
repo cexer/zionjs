@@ -30,7 +30,7 @@ Object.defineProperty(ZionJS,"_auto",{value:(function (solver) {
             if (intrinsic) child.intrinsicWidth = Number(intrinsic);
             else if (declaredWidth && declaredWidth !== "fill" && declaredWidth !== "auto")
                 child.intrinsicWidth = ZUI.pixels(declaredWidth,width);
-            var declaredHeight = item.getAttribute("height");
+            var declaredHeight = item.getAttribute("intrinsic-height") || item.getAttribute("height");
             if (declaredHeight && declaredHeight !== "fill" && declaredHeight !== "auto")
                 child.intrinsicHeight = ZUI.pixels(declaredHeight,height);
             if (declaredHeight === "auto") {
@@ -58,3 +58,7 @@ Object.defineProperty(ZionJS,"_auto",{value:(function (solver) {
     return {solve:solve, stats:function(){return {builds:builds,passes:passes,totalMs:totalMs};}};
 }(ZionJS._solver))});
 delete ZionJS._solver;
+
+ZUI.install(function (runtime) {
+    runtime.engines.constraints = ZionJS._auto.solve;
+});

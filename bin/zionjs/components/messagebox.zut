@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
+  <script for="messagebox" src="components/messagebox.js"/>
+
   <template name="messagebox"><![CDATA[
     {{
       local action = false
@@ -11,7 +13,7 @@
       end
       assert(action, "messagebox: declare at least one pushbutton")
     }}
-    <div role="dialog" aria-modal="true" hidden @{root} @{attributes}>
+    <div role="dialog" aria-modal="true" floating hidden @{root} @{attributes}>
       <div class="zui-messagebox-body">
         <div class="zui-messagebox-text"></div>
         {{ children() }}

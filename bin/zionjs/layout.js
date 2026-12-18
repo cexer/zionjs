@@ -1,5 +1,5 @@
 // WKE ES5 layout. Track sizes belong to the direct parent, not to page ids.
-(function () {
+ZUI.install(function (runtime) {
     "use strict";
     var each = Array.prototype.forEach;
     function attr(node, key) {
@@ -28,25 +28,7 @@
     function participants(host) {
         return Array.prototype.filter.call(host.children, function (node) {
             return !/^(LEGEND|SCRIPT|STYLE|LINK|META|TITLE)$/.test(node.tagName) && !node.hasAttribute("hidden") &&
-                node.getAttribute("role") !== "dialog" && node.getAttribute("role") !== "menu";
-        });
-    }
-    // Use the content width after sizing the parent. Native WKE scrollbars
-    // reduce clientWidth, so check again after vertical overflow settles.
-    function tiles(node) {
-        var width = node.clientWidth;
-        if (!width) return;
-        var gap = Number(attr(node,"column-gap")), rowGap = Number(attr(node,"row-gap"));
-        var minimum = Number(attr(node,"column-width"));
-        var columns = minimum > 0 ? Math.floor((width + gap) / (minimum + gap)) : Number(attr(node,"columns"));
-        columns = Math.max(1, Math.floor(columns) || 1);
-        var space = width - (columns-1)*gap;
-        each.call(node.children, function (item,i) {
-            var col = i % columns;
-            var w = Math.floor((col+1)*space/columns) - Math.floor(col*space/columns);
-            item.style.width = px(w);
-            item.style.marginRight = col === columns-1 ? "0" : px(gap);
-            item.style.marginTop = i < columns ? "0" : px(rowGap);
+                !node.hasAttribute("floating");
         });
     }
     // Do not measure inactive pages at zero width or reset their scrollbars.
@@ -58,15 +40,13 @@
             return true;
         });
     }
-    function sizeTiles(host) {
-        each.call(shown(host,".zui-tilelayout"), tiles);
-    }
+    runtime.shown=shown;
     // A layout without a layout parent participates in normal document flow.
     // Size it against the containing block, not against unrelated siblings.
     function arrangeRoots(container) {
-        each.call(container.querySelectorAll("[axis],[vfl]"), function (layout) {
+        each.call(container.querySelectorAll("[axis],[layout-engine]"), function (layout) {
             for (var p = layout.parentNode; p !== container; p = p.parentNode) {
-                if (p.hasAttribute("axis") || p.hasAttribute("vfl") || p.hasAttribute("hidden")) return;
+                if (p.hasAttribute("axis") || p.hasAttribute("layout-engine") || p.hasAttribute("hidden")) return;
             }
             if (layout.hasAttribute("hidden")) return;
             var style = layout.style, w = attr(layout,"width"), h = attr(layout,"height");
@@ -78,10 +58,10 @@
         });
     }
     function arrange(host, intrinsic) {
-        var axis = attr(host,"axis"), vfl = host.hasAttribute("vfl");
-        if (!axis && !vfl) {
+        var axis = attr(host,"axis"), engine = attr(host,"layout-engine");
+        if (!axis && !engine) {
             arrangeRoots(host);
-            sizeTiles(host);
+            runtime.emit("measure",host);
             return host.offsetHeight;
         }
         var nodes = participants(host), vertical = axis !== "horizontal";
@@ -89,9 +69,9 @@
         var width = host.clientWidth - p[1] - p[3], height = host.clientHeight - p[0] - p[2];
         var space = (vertical ? height : width) - gap * Math.max(0, nodes.length - 1);
         var maxHeight = 0;
-        if (vfl) {
-            if (!ZionJS._auto) throw Error("Missing zui-autolayout.js");
-            ZionJS._auto.solve(host);
+        if (engine) {
+            if (!runtime.engines[engine]) throw Error("Missing layout engine: "+engine);
+            runtime.engines[engine](host);
             each.call(nodes, function (node) {
                 var s = node.style;
                 box(node, parseFloat(s.left), parseFloat(s.top), parseFloat(s.width),
@@ -107,7 +87,7 @@
         // Measure natural tracks at the allocated width before sharing the remainder.
         var remaining = space, fills = 0;
         var tracks = nodes.map(function (node) {
-            var value = (!vertical && node.getAttribute("intrinsic-width")) || attr(node,vertical ? "height" : "width") || "fill";
+            var value = node.getAttribute(vertical ? "intrinsic-height" : "intrinsic-width") || attr(node,vertical ? "height" : "width") || "fill";
             var n;
             if (value === "auto") {
                 box(node,0,0,vertical && !attr(node,"align") ? width : null,null);
@@ -153,9 +133,9 @@
         } else node.style.overflow = mode;
     }
     function refresh() {
-        var root = document.querySelector(".zui-window");
+        var root = document.querySelector("[layout-root]");
         // Ordinary containers use the CSS content box. Managed tracks handle their own padding.
-        each.call(shown(root,"[padding]:not([axis]):not([vfl])"), function (node) {
+        each.call(shown(root,"[padding]:not([axis]):not([layout-engine])"), function (node) {
             node.style.padding = edges(attr(node,"padding")).map(px).join(" ");
         });
         // Share natural label widths only among sibling rows. Remeasure for language and font changes.
@@ -197,7 +177,7 @@
                 fills.forEach(function (item) { item.style.width = px(width); });
             });
         });
-        each.call(shown(root,"[spacing]:not([axis]):not([flow]):not([vfl])"), function(node) {
+        each.call(shown(root,"[spacing]:not([axis]):not([flow]):not([layout-engine])"), function(node) {
             each.call(participants(node), function(c,i) { c.style.marginTop = i ? px(Number(attr(node,"spacing"))) : "0"; });
         });
         // Ignore obsolete scrollbars during measurement, then restore requested overflow.
@@ -209,24 +189,11 @@
             overflow(node);
             if (node.clientWidth !== width) arrange(node,false);
         });
-        each.call(shown(root,".zui-gridbox"),function (grid) {
-            if (grid._zuiFit && !grid._zuiDragging) grid._zuiFit();
-        });
-        sizeTiles(root);
+        runtime.emit("fit",root);
+        runtime.emit("measure",root);
         fillRows.forEach(function (resize) { resize(); });
-        each.call(shown(root,".zui-tablayout"),function (host) {
-            if (!host._zuiRestore) return;
-            host.scrollLeft = host._zuiRestore[0];
-            host.scrollTop = host._zuiRestore[1];
-            host._zuiRestore = null;
-        });
-        var title = root.querySelector(".zui-titlebar, .zui-dragstrip"), controls = root.querySelector(".zui-controls");
-        if (ZionJS.call) {
-            ZionJS.call("window.frame",[title ? Math.round(title.getBoundingClientRect().bottom) : 0,
-                controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth,
-                parseInt(getComputedStyle(document.body, null).borderTopLeftRadius, 10) || 0]);
-        }
+        runtime.emit("layout",root);
     }
     ZUI.layout = refresh;
     ZUI.pixels = pixels;
-}());
+});

@@ -88,7 +88,7 @@ int arguments(lua_State* state)
         lua_setfield(state, -2, "source");
         lua_pushboolean(state, item.attribute(L"override").as_bool());
         lua_setfield(state, -2, "override");
-        for (auto key : {L"private", L"framework"}) {
+        for (auto key : {L"private", L"framework", L"document"}) {
             lua_pushboolean(state, item.attribute(key).as_bool());
             lua_setfield(state, -2, pugi::as_utf8(key).c_str());
         }
@@ -148,10 +148,10 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
                 first = false;
                 for (auto attr : item.attributes()) {
                     std::wstring_view key(attr.name());
-                    if ((key == L"private" || key == L"override") &&
+                    if ((key == L"private" || key == L"override" || key == L"document") &&
                         std::wstring_view(attr.value()) != L"true" && std::wstring_view(attr.value()) != L"false")
                         throw ZionJSError(name + ": expected true or false");
-                    if (key != L"name" && key != L"override" && key != L"private" && key != L"children")
+                    if (key != L"name" && key != L"override" && key != L"private" && key != L"children" && key != L"document")
                         throw ZionJSError(name + ": unknown template attribute: " + pugi::as_utf8(attr.name()));
                 }
                 bool hasText = false;

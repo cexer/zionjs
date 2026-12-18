@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
-  <template name="splitter"><![CDATA[
+  <script for="hsplitter" src="components/splitter.js"/>
+
+  <template name="hsplitter"><![CDATA[
     <div role="separator" aria-orientation="vertical" @{root} @{attributes}
          min-width="#{this['min-width']}" max-width="#{this['max-width']}"
          initial-width="#{this['initial-width']}"></div>

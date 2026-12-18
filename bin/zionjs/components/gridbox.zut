@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
+  <script for="gridbox" src="components/rows.js"/>
+  <script for="gridbox" src="components/gridbox.js"/>
+
   <template name="gridbox" children="column:gridcol row:gridrow menubox"><![CDATA[
     {{
       local seen = {}
@@ -24,10 +27,10 @@
         </thead>
         <tbody>{{ children("gridrow") }}</tbody>
 
-        <tbody hidden fragment="row">
+        <tbody hidden fragment-owner=".zui-gridbox" fragment-first fragment="row">
           <tr class="zui-gridrow">{{ children("gridcol", "gridcell") }}</tr>
         </tbody>
-        <tbody hidden fragment="empty">
+        <tbody hidden fragment-owner=".zui-gridbox" fragment-first fragment="empty">
           <tr>
             <td i18n="#{empty}"></td>
           </tr>

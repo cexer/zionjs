@@ -71,9 +71,8 @@
         if (key === "zionjs.language") {
             var language = JSON.parse(json).language;
             installLanguage(language);
-            ZUI.closeMenu();
             ZUI.translate(document);
-            global.sync(language);
+            $(document).triggerHandler("zion-language",[language]);
             var changed = listeners.$languageChanged;
             if (changed) changed(language);
             ZUI.layout();
@@ -87,7 +86,7 @@
         if (!/^[a-zA-Z0-9_-]+$/.test(name)) throw Error("Invalid theme name");
         var css = global.wkeCallNative("window.readTheme",name);
         if (!css || css.indexOf('{"ok":false')===0) throw Error("Cannot load theme "+name);
-        document.getElementById("zionjs-theme").textContent = css;
+        $("#zionjs-theme").text(css);
         document.body.className = name;
         if (ready) ZUI.layout();
     }
@@ -97,21 +96,6 @@
     api.i18n.table = translateTable;
     api.ui.theme = theme;
 
-    // Geometry and visibility requests run on the host message queue.
-    global.resize = function (width,height) { return call("window.resize",{width:width,height:height}); };
-    global.move = function (x,y) { return call("window.move",{x:x,y:y}); };
-    global.show = function (state) { return call("window.show",{state:state===undefined ? "normal" : state}); };
-    global.hide = function () { return call("window.hide"); };
-    global.onTop = function (enabled) {
-        return typeof enabled === "boolean" && call("window.onTop",{enabled:enabled ? 1 : 0});
-    };
-    global.icon = function (icon) {
-        if (typeof icon !== "string" || call("window.icon",{icon:icon}) !== true) return false;
-        var image = document.querySelector(".zui-titlebar .zui-brand");
-        if (image && icon) { image.src = icon; image.removeAttribute("hidden"); }
-        else if (image) { image.removeAttribute("src"); image.setAttribute("hidden",""); }
-        return true;
-    };
     function report(error) {
         global.__zionjsError = String(error);
         call("zionjs.error",{message:global.__zionjsError});
@@ -122,10 +106,11 @@
 
             var pack = call("zionjs.language");
             installLanguage(pack.language);
-            global.sync(pack.language);
+            $(document).triggerHandler("zion-language",[pack.language]);
             ready = true;
             pending.forEach(function (fn) { fn(); });
             pending = [];
+            ZUI.mount(document, true);
             ZUI.translate(document);
             ZUI.layout();
             global.__zionjsReady = !global.__zionjsError;

@@ -15,13 +15,14 @@ parameters = {key: (default, en, zh) for key, default, en, zh in entries('parame
 events = {key: (name, en, zh) for key, name, en, zh in entries('events')}
 controls = {key: (attrs.split(), hooks.split()) for key, attrs, hooks in entries('controls')}
 common = 'id name class width height tooltip inset minimum align share'.split()
-direct = set('window column row cell menu menuitem menusep option attributes tooltip titlebar tab confirm'.split())
-links = dict.fromkeys('grid listbox column row cell listitem menu menuitem menusep'.split(), 'ZUI.rows')
-links.update(dict.fromkeys('tab tabstrip tablayout'.split(), 'ZUI.tabStrip'))
+direct = set('window column row cell menu menuitem menusep option attributes root tooltip titlebar tab confirm'.split())
+links = dict.fromkeys('grid listbox column row cell listitem menu menuitem menusep'.split(), 'gridbox.rows')
+links.update(dict.fromkeys('tab tabstrip tablayout'.split(), 'tabstrip.bind'))
 links.update(dict.fromkeys('panel groupbox hlayout vlayout tilelayout autolayout'.split(), 'ZUI.layout'))
-links.update(window='window.show', titlebar='window.sync', splitter='ZUI.splitter',
-             input='ZUI.tie', slider='ZUI.tie', select='ZUI.options', option='ZUI.options',
-             confirm='ZUI.messageBox', tooltip='ZUI.translate', label='ZUI.translate')
+links.update(listbox='listbox.rows', listitem='listbox.rows', menu='menubox.close', slider='slider.value')
+links.update(window='window.show', titlebar='window.sync', hsplitter='hsplitter.bind', vsplitter='vsplitter.bind', root='ZUI.resolve',
+             input='ZUI.tie', select='dropbox.options', option='dropbox.options',
+             confirm='$messagebox', tooltip='ZUI.translate', label='ZUI.translate')
 
 
 def table(headers, rows):
@@ -63,12 +64,7 @@ def component(key, zh):
 
 plugins = [
     ('tie(value, changed)', 'jQuery', 'Sets each value and binds its changes. The callback receives a string.', '为每个控件设值并绑定变化，回调参数是字符串。', '$("#volume").tie(30, function (v) { ZionJS.log(v); });'),
-    ('rows(records, options?)', 'jQuery', 'Rebuilds each selected grid or list from the same records.', '用同一组记录填充选中的表格或列表。', '$("#files").rows([{name:"Atlas"}]).addClass("loaded");'),
-    ('options(items, value, change?)', 'jQuery', 'Replaces choices on each selected dropbox.', '替换每个下拉框的选项并指定当前值。', '$("#format").options(["PNG","JPEG"], "PNG");'),
     ('translate(translate?)', 'jQuery', 'Translates the descendants of each selected container.', '翻译每个匹配容器的后代节点。', '$("#settings").translate();'),
-    ('splitter(left, initial, save)', 'function', 'Binds one handle to one pane. Store the returned release function.', '绑定单个分隔条和面板，保存返回的清理函数。', 'var release = $("#bar").splitter($("#left"), 160, saveWidth);'),
-    ('tabStrip(host, translate?, request?, options?)', 'ZionJSTabStrip', 'Creates one tab controller with a separate content host.', '把页签栏与内容区配对，返回一个页签控制器。', 'var tabs = $("#tabs").tabStrip($("#page"));'),
-    ('messageBox(text?, callback?)', 'ZionJSMessageBox', 'Select one messagebox. Omit arguments for its controller, or pass text and a callback to show it. The callback receives the button command.', '选择一个 messagebox。无参取得控制器，传正文和回调立即显示。回调收到按钮 command。', '$("#ask").messageBox("Save?", function (cmd) { ZionJS.log(cmd); });')
 ]
 
 
@@ -83,7 +79,7 @@ def reference(zh, code):
     body += table(t(['Name','Meaning'],['名称','含义']),[
         ('ZUI',t('Alias of ZionJS.ui. Accepts one DOM node or a jQuery collection of one.','指向 ZionJS.ui。控件参数接受单个 DOM 节点或只匹配一个元素的 jQuery 对象。')),
         ('ZI18N',t('Alias of ZionJS.i18n. Use ZT for local text.','指向 ZionJS.i18n。用 ZT 快速读取本地译文。')),
-        ('$',t('Bundled jQuery 3.7.1. The seven plugins below extend $.fn.','随附 jQuery 3.7.1。下方七个插件扩展 $.fn。')),
+        ('$',t('Bundled jQuery 3.7.1. Use component properties on single selections.','随附 jQuery 3.7.1。单个根节点的选择集可访问组件属性。')),
         ('?',t('An optional argument in signatures. Omit the question mark in code.','签名中表示可选参数，实际调用时不写问号。'))])
     body += '<p>'+t('Inside a window, use jQuery on for DOM events such as click. Register host messages with ZionJS.on. A component callback such as command receives the record that triggered the action.', '窗口内的 click 等 DOM 事件用 jQuery 的 .on() 监听。宿主投递的消息用 ZionJS.on() 接收。组件回调由使用组件时传入，例如 command 会收到触发操作的记录。')+'</p>'
     body += '<p class="jump">'+''.join('<a href="#group-'+r[0][1:]+'">'+r[1+zh]+'</a>' for r in sections if r[0].startswith('#'))+'</p>'
@@ -97,13 +93,15 @@ def reference(zh, code):
             if group == 'window':
                 body += '<p>'+t('Move, resize, show, hide and topmost requests run on the host queue. A true result means accepted. Read dimensions after resize.', '移动、尺寸、显隐与置顶通过宿主消息队列执行。返回 true 表示接受请求，实际尺寸在 resize 事件后读取。')+'</p>'
             if group == 'jquery':
-                body += '<p>'+t('Collection methods return the same selection. Controllers and splitters require exactly one match.','集合方法返回原选择集。控制器与分隔条要求恰好匹配一个元素。')+'</p>'
+                body += '<p>'+t('Two ways to use one mounted component. Only registered components have these accessors. Window methods stay on window.', '两种入口访问同一个已挂载实例。只有已注册的组件提供这些入口。窗口操作直接使用 window。')+'</p>'
+                body += '<pre><code>'+escape('$gridbox("#files").rows(records);\n$("#files").gridbox.fit();\n$gridbox("#files").dom.addClass("loaded");\n$slider("#volume").value(50);')+'</code></pre>'
+                body += '<p>'+t('Collection methods return the same selection.','集合方法返回原选择集。')+'</p>'
             continue
         sig, result, en, cn, sample = row
         name = sig.replace('$(selector).','jquery.').split('(')[0]
         body += f'<article id="{name}"><h3><a href="#{name}">{escape(sig)}</a></h3>'
         body += '<p>'+escape(t(en,cn))+'</p><p>'+t('Returns ','返回值 ')+'<code>'+escape(result)+'</code></p>'
-        if name in ('ZUI.rows','ZUI.tabStrip'):
+        if name in ('gridbox.rows','tabstrip.bind'):
             body += table(t(['Option','Description'],['选项','说明']),[(k,t(e,c)) for owner,k,e,c in entries('options') if owner==name])
         if group == 'jquery':
             target = name.replace('jquery.', 'ZUI.')

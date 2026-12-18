@@ -58,14 +58,32 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 ## 一次点击如何走完整个流程
 
-**定义组件** `zionjs/components/counter.zut`。文件名与组件名一致。通用属性模板转发 ID 和高度，Lua 转义按钮文字。
+**定义组件**。在可执行文件旁创建 `app/components/counter.zut`。窗口 XML 传入按钮文字和尺寸，Lua 按模板生成 HTML。`@{root}` 指定挂载行为的按钮，`@{attributes}` 转发 ID 和高度。组件把点击转换成 `increment` 事件，业务决定如何处理它。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
   <template name="counter"><![CDATA[
-    <button type="button" @{attributes}>{{ children() }}</button>
+    <button type="button" @{root} @{attributes}>{{ children() }}</button>
   ]]></template>
+
+  <script for="counter"><![CDATA[
+    ZUI.install(function (runtime) {
+      ZUI.component("counter", {
+        mount: function (dom) {
+          $(dom).on("click.counter", function () {
+            runtime.notify(dom, "increment", 1);
+          });
+          return {
+            enable: function (yes) { $(dom).prop("disabled", !yes); }
+          };
+        },
+        unmount: function (dom) {
+          $(dom).off(".counter");
+        }
+      });
+    });
+  ]]></script>
 </zui>
 ```
 
@@ -85,16 +103,24 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 ```js
 ZionJS.ready(function () {
-    $("#add").on("click", function () {
-        if (!ZionJS.call("increment", {})) ZionJS.log("error", "Post failed");
+    var button = $counter("#add");
+    button.dom.on("increment", function () {
+        button.enable(false);
+        if (!ZionJS.call("increment", {})) {
+            button.enable(true);
+            ZionJS.log("error", "Post failed");
+        }
     });
     ZionJS.on("count", function (value) {
         $("#total").text(value);
+        $("#add").counter.enable(true);
     });
 });
 ```
 
-ZionJS 随附 jQuery 3.7.1。用 `ZUI` 操作控件和布局，用 `ZI18N` 查词，用 `ZT(key)` 读取本页缓存。比如 `$("#files").rows(records)` 将数据填入列表，`$("#volume").tie(40, changed)` 设置滑块初值并监听修改。[JavaScript 参考](https://cexer.github.io/zionjs/zh/javascript.html) 按对象列出参数、返回值和调用示例。
+`ZUI.install` 立即把本页共享的 `runtime` 交给模块。`ZUI.component` 登记行为，`mount` 为每个实例返回独立的公开接口。`$counter("#add")` 和 `$("#add").counter` 取到同一个对象。`button.dom` 是根节点的 jQuery 对象，可用来监听事件。上例在等待宿主回传新计数时禁用按钮。
+
+阅读[定义组件与运行时](https://cexer.github.io/zionjs/zh/components.html)，用两个实例练习共享模块、更新与清理。查阅 [JavaScript 接口](https://cexer.github.io/zionjs/zh/javascript.html) 了解框架和组件各自的方法。
 
 用 C **加载窗口**。回调收到原样传入的指针。投递事件时框架复制 JSON 字节，局部缓冲区可以安全离开作用域。窗口关闭后循环结束。
 
@@ -150,7 +176,7 @@ int main(void) {
 
 **排版**
 
-[hlayout](https://cexer.github.io/zionjs/zh/hlayout.html) · [vlayout](https://cexer.github.io/zionjs/zh/vlayout.html) · [tilelayout](https://cexer.github.io/zionjs/zh/tilelayout.html) · [autolayout](https://cexer.github.io/zionjs/zh/autolayout.html) · [splitter](https://cexer.github.io/zionjs/zh/splitter.html)
+[hlayout](https://cexer.github.io/zionjs/zh/hlayout.html) · [vlayout](https://cexer.github.io/zionjs/zh/vlayout.html) · [tilelayout](https://cexer.github.io/zionjs/zh/tilelayout.html) · [autolayout](https://cexer.github.io/zionjs/zh/autolayout.html) · [hsplitter](https://cexer.github.io/zionjs/zh/hsplitter.html) · [vsplitter](https://cexer.github.io/zionjs/zh/vsplitter.html)
 
 **表单**
 
@@ -170,4 +196,4 @@ int main(void) {
 
 **内部模板**
 
-[attributes](https://cexer.github.io/zionjs/zh/attributes.html) · [titlebar](https://cexer.github.io/zionjs/zh/titlebar.html) · [tooltip](https://cexer.github.io/zionjs/zh/tooltip.html)
+[attributes](https://cexer.github.io/zionjs/zh/attributes.html) · [root](https://cexer.github.io/zionjs/zh/root.html) · [titlebar](https://cexer.github.io/zionjs/zh/titlebar.html) · [tooltip](https://cexer.github.io/zionjs/zh/tooltip.html)

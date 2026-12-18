@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
+  <script for="dropbox" src="components/dropbox.js"/>
+
   <template name="dropbox" children="item:dropitem option optgroup"><![CDATA[
     <select @{root} @{attributes}>
       <option class="zui-dropitem" fragment="option"></option>

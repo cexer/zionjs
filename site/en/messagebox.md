@@ -4,7 +4,7 @@ Every window supplies a message box. This example needs no additional XML. Butto
 
 ```js
 ZionJS.ready(function () {
-    ZUI.messageBox("Save changes?", function (command) {
+    $messagebox().show("Save changes?", function (command) {
         if (command === "accept") {
             ZionJS.log("Save confirmed");
         } else if (command === "cancel") {
@@ -22,7 +22,7 @@ Calling without arguments returns a controller without opening the dialog. Each 
 
 ```js
 ZionJS.ready(function () {
-    var box = ZUI.messageBox();
+    var box = $messagebox();
     box.show("Start export?", function (command) {
         if (command !== "accept") return;
         box.show("Open the output folder?", function (next) {
@@ -34,4 +34,4 @@ ZionJS.ready(function () {
 
 ## Customize the buttons
 
-The XML below places two buttons under the built-in message area. The `label` supplies the caption. The `command` determines the string sent to the callback. A button with `command="save"` returns `"save"` without calling the host. Use `$("#ask").messageBox()` to get the custom controller, or pass arguments to open it directly as shown below.
+The XML below places two buttons under the built-in message area. The `label` supplies the caption. The `command` determines the string sent to the callback. A button with `command="save"` returns `"save"` without calling the host. Use `$messagebox("#ask")` to get the custom controller, then call its show method.

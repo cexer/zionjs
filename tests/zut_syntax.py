@@ -14,7 +14,7 @@ def verify(z, home):
             assert token.encode() in attr_spaces(data), (source,token,data)
 
     parse('<div>A &amp; B <strong>bold</strong> <em>C</em>!<pushbutton>Go</pushbutton></div>',
-          'A &amp; B <strong>bold</strong> <em>C</em>!<button type="button" class="zui-pushbutton">Go</button>')
+          'A &amp; B <strong>bold</strong> <em>C</em>!<button type="button" zui-init="pushbutton" class="zui-pushbutton">Go</button>')
     parse('<svg viewBox="0 0 2 2"><image href="a.png"/></svg>', 'viewBox="0 0 2 2"', '<image href="a.png"></image>')
     parse('<dropbox><item value="zh" selected="true">中文</item><option value="en">EN</option></dropbox>',
           '<option class="zui-dropitem" value="zh" selected>中文</option><option value="en">EN</option>')
@@ -218,6 +218,19 @@ def verify(z, home):
         '<strong @{attributes} title="OK"></strong>')
     assert b'<button type="button" id="state" class="notice">' in render_block(
         '<button type="button" @{attributes}></button>')
+
+    # Both fragments must go through the catalogue. Moving the root fragment
+    # to a different private name must leave its output unchanged.
+    sample.write_text('<badge id="state" visible="eval:data.a &amp;&amp; data.b" checked="attr:title"/>','utf8')
+    output=render_block('<b @{root} @{attributes}>#{used.root and used.attributes}</b>')
+    assert output==b'<b checked-if="attr:title" visible-if="eval:data.a &amp;&amp; data.b" id="state">true</b>',output
+    alias=local/"bindings.zut"
+    alias.write_text((templates/"root.zut").read_text("utf8").replace('name="root"','name="bindings"'),"utf8")
+    assert render_block('<b @{bindings} @{attributes}>#{used.bindings and used.attributes}</b>')==output
+    alias.unlink()
+    assert not render_block('<b @{bindings}></b>')
+    sample.write_text('<window><badge id="state" class="notice"/></window>', 'utf8')
+    print("Root and attributes: named template lookup, escaping and alias equivalence passed")
 
     # Delimiter choice does not change scope, escaping or emitted bytes.
     loop = '''{{ local t={n={1,2,3}} }}

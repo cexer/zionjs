@@ -131,7 +131,7 @@ struct ZionJSWkeHost::State
             if (!ready) { requested = show != SW_HIDE; initialShow = show; return true; }
             return PostMessageW(window,requestShow,show,0)!=FALSE;
         }
-        if (method=="window.onTop") {
+        if (method=="window.ontop") {
             int flag=input.intValue("enabled",-1);
             return (flag==0 || flag==1) && PostMessageW(window,requestTop,flag,0);
         }
@@ -225,7 +225,7 @@ struct ZionJSWkeHost::State
                 return a.wkeJSString(es, self.pasteRequested ? "{\"ok\":true}" : "{\"ok\":false}");
             }
             if (method=="window.icon" || method=="window.move" || method=="window.resize" ||
-                method=="window.show" || method=="window.hide" || method=="window.onTop")
+                method=="window.show" || method=="window.hide" || method=="window.ontop")
                 return a.wkeJSString(es,self.command(method,args) ? "true" : "false");
             if (method == "getWindowState")
                 return a.wkeJSString(es, IsZoomed(self.window) ? "{\"maximized\":true}" : "{\"maximized\":false}");
