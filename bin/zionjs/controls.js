@@ -1,5 +1,5 @@
 // WKE's legacy WebKit has no HTMLTemplateElement. Detach before any id lookup.
-var ZionJSTemplate = (function (bank) {
+(function (bank, ui, $) {
     "use strict";
     // The off-screen WKE paint path does not display the browser's title popup.
     // Resolve text at hover time, including labels and newly cloned rows.
@@ -14,7 +14,7 @@ var ZionJSTemplate = (function (bank) {
         for (; node && node.nodeType === 1; node = node.parentNode) {
             if (node.title) return node.title;
             var key = node.getAttribute("tooltip");
-            if (key && ZI18N.has(key)) return ZI18N.t(key);
+            if (key && ZI18N.has(key)) return ZT(key);
             if (node.tagName === "LABEL" && node.control && node.control.title) return node.control.title;
             if (node.tagName === "INPUT" || node.tagName === "SELECT") {
                 var label = node.labels && node.labels[0];
@@ -92,10 +92,11 @@ var ZionJSTemplate = (function (bank) {
         var source = owner._zuiParts && owner._zuiParts[key];
         if (!source) throw Error("Missing " + key + " on " + owner.id);
         var clone = source.cloneNode(true);
-        translateTree(clone, ZI18N.t);
+        translateTree(clone, ZT);
         return clone;
     }
     function translateTree(copy, translate) {
+        translate = translate || ZT;
         if (translate) {
             ["i18n","placeholder","tooltip"].forEach(function (key) {
                 var nodes = copy.querySelectorAll("[" + key + "]");
@@ -108,74 +109,120 @@ var ZionJSTemplate = (function (bank) {
             });
         }
     }
-    function page(name, parent, translate) {
-        hideTip();
-        var source = panels[name];
-        if (!source) throw Error("Unknown page " + name);
-        var copy = source.cloneNode(true);
-        translateTree(copy, translate || ZI18N.t);
-        setup(copy);
+    // Instances belong to the host. The same definition may also be used in a nested preview.
+    function prepare(name, host, translate, options) {
+        var cache = host._zuiPages || (host._zuiPages = Object.create(null));
+        if (cache[name]) return cache[name];
+        if (!Object.prototype.hasOwnProperty.call(panels,name)) throw Error("Unknown page " + name);
+        var panel = panels[name].cloneNode(true);
+        panel.setAttribute("hidden","");
+        translateTree(panel, translate || ZT);
+        setup(panel);
+        if (!options || !options.isolated) host.appendChild(panel);
+        cache[name] = panel;
+        if (options && options.onPrepare) {
+            try { options.onPrepare(name,panel); }
+            catch (e) {
+                if (panel.parentNode) host.removeChild(panel);
+                delete cache[name];
+                throw e;
+            }
+        }
+        return panel;
+    }
+    function page(name, host, translate, options) {
+        var panel = prepare(name,host,translate,options), old = host._zuiCurrent;
+        if (old === panel) return panel;
+        closeMenu();
         if (cancelColumnDrag) cancelColumnDrag();
-        clear(parent);
-        return parent.appendChild(copy);
+        if (old) {
+            old._zuiScroll = [host.scrollLeft,host.scrollTop];
+            old.setAttribute("hidden","");
+            // Independent gallery examples may deliberately reuse control IDs.
+            if (options && options.isolated) host.removeChild(old);
+        }
+        if (!panel.parentNode) host.appendChild(panel);
+        panel.removeAttribute("hidden");
+        host._zuiCurrent = panel;
+        host._zuiRestore = panel._zuiScroll || [0,0];
+        return panel;
     }
     // Each ZUI document owns one window. Its controls also work without an app view.
     var titlebar = document.getElementById("titlebar");
-    var caption = titlebar && titlebar.querySelector(".zui-caption"), baseTitle = caption && caption.textContent;
     var minimize = titlebar && titlebar.querySelector("#minimize"), maximize = titlebar && titlebar.querySelector("#maximize");
     var close = titlebar && titlebar.querySelector("#close"), language = "zh-CN";
-    function windowBrand(version, icon) {
-        if (!titlebar) return;
-        var image = titlebar && titlebar.querySelector(".zui-brand");
-        caption.textContent = baseTitle + (version ? " " + version : "");
-        if (icon) {
-            image.src = icon;
-            image.removeAttribute("hidden");
-        } else if (icon !== undefined) image.setAttribute("hidden","");
-    }
+    window.sync = syncWindow;
     function syncWindow(locale) {
         if (locale) language = locale;
         if (!titlebar) return;
-        var state = window.callNative("getWindowState",{}), zh = /^zh(?:[-_]|$)/i.test(language);
+        var state = ZionJS.call("getWindowState",{}), zh = /^zh(?:[-_]|$)/i.test(language);
         if (state.maximized) document.documentElement.setAttribute("maximized", "");
         else document.documentElement.removeAttribute("maximized");
         if (maximize) maximize.className = state.maximized ? "restore" : "";
-        if (minimize) minimize.title = ZI18N.t("window.minimize", zh ? "最小化" : "Minimize");
-        if (maximize) maximize.title = state.maximized ? ZI18N.t("window.restore",zh ? "还原" : "Restore") : ZI18N.t("window.maximize",zh ? "最大化" : "Maximize");
-        if (close) close.title = ZI18N.t("window.close",zh ? "关闭" : "Close");
+        if (minimize) minimize.title = ZT("window.minimize", zh ? "最小化" : "Minimize");
+        if (maximize) maximize.title = state.maximized ? ZT("window.restore",zh ? "还原" : "Restore") : ZT("window.maximize",zh ? "最大化" : "Maximize");
+        if (close) close.title = ZT("window.close",zh ? "关闭" : "Close");
     }
     [minimize,maximize,close].forEach(function (button) {
         if (!button) return;
         button.onclick = function () {
-            window.callNative("windowCommand",{command:button === maximize ? "toggleMaximize" : button.id});
+            ZionJS.call("window." + (button === maximize ? "toggleMaximize" : button.id));
         };
     });
     window.addEventListener("resize", function () {
         syncWindow();
-        ZuiLayout.refresh();
+        ZUI.layout();
         closeMenu();
     },false);
-    function tabStrip(strip, host, translate, request) {
+    function ZionJSTabStrip() {}
+    function ZionJSMessageBox() {}
+    function tabStrip(strip, host, translate, request, options) {
+        translate = translate || ZT;
         var buttons = Array.prototype.slice.call(strip.children);
         var names = buttons.map(function (button) {
             var target = button.getAttribute("page");
-            button.onclick = function () { request(target); };
+            button.onclick = function () { if (request) request(target); else { controller.select(target); ZUI.layout(); } };
             return target;
         });
-        return {
+        // Start only after the first selection. A click takes priority over the queue.
+        var cursor = 0, timer = null;
+        function schedule() {
+            if (timer !== null || cursor >= names.length) return;
+            timer = setTimeout(function () {
+                timer = null;
+                if (!document.body.contains(host)) return;
+                while (cursor < names.length && host._zuiPages[names[cursor]]) ++cursor;
+                if (cursor < names.length) {
+                    try { prepare(names[cursor++],host,translate,options); }
+                    finally { schedule(); }
+                }
+            },16);
+        }
+        var controller = new ZionJSTabStrip();
+        $.extend(controller,{
             has:function (name) { return names.indexOf(name) >= 0; },
+            prepare:function (name) {
+                if (this.has(name)) return prepare(name,host,translate,options);
+            },
+            translate:function () {
+                var pages = host._zuiPages || {};
+                Object.keys(pages).forEach(function (key) { translateTree(pages[key],translate); });
+            },
             select:function (name) {
                 if (!this.has(name)) return;
                 buttons.forEach(function (button, i) {
                     button.textContent = translate(button.getAttribute("i18n"));
                     button.className = name === names[i] ? "selected" : "";
                 });
-                page(name,host,translate);
-                host.scrollTop = 0;
+                var panel = page(name,host,translate,options);
+                schedule();
+                return panel;
             }
-        };
+        });
+        return controller;
     }
     function confirmDialog(host, translate) {
+        translate = translate || ZT;
         var accept = host.querySelector('[invoke="accept"]');
         var cancel = host.querySelector('[invoke="cancel"]');
         var message = host.querySelector("label"), pending;
@@ -187,14 +234,14 @@ var ZionJSTemplate = (function (bank) {
         accept.onclick = function () { var callback = pending; dismiss(); if (callback) callback(); };
         cancel.onclick = dismiss;
         document.addEventListener("keydown",function (e) { if (e.keyCode === 27) dismiss(); },false);
-        return {dismiss:dismiss, show:function (text,callback) {
+        return $.extend(new ZionJSMessageBox(),{dismiss:dismiss, show:function (text,callback) {
             pending = callback;
             message.textContent = text;
             accept.textContent = translate(accept.getAttribute("i18n"));
             cancel.textContent = translate(cancel.getAttribute("i18n"));
             host.removeAttribute("hidden");
             cancel.focus();
-        }};
+        }});
     }
     function bindValue(input, value, changed) {
         var target = input.getAttribute("output");
@@ -219,7 +266,7 @@ var ZionJSTemplate = (function (bank) {
             list.appendChild(option);
         });
         list.value = value;
-        list.onchange = function () { change(list.value); };
+        list.onchange = change ? function () { change(list.value); } : null;
     }
     var popup = document.getElementById("menu");
     function closeMenu() {
@@ -297,7 +344,7 @@ var ZionJSTemplate = (function (bank) {
             if (readonly && (command === "paste" || command === "cut")) return;
             var text = {"cut":"Cut","copy":"Copy","paste":"Paste","select-all":"Select all"};
             var token = "edit." + command;
-            button.appendChild(document.createTextNode(ZI18N.t(token,text[command])));
+            button.appendChild(document.createTextNode(ZT(token,text[command])));
             button.disabled = !selected && (command === "copy" || command === "cut");
             button.onmousedown = function (e) { e.preventDefault(); };
             button.onclick = function () {
@@ -306,7 +353,7 @@ var ZionJSTemplate = (function (bank) {
                 if (command === "select-all") selectText(node);
                 else if (command === "paste" && !node.readOnly) {
                     if (!document.execCommand("paste",false,null) && window.wkeCallNative)
-                        window.callNative("editorPaste",{});
+                        ZionJS.call("editorPaste",{});
                 } else if (hasSelection(node)) document.execCommand(command,false,null);
             };
             popup.appendChild(button);
@@ -324,6 +371,7 @@ var ZionJSTemplate = (function (bank) {
         }
     }
     function rows(owner, records, options) {
+        options = options || {};
         if (point && owner.contains(point.node)) hideTip();
         var grid = owner._zuiParts.row, body = grid ? columns(owner,options.widths,options.onColumnResize) : owner;
         clear(body);
@@ -377,7 +425,7 @@ var ZionJSTemplate = (function (bank) {
         function apply(value) {
             width = Math.min(high, Math.max(low, value));
             left.setAttribute("intrinsic-width", width);
-            ZuiLayout.refresh();
+            ZUI.layout();
         }
         var release = null;
         handle.onmousedown = function (event) {
@@ -427,7 +475,7 @@ var ZionJSTemplate = (function (bank) {
             });
             var proportional = declared && Math.abs(percent - 100) < 0.000001;
             for (var i=0; i<cols.length; ++i) {
-                var n = widths ? widths[i] : ZuiLayout.pixels(declared[i],available);
+                var n = widths ? widths[i] : ZUI.pixels(declared[i],available);
                 var width = proportional ? declared[i] : i === last ? "" : n+"px";
                 if (cols[i].style.width !== width) cols[i].style.width = width;
                 sum += n;
@@ -491,6 +539,36 @@ var ZionJSTemplate = (function (bank) {
         };
         return table.tBodies[0];
     }
-    return {page:page, translateTree:translateTree, windowBrand:windowBrand, syncWindow:syncWindow, closeMenu:closeMenu, tabStrip:tabStrip, confirmDialog:confirmDialog, bindValue:bindValue,
-        rows:rows, setOptions:setOptions, splitter:splitter};
-}(document.getElementById("ZuiTemplates")));
+    // Namespace calls take a DOM element or a single jQuery match.
+    // Collection mutators run once per match; controllers require one owner.
+    function element(value) {
+        if (value && value.jquery) {
+            if (value.length !== 1) throw Error("Expected one element, got " + value.length);
+            value = value[0];
+        }
+        if (!value || !value.nodeType) throw Error("Expected a DOM node");
+        return value;
+    }
+    function expose(name, fn, pair, controller) {
+        ui[name] = function (node, other) {
+            arguments[0] = element(node);
+            if (pair) arguments[1] = element(other);
+            return fn.apply(null,arguments);
+        };
+        $.fn[name] = function () {
+            var args = Array.prototype.slice.call(arguments);
+            if (controller) return ui[name].apply(null,[this].concat(args));
+            return this.each(function () { ui[name].apply(null,[this].concat(args)); });
+        };
+    }
+    expose("tie",bindValue);
+    expose("options",setOptions);
+    expose("rows",rows);
+    expose("translate",translateTree);
+    expose("tabStrip",tabStrip,true,true);
+    expose("splitter",splitter,true,true);
+    expose("messageBox",confirmDialog,false,true);
+    ui.closeMenu = closeMenu;
+    // Internal template expansion for nested previews.
+    Object.defineProperty(ZionJS,"_page",{value:page});
+}(document.getElementById("ZuiTemplates"),ZUI,jQuery));

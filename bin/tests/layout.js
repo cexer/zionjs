@@ -13,7 +13,7 @@ ZionJS.ready(function () {
     }
     input.oninput=update;
     caps.onchange=update;
-    ZionJSTemplate.bindValue(slider,65,update);
+    $("#level").tie(65,update);
     update();
     window.addEventListener("resize",measure,false);
     setTimeout(measure,0);

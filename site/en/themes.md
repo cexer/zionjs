@@ -100,7 +100,7 @@ Keep the arrangement of controls in XML. Put colors, fonts, borders and interact
 The XML example needs no JavaScript. For an in-app theme picker, call the following in the selection handler after the page is ready.
 
 ```js
-ZionJS.theme("ink");
+ZUI.theme("ink");
 ```
 
 The host loads the CSS, updates the body class and refreshes layout. The application decides which themes to list and whether to remember the selection. [ZTrayIt](https://github.com/cexer/ztrayit/blob/master/bin/ui/view.js) demonstrates a picker backed by CSS files. The gallery’s Theme button cycles through the three built-ins.

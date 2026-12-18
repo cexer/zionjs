@@ -4,9 +4,9 @@
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 
-[下载 ZionJS 1.0.0.16 x64](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [模板语法](https://cexer.github.io/zionjs/zh/templates.html) · [C 接口与事件](https://cexer.github.io/zionjs/zh/bridge.html) · [C 函数参考](https://cexer.github.io/zionjs/zh/api.html) · [多语言](https://cexer.github.io/zionjs/zh/locale.html) · [主题](https://cexer.github.io/zionjs/zh/themes.html)
+[下载源码和 x64 产物](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [JavaScript API](https://cexer.github.io/zionjs/zh/javascript.html) · [模板语法](https://cexer.github.io/zionjs/zh/templates.html) · [C 接口与事件](https://cexer.github.io/zionjs/zh/bridge.html) · [C 函数参考](https://cexer.github.io/zionjs/zh/api.html) · [多语言](https://cexer.github.io/zionjs/zh/locale.html) · [主题](https://cexer.github.io/zionjs/zh/themes.html)
 
-同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZionJS.theme("winxp")`。现代主题用 `theme="default"`。
+同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZUI.theme("winxp")`。现代主题用 `theme="default"`。
 
 左侧每个组件一个页签，中间可直接操作。右侧事件框跨页保留最近 200 条记录，支持复制和清空。运行 `bin\tests.exe overview.xml` 可打开组件参考页使用的紧凑示例。
 
@@ -84,16 +84,16 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 ```js
 ZionJS.ready(function () {
-    var add = document.getElementById("add");
-    var total = document.getElementById("total");
-    add.onclick = function () {
+    $("#add").on("click", function () {
         if (!ZionJS.call("increment", {})) ZionJS.log("error", "Post failed");
-    };
+    });
     ZionJS.on("count", function (value) {
-        total.textContent = String(value);
+        $("#total").text(value);
     });
 });
 ```
+
+ZionJS 随附 jQuery 3.7.1。用 `ZUI` 操作控件和布局，用 `ZI18N` 查词，用 `ZT(key)` 读取本页缓存。比如 `$("#files").rows(records)` 将数据填入列表，`$("#volume").tie(40, changed)` 设置滑块初值并监听修改。[JavaScript 参考](https://cexer.github.io/zionjs/zh/javascript.html) 按对象列出参数、返回值和调用示例。
 
 用 C **加载窗口**。回调收到原样传入的指针。投递事件时框架复制 JSON 字节，局部缓冲区可以安全离开作用域。窗口关闭后循环结束。
 
@@ -129,7 +129,7 @@ int main(void) {
 
 ## 多语言与部署
 
-用 `zionjsLoadTranslateTable` 加载多份[语言表](bin/tests/zh_CN.xml)，再用 `zionjsSetTranslateLanuage`（现有 ABI 拼写）选择语言。`zionjsGetOSLanguage()` 返回 Windows 显示语言。示例在中文系统选 zh_CN，其余选 en_US。XML 写 `label="hello.greet"`。实时查宿主用 `ZionJS.i18n(key, fallback)`，读 JS 缓存用 `ZI18N.t(key)`，动态文案可监听 `ZionJS.on("languageChanged", fn)`。
+用 `zionjsLoadTranslateTable` 加载多份[语言表](bin/tests/zh_CN.xml)，再用 `zionjsSetTranslateLanuage`（现有 ABI 拼写）选择语言。`zionjsGetOSLanguage()` 返回 Windows 显示语言。示例在中文系统选 zh_CN，其余选 en_US。XML 写 `label="hello.greet"`。实时查宿主用 `ZI18N.get(key, fallback)`，读 JS 缓存用 `ZI18N.text(key)`，动态文案可监听 `ZionJS.on("languageChanged", fn)`。
 
 直接打开 [zionjs-vs2022.sln](zionjs-vs2022.sln)，选择 `dll-release | x64` 即可编译。需要重新生成工程时，安装 VS 2022 并把 zmake 加入 PATH，执行 `build.bat r` 构建，`python -B tests/smoke.py` 验证，`python -B tools/package.py` 打带版本号的 SDK。失败时读 `zionjsGetLastError()`。示例日志追加到 `bin/log/tests-YYYY-MM-DD.log`。
 

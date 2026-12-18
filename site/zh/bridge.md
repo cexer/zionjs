@@ -91,14 +91,14 @@ options.opaque = &count;
 
 ```js
 ZionJS.ready(function () {
-    var total = document.getElementById("total");
+    var total = $("#total");
     ZionJS.on("count", function (value) {
-        total.textContent = String(value);
+        total.text(value);
     });
-    document.getElementById("add").onclick = function () {
+    $("#add").on("click", function () {
         var queued = ZionJS.call("increment", {});
         if (!queued) ZionJS.log("error", "Could not queue count");
-    };
+    });
 });
 ```
 

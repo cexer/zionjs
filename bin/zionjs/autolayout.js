@@ -1,5 +1,5 @@
 // Direct children belong to this layout only. No global id lookup.
-var ZuiAutoLayout = (function (solver) {
+Object.defineProperty(ZionJS,"_auto",{value:(function (solver) {
     "use strict";
     var builds = 0, passes = 0, totalMs = 0;
     function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
@@ -29,10 +29,10 @@ var ZuiAutoLayout = (function (solver) {
             if (!child) throw Error("Missing AutoLayout constraint");
             if (intrinsic) child.intrinsicWidth = Number(intrinsic);
             else if (declaredWidth && declaredWidth !== "fill" && declaredWidth !== "auto")
-                child.intrinsicWidth = ZuiLayout.pixels(declaredWidth,width);
+                child.intrinsicWidth = ZUI.pixels(declaredWidth,width);
             var declaredHeight = item.getAttribute("height");
             if (declaredHeight && declaredHeight !== "fill" && declaredHeight !== "auto")
-                child.intrinsicHeight = ZuiLayout.pixels(declaredHeight,height);
+                child.intrinsicHeight = ZUI.pixels(declaredHeight,height);
             if (declaredHeight === "auto") {
                 if (item.getAttribute("align")==="start") {
                     item.style.width = "auto";
@@ -56,4 +56,5 @@ var ZuiAutoLayout = (function (solver) {
         totalMs += now()-start;
     }
     return {solve:solve, stats:function(){return {builds:builds,passes:passes,totalMs:totalMs};}};
-}(ZuiAutoLayoutSolver));
+}(ZionJS._solver))});
+delete ZionJS._solver;

@@ -2,13 +2,13 @@ ZionJS.ready(function () {
     var input = document.getElementById("name"), out = document.getElementById("answer");
     function greet() {
         var info = ZionJS.call("host.info");
-        out.textContent = ZionJS.i18n("hello.prefix","Hello, ") + (input.value || ZI18N.t("hello.world")) + "!\n" +
+        out.textContent = ZI18N.get("hello.prefix","Hello, ") + (input.value || ZT("hello.world")) + "!\n" +
             "JavaScript  →  C  →  LuaJIT  →  JavaScript\n6 × 7 = " + info.answer +
             "        /        PID  " + info.pid;
     }
     document.getElementById("greet").onclick = greet;
     document.getElementById("language").onclick = function () {
-        ZionJS.call("demo.language", ZI18N.t("hello.next"));
+        ZionJS.call("demo.language", ZT("hello.next"));
     };
     ZionJS.on("languageChanged",greet);
     input.onkeydown = function (event) { if (event.keyCode === 13) greet(); };

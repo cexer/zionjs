@@ -16,7 +16,7 @@ files = [root/"bin"/name for name in dlls]
 files.extend(root/name for name in ("README.md", "README.zh_CN.md", "lib/zionjs.lib", "lib/lua51.lib", "lib/wke.lib",
                                     "LICENSE", "bin/tests.exe"))
 licenses = [root/"licenses"/(name+".LICENSE.txt")
-            for name in ("autolayout", "kiwi", "luajit", "cjson", "pugixml")]
+            for name in ("jquery", "autolayout", "kiwi", "luajit", "cjson", "pugixml")]
 files.extend(licenses)
 files.extend(root/"docs"/name for name in ("api.md","architecture.md","dependencies.md"))
 files.extend((root/"licenses/wke").glob("*.txt"))

@@ -1,5 +1,8 @@
 # C 调用与 ZUT 模板
 
+[JavaScript API 参考](https://cexer.github.io/zionjs/zh/javascript.html) · [组件参数和事件](https://cexer.github.io/zionjs/zh/window.html)
+
+
 ## 第一个窗口
 
 在 bin/app 下放入 first.xml：
@@ -109,7 +112,7 @@ if (payload) {
 - `draggable` 默认开启。无标题栏时在顶部预留 8 像素拖动带。设为 false 后移除拖动带并关闭标题拖动。
 - `resizable` 默认开启。设为 false 禁用边框缩放，最大化由 max 按钮独立控制。
 - `icon="gallery.png"` 相对 XML 读取本地 .png 或 .ico，最大 1 MiB。空值表示不设置自定义图标。
-- `theme="win98"` 为默认主题，`theme="winxp"` 选择 XP 蓝色主题，`theme="default"` 选择现代主题。运行时也可调用 `ZionJS.theme("winxp")`。
+- `theme="win98"` 为默认主题，`theme="winxp"` 选择 XP 蓝色主题，`theme="default"` 选择现代主题。运行时也可调用 `ZUI.theme("winxp")`。
 
 ```xml
 <window theme="default" draggable="true" resizable="false" buttons="">
@@ -119,7 +122,7 @@ if (payload) {
 
 窗口的 size、min、max 使用两个正整数表示逻辑像素，宽高之间用 x 分隔。省略时初始尺寸为 840×560，最小尺寸为 400×300，不设额外的最大尺寸。各维声明值上限为 8192；显式初始尺寸须在上下限之间，省略 size 时按上下限调整默认尺寸。最大化还受显示器工作区限制。子控件仍使用 width、height。
 
-省略 theme 时加载 bin/zionjs/themes/win98.css，与 theme="win98" 相同。theme="default" 加载同目录的 default.css。自定义主题如 theme="ink" 对应 ink.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 ui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZionJS.theme("win98") 或 ZionJS.theme("default")。标题栏命中区域随实际 DOM 位置同步。
+省略 theme 时加载 bin/zionjs/themes/win98.css，与 theme="win98" 相同。theme="default" 加载同目录的 default.css。自定义主题如 theme="ink" 对应 ink.css。可添加自己的 CSS 文件，名称允许英文字母、数字、下划线和连字符，末尾的 .css 可省略。CSS 在公用 ui.css 后、应用样式前加载。修改主题 CSS 无需清 HTML 缓存。JS 可调用 ZUI.theme("win98") 或 ZUI.theme("default")。标题栏命中区域随实际 DOM 位置同步。
 
 ### 生命周期
 
@@ -185,16 +188,16 @@ const char *english = zionjsGetTranslateTable("en_US");
 
 ```js
 ZionJS.ready(function () {
-    var live = ZionJS.i18n("hello.greet", "Greet");       // 每次访问原生 C 接口
-    var local = ZI18N.t("hello.greet", "Greet");          // 只读 JS 缓存
-    var english = ZionJS.translateTable("en_US");         // 独立 JS 对象或 null
+    var live = ZI18N.get("hello.greet", "Greet");       // 每次访问原生 C 接口
+    var local = ZI18N.text("hello.greet", "Greet");          // 只读 JS 缓存
+    var english = ZI18N.table("en_US");         // 独立 JS 对象或 null
     ZionJS.on("languageChanged", function (lang) {
         // 更新脚本生成的动态文案。此时当前词表和声明式控件已同步。
     });
 });
 ```
 
-ZionJS.i18n 的第三个参数也可指定语言。实时查询和整表查询都是框架内置桥接方法，不触发宿主的 onWebCall。语言切换立即改变原生查询结果，再通过窗口消息队列通知页面。每个窗口在 ready 前及切换时各取一次当前表，重新翻译 i18n、placeholder、tooltip 和窗口按钮，再触发 languageChanged 和排版。不会重新加载文档。ZI18N.init 可提供页面本地缺省词条，原生表优先；JS 本地词条不影响原生实时查询。
+ZI18N.get 的第三个参数也可指定语言。实时查询和整表查询都是框架内置桥接方法，不触发宿主的 onWebCall。语言切换立即改变原生查询结果，再通过窗口消息队列通知页面。每个窗口在 ready 前及切换时各取一次当前表，重新翻译 i18n、placeholder、tooltip 和窗口按钮，再触发 languageChanged 和排版。不会重新加载文档。ZI18N.init 可提供页面本地缺省词条，原生表优先；JS 本地词条不影响原生实时查询。
 
 ## 页面与宿主
 
@@ -213,7 +216,7 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 
 宿主调用 zionjsPostToWeb 时，事件名和 JSON 字符串均在返回前按内容复制，可立即修改、复用或释放调用方缓冲区。只在 UI 线程调用。返回 1 只表示已入队，窗口在投递前销毁或页面没有监听器时不会收到。投递由页面 ZionJS.on 处理，不直接触发宿主 onWebCall。只有页面显式调用 ZionJS.call 请求宿主命令时才会回调，框架内部命令由框架自己处理。opaque 是原样传递的指针，所指对象不会被复制。
 
-原生端调用 zionjsPostToWeb(w, "progress", "{\"message\":\"OK\"}")。ZionJS.theme("win98") 切换经典主题，ZionJS.theme("default") 切回普通主题。修改内容后可调用 ZuiLayout.refresh()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见三个示例的 XML 和脚本。
+原生端调用 zionjsPostToWeb(w, "progress", "{\"message\":\"OK\"}")。ZUI.theme("win98") 切换经典主题，ZUI.theme("default") 切回普通主题。修改内容后可调用 ZUI.layout()。编辑器剪贴板、系统按钮和主题命令由框架处理。更多用法见 bin/tests 下的 XML 和脚本。
 
 ## 模板与布局
 
@@ -231,13 +234,13 @@ ZionJS.call 会同步调用 opt.onWebCall(window, method, args_json, opaque)，�
 
 ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显式设置为 1 时，entry 必须是可信本地 XML 的绝对路径，依赖资源仍限制在 XML 所在目录及其子目录内，框架资源继续使用 DLL 旁的 zionjs 目录。此模式不会读取或写入 HTML 缓存。tests.exe 在收到拖放时使用这个模式，每份有效文档创建独立窗口，最后一个窗口关闭时退出。
 
-## 1.0.0.16 的 XML 和 ZUT
+## XML 和 ZUT
 
 [中英文模板手册](https://cexer.github.io/zionjs/zh/templates.html)包含原生 HTML 混写、局部子标签和条件表达式示例。请使用同版 DLL 和资源。
 
 业务 XML 中使用 window、static、pushbutton、checkbox、editbox、dropbox、imagebox、messagebox、gridbox 和 menubox。布局和容器使用 hlayout、vlayout、panel 等标签。ZUT 双花括号只执行 Lua 语句，表达式输出用 #{expr}。
 
-- gridbox 下写 column 和 row，row 下写 cell。静态行直接输出，动态表格继续用 column 声明字段并调用 ZionJSTemplate.rows 绑定记录。
+- gridbox 下写 column 和 row，row 下写 cell。静态行直接输出，动态表格继续用 column 声明字段并调用 ZUI.rows 绑定记录。
 - listbox 下的 item 定义一条可重复的行模板。dropbox 下的 item 表示单个选项，也可写原生 option。menubox 下按顺序声明 item 和 separator。tab 必须位于 tabstrip 内。
 - editbox 省略 multiline 时为单行输入。multiline="true" 时可编辑版本生成 textarea；同时设 readonly="true" 时复用支持选择复制的 pre，读取或更新 textContent。单行只读用 readonly="true"。
 - 同一份 XML 中可以混排 HTML 文本、原生元素和组件。标签要闭合，特殊字符使用 XML 转义或 CDATA。脚本、样式正文和事件属性保留原文。ZUT 定界符只在 .zut 文件中求值。XML 属性是字符串，模板中的布尔条件应显式比较，例如 disabled="?{disabled=='true'}"。

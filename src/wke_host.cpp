@@ -1,8 +1,11 @@
 #include "base/error.h"
+#include "base/json.h"
+#include <climits>
 #include "base/log.h"
 #include "wke_host.h"
 #include "wke.h"
 #include <windowsx.h>
+#include <wincrypt.h>
 #include <objbase.h>
 #include <gdiplus.h>
 #include <algorithm>
@@ -48,6 +51,10 @@ struct Api
 #undef WKE_SYMBOLS
 constexpr wchar_t hostClass[] = L"ZionJSWkeHost";
 constexpr UINT timer = 1;
+constexpr UINT requestMove = WM_APP + 0x375;
+constexpr UINT requestSize = WM_APP + 0x376;
+constexpr UINT requestShow = WM_APP + 0x377;
+constexpr UINT requestTop = WM_APP + 0x378;
 constexpr UINT dispatchPending = WM_APP + 0x374;
 }
 
@@ -62,7 +69,83 @@ struct ZionJSWkeHost::State
     std::string token;
     bool closed = false, requested = false, registered = false;
     bool trusted = false, blocked = false, ready = false;
+    int initialShow = SW_SHOW;
     HICON icon = nullptr;
+
+    void setIcon(HICON next) {
+        HICON previous = icon;
+        icon = next;
+        SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
+        SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(icon));
+        if (previous && previous != icon) DestroyIcon(previous);
+    }
+
+    // JS supplies the same PNG data URL as the title bar. No arbitrary file reads.
+    bool updateIcon(const char* value) {
+        if (!value) return false;
+        if (!*value) { setIcon(nullptr); return true; }
+        constexpr char prefix[] = "data:image/png;base64,";
+        if (strncmp(value,prefix,sizeof(prefix)-1)) return false;
+        auto data = value + sizeof(prefix)-1;
+        if (strlen(data) > 1400000) return false;
+        DWORD length = 0;
+        if (!CryptStringToBinaryA(data,0,CRYPT_STRING_BASE64,nullptr,&length,nullptr,nullptr)
+            || length < 24 || length > 1024*1024) return false;
+        std::vector<BYTE> bytes(length);
+        if (!CryptStringToBinaryA(data,0,CRYPT_STRING_BASE64,bytes.data(),&length,nullptr,nullptr)
+            || memcmp(bytes.data(),"\x89PNG\r\n\x1a\n",8)) return false;
+        for (int i : {16,20}) {
+            if (bytes[i] || bytes[i+1] || bytes[i+2]*256 + bytes[i+3] > 1024) return false;
+        }
+        IStream* stream = nullptr;
+        if (FAILED(CreateStreamOnHGlobal(nullptr,TRUE,&stream))) return false;
+        HICON next = nullptr;
+        LARGE_INTEGER start{};
+        ULONG_PTR token{};
+        Gdiplus::GdiplusStartupInput input;
+        if (SUCCEEDED(stream->Write(bytes.data(),length,nullptr)) && SUCCEEDED(stream->Seek(start,STREAM_SEEK_SET,nullptr))
+            && Gdiplus::GdiplusStartup(&token,&input,nullptr)==Gdiplus::Ok) {
+            { Gdiplus::Bitmap image(stream);
+              if (image.GetLastStatus()==Gdiplus::Ok) image.GetHICON(&next); }
+            Gdiplus::GdiplusShutdown(token);
+        }
+        stream->Release();
+        if (!next) return false;
+        setIcon(next);
+        return true;
+    }
+
+    bool command(const std::string& method,const std::string& args) {
+        auto input = ZJsonOwned::parse(args);
+        if (method=="window.icon") return updateIcon(input.stringValue("icon"));
+        if (method=="window.show" || method=="window.hide") {
+            int show = SW_HIDE;
+            if (method=="window.show") {
+                auto mode = input.stringValue("state");
+                if (!mode) return false;
+                if (!strcmp(mode,"normal")) show = SW_SHOWNORMAL;
+                else if (!strcmp(mode,"minimize") && config.minimize) show = SW_SHOWMINIMIZED;
+                else if (!strcmp(mode,"maximize") && config.maximize) show = SW_SHOWMAXIMIZED;
+                else return false;
+            }
+            if (!ready) { requested = show != SW_HIDE; initialShow = show; return true; }
+            return PostMessageW(window,requestShow,show,0)!=FALSE;
+        }
+        if (method=="window.onTop") {
+            int flag=input.intValue("enabled",-1);
+            return (flag==0 || flag==1) && PostMessageW(window,requestTop,flag,0);
+        }
+        if (method=="window.move") {
+            int x=input.intValue("x",INT_MIN), y=input.intValue("y",INT_MIN);
+            return x!=INT_MIN && y!=INT_MIN && PostMessageW(window,requestMove,x,y);
+        }
+        int w=input.intValue("width",0), h=input.intValue("height",0);
+        if (w<=0 || h<=0 || w>32767 || h>32767) return false;
+        w=std::max(config.minWidth,w);
+        h=std::max(config.minHeight,h);
+        if (config.maxWidth) { w=std::min(config.maxWidth,w); h=std::min(config.maxHeight,h); }
+        return PostMessageW(window,requestSize,w,h)!=FALSE;
+    }
     int captionBottom = 0, buttonsLeft = 0;
     bool wantsAlpha = false, layered = false;
     bool inCall = false, pumping = false, wakePosted = false;
@@ -141,6 +224,9 @@ struct ZionJSWkeHost::State
                 self.pasteRequested = self.releasingLeft;
                 return a.wkeJSString(es, self.pasteRequested ? "{\"ok\":true}" : "{\"ok\":false}");
             }
+            if (method=="window.icon" || method=="window.move" || method=="window.resize" ||
+                method=="window.show" || method=="window.hide" || method=="window.onTop")
+                return a.wkeJSString(es,self.command(method,args) ? "true" : "false");
             if (method == "getWindowState")
                 return a.wkeJSString(es, IsZoomed(self.window) ? "{\"maximized\":true}" : "{\"maximized\":false}");
             if (method == "window.frame") {
@@ -215,7 +301,7 @@ struct ZionJSWkeHost::State
                 // Poll only as a recovery path after initial readiness.
                 SetTimer(window, timer, 250, nullptr);
             }
-            if (ready && requested && !closed) ShowWindow(window, SW_SHOW);
+            if (ready && requested && !closed) ShowWindow(window, initialShow);
         }
         if (ready && !pending.empty())
         {
@@ -351,6 +437,21 @@ struct ZionJSWkeHost::State
         auto v = self->view;
         switch (msg)
         {
+        case requestMove:
+            SetWindowPos(h,nullptr,static_cast<int>(wp),static_cast<int>(lp),0,0,SWP_NOSIZE|SWP_NOACTIVATE|SWP_NOZORDER);
+            return 0;
+        case requestSize: {
+            int dpi = GetDpiForWindow(h);
+            SetWindowPos(h,nullptr,0,0,MulDiv(static_cast<int>(wp),dpi,96),MulDiv(static_cast<int>(lp),dpi,96),
+                         SWP_NOMOVE|SWP_NOACTIVATE|SWP_NOZORDER);
+            return 0;
+        }
+        case requestShow:
+            ShowWindow(h,static_cast<int>(wp));
+            return 0;
+        case requestTop:
+            SetWindowPos(h,wp?HWND_TOPMOST:HWND_NOTOPMOST,0,0,0,0,SWP_NOSIZE|SWP_NOMOVE|SWP_NOACTIVATE);
+            return 0;
         case WM_NCLBUTTONDBLCLK:
             if (wp==HTCAPTION && !self->config.maximize) return 0;
             break;
@@ -531,8 +632,7 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
             }
         }
         if (!s->icon) throw ZionJSError("Cannot load window icon");
-        SendMessageW(s->window,WM_SETICON,ICON_SMALL,reinterpret_cast<LPARAM>(s->icon));
-        SendMessageW(s->window,WM_SETICON,ICON_BIG,reinterpret_cast<LPARAM>(s->icon));
+        s->setIcon(s->icon);
     }
     s->resize();
     s->api.wkeSetZoomFactor(s->view, GetDpiForWindow(s->window) / 96.f);
@@ -553,6 +653,7 @@ void* ZionJSWkeHost::webView() const { return s->view; }
 void ZionJSWkeHost::show()
 {
     s->requested=true;
+    s->initialShow=SW_SHOW;
     if (s->ready && !s->closed)
         ShowWindow(s->window,IsIconic(s->window) ? SW_RESTORE : SW_SHOW);
 }

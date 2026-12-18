@@ -1,5 +1,5 @@
 // WKE ES5 layout. Track sizes belong to the direct parent, not to page ids.
-var ZuiLayout = (function () {
+(function () {
     "use strict";
     var each = Array.prototype.forEach;
     function attr(node, key) {
@@ -49,8 +49,17 @@ var ZuiLayout = (function () {
             item.style.marginTop = i < columns ? "0" : px(rowGap);
         });
     }
+    // Do not measure inactive pages at zero width or reset their scrollbars.
+    function shown(root, selector) {
+        return Array.prototype.filter.call(root.querySelectorAll(selector),function (node) {
+            for (var p=node; p && p!==root; p=p.parentNode) {
+                if (p.hasAttribute("hidden")) return false;
+            }
+            return true;
+        });
+    }
     function sizeTiles(host) {
-        each.call(host.querySelectorAll(".tiles"), tiles);
+        each.call(shown(host,".tiles"), tiles);
     }
     // A layout without a layout parent participates in normal document flow.
     // Size it against the containing block, not against unrelated siblings.
@@ -81,8 +90,8 @@ var ZuiLayout = (function () {
         var space = (vertical ? height : width) - gap * Math.max(0, nodes.length - 1);
         var maxHeight = 0;
         if (vfl) {
-            if (!window.ZuiAutoLayout) throw Error("Missing zui-autolayout.js");
-            ZuiAutoLayout.solve(host);
+            if (!ZionJS._auto) throw Error("Missing zui-autolayout.js");
+            ZionJS._auto.solve(host);
             each.call(nodes, function (node) {
                 var s = node.style;
                 box(node, parseFloat(s.left), parseFloat(s.top), parseFloat(s.width),
@@ -146,12 +155,12 @@ var ZuiLayout = (function () {
     function refresh() {
         var root = document.querySelector(".zui-window");
         // Ordinary containers use the CSS content box. Managed tracks handle their own padding.
-        each.call(root.querySelectorAll("[padding]:not([axis]):not([vfl])"), function (node) {
+        each.call(shown(root,"[padding]:not([axis]):not([vfl])"), function (node) {
             node.style.padding = edges(attr(node,"padding")).map(px).join(" ");
         });
         // Share natural label widths only among sibling rows. Remeasure for language and font changes.
         var groups = [];
-        each.call(root.querySelectorAll("[share]"), function (node) {
+        each.call(shown(root,"[share]"), function (node) {
             var group = node.parentNode.parentNode;
             if (!group._zuiWidths) {
                 groups.push(group);
@@ -161,12 +170,12 @@ var ZuiLayout = (function () {
             node.style.width = "";
             group._zuiWidths[key] = Math.max(group._zuiWidths[key] || 0, node.offsetWidth);
         });
-        each.call(root.querySelectorAll("[share]"), function (node) {
+        each.call(shown(root,"[share]"), function (node) {
             node.style.width = px(node.parentNode.parentNode._zuiWidths[attr(node,"share")]);
         });
         groups.forEach(function (group) { delete group._zuiWidths; });
         var fillRows = [];
-        each.call(root.querySelectorAll("[flow]"), function (node) {
+        each.call(shown(root,"[flow]"), function (node) {
             var gap = Number(attr(node,"spacing"));
             var gaps = gap * Math.max(0, node.children.length-1), fixed = gaps, fills = [], relative = [];
             each.call(node.children, function (item, i) {
@@ -188,11 +197,11 @@ var ZuiLayout = (function () {
                 fills.forEach(function (item) { item.style.width = px(width); });
             });
         });
-        each.call(root.querySelectorAll("[spacing]:not([axis]):not([flow]):not([vfl])"), function(node) {
+        each.call(shown(root,"[spacing]:not([axis]):not([flow]):not([vfl])"), function(node) {
             each.call(participants(node), function(c,i) { c.style.marginTop = i ? px(Number(attr(node,"spacing"))) : "0"; });
         });
         // Ignore obsolete scrollbars during measurement, then restore requested overflow.
-        var scroll = root.querySelectorAll("[scroll]");
+        var scroll = shown(root,"[scroll]");
         each.call(scroll,function (node) { node.style.overflow = "hidden"; });
         arrange(root,false);
         each.call(scroll,function (node) {
@@ -200,17 +209,24 @@ var ZuiLayout = (function () {
             overflow(node);
             if (node.clientWidth !== width) arrange(node,false);
         });
-        each.call(root.querySelectorAll(".zui-grid"),function (grid) {
+        each.call(shown(root,".zui-grid"),function (grid) {
             if (grid._zuiFit && !grid._zuiDragging) grid._zuiFit();
         });
         sizeTiles(root);
         fillRows.forEach(function (resize) { resize(); });
+        each.call(shown(root,".zui-tablayout"),function (host) {
+            if (!host._zuiRestore) return;
+            host.scrollLeft = host._zuiRestore[0];
+            host.scrollTop = host._zuiRestore[1];
+            host._zuiRestore = null;
+        });
         var title = root.querySelector(".zui-titlebar, .zui-dragstrip"), controls = root.querySelector(".zui-controls");
-        if (window.callNative) {
-            window.callNative("window.frame",[title ? Math.round(title.getBoundingClientRect().bottom) : 0,
+        if (ZionJS.call) {
+            ZionJS.call("window.frame",[title ? Math.round(title.getBoundingClientRect().bottom) : 0,
                 controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth,
                 parseInt(getComputedStyle(document.body, null).borderTopLeftRadius, 10) || 0]);
         }
     }
-    return {refresh:refresh,pixels:pixels};
+    ZUI.layout = refresh;
+    ZUI.pixels = pixels;
 }());

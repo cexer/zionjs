@@ -100,7 +100,7 @@ CSS 匹配的是模板生成的 HTML。打开对应的组件说明页，展开**
 前面的 XML 示例不需要 JavaScript。如果应用提供了主题下拉框，页面就绪后可以在选择事件中调用下面的方法。
 
 ```js
-ZionJS.theme("ink");
+ZUI.theme("ink");
 ```
 
 宿主读取 CSS，更新页面的主题类并重新布局。由应用决定列出哪些主题、是否保存选择。[ZTrayIt](https://github.com/cexer/ztrayit/blob/master/bin/ui/view.js) 演示了按 CSS 文件列出主题的做法。画廊的切换按钮只轮换三套内置主题。

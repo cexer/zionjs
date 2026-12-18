@@ -9,3 +9,4 @@ include/wke.h -text
 include/luajit/** -text
 bin/zionjs/autolayout/** -text
 licenses/** -text
+bin/zionjs/jquery.js -text

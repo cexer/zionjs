@@ -1,9 +1,9 @@
 ZionJS.ready(function () {
     "use strict";
     function el(id) { return document.getElementById(id); }
-    var ui = ZionJSTemplate, t = ZI18N.t, strip = el("tabs"), page = el("page");
+    var ui = ZUI, t = ZT, strip = el("tabs"), page = el("page");
     var log = el("events"), lines = [], sequence = 0, active, release, splitWidth = 150;
-    var tabs = ui.tabStrip(strip, page, t, show), dialog = ui.confirmDialog(el("ask"), t);
+    var tabs = $(strip).tabStrip($(page), t, show, {isolated:true}), dialog = $("#ask").messageBox(t);
     var clicks = 0, draft = "Atlas", quality = 80, format = "PNG", checked = true;
     var jobs = ["Cover.png","Atlas.png","Poster.jpg","Preview.png","Banner.jpg","Icon.png"].map(function (file,i) {
         return {file:file,done:i<2};
@@ -24,7 +24,7 @@ ZionJS.ready(function () {
     function describe(node) {
         return node.id || node.name || node.getAttribute("invoke") || node.textContent.slice(0,28);
     }
-    // The page host survives panel cloning. Observe once, never rebind the log itself.
+    // The page host survives tab switches. Observe once, never rebind the log itself.
     ["click","dblclick","input","change","focus","blur","contextmenu","copy","scroll","keydown"].forEach(function (type) {
         page.addEventListener(type,function (e) {
             var node=e.target, detail=describe(node);
@@ -81,7 +81,7 @@ ZionJS.ready(function () {
             el("preview").textContent=item.name;
             record(cmd,item.index+" "+item.name);
         }});
-        if (el("split")) release=ui.splitter(el("split"),el("folders"),splitWidth,function (width) {
+        if (el("split")) release=$("#split").splitter($("#folders"),splitWidth,function (width) {
             splitWidth=width;
             record("resize",width+" px");
         });
@@ -105,8 +105,8 @@ ZionJS.ready(function () {
             el("notify").checked=checked;
             el("notify").onchange=function () {checked=this.checked;};
         }
-        if (el("quality")) ui.bindValue(el("quality"),quality,function (v) {quality=+v;});
-        if (el("preset")) ui.setOptions(el("preset"),["PNG","JPEG","WebP"],format,function (v) {format=v;});
+        if (el("quality")) $("#quality").tie(quality,function (v) {quality=+v;});
+        if (el("preset")) $("#preset").options(["PNG","JPEG","WebP"],format,function (v) {format=v;});
         if (el("add") && el("disable")) {
             el("disable").checked=disabled;
             el("disable").onchange=function () {disabled=el("add").disabled=this.checked;};
@@ -125,9 +125,9 @@ ZionJS.ready(function () {
         ui.closeMenu();
         dialog.dismiss();
         active=target.slice(7);
-        tabs.select(target);
+        var selected=tabs.select(target);
         var context=el("context");
-        if (context) ui.page("sample-"+context.getAttribute("name"),context,t);
+        if (context) ZionJS._page("sample-"+context.getAttribute("name"),context,t);
         [el("component"),el("hint")].forEach(function (node) {
             if (active==="all") node.setAttribute("hidden","");
             else node.removeAttribute("hidden");
@@ -139,14 +139,17 @@ ZionJS.ready(function () {
         if (el("folders")) folders();
         var layouts;
         function selectLayout(name) {
+            selected._layoutName=name;
             layouts.select(name);
             bindSettings();
-            ZuiLayout.refresh();
+            ZUI.layout();
             record("select",name,"layout");
         }
         if (active==="all") {
-            layouts=ui.tabStrip(el("layoutTabs"),el("layoutPreview"),t,selectLayout);
-            selectLayout("demo-settings");
+            layouts=selected._layouts || (selected._layouts=ui.tabStrip(el("layoutTabs"),
+                el("layoutPreview"),t,selectLayout,{isolated:true}));
+            layouts.translate();
+            selectLayout(selected._layoutName || "demo-settings");
             el("actions").onclick=function () {
                 var row=el("jobs").querySelector("tbody tr.selected") || el("jobs").querySelector("tbody tr");
                 if (!row || !row.oncontextmenu) return;
@@ -193,7 +196,7 @@ ZionJS.ready(function () {
             });
             record("open",t("g.resetAsk"));
         };
-        ZuiLayout.refresh();
+        ZUI.layout();
         if (/layout$/.test(active)) dimensions();
     }
     el("ask").addEventListener("click",function (e) {
@@ -233,7 +236,7 @@ ZionJS.ready(function () {
         if (next) {next.focus(); next.click();}
     };
     el("language").onclick=function () {ZionJS.call("demo.language",t("hello.next"));};
-    ZionJS.on("languageChanged",function () {show("sample-"+active);filterTabs();record("language",t("g.heading"),"window");});
+    ZionJS.on("languageChanged",function () {tabs.translate();show("sample-"+active);filterTabs();record("language",t("g.heading"),"window");});
     // Read the applied theme after the button handler, not before it.
     document.addEventListener("click",function (e) {
         if (e.target === el("theme")) record("theme",document.body.className,"window");

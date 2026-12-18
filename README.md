@@ -4,9 +4,9 @@
 
 Build a Windows x64 desktop tool from a C host, an XML view and a few lines of JavaScript. ZionJS turns local component templates into HTML, renders them inside a Win32 window and passes JSON between the view and your application. The host keeps control of business data, the message loop and the window lifetime.
 
-[Download ZionJS 1.0.0.16 x64](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [Template syntax](https://cexer.github.io/zionjs/templates.html) · [C API and events](https://cexer.github.io/zionjs/bridge.html) · [C reference](https://cexer.github.io/zionjs/api.html) · [Languages](https://cexer.github.io/zionjs/locale.html) · [Themes](https://cexer.github.io/zionjs/themes.html)
+[Download source and x64 binaries](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [JavaScript API](https://cexer.github.io/zionjs/javascript.html) · [Template syntax](https://cexer.github.io/zionjs/templates.html) · [C API and events](https://cexer.github.io/zionjs/bridge.html) · [C reference](https://cexer.github.io/zionjs/api.html) · [Languages](https://cexer.github.io/zionjs/locale.html) · [Themes](https://cexer.github.io/zionjs/themes.html)
 
-The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `window` or call `ZionJS.theme("winxp")` at runtime. Modern uses `theme="default"`.
+The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `window` or call `ZUI.theme("winxp")` at runtime. Modern uses `theme="default"`.
 
 Each component has its own tab. Choose one on the left and interact with it in the middle. The shared event log on the right keeps the latest 200 entries across tabs. Run `bin\tests.exe overview.xml` for the compact example used in the component reference.
 
@@ -84,16 +84,16 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
 
 ```js
 ZionJS.ready(function () {
-    var add = document.getElementById("add");
-    var total = document.getElementById("total");
-    add.onclick = function () {
+    $("#add").on("click", function () {
         if (!ZionJS.call("increment", {})) ZionJS.log("error", "Post failed");
-    };
+    });
     ZionJS.on("count", function (value) {
-        total.textContent = String(value);
+        $("#total").text(value);
     });
 });
 ```
+
+ZionJS bundles jQuery 3.7.1 locally. Use `ZUI` for controls and layout, `ZI18N` for dictionaries and `ZT(key)` for cached text. For example, `$("#files").rows(records)` fills a list and `$("#volume").tie(40, changed)` initializes a slider and listens for edits. The [JavaScript reference](https://cexer.github.io/zionjs/javascript.html) lists arguments, return values and examples by object.
 
 **Load** the window in C. The callback receives the host pointer unchanged. Posting copies the JSON bytes, so the local buffer may expire. Closing the window ends this loop.
 
@@ -129,7 +129,7 @@ int main(void) {
 
 ## Languages and deployment
 
-Load [language tables](bin/tests/en_US.xml) with `zionjsLoadTranslateTable`, then select one with `zionjsSetTranslateLanuage` (current ABI spelling). `zionjsGetOSLanguage()` returns the Windows display language. The demos choose `zh_CN` for Chinese and `en_US` otherwise. Bind `label="hello.greet"` in XML. Use `ZionJS.i18n(key, fallback)` for a live host lookup, `ZI18N.t(key)` for a cached lookup and `ZionJS.on("languageChanged", fn)` to refresh derived text.
+Load [language tables](bin/tests/en_US.xml) with `zionjsLoadTranslateTable`, then select one with `zionjsSetTranslateLanuage` (current ABI spelling). `zionjsGetOSLanguage()` returns the Windows display language. The demos choose `zh_CN` for Chinese and `en_US` otherwise. Bind `label="hello.greet"` in XML. Use `ZI18N.get(key, fallback)` for a live host lookup, `ZI18N.text(key)` for a cached lookup and `ZionJS.on("languageChanged", fn)` to refresh derived text.
 
 Open [zionjs-vs2022.sln](zionjs-vs2022.sln) and select `dll-release | x64` to build directly in Visual Studio. To regenerate the project files, rebuild with VS 2022 and zmake on PATH using `build.bat r`. Run `python -B tests/smoke.py` to verify and `python -B tools/package.py` for a versioned SDK. Check `zionjsGetLastError()` on failure. Sample logs append to `bin/log/tests-YYYY-MM-DD.log`.
 

@@ -48,16 +48,16 @@ Use the key as the button label in your window XML. The same button shows Save i
 
 ## 4. Read dynamic text and handle language changes
 
-`ZionJS.i18n` queries C synchronously. `ZI18N.t` reads the current page cache. `ZionJS.translateTable` fetches a complete table for a language.
+`ZI18N.get` queries C synchronously. `ZI18N.text` reads the current page cache. `ZI18N.table` fetches a complete table for a language.
 
 ```js
 ZionJS.ready(function () {
-    var live = ZionJS.i18n("save", "Save");
-    var cached = ZI18N.t("save", "Save");
-    var english = ZionJS.translateTable("en_US");
-    console.log(live, cached, english.save);
+    var live = ZI18N.get("save", "Save");
+    var cached = ZI18N.text("save", "Save");
+    var english = ZI18N.table("en_US");
+    console.log(live, cached, english && english.save);
     ZionJS.on("languageChanged", function (lang) {
-        console.log(lang, ZI18N.t("save", "Save"));
+        console.log(lang, ZI18N.text("save", "Save"));
     });
 });
 ```

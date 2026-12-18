@@ -1,0 +1,9 @@
+ZUI.rows|command(action, record, checked)|Child button or checkbox action. Only checkboxes pass the third argument.|子按钮或复选框动作，只有复选框提供第三个参数。
+ZUI.rows|choose(action, record)|Menu action for a right-clicked record. Requires a menubox.|右键菜单动作，需在组件中声明 menubox。
+ZUI.rows|selectable|true marks the clicked row with class selected.|true 为点击的行添加 selected 类。
+ZUI.rows|selected(record)|Return true to preselect a record and scroll it into view.|返回 true 预选该记录并滚到可见位置。
+ZUI.rows|decorate(row, record)|Called with the inserted DOM row. Set classes or other presentation state here.|插入 DOM 后回调，可设置行样式或其它显示状态。
+ZUI.rows|widths|CSV pixel widths. One integer from 60 to 4000 per column. Invalid lists use declared widths.|逗号分隔的像素列宽。每列一个 60–4000 的整数，无效时使用声明值。
+ZUI.rows|onColumnResize(key, widths)|With resizable="true", receives the preferences key and the new CSV widths on drag completion.|启用 resizable="true" 后拖动结束时收到 preferences 键和新列宽串。
+ZUI.tabStrip|onPrepare(name, panel)|Called once per new panel, even during background preparation. Measure after activation.|创建面板时调用一次，包括后台准备。激活后再量尺寸。
+ZUI.tabStrip|isolated|By default pages remain mounted but hidden. Set true to detach inactive pages and retain the nodes for reuse.|默认隐藏页保留在文档中。设为 true 时移出不活动页并保留其节点供复用。

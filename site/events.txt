@@ -1,0 +1,33 @@
+ready|ZionJS.ready(fn)|The language table is installed. Bind controls here. Initial layout follows the queued callbacks.|语言表就绪后绑定控件。初次排版在这些回调之后进行。
+resize|resize|Listen on window. The framework syncs the frame and recalculates layout.|监听 window，框架会同步窗口状态并重新排版。
+language|languageChanged|ZionJS.on receives the language string after the dictionary and labels change.|用 ZionJS.on 注册，词典和控件文字更新后收到语言字符串。
+scroll|scroll|Listen on the scrolling node itself and read scrollTop or scrollLeft. Requires overflow.|直接监听产生滚动的节点，读取 scrollTop 或 scrollLeft。内容溢出时才可滚动。
+container|—|No group event. Listen to change on the group and inspect event.target for the edited control.|无分组专属事件。可在分组上监听冒泡的 change，用 event.target 识别控件。
+display|—|No component event. Update the owning control or its text directly.|无专属事件，由外层控件或应用更新内容。
+layout|—|No layout event. Window resize triggers layout. Call ZUI.layout() after changing content or dimensions.|无布局专属事件。窗口缩放会自动排版，修改内容或尺寸后调用 ZUI.layout()。
+drag|save(width)|Left drag changes the pane live. Mouse release or window blur commits a changed width in pixels once.|左键拖动实时调宽。松开或窗口失焦时，宽度有变化才回调一次，单位像素。
+label|click|Clicking a label forwards activation to the control named by for. Listen there for changes.|点击标签会激活 for 关联的控件。在目标控件上监听值变化。
+click|click|Use .on("click", fn) on a standalone button. A command alone does not call native code.|独立按钮用 .on("click", fn) 绑定。单写 command 不会调用原生。
+command|command(action, record, checked)|In rows(), the button or checkbox passes its command and record. Only a checkbox supplies checked.|rows() 中的按钮或复选框传入动作名和当前记录。只有复选框传入第三个布尔值。
+input|input|Fires while editing. Read this.value as a string, including for numeric fields.|编辑过程中触发。this.value 是字符串，数字输入框也一样。
+change|change|Fires when an edit is committed. tie forwards both input and change, so the final value may repeat.|提交改动时触发。tie 同时处理 input 和 change，末值可能重复。
+focus|focus / blur|Bind on the actual control to track entry and exit.|在实际控件上监听获得焦点和失去焦点。
+edit|contextmenu|The built-in editor menu offers clipboard actions according to selection and read-only state.|内置编辑菜单按选区和只读状态提供剪贴板操作。
+check|change|Read this.checked on the input. Setting checked in code does not emit change.|在 input 上读取 this.checked。代码写入 checked 不会自动触发 change。
+select|change(value)|A DOM change handler receives an event. The options helper passes the selected value string instead.|原生 change 处理器收到事件对象，options 的回调收到选中的值字符串。
+range|input|While the thumb moves, tie updates output before calling changed(value). Convert value with Number for arithmetic.|移动滑块时，tie 先更新 output，再调用 changed(value)。运算前用 Number 转换。
+copy|contextmenu|The read-only menu offers Copy and Select All. There is no input or change event.|只读菜单提供复制和全选，没有 input 或 change 事件。
+row|click|Set selectable:true in rows() to mark the clicked row. Use command for an action button. Rebinding replaces rows.|在 rows() 中设 selectable:true 可选中点击的行。动作按钮用 command。重新绑定会替换各行。
+menu|contextmenu|A bound row opens its menubox when rows() receives choose. With selectable, right-click also selects the row.|给 rows() 提供 choose 后，右击记录弹出 menubox。启用 selectable 时会同时选中该行。
+columns|onColumnResize(key, widths)|Set resizable="true" on gridbox and provide this rows callback. Releasing a dragged divider supplies preferences and comma-separated pixel widths.|在 gridbox 上设 resizable="true" 并给 rows 提供此回调。拖完列边界后收到 preferences 键和逗号分隔的像素宽度串。
+tab|request(name)|Click passes the target ID to the tabStrip callback. With a custom handler, call tabs.select(name) and ZUI.layout() yourself.|点击后把目标 ID 传给 tabStrip 的回调。提供自定义回调时自行调用 tabs.select(name) 和 ZUI.layout()。
+prepare|onPrepare(name, panel)|The fifth tabStrip argument can supply this callback. Bind once when created, including hidden pages. Wait for selection to measure.|由 tabStrip 第五个参数提供。每页创建时绑定一次，隐藏页也会触发，尺寸测量应等到选中后。
+accept|show(text, callback)|Clicking the accept button dismisses the box before calling callback() with no arguments.|点击 accept 按钮先关闭消息框，再执行无参 callback()。
+cancel|cancel / Escape|The cancel button, Escape and dismiss() discard the pending callback.|取消按钮、Esc 和 dismiss() 都会清除待执行回调。
+choose|choose(action, record)|Selecting a visible menu item closes the popup, then calls the rows handler with its command and record.|选择可见菜单项后先关闭菜单，再向 rows 回调传递 command 和当前记录。
+internal|—|This partial emits attributes only and has no DOM node or events.|此片段只输出属性，没有独立节点或事件。
+system|click / dblclick|System buttons invoke host commands. Double-clicking the draggable caption toggles maximize when max is enabled.|系统按钮触发宿主命令。启用 max 时可双击可拖动标题区切换最大化。
+hint|mousemove / mouseout|The framework tracks the pointer on the owner. Moving away, scrolling or resizing dismisses the hint.|框架跟踪目标控件上的鼠标。移开、滚动或调整窗口大小会关闭提示。
+cell|click|Static rows have no data callback. Delegate click from the grid to td. Dynamic records use rows().|静态行没有数据回调，可在表格上委托监听 td 的 click。动态记录使用 rows()。
+image|load / error|Bind on the image before setting a dynamic src. A cached image can finish before ready.|动态设 src 前在图片自身上监听。缓存图片可能在 ready 前已加载完成。
+option|change|Listen on the parent dropbox. Read its value to determine the selected item.|在父 dropbox 上监听 change，读取其 value 判断选中了哪一项。

@@ -48,16 +48,16 @@ if (caption) puts(caption);
 
 ## 4. 查询动态文字，响应语言切换
 
-`ZionJS.i18n` 同步查询 C 层。`ZI18N.t` 直接读取当前页面缓存。`ZionJS.translateTable` 可以获取指定语言的整张译表。
+`ZI18N.get` 同步查询 C 层。`ZI18N.text` 直接读取当前页面缓存。`ZI18N.table` 可以获取指定语言的整张译表。
 
 ```js
 ZionJS.ready(function () {
-    var live = ZionJS.i18n("save", "Save");
-    var cached = ZI18N.t("save", "Save");
-    var english = ZionJS.translateTable("en_US");
-    console.log(live, cached, english.save);
+    var live = ZI18N.get("save", "Save");
+    var cached = ZI18N.text("save", "Save");
+    var english = ZI18N.table("en_US");
+    console.log(live, cached, english && english.save);
     ZionJS.on("languageChanged", function (lang) {
-        console.log(lang, ZI18N.t("save", "Save"));
+        console.log(lang, ZI18N.text("save", "Save"));
     });
 });
 ```

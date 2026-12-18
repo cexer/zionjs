@@ -2,11 +2,11 @@ ZionJS.ready(function () {
     var info = ZionJS.call("host.info");
     console.info("Page ready:", document.title);
     ZionJS.log("info", "Demo ready: " + document.title, "demo.js");
-    if (info.theme) ZionJS.theme(info.theme);
+    if (info.theme) ZUI.theme(info.theme);
     var themes = ["win98", "winxp", "default"];
     document.getElementById("theme").onclick = function () {
         var current = themes.indexOf(document.body.className);
-        ZionJS.theme(themes[(current + 1) % themes.length]);
+        ZUI.theme(themes[(current + 1) % themes.length]);
     };
     document.getElementById("status").textContent = "ZionJS     /     WKE + LuaJIT     /     HTML cache: " + info.cache;
     ZionJS.on("verify", function () {

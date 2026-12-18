@@ -68,15 +68,10 @@ const char* zionjsParseTemplate(const char* xml) { return parseOnly(xml,false); 
 const char* zionjsParseTemplateFile(const char* entry) { return parseOnly(entry,true); }
 ZionJSWindow* zionjsCreateWindow(const ZionJSWindowOptions* opt) {
     return invoke<ZionJSWindow*>(nullptr,[&] {
-        const auto originalSize = offsetof(ZionJSWindowOptions,onConsole);
-        const auto consoleSize = offsetof(ZionJSWindowOptions,preview);
-        if (!opt || (opt->size!=sizeof(*opt) && opt->size!=consoleSize && opt->size!=originalSize) || !opt->entry)
+        if (!opt || opt->size != sizeof(*opt) || !opt->entry)
             throw ZionJSError("Invalid ZionJSWindowOptions");
-        // Older 1.0 hosts pass the prefix without the optional console callback.
-        ZionJSWindowOptions options{};
-        std::memcpy(&options,opt,opt->size);
-        if (options.preview!=0 && options.preview!=1) throw ZionJSError("Invalid preview flag");
-        return runtime().create(options);
+        if (opt->preview!=0 && opt->preview!=1) throw ZionJSError("Invalid preview flag");
+        return runtime().create(*opt);
     });
 }
 void* zionjsGetHwnd(ZionJSWindow* w) {

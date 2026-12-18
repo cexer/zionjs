@@ -4,6 +4,7 @@ from html import escape as esc
 import re, shutil
 from gallery import screenshot, overview
 from c_api import reference
+import js_reference
 base = Path(__file__).resolve().parent
 root = base.parent
 out = root/'build/pages'
@@ -23,15 +24,18 @@ guides=[
  ('templates','Templates & XML','模板与 XML'),
  ('bridge','C API & events','C 接口与事件'),
  ('api','C function reference','C 函数参考'),
+ ('javascript','JavaScript API','JavaScript 接口'),
  ('locale','Languages','多语言'),
  ('themes','Themes','主题'),
  ('release','Build & deploy','构建与发布')]
 examples={
  '@tabs': """<tabstrip height="auto">
   <tab title="Home" target="home"/>
+  <tab title="Logs" target="logs"/>
 </tabstrip>
 <tablayout>
   <panel id="home"><static>Home</static></panel>
+  <panel id="logs"><static>Logs</static></panel>
 </tablayout>""",
  '@menu': """<gridbox id="jobs">
   <column width="100%" title="Job" field="name"/>
@@ -49,6 +53,7 @@ def md(s):
         v=re.sub(r'`([^`]+)`',r'<code>\1</code>',v)
         def link(m):
             a,url=m.groups()
+            if url.startswith('https://cexer.github.io/zionjs/'): url=url.rsplit('/',1)[-1]
             if not url.startswith('https://') and not url.endswith('.html'): url=source+url
             return f'<a href="{url}">{a}</a>'
         return re.sub(r'\[(.+?)\]\((.+?)\)',link,v)
@@ -84,7 +89,7 @@ def page(key,title,body,section):
     doc=f"""<!doctype html>
 <html lang="{t('en','zh-CN')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · ZionJS</title><link rel="stylesheet" href="{prefix}site.css">
-<header><button id="toggle" aria-label="{t('Menu','目录')}">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.16 · x64 / ABI 1.0</small><a href="{alt}">{t('简体中文','English')}</a><a href="{repo}">GitHub ↗</a></header>
+<header><button id="toggle" aria-label="{t('Menu','目录')}">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.17 · x64 / ABI 1.0</small><a href="{alt}">{t('简体中文','English')}</a><a href="{repo}">GitHub ↗</a></header>
 <div class="wrap"><aside><input type="search" aria-label="{t('Filter','筛选')}" placeholder="{t('Find a guide or control…','查找指南或组件…')}"><nav>{nav}</nav></aside>
 <main><div class="eyebrow">{section}</div><h1>{title}</h1>{body}
 <footer><span>"""
@@ -108,7 +113,7 @@ if(apiFilter){
   }
   document.getElementById('api-empty').hidden=matches!==0;
  };
- const other=document.querySelector('header a[href$="api.html"]');
+ const other=document.querySelector('header a[href$=".html"]');
  if(other){
   const target=other.getAttribute('href');
   const sync=()=>other.href=target+location.hash;
@@ -147,9 +152,13 @@ for(const b of document.querySelectorAll('pre button'))b.onclick=async()=>{
 </script></html>"""
     (path/(key+'.html')).write_text(doc,encoding='utf8')
 
+controls_order = [row[0] for row in rows]
 for zh in (0,1):
     def t(en,cn):return cn if zh else en
     labels={r[0]:r[1+zh] for r in guides+rows}
+    for key in controls_order:
+        tag=xml_names.get(key,key)
+        labels[key]=tag+' · '+labels[key] if zh else tag
     order=list(labels)
     sections=[(t('Guides','指南'),[(k,labels[k]) for k,_,_ in guides])]
     for en,cn,keys in groups:
@@ -159,26 +168,32 @@ for zh in (0,1):
     first,rest=intro.split('\n\n',1)
     rest="## "+rest.split("## ",1)[1]
     demo='<div class="demo"><div class="win"><strong>Counter</strong><button onclick="this.nextElementSibling.value++">+1</button><output>0</output></div></div>'
-    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [Template syntax](templates.html)','[下载 SDK 1.0.0.16](https://github.com/cexer/zionjs/releases/tag/v1.0.0.16) · [模板语法](templates.html)'))+overview(zh)+demo+
+    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download source and x64 binaries](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [Template syntax](templates.html) · [JavaScript API](javascript.html)','[下载源码和 x64 产物](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [模板语法](templates.html) · [JavaScript API](javascript.html)'))+overview(zh)+demo+
          '<small>'+t('Interactive browser illustration. Run the C example below to exercise the native bridge.','网页交互示意。运行下面的 C 示例可验证真实原生桥。')+'</small>'+md(rest),sections[0][0])
     for r in rows:
         key=r[0]
         group=next(n for n,links in sections if (key,labels[key]) in links)
         text='<p class="lead">'+esc(r[4+zh])+'</p>'
-        text+=screenshot(zh,key,labels[key])
+        text+='<p class="jump">'+''.join(f'<a href="#{anchor}">{t(en,cn)}</a>' for anchor,en,cn in [
+            ('parameters','Parameters','参数'),('events','Events','事件'),('example','Example','用法示例'),('template','Source','模板源码')])+'</p>'
+        text+=screenshot(zh,key,r[1+zh])
         if key=="window":
             text+=md((base/t("en","zh")/"window.md").read_text("utf8"))
-        text+='<h2>'+t('Parameters','参数')+'</h2><p>'+''.join('<code>'+esc(k)+'</code> ' for k in r[3].replace('No attributes',t('No attributes','无属性')).split(' · '))+'</p>'
+        text+=js_reference.component(key,zh)
         text+='<div class="detail">'+esc(r[6+zh])+'</div>'
-        text+='<h2>'+t('Example','用法示例')+'</h2>'+code(examples.get(r[8],r[8]).replace('~','\n').replace('§','|'))
-        if len(r)>9:text+=code('ZionJS.ready(function () {\n    '+r[9].replace('~','\n    ')+'\n});')
+        text+='<h2 id="example">'+t('Example','用法示例')+'</h2>'+code(examples.get(r[8],r[8]).replace('~','\n').replace('§','|'))
+        if len(r)>9:
+            text+='<p>'+t('In the window’s application script','在窗口加载的业务脚本中绑定')+'</p>'
+            text+=code('ZionJS.ready(function () {\n    '+r[9].replace('~','\n    ')+'\n});')
         path=components/(key+'.zut')
-        text+='<h2>'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
+        text+='<h2 id="template">'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
         text+='<a href="'+source+path.relative_to(root).as_posix()+'">GitHub ↗</a>'
         page(key,xml_names.get(key,key),text,group+' / '+labels[key])
 
     for slug,en,cn in guides[1:]:
-        if slug=='api':
+        if slug=='javascript':
+            body=js_reference.reference(zh,code)
+        elif slug=='api':
             body=reference(zh,code,md)
         else:
             body=md((base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8'))

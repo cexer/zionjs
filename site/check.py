@@ -9,7 +9,7 @@ import tempfile
 root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
-assert len(files)==82
+assert len(files)==84
 for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
     readme=(root/file).read_text("utf8")
     assert "(https://cexer.github.io/zionjs/"+lang+")" in readme.splitlines()[2]
@@ -68,6 +68,18 @@ dll.zionjsParseTemplate.restype=dll.zionjsGetLastError.restype=c.c_char_p
 dll.zionjsParseTemplateFile.restype=c.c_char_p
 for p in files:
     text=p.read_text(encoding="utf8")
+    if p.stem=="javascript":
+        api_ids=re.findall(r'<article id="([^"]+)">',text)
+        groups={"ZionJS":"ready call log on","window":"sync icon resize move show hide onTop",
+                "ZUI":"layout pixels theme translate tie options rows splitter tabStrip messageBox closeMenu",
+                "ZI18N":"get text table init has apply","tabs":"has prepare select translate",
+                "box":"show dismiss","jquery":"tie options rows translate splitter tabStrip messageBox"}
+        expected={k+"."+f for k,names in groups.items() for f in names.split()} | {"ZT"}
+        assert len(api_ids)==len(expected) and set(api_ids)==expected, (p,expected.symmetric_difference(api_ids))
+        snippets=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)
+        assert len(snippets)==len(api_ids)
+        subprocess.run(["node","--check"],input=html.unescape("\n".join(snippets)).encode(),check=True)
+        print(p.parent.name,len(api_ids),'JS entries verified')
     if p.stem=="api":
         from c_api import signatures
         entries=re.findall(r'<article id="(zionjs\w+)">',text)
@@ -90,6 +102,7 @@ for p in files:
         if p.stem in ("index","themes"):
             assert all(x.endswith("-gallery.png") for x in images)
             continue
+        assert 'id="parameters"' in text and 'id="events"' in text and '<table>' in text,p
         parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)
         assert len(parts)>=2,p
         for part in parts[:-1]:

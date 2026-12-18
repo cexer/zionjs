@@ -1,0 +1,34 @@
+window|window.title size min max resizable draggable buttons theme icon padding spacing distribute|ready resize language
+panel|scroll padding|scroll
+groupbox|label axis spacing padding distribute|container
+statusbar|padding|display
+hlayout|spacing padding distribute flow justify|layout
+vlayout|spacing padding distribute|layout
+tilelayout|columns column-width column-gap row-gap|layout
+autolayout|layout padding|layout
+splitter|min-width max-width initial-width|drag
+label|label for share|label
+button|label disabled command field|click command
+input|kind value placeholder multiline readonly disabled field|input change focus edit
+check|title checked disabled full command field|check command
+select||select focus
+slider|slider.min slider.max step output field|range change
+textbox|multiline readonly mode label value|scroll copy
+grid|grid.resizable empty preferences|row menu columns scroll
+column|title field image column.width|columns command
+listbox||row menu scroll
+listitem||row command
+tabstrip|tabstrip.id scroll|tab
+tablayout|tablayout.id scroll padding|prepare scroll
+tab|tab.id title target|tab
+confirm|id|accept cancel
+menu||menu choose
+menuitem|title label command visible-if hidden-if checked-if|choose
+menusep||display
+attributes|id name class width height tooltip minimum align inset padding spacing scroll axis flow justify share distribute columns column-width column-gap row-gap|internal
+titlebar|window.title buttons icon draggable|system
+tooltip|tooltip|hint
+cell|field image|cell
+row||cell
+image|src alt|image
+option|option.label option.value selected disabled|option

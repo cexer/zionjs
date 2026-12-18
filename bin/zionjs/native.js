@@ -3,14 +3,15 @@
     "use strict";
     var pending = [], listeners = {}, ready = false;
     function call(name, args) {
-        if (name === "windowCommand") name = "window." + args.command;
         return JSON.parse(global.wkeCallNative(name, JSON.stringify(args || {})));
     }
-    global.callNative = call;
-    global.onAllReady = function (fn) {
+    var api = global.ZionJS, install = api._install;
+    delete api._install;
+    global.ZUI = api.ui = {};
+    api.ready = function (fn) {
         if (ready) fn(); else pending.push(fn);
     };
-    global.defineJsCall = function (name, fn) {
+    api.on = function (name, fn) {
         listeners["$" + name] = fn;
     };
     var levels = {DEBUG:0, INFO:1, WARNING:2, ERROR:3};
@@ -64,18 +65,18 @@
         return call("zionjs.translateTable", {lang:lang});
     }
     function installLanguage(lang) {
-        ZI18N.install(lang ? translateTable(lang) : {});
+        install(lang ? translateTable(lang) : {});
     }
     global.__zionjsEvent = function (key, json) {
         if (key === "zionjs.language") {
             var language = JSON.parse(json).language;
             installLanguage(language);
-            ZionJSTemplate.closeMenu();
-            ZionJSTemplate.translateTree(document, ZI18N.t);
-            ZionJSTemplate.syncWindow(language);
+            ZUI.closeMenu();
+            ZUI.translate(document);
+            global.sync(language);
             var changed = listeners.$languageChanged;
             if (changed) changed(language);
-            ZuiLayout.refresh();
+            ZUI.layout();
             return;
         }
         var handler = listeners["$" + key];
@@ -88,9 +89,29 @@
         if (!css || css.indexOf('{"ok":false')===0) throw Error("Cannot load theme "+name);
         document.getElementById("zionjs-theme").textContent = css;
         document.body.className = name;
-        if (ready) ZuiLayout.refresh();
+        if (ready) ZUI.layout();
     }
-    global.ZionJS = {log:log, i18n:i18n, translateTable:translateTable, ready:global.onAllReady, call:call, on:global.defineJsCall, theme:theme};
+    api.call = call;
+    api.log = log;
+    api.i18n.get = i18n;
+    api.i18n.table = translateTable;
+    api.ui.theme = theme;
+
+    // Geometry and visibility requests run on the host message queue.
+    global.resize = function (width,height) { return call("window.resize",{width:width,height:height}); };
+    global.move = function (x,y) { return call("window.move",{x:x,y:y}); };
+    global.show = function (state) { return call("window.show",{state:state===undefined ? "normal" : state}); };
+    global.hide = function () { return call("window.hide"); };
+    global.onTop = function (enabled) {
+        return typeof enabled === "boolean" && call("window.onTop",{enabled:enabled ? 1 : 0});
+    };
+    global.icon = function (icon) {
+        if (typeof icon !== "string" || call("window.icon",{icon:icon}) !== true) return false;
+        var image = document.querySelector(".zui-titlebar .zui-brand");
+        if (image && icon) { image.src = icon; image.removeAttribute("hidden"); }
+        else if (image) { image.removeAttribute("src"); image.setAttribute("hidden",""); }
+        return true;
+    };
     function report(error) {
         global.__zionjsError = String(error);
         call("zionjs.error",{message:global.__zionjsError});
@@ -104,9 +125,9 @@
             ready = true;
             pending.forEach(function (fn) { fn(); });
             pending = [];
-            ZionJSTemplate.translateTree(document, ZI18N.t);
-            ZionJSTemplate.syncWindow(pack.language);
-            ZuiLayout.refresh();
+            ZUI.translate(document);
+            global.sync(pack.language);
+            ZUI.layout();
             global.__zionjsReady = !global.__zionjsError;
         } catch (e) { report(e); }
     },false);

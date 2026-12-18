@@ -1,5 +1,5 @@
 /* 通用 i18n 能力：翻译表存储 + 静态文案应用（title/placeholder/text）。
-   ZI18N.t 仅读页面缓存。宿主词表由 install 更新，init 可单独提供脚本缺省值。
+   ZI18N.text 仅读页面缓存。宿主词表由 install 更新，init 可单独提供脚本缺省值。
    语义化声明：title="key" / placeholder="key" 声明文案与占位符的本地化键；
    仅当 key 命中翻译表才改写 textContent/title/placeholder，未命中视为字面量保留，
    故套件生成的真实提示（窗口按钮符号）与字面 placeholder 不受影响。 */
@@ -51,6 +51,8 @@
         }
     }
 
-    global.ZI18N = { install: install, init: init, t: t, has: has, apply: apply };
-    global.T = t;
+    var api = global.ZionJS || (global.ZionJS = {});
+    global.ZI18N = api.i18n = {init:init, text:t, has:has, apply:apply};
+    api._install = install;
+    global.ZT = t;
 })(window);

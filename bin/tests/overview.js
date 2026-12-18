@@ -1,13 +1,13 @@
 ZionJS.ready(function () {
     function el(id) { return document.getElementById(id); }
-    function t(id) { return ZI18N.t("g."+id); }
-    var ui = ZionJSTemplate, active = "studio", release, folder = 0, paneWidth = 175;
+    function t(id) { return ZT("g."+id); }
+    var ui = ZUI, active = "studio", release, folder = 0, paneWidth = 175;
     var model = {name:"Atlas",format:"PNG",notify:true,quality:80};
     var jobs = ["Cover.png","Atlas.png","Poster.jpg","Preview.png","Banner.jpg","Icon.png"].map(function (file,i) {
         return {file:file,done:i<2};
     });
-    var tabs = ui.tabStrip(el("tabs"), el("page"), ZI18N.t, show);
-    var dialog = ui.confirmDialog(el("ask"), ZI18N.t);
+    var tabs = ui.tabStrip(el("tabs"), el("page"), ZT, show);
+    var dialog = ui.messageBox(el("ask"), ZT);
     function action(cmd,item) {
         if (cmd === "remove") {
             dialog.show(t("confirm")+" "+item.file+"?",function () {
@@ -23,18 +23,18 @@ ZionJS.ready(function () {
     function render() {
         jobs.forEach(function (j) {
             j.icon = el("brand").src;
-            j.state = ZI18N.t(j.done ? "demo.done" : "demo.pending");
+            j.state = ZT(j.done ? "demo.done" : "demo.pending");
         });
         ui.rows(el("jobs"),jobs,{command:action, choose:action, selectable:true});
-        ZuiLayout.refresh();
+        ZUI.layout();
     }
     function settings() {
         el("project").value=model.name;
         el("project").oninput=function () { model.name=this.value; };
         el("notify").checked=model.notify;
         el("notify").onchange=function () { model.notify=this.checked; };
-        ui.setOptions(el("preset"),["PNG","JPEG","WebP"],model.format,function (v) { model.format=v; });
-        ui.bindValue(el("quality"),model.quality,function (v) { model.quality=+v; });
+        ui.options(el("preset"),["PNG","JPEG","WebP"],model.format,function (v) { model.format=v; });
+        ui.tie(el("quality"),model.quality,function (v) { model.quality=+v; });
         el("reset").onclick=function () {
             dialog.show(t("resetAsk"),function () {
                 model={name:"Atlas",format:"PNG",notify:true,quality:80};
@@ -72,10 +72,10 @@ ZionJS.ready(function () {
         active=name;
         tabs.select(name);
         if (name==="studio") { settings(); render(); } else panes();
-        ZuiLayout.refresh();
+        ZUI.layout();
     }
-    el("language").onclick=function () { ZionJS.call("demo.language",ZI18N.t("hello.next")); };
-    ZionJS.on("languageChanged",function () { show(active); });
+    el("language").onclick=function () { ZionJS.call("demo.language",ZT("hello.next")); };
+    ZionJS.on("languageChanged",function () { tabs.translate(); show(active); });
     show(active);
     // Trigger the tooltip timer without moving the desktop pointer.
     ZionJS.on("demo.hover",function () {

@@ -24,7 +24,7 @@ def abi(bin_dir):
         _fields_ = [("level",c.c_int),("callback",LogHandler),("opaque",ptr)]
     ConsoleHandler=c.CFUNCTYPE(None,ptr,c.c_int,string,c.c_int,string,ptr)
     class Options(c.Structure):
-        _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr),("onConsole",ConsoleHandler)]
+        _fields_ = [("size",c.c_uint32),("entry",string),("onWebCall",Handler),("opaque",ptr),("onConsole",ConsoleHandler),("preview",c.c_int32)]
     for name, result, args in [
         ("zionjsGetOSLanguage",string,[]),
         ("zionjsSetLogOptions",c.c_int,[c.POINTER(LogOptions)]),
@@ -300,6 +300,51 @@ def abi(bin_dir):
     print("resident tables, live native lookup, JS cache and both translated windows passed",flush=True)
     assert z.zionjsShowWindow(a) and z.zionjsShowWindow(b)
     assert user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
+    # Evaluate through the real WKE world, then check the HWND after queued operations.
+    from ctypes.wintypes import MSG
+    wke.wkeRunJS.argtypes=[ptr,string]
+    wke.wkeRunJS.restype=c.c_longlong
+    wke.wkeGlobalExec.argtypes=[ptr]
+    wke.wkeGlobalExec.restype=ptr
+    wke.wkeJSIsTrue.argtypes=[ptr,c.c_longlong]
+    wke.wkeJSIsTrue.restype=c.c_bool
+    def verify(script):
+        value=wke.wkeRunJS(wa,script.encode())
+        assert wke.wkeJSIsTrue(wke.wkeGlobalExec(wa),value),script
+        msg=MSG()
+        while user.PeekMessageW(c.byref(msg),ptr(ha),0,0,1):
+            user.TranslateMessage(c.byref(msg))
+            user.DispatchMessageW(c.byref(msg))
+    verify("ZionJS.ui===ZUI && ZionJS.i18n===ZI18N && ZT===ZI18N.text && !ZionJS.bridge && !window.T && !window.ZionJSTemplate")
+    verify("""(function(){
+        var fields=$('<input><input>'), last='';
+        if (fields.tie('start',function(v){last=v;})!==fields || fields.eq(1).val()!=='start') return false;
+        fields.eq(0).val('next').trigger('input');
+        if (last!=='next') return false;
+        ZUI.tie(fields.eq(1),'test',function(v){last=v;});
+        fields.eq(1).val('ok').trigger('change');
+        return last==='ok' && fields.translate()===fields && $.fn.bind!==$.fn.tie && ZUI.pixels('32%',500)===160;
+    })()""")
+    verify("window.move(50,60) && window.resize(555,360)")
+    assert user.GetWindowRect(ptr(ha),c.byref(rect)) and (rect.left,rect.top)==(50,60)
+    assert abs(rect.right-rect.left-555*dpi/96)<1 and abs(rect.bottom-rect.top-360*dpi/96)<1
+    verify("window.onTop(true)")
+    assert user.GetWindowLongW(ptr(ha),-20)&8
+    verify("window.onTop(false)")
+    assert not user.GetWindowLongW(ptr(ha),-20)&8
+    verify("!window.resize(-1,0) && !window.show('unknown') && !window.onTop('true') && !window.icon('invalid')")
+    verify("window.icon('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=') && !!$('#brand').attr('src')")
+    assert user.SendMessageW(ptr(ha),0x7f,0,0) and user.SendMessageW(ptr(ha),0x7f,1,0)
+    verify("window.hide()")
+    assert not user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
+    verify("window.show('minimize')")
+    assert user.IsIconic(ptr(ha))
+    verify("window.show('maximize') && window.show('maximize')")
+    assert user.IsZoomed(ptr(ha))
+    verify("window.sync(); document.documentElement.hasAttribute('maximized')")
+    verify("window.show()")
+    assert user.IsWindowVisible(ha) and not user.IsZoomed(ptr(ha)) and not user.IsIconic(ptr(ha))
+    print("JS namespaces, jQuery chain and seven window methods passed",flush=True)
     assert user.SetWindowPos(ptr(ha),None,0,0,20,20,0x16)
     assert user.GetClientRect(ptr(ha),c.byref(rect))
     assert abs(rect.right-400*dpi/96)<1 and abs(rect.bottom-300*dpi/96)<1
@@ -322,9 +367,10 @@ def abi(bin_dir):
     assert list(contexts)==[101,202]
     print("opaque pointers preserved for both windows",flush=True)
     assert not z.zionjsQuitLoop()
-    # Validate the old ABI 1.0 prefix, which has no console callback.
-    old=Options(Options.onConsole.offset,b"app/standalone.xml",callback,3)
-    again=z.zionjsCreateWindow(c.byref(old))
+    for size in (Options.onConsole.offset, Options.preview.offset, c.sizeof(Options)+8):
+        invalid=Options(size,b"app/standalone.xml",callback,3)
+        assert not z.zionjsCreateWindow(c.byref(invalid))
+    again=create(b"app/standalone.xml",3)
     assert again,z.zionjsGetLastError()
     assert z.zionjsCloseWindow(again)
     assert z.zionjsRunWindow(again)==0
@@ -465,11 +511,11 @@ def standalone(home):
     ui.mkdir()
     (home/"zionjs/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
     (ui/"badsize.xml").write_text('<window size="22%" />')
-    (ui/"standalone.xml").write_text('<window title="ABI" size="632x414" min="400x300" max="750x480" theme="ink"><script src="standalone.js"/><static id="greeting" label="greet"/><editbox id="draft" placeholder="greet"/></window>')
+    (ui/"standalone.xml").write_text('<window title="ABI" buttons="min|max|close" size="632x414" min="400x300" max="750x480" theme="ink"><script src="standalone.js"/><static id="greeting" label="greet"/><editbox id="draft" placeholder="greet"/></window>')
     (ui/"standalone.js").write_text("""
     var saved=null,initial;
     ZionJS.ready(function(){
-        initial=ZI18N.t("greet");
+        initial=ZT("greet");
         console.debug("debug"); console.log("中文",{a:1}); console.info("info");
         console.warn("warning"); console.error("error");
         console.assert(true,"not sent"); console.assert(false,"failed");
@@ -483,13 +529,13 @@ def standalone(home):
     });
     ZionJS.on("switch",function(){
         ZionJS.call("switch",{});
-        ZionJS.call("language",["before",ZionJS.i18n("greet"),ZI18N.t("greet"),
-            ZionJS.translateTable("en_US").greet,ZionJS.i18n("missing","fallback"),
-            ZionJS.i18n("blank","wrong"),initial]);
+        ZionJS.call("language",["before",ZI18N.get("greet"),ZT("greet"),
+            ZI18N.table("en_US").greet,ZI18N.get("missing","fallback"),
+            ZI18N.get("blank","wrong"),initial]);
     });
     ZionJS.on("languageChanged",function(lang){
         var input=document.getElementById("draft");
-        ZionJS.call("language",[lang,ZionJS.i18n("greet"),ZI18N.t("greet"),
+        ZionJS.call("language",[lang,ZI18N.get("greet"),ZT("greet"),
             document.getElementById("greeting").textContent,input.placeholder,input.value]);
     });
     ZionJS.on("store",function(data){saved=data.value;});
