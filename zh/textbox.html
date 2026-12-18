@@ -25,7 +25,7 @@
          mode=&quot;#{mode or &#x27;help&#x27;}&quot; i18n=&quot;?{label}&quot;&gt;#{value or text()}&lt;/pre&gt;
   &lt;/template&gt;
 
-  &lt;menubox id=&quot;edit-menu&quot;&gt;
+  &lt;menubox id=&quot;editmenu&quot;&gt;
     &lt;item command=&quot;cut&quot; label=&quot;edit.cut&quot; shortcut=&quot;Ctrl+X&quot;
           hidden=&quot;eval:data.readonly&quot; disabled=&quot;eval:!data.selected&quot;&gt;Cut&lt;/item&gt;
     &lt;item command=&quot;copy&quot; label=&quot;edit.copy&quot; shortcut=&quot;Ctrl+C&quot;
@@ -71,7 +71,7 @@
         closeMenu();
         if (document.activeElement !== node) node.focus();
         ZUI.emit(&quot;popup&quot;,{
-            template:ZUI.templates(&quot;#edit-menu&quot;),
+            template:ZUI.templates(&quot;#editmenu&quot;),
             event:event,
             record:{selected:hasSelection(node), readonly:!!node.readOnly || node.tagName === &quot;PRE&quot;},
             keepFocus:true,
