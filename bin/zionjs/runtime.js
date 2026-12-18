@@ -1,13 +1,18 @@
 // WKE's legacy WebKit has no HTMLTemplateElement. Detach before any id lookup.
 (function (bank, ui, $) {
     "use strict";
-    var instances = Object.create(null), hooks = Object.create(null);
-    $(bank).detach().children("[id]").each(function () { instances[this.id]=this; });
+    var hooks = Object.create(null);
+    // Keep the original direct children indexed even if a default moves into the page.
+    var templates = $(bank).detach().children().get();
+    ui.templates = function (selector) {
+        return selector === undefined ? $(templates) : $(templates).filter(selector);
+    };
     function on(name, handler) {
         (hooks[name] || (hooks[name]=[])).push(handler);
     }
-    function emit(name, arg) {
-        (hooks[name] || []).forEach(function (handler) { handler(arg); });
+    function emit(name) {
+        var args = Array.prototype.slice.call(arguments,1);
+        (hooks[name] || []).forEach(function (handler) { handler.apply(undefined,args); });
     }
     function setup(scope) {
         var parts = scope.querySelectorAll("[fragment]");
@@ -27,7 +32,7 @@
         var event = document.createEvent("Event");
         event.initEvent(type,true,false);
         event.detail = detail;
-        node.dispatchEvent(event);
+        element(node).dispatchEvent(event);
     }
     var definitions = Object.create(null);
     function instance(node, name) {
@@ -40,7 +45,7 @@
         if (!/^[a-z][a-z0-9_-]*$/.test(name) || !definition || typeof definition.mount !== "function")
             throw Error("Invalid component: " + name);
         var alias = "$" + name;
-        if (definitions[name] || alias in window || name in $.fn)
+        if (name in ui || alias in window || name in $.fn)
             throw Error("Component name in use: " + name);
         function get(target) {
             if (target === undefined && definition.defaultRoot) {
@@ -51,6 +56,7 @@
         }
         Object.defineProperty($.fn, name, {get:function () { return get(this); }});
         Object.defineProperty(window, alias, {value:get});
+        Object.defineProperty(ui, name, {value:Object.create(null), enumerable:true});
         definitions[name] = definition;
     };
     function mountControl(node) {
@@ -98,6 +104,7 @@
         Array.prototype.forEach.call(scope.querySelectorAll("[zui-init]"),mountControl);
     }
     function part(owner, key) {
+        owner = element(owner);
         var source = owner._zuiParts && owner._zuiParts[key];
         if (!source) throw Error("Missing " + key + " on " + owner.id);
         var clone = source.cloneNode(true);
@@ -182,9 +189,6 @@
         }
     }
     ui.resolve = resolve;
-    function clear(parent) {
-        while (parent.firstChild) parent.removeChild(parent.firstChild);
-    }
     // Namespace calls take a DOM element or a single jQuery match.
     // Collection mutators run once per match.
     function element(value) {
@@ -213,18 +217,9 @@
     expose("tie",bindValue);
     expose("translate",translateTree);
 
-    // Shared module exports stay separate from public UI methods and per-node state.
-    var modules = Object.create(null);
-    function provide(name, value) {
-        if (name in modules) throw Error("Duplicate module: " + name);
-        modules[name] = value;
-    }
-    function requireModule(name) {
-        if (!(name in modules)) throw Error("Missing module: " + name);
-        return modules[name];
-    }
-    var runtime = {provide:provide, require:requireModule, bank:bank, instances:instances, element:element,
-               notify:notify, part:part, clear:clear, mount:setup, mountControls:mountControls,
-               on:on, emit:emit, engines:Object.create(null)};
-    ui.install = function (install) { install(runtime); };
+    ui.notify = notify;
+    ui.on = on;
+    ui.emit = emit;
+    ui.part = part;
+    ui.install = function (install) { install(ui); };
 }( $("#zui-templates")[0],ZUI,jQuery ));

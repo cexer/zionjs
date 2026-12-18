@@ -1,9 +1,7 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var notify=runtime.notify;
-    var endDrag;
-    runtime.on("pageleave",function(){if(endDrag) endDrag();});
-    function bindSplitter(handle, pane, initial, save, axis, coordinate) {
+    var notify=ZUI.notify;
+    function bindSplitter(handle, pane, initial, save, axis, coordinate, shared) {
         var low = Number(handle.getAttribute("min-"+axis));
         var high = Number(handle.getAttribute("max-"+axis));
         var size = Number(initial);
@@ -24,7 +22,7 @@ ZUI.install(function (runtime) {
         }
         var release = null;
         handle.onmousedown = function (event) {
-            if (event.button !== 0 || release) return;
+            if (event.button !== 0 || shared.dragOwner) return;
             event.preventDefault();
             var start = event[coordinate], original = size;
             function move(e) {
@@ -35,18 +33,21 @@ ZUI.install(function (runtime) {
                 document.removeEventListener("mousemove", move, true);
                 document.removeEventListener("mouseup", finish, true);
                 window.removeEventListener("blur", finish, true);
-                endDrag = release = null;
-                runtime.emit("dragend",handle);
+                shared.dragOwner = null;
+                release = null;
+                handle._finishDrag = null;
+                ZUI.emit("dragend",handle);
                 if (size !== original) {
                     if (save) save(size);
                     notify(handle,"change",size);
                 }
             }
-            endDrag = release = finish;
-            runtime.emit("dragstart",handle);
+            shared.dragOwner = handle;
+            handle._finishDrag = release = finish;
             document.addEventListener("mousemove", move, true);
             document.addEventListener("mouseup", finish, true);
             window.addEventListener("blur", finish, true);
+            ZUI.emit("dragstart",handle);
         };
         function dispose() {
             if (handle._releaseSplit !== dispose) return;
@@ -63,10 +64,15 @@ ZUI.install(function (runtime) {
         return dispose;
     }
     function register(name, axis, coordinate) {
+        ZUI.on("pageleave",function () {
+            if (ZUI[name].dragOwner) ZUI[name].dragOwner._finishDrag();
+        });
         ZUI.component(name, {
             mount:function (dom) {
                 function bind(pane, initial, save) {
-                    return bindSplitter(dom,runtime.element(pane),initial,save,axis,coordinate);
+                    if (pane && pane.jquery && pane.length === 1) pane = pane[0];
+                    if (!pane || pane.nodeType !== 1) throw Error("Expected one pane element");
+                    return bindSplitter(dom,pane,initial,save,axis,coordinate,ZUI[name]);
                 }
                 bind($(dom).prev());
                 return {
@@ -79,6 +85,7 @@ ZUI.install(function (runtime) {
             },
             unmount:function (dom) { if (dom._releaseSplit) dom._releaseSplit(); }
         });
+        ZUI[name].dragOwner = null;
     }
     register("hsplitter","width","clientX");
     register("vsplitter","height","clientY");

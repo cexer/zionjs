@@ -1,6 +1,6 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var notify=runtime.notify, attachRows=runtime.require("rows");
+    var notify=ZUI.notify, attachRows=ZUI.collection.attach;
     function columns(owner, saved, commit) {
         var table = owner.querySelector("table");
         var cols = table.querySelectorAll("col"), head = table.tHead;
@@ -47,12 +47,12 @@ ZUI.install(function (runtime) {
         };
         head.onmousedown = function (e) {
             var index = edge(e.clientX);
-            if (index < 0 || e.button !== 0 || owner._cancelColumnDrag) return;
+            if (index < 0 || e.button !== 0 || ZUI.gridbox.dragOwner) return;
             e.preventDefault();
             var start = e.clientX, original = [], current = null;
             for (var i=0; i<cells.length; i++) original.push(cells[i].offsetWidth);
             owner._zuiDragging = true;
-            runtime.emit("dragstart",owner);
+
             function clamp(value) { return Math.max(60,Math.min(4000,value)); }
             function move(ev) {
                 var next = clamp(original[index] + Math.round(ev.clientX - start));
@@ -69,8 +69,9 @@ ZUI.install(function (runtime) {
                 document.removeEventListener("keydown",key,true);
                 window.removeEventListener("blur",cancel,true);
                 owner._zuiDragging = false;
-                runtime.emit("dragend",owner);
                 owner._cancelColumnDrag = null;
+                ZUI.gridbox.dragOwner = null;
+                ZUI.emit("dragend",owner);
                 head.style.cursor = "";
                 if (!cancelled && current) {
                     values = current;
@@ -83,11 +84,13 @@ ZUI.install(function (runtime) {
             function cancel() { finish(true); }
             function key(ev) { if (ev.keyCode === 27) cancel(); }
             function up(ev) { if (ev.button === 0) { move(ev); finish(false); } }
+            ZUI.gridbox.dragOwner = owner;
             owner._cancelColumnDrag = cancel;
             document.addEventListener("mousemove",move,true);
             document.addEventListener("mouseup",up,true);
             document.addEventListener("keydown",key,true);
             window.addEventListener("blur",cancel,true);
+            ZUI.emit("dragstart",owner);
         };
         return table.tBodies[0];
     }
@@ -103,7 +106,7 @@ ZUI.install(function (runtime) {
                 columns(owner,options.widths,options.onColumnResize);
                 collection.rows(records,options);
                 if (!records.length) {
-                    var empty = runtime.part(owner,"empty");
+                    var empty = ZUI.part(owner,"empty");
                     empty.cells[0].colSpan = body.parentNode.tHead.rows[0].cells.length;
                     body.appendChild(empty);
                 }
@@ -124,11 +127,13 @@ ZUI.install(function (runtime) {
         },
         unmount:function () { this.dispose(); }
     });
-    runtime.on("dismiss",function () {
-        $(".zui-gridbox").each(function () { if (this._cancelColumnDrag) this._cancelColumnDrag(); });
-    });
-    runtime.on("fit",function(root){
-        runtime.shown(root,".zui-gridbox").forEach(function(grid){
+    ZUI.gridbox.dragOwner = null;
+    ZUI.gridbox.cancelDrag = function () {
+        if (ZUI.gridbox.dragOwner) ZUI.gridbox.dragOwner._cancelColumnDrag();
+    };
+    ZUI.on("dismiss",ZUI.gridbox.cancelDrag);
+    ZUI.on("fit",function(root, shown){
+        shown(".zui-gridbox").forEach(function(grid){
             if(grid._zuiFit && !grid._zuiDragging) grid._zuiFit();
         });
     });

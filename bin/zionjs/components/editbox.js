@@ -1,7 +1,7 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var part=runtime.part;
-    function closeMenu() { runtime.emit("closeMenu"); }
+    var part=ZUI.part;
+    function closeMenu() { ZUI.emit("closeMenu"); }
     function editor(node) {
         if (!node || node.disabled) return false;
         return node.tagName === "TEXTAREA" || (node.tagName === "PRE" && node.hasAttribute("mode")) ||
@@ -56,6 +56,6 @@ ZUI.install(function (runtime) {
             };
             popup.appendChild(button);
         });
-        runtime.emit("popup",{content:popup,event:event});
+        ZUI.emit("popup",{content:popup,event:event});
     },false);
 });

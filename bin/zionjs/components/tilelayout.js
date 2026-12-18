@@ -1,4 +1,4 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
     var each=Array.prototype.forEach;
     function px(value) { return Math.round(value)+"px"; }
@@ -21,7 +21,7 @@ ZUI.install(function (runtime) {
             item.style.marginTop = i < columns ? "0" : px(rowGap);
         });
     }
-    runtime.on("measure",function(scope) {
-        runtime.shown(scope,".zui-tilelayout").forEach(tiles);
+    ZUI.on("measure",function(scope, shown) {
+        shown(".zui-tilelayout").forEach(tiles);
     });
 });

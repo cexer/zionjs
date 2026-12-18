@@ -1,5 +1,5 @@
 // WKE ES5 layout. Track sizes belong to the direct parent, not to page ids.
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
     var each = Array.prototype.forEach;
     function attr(node, key) {
@@ -40,7 +40,9 @@ ZUI.install(function (runtime) {
             return true;
         });
     }
-    runtime.shown=shown;
+    function announce(event, root) {
+        ZUI.emit(event,root,function (selector) { return shown(root,selector); });
+    }
     // A layout without a layout parent participates in normal document flow.
     // Size it against the containing block, not against unrelated siblings.
     function arrangeRoots(container) {
@@ -61,7 +63,7 @@ ZUI.install(function (runtime) {
         var axis = attr(host,"axis"), engine = attr(host,"layout-engine");
         if (!axis && !engine) {
             arrangeRoots(host);
-            runtime.emit("measure",host);
+            announce("measure",host);
             return host.offsetHeight;
         }
         var nodes = participants(host), vertical = axis !== "horizontal";
@@ -70,8 +72,9 @@ ZUI.install(function (runtime) {
         var space = (vertical ? height : width) - gap * Math.max(0, nodes.length - 1);
         var maxHeight = 0;
         if (engine) {
-            if (!runtime.engines[engine]) throw Error("Missing layout engine: "+engine);
-            runtime.engines[engine](host);
+            var adapter = Object.prototype.hasOwnProperty.call(ZUI,engine) && ZUI[engine];
+            if (!adapter || typeof adapter.solve !== "function") throw Error("Missing layout engine: "+engine);
+            adapter.solve(host);
             each.call(nodes, function (node) {
                 var s = node.style;
                 box(node, parseFloat(s.left), parseFloat(s.top), parseFloat(s.width),
@@ -189,10 +192,10 @@ ZUI.install(function (runtime) {
             overflow(node);
             if (node.clientWidth !== width) arrange(node,false);
         });
-        runtime.emit("fit",root);
-        runtime.emit("measure",root);
+        announce("fit",root);
+        announce("measure",root);
         fillRows.forEach(function (resize) { resize(); });
-        runtime.emit("layout",root);
+        announce("layout",root);
     }
     ZUI.layout = refresh;
     ZUI.pixels = pixels;

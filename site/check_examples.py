@@ -104,8 +104,9 @@ def run(page):
                 verify('$("#total").text()==="1" && !$("#add").prop("disabled")')
             else:
                 verify(parts[4] + '\na===$("#a").counter && a.value()===3 && b.value()===10 && $("#status").text()==="a = 3"')
-                expected = ["true","0 / 10","a = 7","px","[10]","true","true","0","2","A / B"]
+                expected = ["true","0 / 10","a = 7","px","[3] / [10] / 1","true","true","0","2","A / B"]
                 for snippet, value in zip(parts[5:-1], expected):
+                    verify('ZUI.update($("#a"),{start:2}); ZUI.update($("#b"),{start:10}); ZUI.counter.clicks=0; true')
                     verify('(function(){var original=ZionJS.log, output=[];'
                            'ZionJS.log=function(s){output.push(s);return original(s);};'
                            'try {\n' + snippet + '\n} finally {ZionJS.log=original;}'

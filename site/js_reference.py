@@ -92,6 +92,8 @@ def reference(zh, code):
             body += '<section class="api-group" id="group-'+group+'"><h2>'+row[1+zh]+'</h2>'
             if group == 'window':
                 body += '<p>'+t('Move, resize, show, hide and topmost requests run on the host queue. A true result means accepted. Read dimensions after resize.', '移动、尺寸、显隐与置顶通过宿主消息队列执行。返回 true 表示接受请求，实际尺寸在 resize 事件后读取。')+'</p>'
+            if group == 'shared':
+                body += '<p>'+t('Shared members exist once per document when their module loads. Component authors own these fields. Use $gridbox("#files") for one mounted instance.','组件脚本加载后，每份文档有一组共享成员。共享字段由对应组件维护。操作指定实例请用 $gridbox("#files")。')+'</p>'
             if group == 'jquery':
                 body += '<p>'+t('Two ways to use one mounted component. Only registered components have these accessors. Window methods stay on window.', '两种入口访问同一个已挂载实例。只有已注册的组件提供这些入口。窗口操作直接使用 window。')+'</p>'
                 body += '<pre><code>'+escape('$gridbox("#files").rows(records);\n$("#files").gridbox.fit();\n$gridbox("#files").dom.addClass("loaded");\n$slider("#volume").value(50);')+'</code></pre>'

@@ -1,14 +1,14 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var dragging = false;
-    runtime.on("dragstart",function () { dragging=true; });
-    runtime.on("dragend",function () { dragging=false; });
+    var shared = ZUI.tooltip = {dragging:false, timer:null, point:null};
+    ZUI.on("dragstart",function () { shared.dragging=true; });
+    ZUI.on("dragend",function () { shared.dragging=false; });
     // The off-screen WKE paint path does not display the browser's title popup.
     // Resolve text at hover time, including labels and newly cloned rows.
-    var tip = document.querySelector('[role="tooltip"]'), tipTimer, point;
+    var tip = $('[role="tooltip"]')[0];
     function hideTip() {
-        clearTimeout(tipTimer);
-        point = null;
+        clearTimeout(shared.timer);
+        shared.point = null;
         tip.setAttribute("hidden","");
     }
     function tipFor(node) {
@@ -33,26 +33,26 @@ ZUI.install(function (runtime) {
         return fallback;
     }
     function revealTip() {
-        if (!point || !document.body.contains(point.node) ||
-            document.elementFromPoint(point.x, point.y) !== point.node) return hideTip();
-        var text = tipFor(point.node);
+        if (!shared.point || !document.body.contains(shared.point.node) ||
+            document.elementFromPoint(shared.point.x, shared.point.y) !== shared.point.node) return hideTip();
+        var text = tipFor(shared.point.node);
         if (!text) return hideTip();
         tip.textContent = text;
         tip.removeAttribute("hidden");
-        var x = Math.min(point.x+10,window.innerWidth-tip.offsetWidth-4);
-        var y = point.y+19;
-        if (y+tip.offsetHeight > window.innerHeight-4) y = point.y-tip.offsetHeight-5;
+        var x = Math.min(shared.point.x+10,window.innerWidth-tip.offsetWidth-4);
+        var y = shared.point.y+19;
+        if (y+tip.offsetHeight > window.innerHeight-4) y = shared.point.y-tip.offsetHeight-5;
         tip.style.left = Math.max(4,x)+"px";
         tip.style.top = Math.max(4,y)+"px";
     }
     if (tip && typeof window.wkeCallNative === "function") {
         document.addEventListener("mousemove",function (e) {
-            if (point && point.node === e.target && Math.abs(point.x-e.clientX) < 4 &&
-                Math.abs(point.y-e.clientY) < 4) return;
+            if (shared.point && shared.point.node === e.target && Math.abs(shared.point.x-e.clientX) < 4 &&
+                Math.abs(shared.point.y-e.clientY) < 4) return;
             hideTip();
-            if (e.buttons || dragging) return;
-            point = {node:e.target,x:e.clientX,y:e.clientY};
-            tipTimer = setTimeout(revealTip,450);
+            if (e.buttons || shared.dragging) return;
+            shared.point = {node:e.target,x:e.clientX,y:e.clientY};
+            shared.timer = setTimeout(revealTip,450);
         },true);
         ["mousedown","mouseout","keydown","scroll","mousewheel"].forEach(function (event) {
             document.addEventListener(event,hideTip,true);
@@ -60,7 +60,7 @@ ZUI.install(function (runtime) {
         window.addEventListener("blur",hideTip,false);
         window.addEventListener("resize",hideTip,false);
     }
-    runtime.on("dismiss",hideTip);
-    runtime.on("hideTip",hideTip);
-    runtime.on("beforeRows",function(owner){ if(point && owner.contains(point.node)) hideTip(); });
+    ZUI.on("dismiss",hideTip);
+    ZUI.on("hideTip",hideTip);
+    ZUI.on("beforeRows",function(owner){ if(shared.point && owner.contains(shared.point.node)) hideTip(); });
 });

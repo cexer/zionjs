@@ -17,6 +17,6 @@
         end
       end
     }}
-    <div @{root} @{attributes} layout-engine="constraints" vfl="#{rules}">{{ children() }}</div>
+    <div @{root} @{attributes} layout-engine="autolayout" vfl="#{rules}">{{ children() }}</div>
   ]]></template>
 </zui>

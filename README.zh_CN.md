@@ -68,11 +68,11 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
   ]]></template>
 
   <script for="counter"><![CDATA[
-    ZUI.install(function (runtime) {
+    ZUI.install(function () {
       ZUI.component("counter", {
         mount: function (dom) {
           $(dom).on("click.counter", function () {
-            runtime.notify(dom, "increment", 1);
+            ZUI.notify(dom, "increment", 1);
           });
           return {
             enable: function (yes) { $(dom).prop("disabled", !yes); }
@@ -118,7 +118,9 @@ ZionJS.ready(function () {
 });
 ```
 
-`ZUI.install` 立即把本页共享的 `runtime` 交给模块。`ZUI.component` 登记行为，`mount` 为每个实例返回独立的公开接口。`$counter("#add")` 和 `$("#add").counter` 取到同一个对象。`button.dom` 是根节点的 jQuery 对象，可用来监听事件。上例在等待宿主回传新计数时禁用按钮。
+`ZUI.install` 立即执行模块函数，参数就是本页的 `ZUI`。`ZUI.component` 登记行为，`mount` 为每个实例返回独立的公开接口。`$counter("#add")` 和 `$("#add").counter` 取到同一个对象。`button.dom` 是根节点的 jQuery 对象，可用来监听事件。上例在等待宿主回传新计数时禁用按钮。
+
+注册后，组件类型共享的函数和状态放在 `ZUI.组件名` 下。例如 `ZUI.gridbox.cancelDrag()` 取消本页正在进行的列宽拖动，`$gridbox("#files").widths()` 只读取指定表格的列宽。
 
 阅读[定义组件与运行时](https://cexer.github.io/zionjs/zh/components.html)，用两个实例练习共享模块、更新与清理。查阅 [JavaScript 接口](https://cexer.github.io/zionjs/zh/javascript.html) 了解框架和组件各自的方法。
 

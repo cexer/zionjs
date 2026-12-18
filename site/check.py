@@ -71,15 +71,18 @@ dll.zionjsParseTemplateFile.restype=c.c_char_p
 for p in files:
     text=p.read_text(encoding="utf8")
     assert "document.getElementById(" not in text, p
-    assert not re.search(r"\b(?:window\.onTop|ZUI\.(?:rows|messageBox|tabStrip|options|closeMenu|hsplitter|vsplitter))\b",text),p
+    assert not re.search(r"\b(?:window\.onTop|ZUI\.(?:rows|messageBox|tabStrip|options|closeMenu|[hv]splitter(?!\.)))\b",text),p
     for asset in re.findall(r'<script src="([^"]+)"',text):
         assert (p.parent/asset).is_file(), (p,asset)
     if p.stem=="javascript":
         api_ids=re.findall(r'<article id="([^"]+)">',text)
         groups={"ZionJS":"ready call log on","window":"sync icon resize move show hide ontop",
-                "ZUI":"install component update unmount mount layout pixels theme translate resolve tie",
+                "ZUI":"install notify on emit templates part component update unmount mount layout pixels theme translate resolve tie",
                 "ZI18N":"get text table init has apply","tabs":"has prepare select translate",
                 "box":"show dismiss","jquery":"tie translate",
+                "ZUI.hsplitter":"dragOwner","ZUI.vsplitter":"dragOwner","ZUI.messagebox":"active",
+                "ZUI.tooltip":"dragging","ZUI.tabstrip":"page","ZUI.collection":"attach",
+                "ZUI.gridbox":"dragOwner cancelDrag","ZUI.autolayout":"solve builds passes totalMs",
                 "gridbox":"rows fit widths","listbox":"rows","menubox":"close","tabstrip":"bind",
                 "dropbox":"options","slider":"value","checkbox":"checked","pushbutton":"click",
                 "hsplitter":"bind value","vsplitter":"bind value"}

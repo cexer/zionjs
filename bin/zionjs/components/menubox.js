@@ -1,12 +1,12 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var clear=runtime.clear, part=runtime.part, resolve=ZUI.resolve;
+    var part=ZUI.part, resolve=ZUI.resolve;
     var popup = $("#menu")[0];
     function closeMenu() {
-        runtime.emit("hideTip");
+        ZUI.emit("hideTip");
         if (!popup) return;
         popup.setAttribute("hidden","");
-        clear(popup);
+        $(popup).empty();
     }
     if (popup) {
         document.addEventListener("mousedown",function (event) {
@@ -52,10 +52,10 @@ ZUI.install(function (runtime) {
     ZUI.component("menubox", {
         mount:function () { return {close:closeMenu}; }
     });
-    runtime.on("closeMenu",closeMenu);
-    runtime.on("dismiss",closeMenu);
+    ZUI.on("closeMenu",closeMenu);
+    ZUI.on("dismiss",closeMenu);
     $(document).on("zion-language",closeMenu);
-    runtime.on("popup",function (request) {
+    ZUI.on("popup",function (request) {
         if (request.content) {
             popup.appendChild(request.content);
             popup.removeAttribute("hidden");

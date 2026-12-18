@@ -68,11 +68,11 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
   ]]></template>
 
   <script for="counter"><![CDATA[
-    ZUI.install(function (runtime) {
+    ZUI.install(function () {
       ZUI.component("counter", {
         mount: function (dom) {
           $(dom).on("click.counter", function () {
-            runtime.notify(dom, "increment", 1);
+            ZUI.notify(dom, "increment", 1);
           });
           return {
             enable: function (yes) { $(dom).prop("disabled", !yes); }
@@ -118,7 +118,9 @@ ZionJS.ready(function () {
 });
 ```
 
-`ZUI.install` passes the shared page runtime to the module immediately. `ZUI.component` registers behavior and `mount` returns an API for each instance. `$counter("#add")` and `$("#add").counter` return the same object. Use `button.dom` to listen through jQuery. The example disables the button until the host sends the updated count.
+`ZUI.install` immediately calls the module function with this document’s `ZUI`. `ZUI.component` registers behavior and `mount` returns an API for each instance. `$counter("#add")` and `$("#add").counter` return the same object. Use `button.dom` to listen through jQuery. The example disables the button until the host sends the updated count.
+
+After registration, shared functions and state live under the component name. For example, `ZUI.gridbox.cancelDrag()` cancels the active column drag in this document, while `$gridbox("#files").widths()` reads the widths of one grid.
 
 Follow [Build a component](https://cexer.github.io/zionjs/components.html) to explore two independent instances, shared modules, updates and cleanup. The [JavaScript reference](https://cexer.github.io/zionjs/javascript.html) lists framework and component methods separately.
 

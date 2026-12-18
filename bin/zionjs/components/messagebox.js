@@ -1,27 +1,27 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var bank=runtime.bank, instances=runtime.instances, translateTree=ZUI.translate;
+    var translateTree=ZUI.translate;
     function ZionJSMessageBox() {}
     // A single active session per document. Controllers survive repeated opens.
-    var builtin = instances["zui-okcancelbox"], activeBox = null;
+    var builtin = ZUI.templates("#zui-okcancelbox")[0];
     function finishBox(host, command) {
-        if (!activeBox || activeBox.host !== host) return;
-        var session = activeBox;
-        activeBox = null;
+        if (!ZUI.messagebox.active || ZUI.messagebox.active.host !== host) return;
+        var session = ZUI.messagebox.active;
+        ZUI.messagebox.active = null;
         host.setAttribute("hidden","");
-        runtime.emit("dismiss");
+        ZUI.emit("dismiss");
         if (session.focus && document.body.contains(session.focus)) session.focus.focus();
         // No writes after the callback: it can open the next step immediately.
         if (session.callback) session.callback(command);
     }
     document.addEventListener("keydown",function (e) {
-        if (!activeBox) return;
+        if (!ZUI.messagebox.active) return;
         if (e.keyCode === 27) {
             e.preventDefault();
             e.stopPropagation();
-            finishBox(activeBox.host,"cancel");
+            finishBox(ZUI.messagebox.active.host,"cancel");
         } else if (e.keyCode === 9) {
-            var controls = activeBox.host.querySelectorAll("button[invoke]:not([disabled])");
+            var controls = ZUI.messagebox.active.host.querySelectorAll("button[invoke]:not([disabled])");
             if (!controls.length) return;
             var i = Array.prototype.indexOf.call(controls,document.activeElement);
             e.preventDefault();
@@ -55,14 +55,14 @@ ZUI.install(function (runtime) {
                 }
                 if (typeof text!=="string" || (callback!=null && typeof callback!=="function"))
                     throw Error("Expected message text and optional callback");
-                var previous = activeBox;
+                var previous = ZUI.messagebox.active;
                 if (previous) previous.host.setAttribute("hidden","");
                 var focus = previous ? previous.focus : document.activeElement;
-                if (host===builtin && host.parentNode===bank) document.body.appendChild(host);
-                runtime.emit("dismiss");
+                if (host===builtin && !document.body.contains(host)) document.body.appendChild(host);
+                ZUI.emit("dismiss");
                 message.textContent = text;
                 translateTree(host);
-                activeBox = {host:host,callback:callback,focus:focus};
+                ZUI.messagebox.active = {host:host,callback:callback,focus:focus};
                 host.removeAttribute("hidden");
                 var target = host.querySelector('button[invoke="cancel"]:not([disabled])') ||
                              host.querySelector('button:not([disabled])');
@@ -73,11 +73,12 @@ ZUI.install(function (runtime) {
         }
         return box;
     }
-    runtime.on("pageleave",function (old) {
-        if (old && activeBox) finishBox(activeBox.host,"dismiss");
+    ZUI.on("pageleave",function (old) {
+        if (old && ZUI.messagebox.active) finishBox(ZUI.messagebox.active.host,"dismiss");
     });
     ZUI.component("messagebox", {
         defaultRoot:builtin,
         mount:messageBox
     });
+    ZUI.messagebox.active = null;
 });

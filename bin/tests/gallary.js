@@ -122,7 +122,7 @@ ZionJS.ready(function () {
         active=target.slice(7);
         var selected=tabs.select(target);
         var context=el("context");
-        if (context) ZionJS._page("sample-"+context.getAttribute("name"),context,t);
+        if (context) ZUI.tabstrip.page("sample-"+context.getAttribute("name"),context,t);
         [el("component"),el("hint")].forEach(function (node) {
             if (active==="all") node.setAttribute("hidden","");
             else node.removeAttribute("hidden");

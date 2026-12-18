@@ -1,19 +1,15 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var bank=runtime.bank, panels=Object.create(null), hosts=Object.create(null);
-    var setup=runtime.mount, translateTree=ZUI.translate;
-    for (var i = 0; i < bank.children.length; i++) {
-        var item = bank.children[i];
-        if (item.hasAttribute("pages")) {
-            for (var n = 0; n < item.children.length; n++) {
-                var panel = item.children[n];
-                if (!panel.id || panels[panel.id]) throw Error("Invalid panel id: " + panel.id);
-                panels[panel.id] = panel;
-                hosts[panel.id] = item.getAttribute("host");
-            }
-            continue;
+    var panels=Object.create(null), hosts=Object.create(null);
+    var translateTree=ZUI.translate;
+    ZUI.templates("[pages]").each(function () {
+        for (var n = 0; n < this.children.length; n++) {
+            var panel = this.children[n];
+            if (!panel.id || panels[panel.id]) throw Error("Invalid panel id: " + panel.id);
+            panels[panel.id] = panel;
+            hosts[panel.id] = this.getAttribute("host");
         }
-    }
+    });
     var tabs = document.querySelectorAll("[page]");
     for (var t = 0; t < tabs.length; t++) {
         var target = tabs[t].getAttribute("page");
@@ -43,7 +39,7 @@ ZUI.install(function (runtime) {
         var panel = panels[name].cloneNode(true);
         panel.setAttribute("hidden","");
         translateTree(panel, translate || ZT);
-        setup(panel);
+        ZUI.mount(panel);
         if (!options || !options.isolated) host.appendChild(panel);
         cache[name] = panel;
         if (options && options.onPrepare) {
@@ -54,14 +50,14 @@ ZUI.install(function (runtime) {
                 throw e;
             }
         }
-        runtime.emit("activate",panel);
+        ZUI.emit("activate",panel);
         return panel;
     }
     function page(name, host, translate, options) {
         var panel = prepare(name,host,translate,options), old = host._zuiCurrent;
         if (old === panel) return panel;
-        runtime.emit("pageleave",old);
-        runtime.emit("dismiss");
+        ZUI.emit("pageleave",old);
+        ZUI.emit("dismiss");
         if (old) {
             old._zuiScroll = [host.scrollLeft,host.scrollTop];
             old.setAttribute("hidden","");
@@ -72,7 +68,7 @@ ZUI.install(function (runtime) {
         panel.removeAttribute("hidden");
         host._zuiCurrent = panel;
         host._zuiRestore = panel._zuiScroll || [0,0];
-        runtime.notify(host,"pageselect",name);
+        ZUI.notify(host,"pageselect",name);
         return panel;
     }
     function ZionJSTabStrip() {}
@@ -134,9 +130,7 @@ ZUI.install(function (runtime) {
         strip._zuiTabs = controller;
         return controller;
     }
-    // Internal template expansion for nested previews.
-    Object.defineProperty(ZionJS,"_page",{value:page});
-    runtime.on("activate",mountTabs);
+    ZUI.on("activate",mountTabs);
     ZUI.component("tabstrip", {
         mount:function (dom) {
             function controller() {
@@ -145,7 +139,9 @@ ZUI.install(function (runtime) {
             }
             return {
                 bind:function (host,translate,request,options) {
-                    tabStrip(dom,runtime.element(host),translate,request,options);
+                    if (host && host.jquery && host.length === 1) host = host[0];
+                    if (!host || host.nodeType !== 1) throw Error("Expected one host element");
+                    tabStrip(dom,host,translate,request,options);
                     return this;
                 },
                 has:function (name) { return controller().has(name); },
@@ -155,8 +151,11 @@ ZUI.install(function (runtime) {
             };
         }
     });
-    runtime.on("layout",function(root) {
-        runtime.shown(root,".zui-tablayout").forEach(function(host) {
+    ZUI.tabstrip.panels = panels;
+    ZUI.tabstrip.hosts = hosts;
+    ZUI.tabstrip.page = page;
+    ZUI.on("layout",function(root, shown) {
+        shown(".zui-tablayout").forEach(function(host) {
             if (!host._zuiRestore) return;
             host.scrollLeft = host._zuiRestore[0];
             host.scrollTop = host._zuiRestore[1];

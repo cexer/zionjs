@@ -35,7 +35,7 @@ ZionJS passes the attributes of the XML tag to the template. Lua renders a nativ
 Save this as `app/components/counter.js`. Read it from the outside in. First find the module setup in `install`, then the instance setup in `mount`, then the public methods it returns.
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
 
     function number(value) {
@@ -55,8 +55,9 @@ ZUI.install(function (runtime) {
             }
 
             function increment() {
+                ZUI.counter.clicks++;
                 set(count + 1);
-                runtime.notify(dom, "counted", count);
+                ZUI.notify(dom, "counted", count);
             }
 
             set(count);
@@ -80,6 +81,11 @@ ZUI.install(function (runtime) {
             this.dispose();
         }
     });
+
+    ZUI.counter.clicks = 0;
+    ZUI.counter.format = function (n) {
+        return "[" + n + "]";
+    };
 });
 ```
 
@@ -100,7 +106,7 @@ Save this as `app/app.xml`. The tag chooses the template. The IDs distinguish in
 </window>
 ```
 
-Save this as `app/app.js`. The component sends a bubbling DOM event with `runtime.notify`. jQuery exposes the original event as `event.originalEvent`. Read the number from the event to keep the handler independent of the caption.
+Save this as `app/app.js`. The component sends a bubbling DOM event with `ZUI.notify`. jQuery exposes the original event as `event.originalEvent`. Read the number from the event to keep the handler independent of the caption.
 
 ```js
 ZionJS.ready(function () {
@@ -122,23 +128,19 @@ ZionJS.log([a.value(), b.value(), $("#status").text()].join(" / "));
 
 On a fresh launch the log should read `3 / 10 / a = 3`. Both accessors require exactly one mounted root. `$counter` also accepts a DOM node or a single-element jQuery object. An empty selection, multiple matches, a different component type or a pending mount raises an error. Wait for a deferred panel to be prepared before querying its controls.
 
-## 4. Who owns runtime?
+## 4. ZUI and the page runtime
 
-`runtime` is the JavaScript object shared by modules in a single document. Lua generates the HTML, component scripts register definitions, and `ZUI.mount(document)` initializes the first set of controls. Application scripts then run. Try each snippet separately inside the `ready` callback of the two-counter example, starting with a fresh page.
+Each document loads `runtime.js`. The script keeps component definitions, subscriptions, template nodes and cached expressions in its closure. Applications and components use the same `ZUI` API. Try the snippets individually at the end of the counter example’s ready callback on a fresh page.
 
-### How many runtimes does one page have?
+### What does install pass to the callback?
 
 ```js
-var first;
-ZUI.install(function (runtime) {
-    first = runtime;
-});
-ZUI.install(function (runtime) {
-    ZionJS.log(String(first === runtime));
+ZUI.install(function (ui) {
+    ZionJS.log(String(ui === ZUI));
 });
 ```
 
-Expected log: `true`. Both callbacks run immediately with the same object. Opening a window or reloading creates a fresh runtime. The native ZionJSRuntime manages windows and the message loop.
+Expected log: `true`. install invokes its callback immediately. New windows and reloads get a fresh ZUI. The native ZionJSRuntime manages windows and the message loop.
 
 ### Where should state live?
 
@@ -152,9 +154,9 @@ Expected log: `0 / 10`. Only A resets. Keep shared helpers in the install closur
 ### Notify the application
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     var button = $counter("#a");
-    runtime.notify(button.dom[0], "counted", 7);
+    ZUI.notify(button.dom[0], "counted", 7);
     ZionJS.log($("#status").text());
 });
 ```
@@ -164,63 +166,62 @@ Expected log: `a = 7`. The button still reads 2. notify sends a bubbling event w
 ### Send notifications between modules
 
 ```js
-ZUI.install(function (runtime) {
-    runtime.on("demo:format", function (unit) {
+ZUI.install(function () {
+    ZUI.on("demo:format", function (unit) {
         ZionJS.log(unit);
     });
 });
-ZUI.install(function (runtime) {
-    runtime.emit("demo:format", "px");
+ZUI.install(function () {
+    ZUI.emit("demo:format", "px");
 });
 ```
 
 Expected log: `px`. Subscribe first, then emit. The notification stays inside this document without using the DOM. Subscribe in install to avoid adding a listener on every mount.
 
-### Share a helper with provide and require
+### Which data and functions belong to the component type?
+
+Registering `ZUI.component("counter", ...)` creates `ZUI.counter` for this document. Define clicks and format once after registration. A click changes the selected button’s value and increments the shared click count.
 
 ```js
-ZUI.install(function (runtime) {
-    runtime.provide("demo:formatCount", function (n) {
-        return "[" + n + "]";
-    });
-});
-ZUI.install(function (runtime) {
-    var format = runtime.require("demo:formatCount");
-    ZionJS.log(format($counter("#b").value()));
-});
+var a = $counter("#a");
+var b = $("#b").counter;
+a.dom.trigger("click");
+ZionJS.log([
+    ZUI.counter.format(a.value()),
+    ZUI.counter.format(b.value()),
+    ZUI.counter.clicks
+].join(" / "));
 ```
 
-Expected log: `[10]`. Load the provider first. require looks up a module without reading a file. Duplicate and missing names throw. The grid and list share their row helper this way.
+The log reads `[3] / [10] / 1`. Only A changed. Both instances use the same formatter and click total. Unmounting a single instance leaves shared data intact.
 
-### Unwrap a single element
+For example, `ZUI.gridbox.dragOwner` is the root of the grid currently being resized, or null when idle. `ZUI.gridbox.cancelDrag()` cancels that drag. Read one grid’s widths with `$gridbox("#files").widths()`. Declare dependencies before accessing their component objects.
+
+### Get the native element
 
 ```js
-ZUI.install(function (runtime) {
-    var node = runtime.element($("#a"));
-    ZionJS.log(String(node === $counter("#a").dom[0]));
-});
+var button = $counter("#a");
+ZionJS.log(String(button.dom[0] === $("#a")[0]));
 ```
 
-Expected log: `true`. Pass a native node or a single-element jQuery selection. Empty or multiple matches throw.
+Expected log: `true`. Use .dom for jQuery methods and .dom[0] for the native root.
 
-### What do bank and instances contain?
+### Find a stored template node
 
 ```js
-ZUI.install(function (runtime) {
-    var node = runtime.instances["zui-okcancelbox"];
-    ZionJS.log(String($(node).parent()[0] === runtime.bank));
-});
+var box = ZUI.templates("#zui-okcancelbox");
+ZionJS.log(String(box.length === 1 && box.is("[role=dialog]")));
 ```
 
-Expected log: `true`. Before its first display the built-in dialog sits in the detached template bank. The instances index holds the original direct children. Use $counter("#a") for a mounted instance.
+Expected log: `true`. The framework detaches the hidden template container and retains its original direct children. templates filters them into a new jQuery collection without cloning nodes. Use `ZUI.templates("[pages]")` to find panel groups. Use `$counter("#a")` for a live counter.
 
 ### Mount and release a clone
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     var copy = $("#a").clone().attr("id", "copy");
     copy.insertAfter("#a");
-    runtime.mount(copy[0]);
+    ZUI.mount(copy[0]);
     copy.counter.reset();
     ZionJS.log(String(copy.counter.value()));
     ZUI.unmount(copy);
@@ -228,41 +229,40 @@ ZUI.install(function (runtime) {
 });
 ```
 
-Expected log: `0`. mount collects fragments before mounting. mountControls only mounts. clear removes children, so release nested components first.
+Expected log: `0`. ZUI.mount extracts fragments and mounts the new nodes. Call ZUI.unmount before removing them.
 
-### Filter nodes during layout
+### Request a layout pass
 
 ```js
-ZUI.install(function (runtime) {
-    var nodes = runtime.shown(document.body, "#a, #b");
-    ZionJS.log(String(nodes.length));
-});
+$("#status").text("Ready");
+ZUI.layout();
+ZionJS.log(String($("#a, #b").length));
 ```
 
-Expected log: `2`. shown skips elements with hidden on themselves or an ancestor within the scope. It does not detect occlusion. Layout engines live in engines. Applications normally call ZUI.layout() after changes.
+Expected log: `2`. Both counters are present. Call `ZUI.layout()` after changing content. The layout module handles hidden panels internally.
 
 ### How does part reuse a fragment?
 
 Store a fragment named badge in a detached container. Each call to `part` creates a new node.
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     var box = $('<div><span fragment="badge"></span></div>');
     var root = box[0];
-    runtime.mount(root);
+    ZUI.mount(root);
 
-    $(runtime.part(root, "badge")).text("A").appendTo(box);
-    $(runtime.part(root, "badge")).text("B").appendTo(box);
-    runtime.mountControls(root);
+    $(ZUI.part(root, "badge")).text("A").appendTo(box);
+    $(ZUI.part(root, "badge")).text("B").appendTo(box);
+    ZUI.mount(root);
 
     ZionJS.log(box.children().first().text() + " / " +
                box.children().last().text());
     ZUI.unmount(root);
-    runtime.clear(root);
+    box.empty();
 });
 ```
 
-The log reads `A / B`. `mount` extracts the fragment. `mountControls` initializes marked controls in the copies. Release instances before emptying the container with `clear`.
+The log reads `A / B`. `mount` extracts the fragment. ZUI.mount initializes controls in the copies. Release instances before clearing the container with jQuery.
 
 ## 5. Update, release and remount
 

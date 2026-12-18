@@ -203,7 +203,7 @@ ZI18N.get 的第三个参数也可指定语言。实时查询和整表查询都�
 
 [定义组件与运行时](https://cexer.github.io/zionjs/zh/components.html) 给出完整的双实例示例。应用用 XML 传参，通过 jQuery 订阅事件。`$gridbox("#files")` 与 `$("#files").gridbox` 访问同一个表格实例。`.dom` 返回它的 jQuery 根节点，`.dom[0]` 取原生元素。
 
-`ZUI.install(fn)` 立即将当前文档的共享运行时传给模块。`ZUI.component(name, definition)` 登记组件行为。每个根节点首次挂载时调用 `mount(dom)`，返回公开接口。把状态放进挂载闭包或实例的 `this`。`ZUI.update` 按需传入变更，`ZUI.unmount` 在移除节点前释放订阅。模板、事件及模块的分工见[组件开发章节](../site/zh/components.md)。
+`ZUI.install(fn)` 立即调用 fn 并传入本页的 ZUI。`ZUI.component(name, definition)` 登记组件行为。每个根节点首次挂载时调用 `mount(dom)`，返回公开接口。同类组件共享的数据和方法放在 `ZUI.组件名` 下，例如 `ZUI.gridbox.dragOwner` 和 `ZUI.gridbox.cancelDrag()`。单个实例的状态放进挂载闭包或实例的 `this`。`ZUI.update` 按需传入变更，`ZUI.unmount` 在移除节点前释放订阅。模板、事件及模块的分工见[组件开发章节](../site/zh/components.md)。
 
 ## 页面与宿主
 

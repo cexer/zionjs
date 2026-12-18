@@ -35,7 +35,7 @@ ZionJS 用 XML 标签传入的参数调用模板，Lua 执行后生成一个原�
 保存为 `app/components/counter.js`。先看最外层的 `install`，再看每次挂载执行的 `mount`，最后看它返回了哪些方法。
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
 
     function number(value) {
@@ -55,8 +55,9 @@ ZUI.install(function (runtime) {
             }
 
             function increment() {
+                ZUI.counter.clicks++;
                 set(count + 1);
-                runtime.notify(dom, "counted", count);
+                ZUI.notify(dom, "counted", count);
             }
 
             set(count);
@@ -80,6 +81,11 @@ ZUI.install(function (runtime) {
             this.dispose();
         }
     });
+
+    ZUI.counter.clicks = 0;
+    ZUI.counter.format = function (n) {
+        return "[" + n + "]";
+    };
 });
 ```
 
@@ -100,7 +106,7 @@ ZUI.install(function (runtime) {
 </window>
 ```
 
-保存为 `app/app.js`。`runtime.notify` 发出会冒泡的 DOM 事件，jQuery 将原始事件放在 `event.originalEvent` 上。这里读取事件携带的数字，不从按钮文字反推。
+保存为 `app/app.js`。`ZUI.notify` 发出会冒泡的 DOM 事件，jQuery 将原始事件放在 `event.originalEvent` 上。这里读取事件携带的数字，不从按钮文字反推。
 
 ```js
 ZionJS.ready(function () {
@@ -122,23 +128,19 @@ ZionJS.log([a.value(), b.value(), $("#status").text()].join(" / "));
 
 从全新窗口执行这段代码，日志应为 `3 / 10 / a = 3`。组件选择器要求恰好一个已挂载的根节点。`$counter` 也接受单个 DOM 元素或只含一个元素的 jQuery 对象。选不到、选中多个、类型不符或尚未挂载都会报错。懒加载页应等到该页创建后再取实例。
 
-## 4. runtime 属于谁
+## 4. ZUI 和页面运行时
 
-`runtime` 是当前文档内各模块共享的 JavaScript 对象。Lua 先生成 HTML，组件脚本登记定义，`ZUI.mount(document)` 初始化首批控件，随后执行业务脚本。以下小例子都基于前面的双计数器。每次只复制一段到 `ready` 回调末尾，重新打开窗口查看日志。
+`runtime.js` 是每份文档都会加载的脚本。组件定义、订阅、模板节点和表达式缓存保存在脚本闭包内。应用和组件都通过 `ZUI` 访问这些能力。下面每个片段都可以单独放在双计数器的 ready 回调末尾，从新窗口观察日志。
 
-### 同一页面有几份 runtime？
+### install 回调收到什么？
 
 ```js
-var first;
-ZUI.install(function (runtime) {
-    first = runtime;
-});
-ZUI.install(function (runtime) {
-    ZionJS.log(String(first === runtime));
+ZUI.install(function (ui) {
+    ZionJS.log(String(ui === ZUI));
 });
 ```
 
-日志输出 `true`。两次 install 都立即执行，传入同一对象。另开窗口或重载文档会创建另一份。原生端的 ZionJSRuntime 则管理窗口和消息循环。
+日志输出 `true`。install 立即调用传入的函数。新窗口或重新加载文档会创建独立的 ZUI。原生端 ZionJSRuntime 管理窗口和消息循环。
 
 ### 状态应该放在哪里？
 
@@ -152,9 +154,9 @@ ZionJS.log($("#a").counter.value() + " / " + $("#b").counter.value());
 ### notify 把事件发给业务
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     var button = $counter("#a");
-    runtime.notify(button.dom[0], "counted", 7);
+    ZUI.notify(button.dom[0], "counted", 7);
     ZionJS.log($("#status").text());
 });
 ```
@@ -164,63 +166,62 @@ ZUI.install(function (runtime) {
 ### on 和 emit 让模块互相通知
 
 ```js
-ZUI.install(function (runtime) {
-    runtime.on("demo:format", function (unit) {
+ZUI.install(function () {
+    ZUI.on("demo:format", function (unit) {
         ZionJS.log(unit);
     });
 });
-ZUI.install(function (runtime) {
-    runtime.emit("demo:format", "px");
+ZUI.install(function () {
+    ZUI.emit("demo:format", "px");
 });
 ```
 
 日志输出 `px`。先订阅，再发送。事件只在本页运行时内传递，不经过 DOM。页面级监听放在 install，放进 mount 会让每个实例都订阅。
 
-### provide 与 require 共享实现
+### 同一个组件，共享哪些数据和函数？
+
+`ZUI.component("counter", ...)` 注册后，框架创建本页共享的 `ZUI.counter`。在注册后定义一次 clicks 和 format。每次点击只改变当前按钮的值，同时给共享的点击总数加一。
 
 ```js
-ZUI.install(function (runtime) {
-    runtime.provide("demo:formatCount", function (n) {
-        return "[" + n + "]";
-    });
-});
-ZUI.install(function (runtime) {
-    var format = runtime.require("demo:formatCount");
-    ZionJS.log(format($counter("#b").value()));
-});
+var a = $counter("#a");
+var b = $("#b").counter;
+a.dom.trigger("click");
+ZionJS.log([
+    ZUI.counter.format(a.value()),
+    ZUI.counter.format(b.value()),
+    ZUI.counter.clicks
+].join(" / "));
 ```
 
-日志输出 `[10]`。先加载提供方。require 只查询模块表，不读文件。重复登记或读取未登记的名称会报错。表格和列表用这种方式共享行处理函数。
+日志输出 `[3] / [10] / 1`。A 的值增加，B 不变，两个实例共用同一个格式化函数和点击总数。卸载单个实例不会清空组件共享的数据。
 
-### element 取出一个原生节点
+例如 `ZUI.gridbox.dragOwner` 是本页当前拖动列宽的表格根节点，空闲时为 null。`ZUI.gridbox.cancelDrag()` 取消这一次拖动。读取某张表的列宽则调用 `$gridbox("#files").widths()`。共享方法跟随组件脚本加载，先声明依赖脚本，再访问对应名称。
+
+### 取得原生节点
 
 ```js
-ZUI.install(function (runtime) {
-    var node = runtime.element($("#a"));
-    ZionJS.log(String(node === $counter("#a").dom[0]));
-});
+var button = $counter("#a");
+ZionJS.log(String(button.dom[0] === $("#a")[0]));
 ```
 
-日志输出 `true`。可以传原生节点，也可以传只含一个元素的 jQuery 对象。多选或空选会报错。
+日志输出 `true`。用 .dom 调用 jQuery 方法，用 .dom[0] 取得原生根节点。
 
-### bank 和 instances 保存什么？
+### 查找预存的模板节点
 
 ```js
-ZUI.install(function (runtime) {
-    var node = runtime.instances["zui-okcancelbox"];
-    ZionJS.log(String($(node).parent()[0] === runtime.bank));
-});
+var box = ZUI.templates("#zui-okcancelbox");
+ZionJS.log(String(box.length === 1 && box.is("[role=dialog]")));
 ```
 
-日志输出 `true`。默认消息框首次显示前位于移出文档树的模板容器 bank。instances 索引原有直属节点。取活组件仍用 $counter("#a")。
+日志输出 `true`。页面启动时，框架把隐藏模板容器从文档中摘下，保存它原来的直属节点。templates 按选择器过滤这些节点，返回新的 jQuery 集合，节点没有被克隆。可用 `ZUI.templates("[pages]")` 找到页签组。取已挂载组件请用 `$counter("#a")`。
 
 ### 挂载和释放一个副本
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     var copy = $("#a").clone().attr("id", "copy");
     copy.insertAfter("#a");
-    runtime.mount(copy[0]);
+    ZUI.mount(copy[0]);
     copy.counter.reset();
     ZionJS.log(String(copy.counter.value()));
     ZUI.unmount(copy);
@@ -228,41 +229,40 @@ ZUI.install(function (runtime) {
 });
 ```
 
-日志输出 `0`。mount 先提取片段再挂载。mountControls 只处理挂载。clear 只清空子节点，应先释放子组件。
+日志输出 `0`。ZUI.mount 提取片段并挂载新节点。销毁时先调用 ZUI.unmount，再移除节点。
 
-### 布局时筛选可见节点
+### 请求重新排版
 
 ```js
-ZUI.install(function (runtime) {
-    var nodes = runtime.shown(document.body, "#a, #b");
-    ZionJS.log(String(nodes.length));
-});
+$("#status").text("Ready");
+ZUI.layout();
+ZionJS.log(String($("#a, #b").length));
 ```
 
-日志输出 `2`。shown 跳过范围内自身或祖先标有 hidden 的节点，不检测遮挡。engines 保存布局引擎。业务修改内容后通常调用 ZUI.layout()。
+日志输出 `2`。窗口有两个计数器。内容变化后调用 `ZUI.layout()`，布局模块自己过滤隐藏面板。
 
 ### part 如何复用同一份片段？
 
 先在脱离页面的临时容器中保存一份名为 badge 的片段。每次调用 `part` 都会得到新的节点。
 
 ```js
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     var box = $('<div><span fragment="badge"></span></div>');
     var root = box[0];
-    runtime.mount(root);
+    ZUI.mount(root);
 
-    $(runtime.part(root, "badge")).text("A").appendTo(box);
-    $(runtime.part(root, "badge")).text("B").appendTo(box);
-    runtime.mountControls(root);
+    $(ZUI.part(root, "badge")).text("A").appendTo(box);
+    $(ZUI.part(root, "badge")).text("B").appendTo(box);
+    ZUI.mount(root);
 
     ZionJS.log(box.children().first().text() + " / " +
                box.children().last().text());
     ZUI.unmount(root);
-    runtime.clear(root);
+    box.empty();
 });
 ```
 
-日志输出 `A / B`。`mount` 提取了片段。副本已是普通节点，`mountControls` 只初始化其中带挂载标记的控件。最后先释放实例，再用 `clear` 清空容器。
+日志输出 `A / B`。`mount` 提取了片段。再次调用 ZUI.mount 处理副本中的组件。最后先释放实例，再用 jQuery 清空容器。
 
 ## 5. 更新、销毁和重新挂载
 

@@ -321,14 +321,30 @@ def abi(bin_dir):
     wke.wkeFireMouseEvent.restype=c.c_bool
     wke.wkeJSToTempString.argtypes=[ptr,c.c_longlong]
     wke.wkeJSToTempString.restype=string
-    def drag(selector, dx, dy, edge=False):
+    def drag(selector, dx, dy, edge=False, before_up=None):
         x0='r.right-2' if edge else 'r.left+r.width/2'
         script='JSON.stringify((function(r){return ['+x0+',r.top+r.height/2];})(document.querySelector("'+selector+'").getBoundingClientRect()))'
         value=wke.wkeRunJS(wa,script.encode())
         x,y=json.loads(wke.wkeJSToTempString(wke.wkeGlobalExec(wa),value))
         for msg,a1,a2,flags in [(0x200,0,0,0),(0x201,0,0,1),(0x200,dx,dy,1),(0x202,dx,dy,0)]:
+            if msg == 0x202 and before_up:
+                before_up()
             wke.wkeFireMouseEvent(wa,msg,round((x+a1)*dpi/96),round((y+a2)*dpi/96),flags)
-    verify("""Object.getOwnPropertyNames(ZUI).sort().join(",")==="component,install,layout,mount,pixels,resolve,theme,tie,translate,unmount,update" """)
+    verify("""Object.getOwnPropertyNames(ZUI).filter(function(k){return typeof ZUI[k]==="function";})
+        .sort().join(",")==="component,emit,install,layout,mount,notify,on,part,pixels,resolve,templates,theme,tie,translate,unmount,update"
+        && !("state" in ZUI) && !("provider" in ZUI) && !("requires" in ZUI)""")
+    verify("""(function(){
+        var errors=0, source={}, seen, hooks=[], detail, target=$("<button>");
+        ZUI.install(function(ui){ seen=ui; });
+        ZUI.on("example",function(a,b){ hooks.push(a,b); });
+        ZUI.emit("example",1,2);
+        try { ZUI.component("layout",{mount:function(){}}); } catch(e) { errors++; }
+        target.on("example",function(e){ detail=e.originalEvent.detail; });
+        ZUI.notify(target,"example",source);
+        return seen===ZUI && errors===1 && !("$layout" in window) &&
+            hooks.join(",")==="1,2" && detail===source &&
+            ZUI.templates("#zui-okcancelbox").length===1;
+    })()""")
     verify("""window.savedSizes=[];
         window.releaseH=$hsplitter("#horizontal").bind($("#left"),120,function(w){savedSizes.push(w);});
         window.releaseV=$("#vertical").vsplitter.bind($("#upper"),999,function(h){savedSizes.push(h);});
@@ -501,13 +517,18 @@ def abi(bin_dir):
             var ctx=this;
             return {width:function(){return ctx.id;}};
         },update:function(dom,n){this.id=n;},unmount:function(){++disposed;}});
+        var group=ZUI.sample;
+        if (!group || group===ZUI.gridbox || ZUI.gridbox===ZUI.listbox) return false;
+        group.marker=7;
+        group.read=function () { return this.marker; };
+        if (ZUI.gridbox.marker!==undefined || ZUI.marker!==undefined) return false;
         var pair=$('<div zui-init="sample"></div><div zui-init="sample"></div>').appendTo(document.body);
         ZUI.mount(document);
         var first=pair.eq(0), second=pair.eq(1);
         ZUI.update(first,5);
         var ok=first.sample.dom.width()===first.width() && first.sample.width()===5 && $sample(second).width()===2 && typeof first.width==="function";
         ZUI.unmount(first); ZUI.unmount(second); pair.remove();
-        return ok && disposed===2 && a===$("#table").gridbox && $slider("#volume")===$("#volume").slider;
+        return ok && ZUI.sample.read()===7 && disposed===2 && a===$("#table").gridbox && $slider("#volume")===$("#volume").slider;
     })()""")
     print("WKE dual component access, jQuery dom roundtrip, identity, isolation, lifecycle, wrong targets passed",flush=True)
     drag("#bar-x",36,0)
@@ -516,7 +537,15 @@ def abi(bin_dir):
     drag("#volume",55,0)
     verify('$("#volume").val()!=="50" && $("#reading").text()===$("#volume").val()')
     verify('window.beforeWidth=$("#table th")[0].offsetWidth; beforeWidth>0')
+    def cancel_columns():
+        verify('ZUI.gridbox.dragOwner===$("#table")[0] && $("#table").gridbox.widths()[0]===beforeWidth+18')
+        verify('ZUI.gridbox.cancelDrag(); ZUI.gridbox.dragOwner===null && $gridbox("#table").widths()[0]===beforeWidth')
+    verify('window.changes=0; $("#table").on("columnresize",function(){changes++;}); ZUI.gridbox.dragOwner===null')
+    drag("#table th",18,0,True,cancel_columns)
+    verify('changes===0 && ZUI.gridbox.dragOwner===null && $("#table").gridbox.widths()[0]===beforeWidth')
     drag("#table th",18,0,True)
+    verify('changes===1 && ZUI.gridbox.dragOwner===null')
+    print("Shared grid drag owner, cancel, width restoration and normal commit passed",flush=True)
     verify('$("#table th")[0].offsetWidth===beforeWidth+18')
     drag("#table td",0,0)
     drag("#files .zui-listitem",0,0)

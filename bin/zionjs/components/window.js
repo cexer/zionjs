@@ -1,4 +1,4 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
     // Geometry and visibility requests run on the host message queue.
     window.resize = function (width,height) { return ZionJS.call("window.resize",{width:width,height:height}); };
@@ -16,7 +16,8 @@ ZUI.install(function (runtime) {
         return true;
     };
     // Each ZUI document owns one window. Its controls also work without an app view.
-    var $titlebar = $("#titlebar"), language = "en_US";
+    var $titlebar = $("#titlebar");
+    var language = "en_US";
     var $maximize = $titlebar.find("#maximize");
     window.sync = syncWindow;
     function syncWindow(locale) {
@@ -36,10 +37,10 @@ ZUI.install(function (runtime) {
     $(window).on("resize",function () {
         syncWindow();
         ZUI.layout();
-        runtime.emit("dismiss");
+        ZUI.emit("dismiss");
     });
     $(document).on("zion-language",function (e,lang) { syncWindow(lang); });
-    runtime.on("layout",function(root) {
+    ZUI.on("layout",function(root) {
         var title = root.querySelector(".zui-titlebar, .zui-dragstrip"), controls = root.querySelector(".zui-controls");
         ZionJS.call("window.frame",[title ? Math.round(title.getBoundingClientRect().bottom) : 0,
             controls ? Math.round(controls.getBoundingClientRect().left) : window.innerWidth,

@@ -1,8 +1,8 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var clear=runtime.clear, part=runtime.part;
+    var part=ZUI.part;
     function setOptions(list, items, value, change) {
-        clear(list);
+        $(list).empty();
         items.forEach(function (item) {
             var option = part(list,"option");
             option.textContent = item.displayName || item.name || item;

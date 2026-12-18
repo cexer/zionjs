@@ -1,7 +1,7 @@
 // Direct children belong to this layout only. No global id lookup.
-Object.defineProperty(ZionJS,"_auto",{value:(function (solver) {
+ZUI.autolayout = (function (solver) {
     "use strict";
-    var builds = 0, passes = 0, totalMs = 0;
+    var stats = {builds:0, passes:0, totalMs:0};
     function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
     function solve(host) {
         var start = now();
@@ -15,7 +15,7 @@ Object.defineProperty(ZionJS,"_auto",{value:(function (solver) {
             if (!constraints.length) throw Error("Empty AutoLayout constraints");
             entry = {source:source, view:new solver.View({constraints:constraints})};
             host._zuiConstraints = entry;
-            builds++;
+            stats.builds++;
         }
         var view = entry.view, names = {};
         var width = host.clientWidth, height = host.clientHeight;
@@ -52,13 +52,10 @@ Object.defineProperty(ZionJS,"_auto",{value:(function (solver) {
             style.width = Math.max(0, Math.round(box.left + box.width) - Math.round(box.left)) + "px";
             style.height = box.height > 0 ? Math.round(box.height) + "px" : "auto";
         }
-        passes++;
-        totalMs += now()-start;
+        stats.passes++;
+        stats.totalMs += now()-start;
     }
-    return {solve:solve, stats:function(){return {builds:builds,passes:passes,totalMs:totalMs};}};
-}(ZionJS._solver))});
+    stats.solve = solve;
+    return stats;
+}(ZionJS._solver));
 delete ZionJS._solver;
-
-ZUI.install(function (runtime) {
-    runtime.engines.constraints = ZionJS._auto.solve;
-});

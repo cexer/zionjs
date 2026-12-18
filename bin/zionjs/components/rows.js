@@ -1,6 +1,6 @@
-ZUI.install(function (runtime) {
+ZUI.install(function () {
     "use strict";
-    var clear=runtime.clear, notify=runtime.notify, part=runtime.part;
+    var notify=ZUI.notify, part=ZUI.part;
     function mountCollection(node,body,key) {
         if (node._zuiParts && node._zuiParts.menu) {
             $(node).on("showmenu.zionrows",function (event,anchor) {
@@ -16,7 +16,7 @@ ZUI.install(function (runtime) {
             node._zuiParts = node._zuiParts || {};
             node._zuiParts.item = items[0].cloneNode(true);
             if (items.length===1 && items[0].querySelector("[field]")) {
-                clear(node);
+                $(node).empty();
                 return;
             }
         }
@@ -43,12 +43,12 @@ ZUI.install(function (runtime) {
         if (selectable) $(row).on("click.zionrows",select);
         if (owner._zuiParts && owner._zuiParts.menu) row.oncontextmenu=function (event) {
             if (selectable) select();
-            runtime.emit("popup",{owner:owner,event:event,record:record,choose:options.choose || command});
+            ZUI.emit("popup",{owner:owner,event:event,record:record,choose:options.choose || command});
         };
         if (options.selected && options.selected(record)) select();
     }
     function render(owner, body, key, records, options) {
-        runtime.emit("beforeRows",owner);
+        ZUI.emit("beforeRows",owner);
         $(body).children().each(function () { ZUI.unmount(this); });
         $(body).empty();
         records.forEach(function (record) {
@@ -68,14 +68,14 @@ ZUI.install(function (runtime) {
                 var src = record[img.getAttribute("image")];
                 if (/^data:image\//.test(src)) { img.src = src; img.removeAttribute("hidden"); }
             });
-            runtime.mount(row);
+            ZUI.mount(row);
             bindRow(owner,body,row,record,options);
             body.appendChild(row);
             if (options.decorate) options.decorate(row, record);
             if ($(row).hasClass("selected")) row.scrollIntoView(false);
         });
     }
-    runtime.provide("rows",function (owner, body, key) {
+    function attach(owner, body, key) {
         mountCollection(owner,body,key);
         return {
             rows:function (records,options) { render(owner,body,key,records,options || {}); },
@@ -84,5 +84,6 @@ ZUI.install(function (runtime) {
                 $(body).children().off(".zionrows").each(function () { this.oncontextmenu=null; });
             }
         };
-    });
+    }
+    ZUI.collection = {attach:attach};
 });

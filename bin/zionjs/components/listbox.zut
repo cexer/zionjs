@@ -24,8 +24,8 @@
   ]]></template>
 
   <script for="listbox"><![CDATA[
-    ZUI.install(function (runtime) {
-      var attachRows = runtime.require("rows");
+    ZUI.install(function () {
+      var attachRows = ZUI.collection.attach;
       ZUI.component("listbox", {
         mount: function (dom) {
           var list = attachRows(dom, dom, "item");
