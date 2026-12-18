@@ -325,6 +325,74 @@ def abi(bin_dir):
         fields.eq(1).val('ok').trigger('change');
         return last==='ok' && fields.translate()===fields && $.fn.bind!==$.fn.tie && ZUI.pixels('32%',500)===160;
     })()""")
+    verify("""(function(){
+        window.scopeRuns=0;
+        window.globalCalls=0;
+        window.fail=window.canOpen=function(){window.globalCalls++;return true;};
+        window.globalCheck=function(dom,data){return data.done && dom.getAttribute("invoke")==="always";};
+        var root=$("#pin").parent(), rows=[{name:"A",hasProfile:true,count:2,done:true,locked:true},
+                                            {name:"B",hasProfile:false,count:1,done:false,locked:false}];
+        if ($("#pin")[0].disabled || $("#pin").attr("disabled-if") ||
+            ZUI.resolve(root,"disabled",rows[0])!==true || ZUI.resolve(root,"visible")!==null) return false;
+        if (ZUI.resolve(root,"unknown",undefined,42)!==42) return false;
+        var draft=$("#draft");
+        if (ZUI.resolve(draft,"raw")!=="hello" || ZUI.resolve(draft,"live")!=="draft") return false;
+        if (ZUI.resolve(draft,"missing")!==true) return false;
+        $("#records").rows(rows,{choose:function(){throw Error("disabled button clicked");}});
+        function open(index) {
+            var trigger=$("#records .zui-listitem")[index];
+            trigger.oncontextmenu({preventDefault:function(){},clientX:15,clientY:15});
+            var buttons=$("#menu button");
+            var result=buttons.map(function(){
+                return this.getAttribute("invoke")+":"+this.disabled+":"+!this.lastElementChild.hasAttribute("hidden");
+            }).get().join(",");
+            ZUI.closeMenu();
+            return result;
+        }
+        if (open(0)!=="edit:true:true,always:false:true,static:true:true") return false;
+        if (open(1)!=="create:false:false,always:false:false,static:true:true") return false;
+        rows[0].locked=false;
+        rows[0].done=false;
+        return open(0)==="edit:false:false,always:false:false,static:true:true" &&
+            window.scopeRuns===1 && window.globalCalls===0;
+    })()""")
+    assert any(b"local failure" in row[3] for row in logs)
+    assert any(b"noSuchFunction" in row[3] for row in logs)
+    print("Bindings: root, eval, attr, local/global dispatch, scope reuse, menu errors and row switching passed",flush=True)
+    verify("""(function(){
+        var log=[], answer=function(cmd){log.push(cmd);};
+        var box=ZUI.messageBox(), custom=$("#ask").messageBox();
+        if (box!==ZUI.messageBox() || custom!==$("#ask").messageBox() ||
+            $(".zui-messagebox:not([hidden])").length) return false;
+        if (ZUI.messageBox("<b>plain</b>",answer)!==box) return false;
+        var host=$(".zui-messagebox:not([hidden])");
+        if (host.find('[invoke="accept"]').text()!=="OK" || host.find('[invoke="cancel"]').text()!=="Cancel") return false;
+        if (host.length!==1 || host.attr("id")!=="zui-okcancelbox" || host.find(".zui-messagebox-text").text()!=="<b>plain</b>" ||
+            host.find("b").length || document.activeElement.getAttribute("invoke")!=="cancel") return false;
+        host.find('[invoke="cancel"]').click().click();
+        box.show("step 1",function(cmd){
+            answer(cmd);
+            if (cmd==="accept") box.show("step 2",answer);
+        });
+        host.find('[invoke="accept"]').click();
+        if (host.find(".zui-messagebox-text").text()!=="step 2") return false;
+        box.dismiss(); box.dismiss();
+        if ($("#ask").messageBox({text:"Try?",callback:answer})!==custom) return false;
+        if ($("#ask label").text()!=="Keep" || $("#ask .zui-messagebox-text").text()!=="Try?") return false;
+        $("#ask [invoke=retry]").click();
+        custom.show("cancel",answer);
+        $("#ask [invoke=cancel]").click();
+        ZUI.messageBox({text:"replace",callback:answer});
+        $("#ask").messageBox("ESC",answer);
+        box.dismiss();
+        var esc=document.createEvent("Events");
+        esc.initEvent("keydown",true,true);
+        esc.keyCode=27;
+        document.dispatchEvent(esc);
+        return log.join(",")==="cancel,accept,dismiss,retry,cancel,dismiss,cancel" &&
+            !$(".zui-messagebox:not([hidden])").length;
+    })()""")
+    print("Message boxes: direct and controller, commands, ESC, repeat, replacement and chaining passed",flush=True)
     verify("window.move(50,60) && window.resize(555,360)")
     assert user.GetWindowRect(ptr(ha),c.byref(rect)) and (rect.left,rect.top)==(50,60)
     assert abs(rect.right-rect.left-555*dpi/96)<1 and abs(rect.bottom-rect.top-360*dpi/96)<1
@@ -436,8 +504,11 @@ def run(root):
         # Start directly in Luna as well as switching to it from the default theme.
         source=(ui/"gallary.xml").read_text("utf8")
         import re
-        components={f.stem for f in (home/"zionjs/components").glob("*.zut")}
-        targets=re.findall(r'<tab target="sample-([a-z]+)"',source)
+        import xml.etree.ElementTree as ET
+        components={node.attrib["name"] for f in (home/"zionjs/components").glob("*.zut")
+                    for node in ET.parse(f).getroot().findall("template")}
+        components.add("editbox-readonly")  # second demo of editbox, same template
+        targets=re.findall(r'<tab target="sample-([a-z-]+)"',source)
         assert targets[0]=="all" and set(targets[1:])==components and len(targets)==len(components)+1
         (ui/"xp.xml").write_text(source.replace("<window ", '<window theme="winxp" ', 1),"utf8")
         demo("xp")
@@ -446,7 +517,7 @@ def run(root):
         local = ui/"components"
         local.mkdir()
         (local/"select.zut").write_text(
-            '<select override="true"><template><![CDATA[<section id="wrapped"><select @{attributes}>{{ children() }}</select></section>]]></template></select>', "utf8")
+            '<?xml version="1.0" encoding="UTF-8"?><zui><template name="select" override="true"><![CDATA[<section id="wrapped"><select @{attributes}>{{ children() }}</select></section>]]></template></zui>', "utf8")
         (ui/"mixed.xml").write_text("""<window title="Mixed">
           <script><![CDATA[ZionJS.ready(function(){window.inlineReady=true;});]]></script>
           <script src="mixed.js"/><script src="demo.js"/>
@@ -496,7 +567,7 @@ def run(root):
         xml.write_bytes(xml.read_bytes().replace(b"Hello",b"Changed"))
         demo("hello")
         assert b"Changed" in cache.read_bytes()
-        for xml in ['<zui-window/>','<window><zui-button/></window>', '<window scripts="../other.js"/>',
+        for xml in ['<zui-window/>','<window><zui-pushbutton/></window>', '<window scripts="../other.js"/>',
                     '<window><autolayout fallback="hlayout"/></window>']:
             (ui/"bad.xml").write_text(xml)
             demo("bad",ok=False)
@@ -511,11 +582,54 @@ def standalone(home):
     ui.mkdir()
     (home/"zionjs/themes/ink.css").write_text("body {color:rgb(11,22,33)}")
     (ui/"badsize.xml").write_text('<window size="22%" />')
-    (ui/"standalone.xml").write_text('<window title="ABI" buttons="min|max|close" size="632x414" min="400x300" max="750x480" theme="ink"><script src="standalone.js"/><static id="greeting" label="greet"/><editbox id="draft" placeholder="greet"/></window>')
+    (ui/"standalone.xml").write_text("""<window title="ABI" buttons="min|max|close" size="632x414"
+        min="400x300" max="750x480" theme="ink">
+      <script src="standalone.js"/>
+      <static id="greeting" label="greet"/>
+      <editbox id="draft" placeholder="greet" value="hello"
+               raw="attr:value" live="eval:this.value" missing="eval:data === undefined"/>
+      <messagebox id="ask">
+        <static>Keep</static>
+        <pushbutton command="retry" label="Retry"/>
+        <pushbutton command="cancel" label="Cancel"/>
+      </messagebox>
+      <checkbox id="pin" title="Pin" disabled="eval:data.locked" visible="attr:missing"/>
+      <listbox id="records">
+        <item><pushbutton field="name"/></item>
+        <menubox>
+          <item command="edit" title="Edit" visible="call:canOpen" checked="eval:data.done"
+                disabled="eval:this.getAttribute('invoke') === 'edit' &amp;&amp; data.locked">
+            <script embed="true"><![CDATA[
+              window.scopeRuns++;
+              function canOpen(dom, data) {
+                return dom === this && data.count < 5 && data.hasProfile;
+              }
+            ]]></script>
+          </item>
+          <item command="create" title="Create" visible="call:canOpen">
+            <script embed="true">function canOpen(dom, data) {return !data.hasProfile;}</script>
+          </item>
+          <separator/>
+          <item command="always" title="Always" visible="attr:invoke" checked="call:globalCheck"/>
+          <item command="broken" title="Broken" visible="call:fail">
+            <script embed="true">function fail() {throw Error("local failure");}</script>
+          </item>
+          <item command="missing" title="Missing" visible="call:noSuchFunction"/>
+          <item command="invalid" title="Invalid" visible="eval:("/>
+          <item command="off" title="Never" visible="false"/>
+          <item command="static" title="Static" checked="true" disabled="true"/>
+        </menubox>
+      </listbox>
+    </window>""","utf8")
     (ui/"standalone.js").write_text("""
     var saved=null,initial;
     ZionJS.ready(function(){
         initial=ZT("greet");
+        var zh=initial==="你好";
+        if (ZT("button.ok")!==(zh?"确定":"OK") || ZT("button.cancel")!==(zh?"取消":"Cancel")) throw Error("Button defaults");
+        ZI18N.init({"button.ok":"继续"});
+        if (ZT("button.ok")!=="继续" || ZT("button.cancel")!==(zh?"取消":"Cancel")) throw Error("App dictionary");
+        ZI18N.init({});
         console.debug("debug"); console.log("中文",{a:1}); console.info("info");
         console.warn("warning"); console.error("error");
         console.assert(true,"not sent"); console.assert(false,"failed");

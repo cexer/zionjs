@@ -1,3 +1,6 @@
-<zui-tabstrip>
-  <template><![CDATA[<div class="zui-tabstrip" id="?{not id and 'tabs'}" @{attributes}>{{ children() }}</div>]]></template>
-</zui-tabstrip>
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="tabstrip" children="tab"><![CDATA[
+    <div id="?{not id and 'tabs'}" @{root} @{attributes}>{{ children() }}</div>
+  ]]></template>
+</zui>

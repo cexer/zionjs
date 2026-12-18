@@ -1,12 +1,20 @@
-<zui-titlebar>
-  <template><![CDATA[
-<div class="zui-titlebar" id="titlebar" height="auto">
-  <img class="zui-brand" id="brand" alt="" hidden="?{not icon or icon==''}"><span class="zui-caption" id="caption">#{title}</span>
-  <div class="zui-controls" id="controls">{{
-    local enabled = "|" .. buttons .. "|"
-    for _,key in ipairs({"min","max","close"}) do
-      local action=key=="min" and "minimize" or key=="max" and "maximize" or "close"
-}}<button if="?{enabled:find('|'..key..'|',1,true)}" id="#{action}" aria-label="#{action:gsub('^%l',string.upper)}">#{action=="close" and "×" or ""}<i if="?{action~='close'}"></i></button>{{ end }}</div>
-</div>
-]]></template>
-</zui-titlebar>
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="titlebar" private="true"><![CDATA[
+    <div class="zui-titlebar" id="titlebar" height="auto">
+      <img class="zui-brand" id="brand" alt=""
+           hidden="?{not icon or icon == ''}"><span class="zui-caption" id="caption">#{title}</span>
+      <div class="zui-controls" id="controls">{{
+        local enabled = "|" .. buttons .. "|"
+        for _, key in ipairs({"min", "max", "close"}) do
+          local action = key == "min" and "minimize" or key == "max" and "maximize" or "close"
+          local caption = action:gsub("^%l", string.upper)
+      }}<button if="?{enabled:find('|' .. key .. '|', 1, true)}"
+                id="#{action}"
+                aria-label="#{caption}">#{action == "close" and "×" or ""}<i
+                  if="?{action ~= 'close'}"></i></button>{{
+        end
+      }}</div>
+    </div>
+  ]]></template>
+</zui>

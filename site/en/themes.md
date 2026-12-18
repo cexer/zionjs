@@ -90,8 +90,8 @@ CSS matches the HTML produced by the template. Open the component reference and 
 
 - [pushbutton](button.html) produces `button`. Scope a primary action with `button.primary` to avoid recoloring title bar buttons.
 - [editbox](input.html) uses `input[type=text]` for plain single-line text and `textarea` for editable multiline text. Read-only multiline output uses `pre`.
-- [gridbox](grid.html) uses `.zui-grid th` for headers and `tr.selected td` for a selected row.
-- [menubox](menu.html) uses `.zui-menu button:hover`. [tabstrip](tabstrip.html) uses `.zui-tabstrip button.selected`.
+- [gridbox](grid.html) uses `.zui-gridbox th` for headers and `tr.selected td` for a selected row.
+- [menubox](menu.html) uses `.zui-menubox button:hover`. [tabstrip](tabstrip.html) uses `.zui-tabstrip button.selected`.
 
 Keep the arrangement of controls in XML. Put colors, fonts, borders and interaction states in the theme. If the title bar or buttons change height, recheck the hit area and text alignment.
 

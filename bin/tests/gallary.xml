@@ -14,22 +14,22 @@
   <hlayout inset="0 12 10" spacing="10">
     <tabstrip width="182" scroll="vertical">
       <tab target="sample-all" title="gallery.all"/>
-      <tab target="sample-button" title="gallery.button"/>
-      <tab target="sample-input" title="gallery.input"/>
-      <tab target="sample-check" title="gallery.check"/>
-      <tab target="sample-select" title="gallery.select"/>
-      <tab target="sample-option" title="gallery.option"/>
+      <tab target="sample-pushbutton" title="gallery.pushbutton"/>
+      <tab target="sample-editbox" title="gallery.editbox"/>
+      <tab target="sample-checkbox" title="gallery.checkbox"/>
+      <tab target="sample-dropbox" title="gallery.dropbox"/>
+      <tab target="sample-dropitem" title="gallery.dropitem"/>
       <tab target="sample-slider" title="gallery.slider"/>
-      <tab target="sample-label" title="gallery.label"/>
-      <tab target="sample-textbox" title="gallery.textbox"/>
+      <tab target="sample-static" title="gallery.static"/>
+      <tab target="sample-editbox-readonly" title="gallery.editbox-readonly"/>
       <tab target="sample-tooltip" title="gallery.tooltip"/>
-      <tab target="sample-confirm" title="gallery.confirm"/>
-      <tab target="sample-grid" title="gallery.grid"/>
-      <tab target="sample-column" title="gallery.column"/>
-      <tab target="sample-row" title="gallery.row"/>
-      <tab target="sample-cell" title="gallery.cell"/>
-      <tab target="sample-image" title="gallery.image"/>
-      <tab target="sample-menu" title="gallery.menu"/>
+      <tab target="sample-messagebox" title="gallery.messagebox"/>
+      <tab target="sample-gridbox" title="gallery.gridbox"/>
+      <tab target="sample-gridcol" title="gallery.gridcol"/>
+      <tab target="sample-gridrow" title="gallery.gridrow"/>
+      <tab target="sample-gridcell" title="gallery.gridcell"/>
+      <tab target="sample-imagebox" title="gallery.imagebox"/>
+      <tab target="sample-menubox" title="gallery.menubox"/>
       <tab target="sample-menuitem" title="gallery.menuitem"/>
       <tab target="sample-menusep" title="gallery.menusep"/>
       <tab target="sample-listbox" title="gallery.listbox"/>
@@ -78,7 +78,7 @@
                 </item>
               </listbox>
               <splitter id="split" width="10" min-width="94" max-width="210" initial-width="150"/>
-              <panel id="context" name="grid"/>
+              <panel id="context" name="gridbox"/>
             </hlayout>
             <editbox multiline="true" readonly="true" id="preview" height="48" label="g.notes"/>
           </vlayout>
@@ -107,7 +107,7 @@
             </groupbox>
           </vlayout>
         </panel>
-        <panel id="sample-button">
+        <panel id="sample-pushbutton">
           <vlayout spacing="10">
             <hlayout spacing="10" height="32">
               <pushbutton id="run" class="primary" label="gallery.run"/>
@@ -117,26 +117,26 @@
             <static id="counter" height="24"/>
           </vlayout>
         </panel>
-        <panel id="sample-input">
+        <panel id="sample-editbox">
           <vlayout spacing="10">
             <static for="project" label="g.name" height="19"/>
             <editbox id="project" height="28" placeholder="g.name"/>
           </vlayout>
         </panel>
-        <panel id="sample-check">
+        <panel id="sample-checkbox">
           <vlayout spacing="10">
             <checkbox id="notify" title="g.notify" height="26"/>
           </vlayout>
         </panel>
-        <panel id="sample-select">
+        <panel id="sample-dropbox">
           <vlayout spacing="10">
             <static label="g.format" for="preset" height="18"/>
             <dropbox id="preset" height="28"/>
           </vlayout>
         </panel>
-        <panel id="sample-option">
+        <panel id="sample-dropitem">
           <vlayout spacing="10">
-            <panel id="context" name="select"/>
+            <panel id="context" name="dropbox"/>
           </vlayout>
         </panel>
         <panel id="sample-slider">
@@ -147,13 +147,13 @@
             </hlayout>
           </vlayout>
         </panel>
-        <panel id="sample-label">
+        <panel id="sample-static">
           <vlayout spacing="10">
             <static for="project" label="g.name" height="19"/>
             <editbox id="project" height="28" placeholder="g.name"/>
           </vlayout>
         </panel>
-        <panel id="sample-textbox">
+        <panel id="sample-editbox-readonly">
           <vlayout spacing="10">
             <editbox multiline="true" readonly="true" id="lines" mode="lines"/>
           </vlayout>
@@ -163,12 +163,12 @@
             <pushbutton id="run" tooltip="g.tip" label="g.add" height="34"/>
           </vlayout>
         </panel>
-        <panel id="sample-confirm">
+        <panel id="sample-messagebox">
           <vlayout spacing="10">
             <pushbutton id="reset" label="g.reset" height="32"/>
           </vlayout>
         </panel>
-        <panel id="sample-grid">
+        <panel id="sample-gridbox">
           <vlayout spacing="10">
             <gridbox id="jobs" resizable="true" empty="demo.empty">
               <column title="g.file" width="46%" field="file" image="icon"/>
@@ -177,47 +177,53 @@
                 <pushbutton command="toggle" label="g.toggle"/>
               </column>
               <menubox>
-                <item command="toggle" title="g.done" checked-if="done"/>
-                <item command="copy" title="g.duplicate"/>
+                <item command="toggle" title="g.done" checked="eval:data.done"/>
+                <item command="copy" title="g.duplicate" visible="call:canCopy">
+                  <script embed="true"><![CDATA[
+                    function canCopy(dom, data) {
+                      return !!data && !!data.file;
+                    }
+                  ]]></script>
+                </item>
                 <separator/>
                 <item command="remove" title="g.remove"/>
               </menubox>
             </gridbox>
           </vlayout>
         </panel>
-        <panel id="sample-column">
+        <panel id="sample-gridcol">
           <vlayout spacing="10">
-            <panel id="context" name="grid"/>
+            <panel id="context" name="gridbox"/>
           </vlayout>
         </panel>
-        <panel id="sample-row">
+        <panel id="sample-gridrow">
           <vlayout spacing="10">
-            <panel id="context" name="grid"/>
+            <panel id="context" name="gridbox"/>
           </vlayout>
         </panel>
-        <panel id="sample-cell">
+        <panel id="sample-gridcell">
           <vlayout spacing="10">
-            <panel id="context" name="grid"/>
+            <panel id="context" name="gridbox"/>
           </vlayout>
         </panel>
-        <panel id="sample-image">
+        <panel id="sample-imagebox">
           <vlayout spacing="10">
-            <panel id="context" name="grid"/>
+            <panel id="context" name="gridbox"/>
           </vlayout>
         </panel>
-        <panel id="sample-menu">
+        <panel id="sample-menubox">
           <vlayout spacing="10">
-            <panel id="context" name="grid"/>
+            <panel id="context" name="gridbox"/>
           </vlayout>
         </panel>
         <panel id="sample-menuitem">
           <vlayout spacing="10">
-            <panel id="context" name="grid"/>
+            <panel id="context" name="gridbox"/>
           </vlayout>
         </panel>
         <panel id="sample-menusep">
           <vlayout spacing="10">
-            <panel id="context" name="grid"/>
+            <panel id="context" name="gridbox"/>
           </vlayout>
         </panel>
         <panel id="sample-listbox">
@@ -259,7 +265,7 @@
         </panel>
         <panel id="sample-panel">
           <vlayout spacing="10">
-            <panel class="pane" height="170" padding="14">
+            <panel class="zui-pane" height="170" padding="14">
               <vlayout spacing="10">
                 <static for="project" label="g.name" height="19"/>
                 <editbox id="project" height="28" placeholder="g.name"/>
@@ -357,7 +363,6 @@
     </vlayout>
   </hlayout>
   <messagebox id="ask">
-    <static/>
     <pushbutton command="accept" label="g.ok"/>
     <pushbutton command="cancel" label="g.cancel"/>
   </messagebox>

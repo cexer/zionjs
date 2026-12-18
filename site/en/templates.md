@@ -14,14 +14,15 @@ We’ll build a status notice that says **Saved** in bold. Start with fixed text
 
 ### Define the template
 
-Create `app/components/notice.zut`. The filename and the outer tag give the component its name, `notice`. The `template` element holds the HTML to generate. Wrapping it in `CDATA` keeps the XML reader from treating `strong` as part of the template definition itself.
+Create `app/components/notice.zut`. Save as UTF-8 with a single `<zui>` root. The first template name, `notice`, matches the file stem. The `template` element holds the HTML to generate. Wrapping it in `CDATA` keeps the XML reader from treating `strong` as part of the template definition itself.
 
 ```xml
-<notice>
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="notice"><![CDATA[
     <strong>Saved</strong>
   ]]></template>
-</notice>
+</zui>
 ```
 
 ### Use the component
@@ -51,11 +52,12 @@ The fixed notice always says Saved. To reuse it for another state, give the XML 
 **In the template**, replace the fixed text with `#{message}`. The compiler evaluates the Lua expression and escapes the result for HTML.
 
 ```xml
-<notice>
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="notice"><![CDATA[
     <strong>#{message}</strong>
   ]]></template>
-</notice>
+</zui>
 ```
 
 **In the XML**, supply the text for this instance.
@@ -70,7 +72,7 @@ The result is still `<strong>Saved</strong>`. Change only the attribute to `mess
 
 ## 4. Add optional content
 
-The following examples replace only the HTML inside the `CDATA` section of `notice.zut`. Keep the outer `notice` and `template` tags.
+The following examples replace only the HTML inside the `CDATA` section of `notice.zut`. Keep the XML declaration, `<zui>` and `<template name="notice">`.
 
 ### Omit an attribute with ?{expr}
 
@@ -162,20 +164,57 @@ The example stacks controls with [vlayout](vlayout.html). Use [hlayout](hlayout.
 Use an override when every native select in one application needs the same wrapper. Save this definition as `app/components/select.zut`. The compiler requires `override="true"` because the name belongs to HTML.
 
 ```xml
-<select override="true">
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="select" override="true"><![CDATA[
     <section><select @{attributes}>{{ children() }}</select></section>
   ]]></template>
-</select>
+</zui>
 ```
 
 In window XML, `<select>` now uses this definition. Write `<html:select>` to bypass it. The HTML returned by the template is never compiled again, so the inner `select` stays native. The override applies to windows that load this directory.
+
+### Component roots and forwarded attributes
+
+`@{root}` receives dynamic bindings and `@{attributes}` forwards common static attributes. Place them together or on different elements. A checkbox uses the outer label as its root and forwards ordinary attributes to its input. In this case this refers to the label. See [dynamic menu bindings](menuitem.html).
 
 ## 9. Inspect the generated HTML
 
 Call `zionjsParseTemplateFile("app/app.xml")` to inspect the generated document without opening a window. Check `zionjsGetLastError()` on failure. The string-only API has no application directory, so use the file API for local components.
 
 During a normal launch, ZionJS caches the generated HTML beside the XML. Edit the XML or ZUT source. Drag-and-drop preview renders in memory. Inline JS, CSS and event attributes keep their literal source. Use CDATA when a script contains XML-sensitive characters.
+
+## Templates and default instances
+
+Each `<template name="…">` under `<zui>` defines how to render a component. Sibling component elements declare default instances. Each instance needs a unique id. The compiler registers all templates before resolving instances so declaration order does not matter. Most files contain only templates.
+
+Here is the complete `messagebox.zut`. The template defines the structure. The default instance `zui-okcancelbox` supplies two buttons. Each label selects a translation and each command supplies a result.
+
+```xml
+<!-- MESSAGEBOX_ZUT -->
+```
+
+Every window stores its defaults and tab panels in `#zui-templates`. Initialization detaches the container and retains its nodes. `ZUI.messageBox()` gets the built-in controller. The first show attaches its instance. Declare a [custom message box](confirm.html) in application XML to supply your own buttons.
+
+### Local child tags
+
+The main template in `menubox.zut` declares `children="item:menuitem separator:menusep"`. The left side names an XML child and the right side names its template. A single name uses the same spelling for both. Set `private="true"` on a template that should not be used as a standalone control.
+
+- In `menubox`, `item` and `separator` use `menuitem` and `menusep`.
+- An `item` in `listbox` uses `listitem`. In `dropbox` it uses `dropitem`.
+- In `gridbox`, `column` and `row` use `gridcol` and `gridrow`. The row’s `cell` uses `gridcell`. All four templates live in `gridbox.zut`.
+
+### Nest components inside a template
+
+Write `<pushbutton command="accept"/>` directly in the template body. The compiler registers all component names first, then resolves nested tags independently of file order. Cycles are errors. Native HTML, scripts and styles retain their own semantics. Text produced by expressions is never evaluated again as template code.
+
+Nested components have their own attributes and children. For example, `<pushbutton label="button.ok" command="accept"/>` passes a translation key and an action to the button. With `label="#{title}"`, the outer template evaluates title before passing the result to the button.
+
+### Identify the direct caller
+
+The Lua variable `includedBy` names the template that directly used `@{...}`. When `window` includes `titlebar`, the title bar sees `"window"`. If the title bar includes another template, the next template sees `"titlebar"`. Built-in names omit the internal `zui-` prefix.
+
+XML children, independent prototypes and entries rendered through `children()` receive `nil`. XML ancestry alone does not set this variable.
 
 ## Appendix: Another spelling for Lua blocks
 

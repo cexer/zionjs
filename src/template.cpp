@@ -67,25 +67,39 @@ int arguments(lua_State* state)
 {
     auto definitions = static_cast<pugi::xml_document*>(lua_touserdata(state, 1));
     auto layout = static_cast<pugi::xml_document*>(lua_touserdata(state, 2));
-    auto root = definitions->document_element();
-    if (std::wstring(root.name()) != L"zui-components") return luaL_error(state, "expected zui-components");
-    lua_newtable(state);
-    for (auto def : root.children()) {
-        if (def.type() != pugi::node_element) continue;
-        auto body = def.child(L"template");
-        if (!body || !*body.child_value()) return luaL_error(state, "missing or empty Template");
-        lua_getfield(state, -1, pugi::as_utf8(def.name()).c_str());
-        if (!lua_isnil(state, -1)) return luaL_error(state, "duplicate template");
+    // Collect the entire catalogue before Lua resolves any instance.
+    lua_newtable(state); // declarations keyed by name
+    lua_newtable(state); // instances in source order
+    int instances = 0;
+    for (auto item : definitions->document_element().children()) {
+        if (std::wstring_view(item.name()) != L"template") {
+            pushNode(state, item, 1);
+            lua_rawseti(state, -2, ++instances);
+            continue;
+        }
+        auto name = pugi::as_utf8(item.attribute(L"name").value());
+        lua_getfield(state, -2, name.c_str());
+        if (!lua_isnil(state, -1)) return luaL_error(state, "duplicate template: %s", name.c_str());
         lua_pop(state, 1);
         lua_newtable(state);
-        lua_pushstring(state, pugi::as_utf8(body.child_value()).c_str());
+        std::string source;
+        for (auto part : item.children()) source += pugi::as_utf8(part.value());
+        lua_pushlstring(state, source.data(), source.size());
         lua_setfield(state, -2, "source");
-        lua_pushboolean(state, def.attribute(L"override").as_bool());
+        lua_pushboolean(state, item.attribute(L"override").as_bool());
         lua_setfield(state, -2, "override");
-        lua_setfield(state, -2, pugi::as_utf8(def.name()).c_str());
+        for (auto key : {L"private", L"framework"}) {
+            lua_pushboolean(state, item.attribute(key).as_bool());
+            lua_setfield(state, -2, pugi::as_utf8(key).c_str());
+        }
+        if (auto children=item.attribute(L"children")) {
+            lua_pushstring(state, pugi::as_utf8(children.value()).c_str());
+            lua_setfield(state, -2, "children");
+        }
+        lua_setfield(state, -3, name.c_str());
     }
     pushNode(state, layout->document_element(), 1);
-    return 2;
+    return 3;
 }
 }
 
@@ -100,12 +114,12 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             && !entry.is_symlink() && entry.is_regular_file()) paths.push_back(path);
     }
     std::sort(paths.begin(), paths.end());
-    std::string result = components_.empty() ? "<zui-components>" :
-        components_.substr(0,components_.rfind("</zui-components>"));
+    auto catalog = catalog_->document_element();
+    const bool framework = components_.empty();
     for (const auto& path : paths) {
         auto name = path.filename().u8string();
         auto size = fs::file_size(path);
-        if (size > 4194304 || result.size() + size > 4194304) {
+        if (size > 4194304 || components_.size() + size > 4194304) {
             error = name + ": template limit exceeded";
             throw ZionJSError(error);
         }
@@ -116,20 +130,46 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             throw ZionJSError(error);
         }
         pugi::xml_document doc;
-        if (!parse(doc, source, name.c_str(), error)) throw ZionJSError(error);
-        auto tag = pugi::as_utf8(doc.document_element().name());
-        if (!doc.document_element().child(L"template")) {
-            error = name + ": expected component with template";
-            throw ZionJSError(error);
+        if (!parse(doc,source,name.c_str(),error)) throw ZionJSError(error);
+        auto root = doc.document_element();
+        if (std::wstring_view(root.name()) != L"zui" || root.first_attribute())
+            throw ZionJSError(name + ": expected <zui> root");
+        bool first = true;
+        for (auto item : root.children()) {
+            if (item.type() != pugi::node_element) {
+                if (std::wstring_view(item.value()).find_first_not_of(L" \r\n\t") != std::wstring_view::npos)
+                    throw ZionJSError(name + ": unexpected text under <zui>");
+                continue;
+            }
+            if (std::wstring_view(item.name()) == L"template") {
+                auto tag = pugi::as_utf8(item.attribute(L"name").value());
+                if (tag.empty() || (first && name != tag + ".zut"))
+                    throw ZionJSError(name + ": expected a named template matching the file");
+                first = false;
+                for (auto attr : item.attributes()) {
+                    std::wstring_view key(attr.name());
+                    if ((key == L"private" || key == L"override") &&
+                        std::wstring_view(attr.value()) != L"true" && std::wstring_view(attr.value()) != L"false")
+                        throw ZionJSError(name + ": expected true or false");
+                    if (key != L"name" && key != L"override" && key != L"private" && key != L"children")
+                        throw ZionJSError(name + ": unknown template attribute: " + pugi::as_utf8(attr.name()));
+                }
+                bool hasText = false;
+                for (auto part : item.children()) {
+                    if (part.type() == pugi::node_element)
+                        throw ZionJSError(name + ": wrap template markup in CDATA");
+                    if (std::wstring_view(part.value()).find_first_not_of(L" \r\n\t") != std::wstring_view::npos)
+                        hasText = true;
+                }
+                if (!hasText) throw ZionJSError(name + ": empty template");
+                if (framework) item.append_attribute(L"framework") = true;
+            }
+            if (!catalog.append_copy(item)) throw ZionJSError("Cannot store ZUT declaration");
         }
-        if (name != (tag.compare(0,4,"zui-")==0 ? tag.substr(4) : tag) + ".zut") {
-            error = name + ": component name mismatch";
-            throw ZionJSError(error);
-        }
-        if (source.compare(0, 3, "\xef\xbb\xbf") == 0) source.erase(0,3);
-        result += source;
+        if (first) throw ZionJSError(name + ": missing template");
+        // Fingerprint file boundaries as well as the default instance declarations.
+        components_ += std::to_string(source.size()) + ":" + source;
     }
-    components_ = result + "</zui-components>";
     ZIONJS_DEBUG("Loaded %zu component templates", paths.size());
 }
 
@@ -146,9 +186,11 @@ void ZionJSTemplate::loadLocalComponents(const std::filesystem::path& windowDire
 }
 
 ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory)
-    : state_(luaL_newstate(),lua_close), engine_(ZResources::read(directory/L"compiler.lua")) {
+    : state_(luaL_newstate(),lua_close), catalog_(std::make_unique<pugi::xml_document>()),
+      engine_(ZResources::read(directory/L"compiler.lua")) {
     auto state = state_.get();
     if (!state) throw ZionJSError("LuaJIT state allocation failed");
+    catalog_->append_child(L"zui");
     loadComponents(directory/L"components");
     for (lua_CFunction open : {luaopen_base, luaopen_string, luaopen_table, luaopen_jit}) {
         lua_pushcfunction(state, open);
@@ -167,9 +209,8 @@ std::string ZionJSTemplate::render(const std::string& layout)
     ZIONJS_DEBUG("Template render started xmlBytes=%zu",layout.size());
     auto state = state_.get();
     std::string error;
-    pugi::xml_document definitions, tree;
-    if (!parse(definitions, components_, "zui-components", error) ||
-        !parse(tree, layout, "window XML", error)) throw ZionJSError(error);
+    pugi::xml_document tree;
+    if (!parse(tree, layout, "window XML", error)) throw ZionJSError(error);
     struct Restore {
         lua_State* L;
         int top;
@@ -181,12 +222,12 @@ std::string ZionJSTemplate::render(const std::string& layout)
     int result = luaL_loadbufferx(state, engine_.data(), engine_.size(), "@compiler.lua", "t");
     if (result == LUA_OK) {
         lua_pushcfunction(state, arguments);
-        lua_pushlightuserdata(state, &definitions);
+        lua_pushlightuserdata(state, catalog_.get());
         lua_pushlightuserdata(state, &tree);
-        result = lua_pcall(state, 2, 2, 0);
+        result = lua_pcall(state, 2, 3, 0);
     }
     if (result == LUA_OK) {
-        result = lua_pcall(state, 2, 1, 0);
+        result = lua_pcall(state, 3, 1, 0);
     }
     if (result != LUA_OK || lua_type(state, -1) != LUA_TSTRING) {
         const char* detail = lua_tostring(state, -1);
@@ -255,7 +296,7 @@ std::string ZionJSTemplate::renderCached(const std::string& layout, const std::f
 {
     // Cache the generated HTML before JS/CSS inlining and per-host bridge injection.
     auto path = cacheFile.wstring();
-    const auto key = fingerprint({"ZionJSTemplate-v8", engine_, components_, layout});
+    const auto key = fingerprint({"ZionJSTemplate-v9", engine_, components_, layout});
     const std::string prefix = "\n<!-- ZionJSTemplate sha256=";
     auto footer = [&](std::string_view page) {
         auto digest = fingerprint({key, page});

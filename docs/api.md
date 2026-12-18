@@ -244,5 +244,5 @@ ZionJSWindowOptions.preview 默认为 0，按 DLL 目录解析相对入口。显
 - listbox 下的 item 定义一条可重复的行模板。dropbox 下的 item 表示单个选项，也可写原生 option。menubox 下按顺序声明 item 和 separator。tab 必须位于 tabstrip 内。
 - editbox 省略 multiline 时为单行输入。multiline="true" 时可编辑版本生成 textarea；同时设 readonly="true" 时复用支持选择复制的 pre，读取或更新 textContent。单行只读用 readonly="true"。
 - 同一份 XML 中可以混排 HTML 文本、原生元素和组件。标签要闭合，特殊字符使用 XML 转义或 CDATA。脚本、样式正文和事件属性保留原文。ZUT 定界符只在 .zut 文件中求值。XML 属性是字符串，模板中的布尔条件应显式比较，例如 disabled="?{disabled=='true'}"。
-- 文件入口会读取 XML 同目录下的 components/*.zut，作用范围是该目录的窗口。模板名与文件名对应。覆盖原生元素时在定义上写 override="true"，用 html:select 绕过覆盖。字符串解析接口没有应用目录，只读取框架目录。只加载可信的 XML 及相邻模板。
+- 文件入口会读取 XML 同目录下的 components/*.zut，作用范围是该目录的窗口。每份 .zut 使用 XML 声明和唯一的 `<zui>` 根节点，第一个 `<template name="…">` 的名称对应文件名。其余模板可以同级声明，默认实例也直接写在根下并提供唯一的 id。覆盖原生元素时在定义上写 override="true"，用 html:select 绕过覆盖。字符串解析接口没有应用目录，只读取框架目录。只加载可信的 XML 及相邻模板。
 - 使用 {{ slot("scripts") }} 定位插槽，用 {{ place("scripts","once",function() }}...{{ end) }} 追加内容。同名槽内非空标识去重。不要重复输出同一份正文，{{ children() }} 已包含混合文本。

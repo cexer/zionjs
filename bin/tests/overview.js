@@ -7,10 +7,11 @@ ZionJS.ready(function () {
         return {file:file,done:i<2};
     });
     var tabs = ui.tabStrip(el("tabs"), el("page"), ZT, show);
-    var dialog = ui.messageBox(el("ask"), ZT);
+    var dialog = ZUI.messageBox();
     function action(cmd,item) {
         if (cmd === "remove") {
-            dialog.show(t("confirm")+" "+item.file+"?",function () {
+            dialog.show(t("confirm")+" "+item.file+"?",function (command) {
+                if (command !== "accept") return;
                 jobs.splice(jobs.indexOf(item),1);
                 render();
             });
@@ -36,7 +37,8 @@ ZionJS.ready(function () {
         ui.options(el("preset"),["PNG","JPEG","WebP"],model.format,function (v) { model.format=v; });
         ui.tie(el("quality"),model.quality,function (v) { model.quality=+v; });
         el("reset").onclick=function () {
-            dialog.show(t("resetAsk"),function () {
+            dialog.show(t("resetAsk"),function (command) {
+                if (command !== "accept") return;
                 model={name:"Atlas",format:"PNG",notify:true,quality:80};
                 settings();
             });

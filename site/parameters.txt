@@ -34,7 +34,7 @@ max-width|px|Largest width of the left pane.|左侧面板最大宽度。
 initial-width|px|Starting width when no valid saved width was supplied.|没有传入有效保存值时左侧面板的初始宽度。
 label|key / text|Text or translation key for the caption.|显示文字或翻译键。
 for|id|ID of the associated input. A label click focuses or activates it.|关联控件 ID。点击标签可聚焦或激活该控件。
-command|string|Action name passed to a row callback. On a message box use accept or cancel.|传入行回调的动作名。消息框按钮使用 accept 或 cancel。
+command|string|Action name passed to a row callback. Inside a messagebox this is the result sent to the callback.|传入行回调的动作名。消息框中该值是传给回调的结果。
 field|key|Record key for row binding or a marker for application form code.|行绑定取值的记录键，也可供业务表单代码定位字段。
 disabled|false|Set true to disable interaction.|true 禁止用户操作。
 checked|false|Initial check state. Read the live state from this.checked.|初始勾选状态，实时状态读取 this.checked。
@@ -59,9 +59,10 @@ target|id|Required ID of the panel to select.|必填，目标面板 ID。
 tab.id|tab-<target>|Button ID. The target panel has a separate ID.|页签按钮 ID，与内容面板 ID 分开。
 tabstrip.id|tabs|ID of the tab button container.|页签按钮容器 ID。
 tablayout.id|page|Host ID. Each child panel needs a unique ID.|内容容器 ID，每个子面板都要有唯一 ID。
-visible-if|key|Show only when the current record field is truthy.|当前记录的指定字段为真时才显示。
-hidden-if|key|Hide when the record field is truthy.|记录字段为真时隐藏。
-checked-if|key|Show a check mark when the field is truthy.|记录字段为真时显示勾号。
+menu.visible|true|Show when truthy. Use eval:data.hasProfile for a per-row condition.|值为真时显示。例如 eval:data.hasProfile 按行判断。
+menu.hidden|false|Hide when truthy. A hidden item wins over visible.|值为真时隐藏。与 visible 同时使用时隐藏优先。
+menu.checked|false|Show a check mark. Recomputed on each opening.|控制勾号。每次打开菜单重新计算。
+menu.disabled|false|Keep the item visible but block its action when true.|为真时保留可见项并禁止触发动作。
 src|URL|Image source. A data URL works in the in-memory document.|图像地址。内存文档中可直接使用 data URL。
 alt|""|Alternative text for the image.|图像替代文本。
 selected|false|true selects this item initially.|true 表示默认选中。

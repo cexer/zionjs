@@ -21,9 +21,9 @@ listitem||row command
 tabstrip|tabstrip.id scroll|tab
 tablayout|tablayout.id scroll padding|prepare scroll
 tab|tab.id title target|tab
-confirm|id|accept cancel
+confirm|id|action escape dismiss
 menu||menu choose
-menuitem|title label command visible-if hidden-if checked-if|choose
+menuitem|title label command menu.visible menu.hidden menu.checked menu.disabled|choose
 menusep||display
 attributes|id name class width height tooltip minimum align inset padding spacing scroll axis flow justify share distribute columns column-width column-gap row-gap|internal
 titlebar|window.title buttons icon draggable|system

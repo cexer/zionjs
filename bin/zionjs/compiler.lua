@@ -1,6 +1,6 @@
 -- One invocation per document. Source is trusted local UI code, never application data.
 assert(jit.status(), "LuaJIT engine unavailable")
-local definitions, root = ...
+local definitions, instances, root = ...
 local compiled, slots, seen, used = {}, {}, {}, {}
 local entities = {["&"]="&amp;", ["<"]="&lt;", [">"]="&gt;", ['"']="&quot;", ["'"]="&#39;"}
 local function escape(value)
@@ -22,9 +22,14 @@ local rawText = {script=true, style=true}
 
 -- Both statement delimiters share the same scanner and code generation.
 local endings = {["{{"]="}}", ["{%"]="%}", ["#{"]="}", ["@{"]="}"}
-local function compile(name, s)
+local function decode(s)
+    return (s:gsub("&([%a]+);", {amp="&",lt="<",gt=">",quot='"',apos="'"}))
+end
+
+local nested = {}
+local function compile(name, s, resolve)
     local function tokenAt(i) return endings[s:sub(i,i+1)] end
-    local lines = {"return function(emit, write, include, children, slot, place)"}
+    local lines = {"return function(emit, write, include, children, slot, place, rootAttrs, beginNode, endNode, valueOf, embed)"}
     local function add(line) lines[#lines+1] = line end
     local function check(ok, reason, at)
         if not ok then error(name..": "..reason.." at byte "..at) end
@@ -79,13 +84,86 @@ local function compile(name, s)
         end
         return stop,kind=="#" and ("write(("..code.."))") or code
     end
+    -- Component attributes become values, not HTML. Only the destination template
+    -- escapes them. Expressions run in the caller's lexical scope (including loops).
+    local function component(i,tag,j,target)
+        nested[name]=true
+        local attrs,keys,guard = {},{}
+        while j<=#s do
+            j=s:match("^%s*()",j)
+            local single=s:sub(j,j+1)=="/>"
+            if single or s:sub(j,j)==">" then
+                flush(i)
+                if guard then add("if ("..guard..") then") end
+                add(("beginNode(%q,{%s})"):format(target,table.concat(attrs,",")))
+                if single then
+                    add("endNode()")
+                    if guard then add("end") end
+                else
+                    stack[#stack+1]={tag=tag,component=target,guard=guard}
+                end
+                start=j+(single and 2 or 1)
+                return start
+            end
+            local key,quote,at=s:match("^([%w_:.%-]+)%s*=%s*([\"'])()",j)
+            check(key,"expected quoted attribute in "..tag,j)
+            check(not keys[key],"duplicate attribute "..key,j)
+            keys[key]=true
+            local expr
+            if s:sub(at,at+1)=="?{" then
+                local code,stop=scan(at)
+                check(s:sub(stop,stop)==quote,"?{} must fill the attribute",at)
+                if key=="if" then guard=code
+                else expr="valueOf(("..code.."),true)" end
+                j=stop+1
+            else
+                local terms,mark={},at
+                local function literal(to)
+                    if to>mark then terms[#terms+1]=("%q"):format(decode(s:sub(mark,to-1))) end
+                end
+                while at<=#s and s:sub(at,at)~=quote do
+                    if s:sub(at,at+1)=="#{" then
+                        literal(at)
+                        local code,stop=scan(at)
+                        terms[#terms+1]="valueOf(("..code.."))"
+                        at,mark=stop,stop
+                    else
+                        check(s:sub(at,at+1)~="?{","?{} must fill the attribute",at)
+                        at=at+1
+                    end
+                end
+                check(at<=#s,"unclosed attribute",j)
+                literal(at)
+                expr=#terms==0 and '""' or table.concat(terms,"..")
+                j=at+1
+            end
+            if expr then attrs[#attrs+1]=("[%q]=%s"):format(key,expr) end
+        end
+        error(name..": unclosed component "..tag)
+    end
     local function opening(i,tag,j)
+        local parent=stack[#stack]
+        -- Embedded scripts in nested component declarations are inert source.
+        if tag=="script" and s:find("^%s+embed%s*=",j) then
+            local body=s:match([[^%s+embed%s*=%s*"true"%s*>()]],j)
+                    or s:match([[^%s+embed%s*=%s*'true'%s*>()]],j)
+            check(body and parent and parent.component,"embed needs a component parent and embed=true",i)
+            local last,stop=lower:find("</script%s*>",body)
+            check(last,"unclosed embedded script",i)
+            flush(i)
+            add(("embed(%q)"):format(s:sub(body,last-1)))
+            start=stop+1
+            return start
+        end
+        local target=resolve(tag,parent and parent.component)
+        if target then return component(i,tag,j,target) end
         local edits, guard = {}
         local function splice(at,lead)
             local stop,line,part=token(at)
             -- The attributes fragment emits a separator for each present field.
             -- Consume its source padding only between attributes, never inside quotes.
-            if lead and part=="attributes" then at=lead end
+            if lead and (part=="attributes" or part=="root") then at=lead end
+            if lead and part=="root" then line="rootAttrs()" end
             edits[#edits+1]={at,stop,line}
             return stop
         end
@@ -95,7 +173,13 @@ local function compile(name, s)
             local single=s:sub(j,j+1)=="/>"
             if single or s:sub(j,j)==">" then
                 local stop=j+(single and 2 or 1)
-                if guard then flush(i); add("if ("..guard..") then") end
+                if guard then
+                    -- Line indentation between alternative root elements is
+                    -- not an inline space in the caller's layout.
+                    if #stack==0 and s:sub(start,i-1):match("^%s*\n%s*$") then start=i end
+                    flush(i)
+                    add("if ("..guard..") then")
+                end
                 for _,edit in ipairs(edits) do
                     flush(edit[1])
                     if edit[3] then add(edit[3]) end
@@ -156,6 +240,8 @@ local function compile(name, s)
             flush(i)
             local stop,line=token(i)
             add(line)
+            -- A standalone leading Lua setup block contributes no inline space.
+            if i==1 and s:sub(i,i)=="{" then stop=s:match("^\n[ \t]*()",stop) or stop end
             start,pos=stop,stop
         elseif s:find("^%?{",i) then
             error(name..": ?{} is only valid as a whole attribute value")
@@ -170,6 +256,11 @@ local function compile(name, s)
                 if top then
                     check(top.tag==tag,"expected </"..top.tag..">",i)
                     stack[#stack]=nil
+                    if top.component then
+                        flush(i)
+                        start=pos
+                        add("endNode()")
+                    end
                     if top.guard then flush(pos); add("end") end
                 end
             else pos=opening(i,tag,j) end
@@ -181,27 +272,8 @@ local function compile(name, s)
     return assert(load(table.concat(lines,"\n"),"@component:"..name,"t",{}))
 end
 
--- Public XML names and internal template identifiers are separate namespaces.
-local public = {}
-local function register(alias, target)
-    assert(not public[alias],"duplicate component: "..alias)
-    public[alias]=target
-end
-for tag in pairs(words([[window panel groupbox statusbar hlayout vlayout tilelayout autolayout
-    splitter slider listbox tabstrip tablayout]])) do register(tag,"zui-"..tag) end
-for alias,target in pairs({pushbutton="button",static="label",editbox="input",checkbox="check",
-    dropbox="select",gridbox="grid",menubox="menu",messagebox="confirm",imagebox="image"}) do
-    register(alias,"zui-"..target)
-end
-local scoped = {
-    ["zui-grid"]={column="zui-column",row="zui-row",menubox="zui-menu"},
-    ["zui-row"]={cell="zui-cell"},
-    ["zui-menu"]={item="zui-menuitem",separator="zui-menusep"},
-    ["zui-listbox"]={item="zui-listitem",menubox="zui-menu"},
-    ["zui-select"]={item="zui-option",option="option",optgroup="optgroup"},
-    ["zui-tabstrip"]={tab="zui-tab"}
-}
-local localOnly=words("item column row cell tab separator attributes titlebar tooltip")
+-- Register the public and local names from the complete ZUT catalogue.
+local public, scoped, localOnly = {}, {}, {}
 -- Names reserved by WKE and common newer HTML elements.
 local native=words([[
     a abbr acronym address applet area article aside audio b base basefont bdo bgsound big
@@ -215,16 +287,114 @@ local native=words([[
     dialog picture slot template search data main time
 ]])
 for tag,def in pairs(definitions) do
-    assert(tag:match("^[a-z][a-z0-9%-]*$"),"invalid component: "..tag)
-    if not tag:match("^zui%-") then
-        assert(not localOnly[tag],"reserved local name: "..tag)
-        assert(not native[tag] or def.override,"native tag requires override=true: "..tag)
-        register(tag,tag)
-    end
-    compiled[tag]=compile(tag,def.source)
+    assert(tag:match("^[a-z][a-z0-9%-]*$") and not tag:match("^zui%-") and tag~="template",
+           "invalid component: "..tag)
+    assert(not native[tag] or def.override,"native tag requires override=true: "..tag)
+    if def.private then localOnly[tag]=true else public[tag]=tag end
 end
 
+-- "children" lists the allowed XML names, optionally mapped to templates.
+-- An omitted attribute permits ordinary mixed content.
+for name,def in pairs(definitions) do
+    if def.children then
+        local rules={}
+        for spec in def.children:gmatch("%S+") do
+            local alias,target=spec:match("^([a-z][a-z0-9%-]*):([a-z][a-z0-9%-]*)$")
+            if not alias then alias,target=spec,spec end
+            assert(not rules[alias],name..": duplicate child "..alias)
+            assert(definitions[target] or native[target],name..": unknown child "..target)
+            rules[alias]=target
+            if not public[alias] and not native[alias] then localOnly[alias]=true end
+        end
+        scoped[name]=rules
+    end
+end
+
+-- Register names first. Visit dependencies before their users, regardless of
+-- the order in which .zut files were read. Raw HTML keeps its native meaning.
+local visiting,path={},{}
+local function build(name)
+    if compiled[name] then return end
+    assert(not visiting[name],"component dependency cycle: "..table.concat(path," -> ").." -> "..name)
+    assert(#path<64,"component dependency depth exceeded: "..name)
+    visiting[name]=true
+    path[#path+1]=name
+    local def=assert(definitions[name],"missing component: "..name)
+    -- Exclude indentation around multiline CDATA, including attribute partials.
+    -- Preserve text inside the template and any intentionally inline spaces.
+    local source=def.source:gsub("^%s*\n%s*",""):gsub("%s*\n%s*$","")
+    compiled[name]=compile(name,source,function(tag,parent)
+        local rules=scoped[parent]
+        local target=not native[tag] and public[tag]
+        if rules then
+            target=assert(rules[tag],parent.." cannot contain <"..tag..">")
+            if not definitions[target] then return end
+        end
+        if target then build(target)
+        elseif not native[tag] then assert(not localOnly[tag],"misplaced <"..tag..">") end
+        return target
+    end)
+    path[#path]=nil
+    visiting[name]=nil
+end
+for name in pairs(definitions) do build(name) end
+
+-- Keep dynamic values out of native attributes, especially booleans.
+local function bindings(node)
+    for key,value in pairs(node.attrs) do
+        local mode,body=value:match("^(%a+):(.*)$")
+        if mode=="eval" or mode=="attr" or mode=="call" then
+            assert(key:match("^[a-z][a-z0-9%-]*$") and not key:match("%-if$") and
+                   not key:find("%-%-") and not key:match("%-$"),"invalid binding name: "..key)
+            assert(body:match("%S"),node.tag..": empty "..key.." binding")
+            node.bindings=node.bindings or {}
+            node.bindings[key]=value
+            node.attrs[key]=nil
+        end
+    end
+end
+
+local function embedScript(node,source)
+    assert(source:match("%S"),node.tag..": empty embedded script")
+    node.script=node.script and (node.script.."\n;\n"..source) or source
+end
+
+local function extractScripts(node)
+    local content,children={},{}
+    for _,part in ipairs(node.content) do
+        if type(part)=="table" and part.tag=="script" and part.attrs.embed~=nil then
+            assert(part.attrs.embed=="true" and #part.children==0,
+                   node.tag..": expected <script embed=\"true\"> with inline text or CDATA")
+            for key in pairs(part.attrs) do
+                assert(key=="embed",node.tag..": invalid embedded script attribute "..key)
+            end
+            local body={}
+            for _,text in ipairs(part.content) do
+                assert(type(text)=="string","embedded script must be text")
+                body[#body+1]=text
+            end
+            embedScript(node,table.concat(body))
+        else
+            content[#content+1]=part
+            if type(part)=="table" then children[#children+1]=part end
+        end
+    end
+    node.content,node.children=content,children
+end
+
+local instanceIds={}
+for _,instance in ipairs(instances) do
+    local id=instance.attrs.id
+    assert(public[instance.tag] and instance.tag~="window","unknown default component: "..instance.tag)
+    assert(id and id:match("^%S+$"),"missing or invalid default id: "..instance.tag)
+    assert(id~="zui-templates" and not instanceIds[id],"duplicate default id: "..id)
+    instanceIds[id]=instance
+end
 local function normalize(node,parent,foreign)
+    local id=node.attrs.id
+    if id and instanceIds[id] then
+        assert(instanceIds[id]==node,"duplicate default id: "..id)
+    end
     local tag=node.tag
     local forced=tag:match("^html:(.+)$")
     -- Check XML spelling before resolving public names to private template IDs.
@@ -238,9 +408,9 @@ local function normalize(node,parent,foreign)
     end
     node.tag=forced or tag
     node.native=foreign or forced~=nil or not compiled[node.tag]
-    -- Preserve the selectable PRE renderer and its textContent API for read-only logs.
-    if tag=="zui-input" and node.attrs.multiline=="true" and node.attrs.readonly=="true" then
-        node.tag="zui-textbox"
+    if not node.native then
+        bindings(node)
+        if #node.children>0 then extractScripts(node) end
     end
     local text={}
     for _,part in ipairs(node.content) do
@@ -251,19 +421,10 @@ local function normalize(node,parent,foreign)
             normalize(part,node.tag,foreign or node.tag=="svg" or node.tag=="math")
         end
     end
-    if tag=="zui-listbox" or tag=="zui-grid" then
-        local counts={}
-        for _,child in ipairs(node.children) do
-            local key=child.tag
-            counts[key]=(counts[key] or 0)+1
-            if key=="zui-menu" or key=="zui-listitem" then
-                assert(counts[key]==1,"duplicate template "..key.." in "..tag)
-            end
-        end
-    end
     node.text=table.concat(text)
 end
 normalize(root)
+for _,instance in ipairs(instances) do normalize(instance) end
 
 local out, depth, bytes = {}, 0, 0
 local function emit(s)
@@ -305,27 +466,53 @@ local function resource(child,inline)
     if inline then output() else place(tag=="style" and "styles" or "scripts", "",output) end
 end
 local render
+local function valueOf(v,optional)
+    if optional and not v then return nil end
+    return v == nil and "" or tostring(v)
+end
 local function children(node,filter,asTemplate)
     for _,part in ipairs(node.content) do
         if type(part)=="string" then
             -- Formatting whitespace around layout items must not add inline gaps.
-            if not filter and node.tag~="zui-autolayout" and
-                (node.native or not node.tag:match("^zui%-") or part:match("%S") or node.tag=="zui-label" or node.tag=="zui-button") then
+            if not filter and not node.attrs.suppressText and
+                (node.native or not definitions[node.tag].framework or part:match("%S") or node.attrs.preserveText) then
                 write(part)
             end
-        elseif node.tag=="zui-window" and (part.tag=="style" or part.tag=="script") and part.attrs.src then
+        elseif part.markup then
+            if not filter then emit(part.markup) end
+        elseif node.tag=="window" and (part.tag=="style" or part.tag=="script") and part.attrs.src then
             resource(part)
-        elseif (not filter or part.tag==filter) and not (node.tag=="zui-autolayout" and part.tag=="script" and part.attrs.language=="vfl") then
+        elseif (not filter or part.tag==filter) and not part.skip then
             render(part,asTemplate or part.tag)
         end
     end
 end
 
-local function htmlAttributes(attrs)
+local function sortedKeys(attrs)
     local keys={}
     for k in pairs(attrs) do keys[#keys+1]=k end
     table.sort(keys)
-    for _,k in ipairs(keys) do emit(" "..k..'="'..escape(attrs[k])..'"') end
+    return keys
+end
+
+local scopeId=0
+local function rootAttributes(node)
+    if node.bindings then
+        for _,key in ipairs(sortedKeys(node.bindings)) do
+            emit(" "..key..'-if="'..escape(node.bindings[key])..'"')
+        end
+    end
+    if node.script then
+        if not node.scope then
+            scopeId=scopeId+1
+            node.scope=tostring(scopeId)
+        end
+        emit(' zui-scope="'..node.scope..'" zui-embed="'..escape(node.script)..'"')
+    end
+end
+
+local function htmlAttributes(attrs)
+    for _,k in ipairs(sortedKeys(attrs)) do emit(" "..k..'="'..escape(attrs[k])..'"') end
 end
 
 local function html(node)
@@ -355,31 +542,20 @@ local function html(node)
     emit("</"..tag..">")
 end
 
-render=function(node, name)
+render=function(node, name, includedBy)
     if node.native and name==node.tag then return html(node) end
-    if name == node.tag and name:match("^zui%-") then
+    if name == node.tag and definitions[name] and definitions[name].framework then
         for attr in pairs(node.attrs) do
             assert(attr:match("^[a-z][a-z0-9%-]*$") and not attr:find("%-%-") and not attr:match("%-$"),
                    name..": invalid attribute "..attr)
             assert(attr~="win98" and not attr:match("^win98%-"), name..": theme-specific attribute "..attr)
         end
-        assert(name~="zui-window" or not (node.attrs.stylesheet or node.attrs.scripts), "use style/script children")
-        if name=="zui-window" and node.attrs.theme then
+        assert(name~="window" or not (node.attrs.stylesheet or node.attrs.scripts), "use style/script children")
+        if name=="window" and node.attrs.theme then
             local theme = node.attrs.theme:gsub("%.css$", "")
             assert(theme:match("^[%w_-]+$"), "invalid window theme")
             node.attrs.theme = theme
         end
-        assert(name~="zui-titlebar", "window already provides its title bar")
-        if name=="zui-panel" then
-            for _,key in ipairs({"axis","spacing","distribute","flow","justify","row-gap","column-gap","column-width","columns"}) do
-                assert(not node.attrs[key], name..": "..key.." belongs on a layout component")
-            end
-        end
-        assert(not node.attrs.layout or name=="zui-autolayout", name..": layout requires zui-autolayout")
-    end
-    if name=="zui-autolayout" then
-        assert(not node.attrs.spacing, "autolayout: declare spacing in VFL")
-        assert(not node.attrs.fallback, "autolayout: fallback is unsupported")
     end
     depth = depth+1
     assert(depth <= 64, "recursive include: "..name)
@@ -387,20 +563,96 @@ render=function(node, name)
     used[name] = true
     local env = setmetatable({
         this=node.attrs, items=node.children, used=used, text=function() return node.text end,
-        ipairs=ipairs, tonumber=tonumber, tostring=tostring, string=string
-    }, {__index=node.attrs})
+        componentClass=definitions[node.tag].framework and "zui-"..node.tag or nil, includedBy=includedBy,
+        assert=assert, ipairs=ipairs, tonumber=tonumber, tostring=tostring, string=string
+    }, {__index=function(_,key)
+        -- A missing caller must remain nil even if the XML has a namesake attribute.
+        if key ~= "includedBy" then return node.attrs[key] end
+    end})
     local function include(part)
         assert(not part:match("^zui%-"),"use an unprefixed template reference")
         if part=="attributes" and definitions[name].override then
             htmlAttributes(node.attrs)
             return
         end
-        render(node,compiled["zui-"..part] and "zui-"..part or part)
+        -- Only an explicit include shares the node and supplies the direct caller.
+        render(node,part,name)
     end
-    setfenv(fn(), env)(emit, write, include, function(filter,asTemplate)
-        children(node,filter,asTemplate)
-    end, slot, place)
+    local function rootAttrs() rootAttributes(node) end
+    if not nested[name] then
+        setfenv(fn(), env)(emit, write, include, function(filter,asTemplate)
+            children(node,filter,asTemplate)
+        end, slot, place, rootAttrs)
+        depth=depth-1
+        return
+    end
+    -- Nested declarations have independent attributes and children. Capture
+    -- literal HTML separately from values, never reparse rendered strings.
+    local frames, current = {}, nil
+    local function append(part)
+        current.content[#current.content+1]=part
+        if type(part)=="string" then
+            current.textParts[#current.textParts+1]=part
+        elseif part.markup then
+            current.textParts[#current.textParts+1]=decode(part.markup)
+        else
+            current.children[#current.children+1]=part
+        end
+    end
+    local function beginNode(tag,attrs)
+        assert(depth+#frames<64,"nested component depth exceeded: "..tag)
+        current={tag=tag, attrs=attrs, children={}, content={}, textParts={}}
+        bindings(current)
+        frames[#frames+1]=current
+    end
+    local function endNode()
+        local child=current
+        frames[#frames]=nil
+        current=frames[#frames]
+        child.text=table.concat(child.textParts)
+        child.textParts=nil
+        if current then append(child) else render(child,child.tag) end
+    end
+    local function output(markup)
+        if current then append({markup=markup}) else emit(markup) end
+    end
+    local function fragment(part)
+        if not current then return include(part) end
+        -- Keep an included fragment between its surrounding siblings, even
+        -- when its parent controls where children() is expanded.
+        local parent = out
+        out = {}
+        include(part)
+        local markup = table.concat(out)
+        out = parent
+        output(markup)
+    end
+    local function expression(value)
+        if current then append(valueOf(value)) else write(value) end
+    end
+    local function content(filter,asTemplate)
+        if not current then return children(node,filter,asTemplate) end
+        for _,part in ipairs(node.content) do
+            if not filter or (type(part)=="table" and part.tag==filter) then
+                if asTemplate and type(part)=="table" and part.tag then
+                    local copy={}
+                    for k,v in pairs(part) do copy[k]=v end
+                    copy.tag=asTemplate
+                    append(copy)
+                else append(part) end
+            end
+        end
+    end
+    setfenv(fn(), env)(output, expression, fragment, content, slot, place, rootAttrs, beginNode, endNode, valueOf,
+        function(script) embedScript(current,script) end)
+    assert(not current,"unfinished component in "..name)
     depth = depth-1
+end
+-- Default instances use the same normalized nodes as application XML.
+if root.tag == "window" then
+    for _,instance in ipairs(instances) do
+        place("templates", "", function() render(instance,instance.tag) end)
+    end
 end
 render(root, root.tag)
 for key, values in pairs(slots) do

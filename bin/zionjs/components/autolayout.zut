@@ -1,11 +1,19 @@
-<zui-autolayout>
-  <template><![CDATA[
-{{ local rules = layout or text()
-   for _,item in ipairs(items) do
-       if item.tag == "script" and item.attrs.language == "vfl" and item.text:match("%S") then
-           rules = item.text
-       end
-   end
-}}<div @{attributes} vfl="#{rules}" >{{ children() }}</div>
-]]></template>
-</zui-autolayout>
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="autolayout"><![CDATA[
+    {{
+      assert(not spacing, "autolayout: declare spacing in VFL")
+      assert(not fallback, "autolayout: fallback is unsupported")
+      local rules = layout or text()
+      this.layout = nil
+      this.suppressText = true
+      for _, item in ipairs(items) do
+        if item.tag == "script" and item.attrs.language == "vfl" then
+          item.skip = true
+          if item.text:match("%S") then rules = item.text end
+        end
+      end
+    }}
+    <div @{root} @{attributes} vfl="#{rules}">{{ children() }}</div>
+  ]]></template>
+</zui>

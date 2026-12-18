@@ -2,6 +2,7 @@
 from pathlib import Path
 from html import escape as esc
 import re, shutil
+import xml.etree.ElementTree as ET
 from gallery import screenshot, overview
 from c_api import reference
 import js_reference
@@ -16,7 +17,24 @@ source = repo+'/blob/master/'
 xml_names = {'button': 'pushbutton', 'label': 'static', 'input': 'editbox', 'textbox': 'editbox · multiline', 'check': 'checkbox', 'select': 'dropbox', 'option': 'dropbox / item', 'grid': 'gridbox', 'menu': 'menubox', 'menuitem': 'menubox / item', 'menusep': 'menubox / separator', 'listitem': 'listbox / item', 'image': 'imagebox', 'confirm': 'messagebox'}
 components = root/'bin/zionjs/components'
 rows = [line.split('|') for line in (base/'components.txt').read_text('utf8').splitlines() if line]
-assert sorted(r[0] for r in rows)==sorted(p.stem for p in components.glob('*.zut'))
+# A compound component stores its child templates in the same ZUT source file.
+sources = {}
+for file in components.glob('*.zut'):
+    document=ET.parse(file).getroot()
+    assert document.tag=='zui'
+    for node in document.findall('template'):
+        name=node.attrib['name']
+        assert name not in sources, name
+        sources[name]=file
+
+
+def component_name(slug):
+    templates = {'textbox':'editbox','option':'dropitem','column':'gridcol','row':'gridrow',
+                 'cell':'gridcell','listitem':'listitem','menuitem':'menuitem','menusep':'menusep'}
+    return templates.get(slug,xml_names.get(slug,slug))
+
+
+assert {component_name(r[0]) for r in rows}==set(sources)
 groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版','hlayout vlayout tilelayout autolayout splitter'),('Forms','表单','label button input check select slider textbox'),('Data','数据','grid column row cell listbox listitem option image'),('Navigation','导航','tabstrip tablayout tab'),('Dialogs and menus','对话框与菜单','confirm menu menuitem menusep'),('Framework parts','内部模板','attributes titlebar tooltip')]
 
 guides=[
@@ -40,9 +58,15 @@ examples={
  '@menu': """<gridbox id="jobs">
   <column width="100%" title="Job" field="name"/>
   <menubox>
-    <item command="done" title="Done" checked-if="done"/>
+    <item command="done" title="Done" checked="eval:data.done"/>
     <separator/>
-    <item command="run" title="Run" visible-if="done"/>
+    <item command="run" title="Run" visible="call:canRun">
+      <script embed="true"><![CDATA[
+        function canRun(dom, data) {
+          return !!data && !data.done;
+        }
+      ]]></script>
+    </item>
   </menubox>
 </gridbox>"""}
 def code(text):
@@ -177,6 +201,10 @@ for zh in (0,1):
         text+='<p class="jump">'+''.join(f'<a href="#{anchor}">{t(en,cn)}</a>' for anchor,en,cn in [
             ('parameters','Parameters','参数'),('events','Events','事件'),('example','Example','用法示例'),('template','Source','模板源码')])+'</p>'
         text+=screenshot(zh,key,r[1+zh])
+        if key=="menuitem":
+            text+=md((base/t("en","zh")/"bindings.md").read_text("utf8"))
+        if key=="confirm":
+            text+=md((base/t("en","zh")/"messagebox.md").read_text("utf8"))
         if key=="window":
             text+=md((base/t("en","zh")/"window.md").read_text("utf8"))
         text+=js_reference.component(key,zh)
@@ -185,7 +213,7 @@ for zh in (0,1):
         if len(r)>9:
             text+='<p>'+t('In the window’s application script','在窗口加载的业务脚本中绑定')+'</p>'
             text+=code('ZionJS.ready(function () {\n    '+r[9].replace('~','\n    ')+'\n});')
-        path=components/(key+'.zut')
+        path=sources[component_name(key)]
         text+='<h2 id="template">'+t('Template','模板源码')+'</h2><details><summary>'+path.name+'</summary>'+code(path.read_text('utf8'))+'</details>'
         text+='<a href="'+source+path.relative_to(root).as_posix()+'">GitHub ↗</a>'
         page(key,xml_names.get(key,key),text,group+' / '+labels[key])
@@ -196,7 +224,10 @@ for zh in (0,1):
         elif slug=='api':
             body=reference(zh,code,md)
         else:
-            body=md((base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8'))
+            guide=(base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8')
+            if slug=='templates':
+                guide=guide.replace('<!-- MESSAGEBOX_ZUT -->',sources['messagebox'].read_text('utf8').strip())
+            body=md(guide)
             if slug=='themes':
                 body=body.replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh,preview_only=True))
         page(slug,t(en,cn),body,sections[0][0])

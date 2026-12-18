@@ -14,14 +14,15 @@
 
 ### 第一步：写模板
 
-新建 `app/components/notice.zut`。文件名和最外层标签共同确定组件名 `notice`。`template` 里面写要生成的 HTML。这里用 `CDATA` 包住它，让 XML 解析器把 `<strong>` 当作模板源码交给编译器。
+新建 `app/components/notice.zut`。文件使用 UTF-8 编码，唯一根节点是 `<zui>`。第一个模板的 `name="notice"` 对应文件名 `notice.zut`。`template` 里面写要生成的 HTML。这里用 `CDATA` 包住它，让 XML 解析器把 `<strong>` 当作模板源码交给编译器。
 
 ```xml
-<notice>
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="notice"><![CDATA[
     <strong>已保存</strong>
   ]]></template>
-</notice>
+</zui>
 ```
 
 ### 第二步：在窗口中引用组件
@@ -51,11 +52,12 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 **修改模板**，把固定文字换成 `#{message}`。编译器计算花括号里的 Lua 表达式，把结果转义后写入 HTML。
 
 ```xml
-<notice>
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="notice"><![CDATA[
     <strong>#{message}</strong>
   ]]></template>
-</notice>
+</zui>
 ```
 
 **修改窗口 XML**，给这次使用的组件传入文字。
@@ -70,7 +72,7 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 
 ## 4. 按条件生成内容
 
-接下来的片段都写在 `notice.zut` 的 `CDATA` 内。外层的 `notice` 和 `template` 保持不变。
+接下来的片段都写在 `notice.zut` 的 `CDATA` 内。保留 XML 声明、`<zui>` 和 `<template name="notice">`。
 
 ### 用 ?{expr} 决定是否保留属性
 
@@ -162,20 +164,57 @@ ZionJS 展开 `<notice/>` 后，得到下面这段 HTML。这里只展示提示�
 假设应用里的每个原生下拉框都需要相同的外层容器，可以在 `app/components/select.zut` 写下这个定义。`select` 是原生 HTML 标签，因此定义时要显式声明 `override="true"`。
 
 ```xml
-<select override="true">
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="select" override="true"><![CDATA[
     <section><select @{attributes}>{{ children() }}</select></section>
   ]]></template>
-</select>
+</zui>
 ```
 
 窗口 XML 里的 `<select>` 会使用这份模板。如果某处仍需要原生元素，可以写 `<html:select>`。模板输出的 HTML 不会再次编译，所以模板内部的 `select` 不会递归调用自己。覆盖范围限于加载该目录的窗口。
+
+### 组件根节点与普通属性
+
+`@{root}` 接收动态属性，`@{attributes}` 接收通用静态属性。两者可以写在同一元素，也可以分开。例如 checkbox 的根是 label，普通属性转给内部 input。动态表达式的 this 指向 label。具体用法见[菜单项的动态属性](menuitem.html)。
 
 ## 9. 检查生成的 HTML
 
 调用 `zionjsParseTemplateFile("app/app.xml")` 可以不打开窗口就查看生成的文档。失败时用 `zionjsGetLastError()` 查看原因。字符串解析接口没有应用目录，使用本地组件时要选文件接口。
 
 正常启动时，ZionJS 在 XML 旁缓存生成的 HTML。需要改界面时请编辑 XML 或 ZUT 源文件。拖放预览只在内存中生成文档。内联脚本、样式正文和事件属性保留原文。脚本中出现 XML 特殊字符时可以用 CDATA 包裹。
+
+## 模板定义与默认实例
+
+`<zui>` 下的 `<template name="…">` 定义生成 HTML 的规则。与它并列的组件标签声明默认实例。编译器先登记全部模板，再解析实例。每个顶层实例必须有唯一 id，顺序不限。普通组件只需要定义模板。
+
+下面是完整的 `messagebox.zut`。模板只负责结构。两个默认按钮属于 `zui-okcancelbox`，各自的 label 和 command 分别指定译文和返回值。
+
+```xml
+<!-- MESSAGEBOX_ZUT -->
+```
+
+每个窗口的 `#zui-templates` 保存默认实例和各组页签面板。初始化后容器移出文档树，JS 仍持有节点。`ZUI.messageBox()` 取得内置控制器，首次显示时挂载默认实例。业务 XML 也可声明自己的[消息框](confirm.html)，自行提供按钮。
+
+### 复合组件如何识别子标签
+
+`menubox.zut` 的主模板声明 `children="item:menuitem separator:menusep"`。冒号左侧是 XML 子标签，右侧是模板名。只写一个名字表示两者同名。私有模板用 `private="true"` 标记，不作为独立控件使用。
+
+- `menubox` 的 `item` 和 `separator` 分别使用 `menuitem` 和 `menusep`。
+- `listbox` 和 `dropbox` 的 `item` 分别使用 `listitem` 和 `dropitem`。
+- `gridbox` 的 `column` 和 `row` 使用 `gridcol` 和 `gridrow`，行内的 `cell` 使用 `gridcell`。四份模板都放在 `gridbox.zut`。
+
+### 在模板里嵌套组件
+
+模板正文可以直接写 `<pushbutton command="accept"/>`。编译器先登记所有组件名，再解析各模板中的组件标签。文件顺序不影响结果，循环引用会报错。原生 HTML、脚本和样式保留各自的语义。表达式输出的文字不会再次作为模板执行。
+
+嵌套组件使用自己的属性和子节点。例如 `<pushbutton label="button.ok" command="accept"/>` 把翻译键和动作名分别传给按钮。写 `label="#{title}"` 则会先在外层模板中求出 title 的值，再传给内层按钮。
+
+### 判断模板的直接引用方
+
+`includedBy` 是 Lua 模板变量。假设 `window` 通过 `@{titlebar}` 引用标题栏，标题栏中的 `includedBy` 为 `"window"`。如果标题栏又引用另一个模板，后者读到的是 `"titlebar"`。框架模板名不带内部的 `zui-` 前缀。
+
+直接声明的 XML 子节点、独立原型以及 `children()` 渲染的子项都没有引用方，值为 `nil`。XML 父子关系不会设置此变量。
 
 ## 补充：Lua 代码块的另一种写法
 

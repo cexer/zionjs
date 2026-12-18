@@ -21,7 +21,7 @@ for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
 def check_tutorial(doc, lang):
     # Validate the actual text behind each Copy button in teaching order.
     blocks = [html.unescape(x) for x in re.findall(r'<button>[^<]+</button><span>(.*?)</span>', doc, re.S)]
-    assert len(blocks) == 13, (lang, len(blocks))
+    assert len(blocks) == 14, (lang, len(blocks))
     with tempfile.TemporaryDirectory(dir=root/"bin") as test:
         folder = Path(test)
         components = folder/"components"
@@ -40,7 +40,7 @@ def check_tutorial(doc, lang):
         assert blocks[2] in render(blocks[4], blocks[3])
 
         def fragment(index, instance):
-            wrapper = '<notice><template><![CDATA['+blocks[index]+']]></template></notice>'
+            wrapper = '<?xml version="1.0" encoding="UTF-8"?><zui><template name="notice"><![CDATA['+blocks[index]+']]></template></zui>'
             return render('<window>'+instance+'</window>', wrapper)
 
         assert '<strong title="Local">OK</strong>' in fragment(5, '<notice message="OK" hint="Local"/>')
@@ -53,14 +53,16 @@ def check_tutorial(doc, lang):
         assert '<div>'+mixed+'</div>' in fragment(9, '<notice>'+mixed+'</notice>')
         loop = fragment(10, '<notice count="2" message="OK"/>')
         assert '<div>1. OK</div>' in loop and '<div>2. OK</div>' in loop
-        assert '<option value="png">PNG</option>' in render(blocks[11])
+        assert '<option class="zui-dropitem" value="png">PNG</option>' in render(blocks[11])
         (components/"select.zut").write_text(blocks[12], "utf8")
         out = render('<window><select id="a"/><html:select id="b"/></window>')
         assert '<section><select id="a"></select></section>' in out
         assert '<select id="b"></select>' in out and out.count('<section>') == 1
+        assert blocks[13].strip()==(root/'bin/zionjs/components/messagebox.zut').read_text('utf8').strip()
     print(lang, len(blocks), 'tutorial blocks verified')
 
 
+component_pages={line.split('|')[0] for line in (root/'site/components.txt').read_text('utf8').splitlines()}
 examples=0
 with os.add_dll_directory(str(root/'bin')):
     dll=c.CDLL(str(root/'bin/zionjs.dll'))
@@ -71,7 +73,7 @@ for p in files:
     if p.stem=="javascript":
         api_ids=re.findall(r'<article id="([^"]+)">',text)
         groups={"ZionJS":"ready call log on","window":"sync icon resize move show hide onTop",
-                "ZUI":"layout pixels theme translate tie options rows splitter tabStrip messageBox closeMenu",
+                "ZUI":"layout pixels theme translate resolve tie options rows splitter tabStrip messageBox closeMenu",
                 "ZI18N":"get text table init has apply","tabs":"has prepare select translate",
                 "box":"show dismiss","jquery":"tie options rows translate splitter tabStrip messageBox"}
         expected={k+"."+f for k,names in groups.items() for f in names.split()} | {"ZT"}
@@ -94,7 +96,7 @@ for p in files:
             dest=p.parent/path if path else p
             assert dest.is_file(),(p,link)
             if anchor: assert f'id="{anchor}"' in dest.read_text('utf8'), (p,link)
-    if (root/'bin/zionjs/components'/(p.stem+'.zut')).exists() or p.stem in ("index","themes"):
+    if p.stem in component_pages or p.stem in ("index","themes"):
         images=re.findall(r'<img [^>]*src="([^"]+)"',text)
         lang="en_US" if p.parent==pages else "zh_CN"
         assert len(images)==3 and all((p.parent/src).is_file() and "/"+lang+"/" in src for src in images),p
@@ -102,6 +104,8 @@ for p in files:
         if p.stem in ("index","themes"):
             assert all(x.endswith("-gallery.png") for x in images)
             continue
+        template=re.search(r'<summary>([a-z-]+\.zut)</summary>',text)[1]
+        assert (root/'bin/zionjs/components'/template).is_file(),template
         assert 'id="parameters"' in text and 'id="events"' in text and '<table>' in text,p
         parts=re.findall(r'<button>[^<]+</button><span>(.*?)</span>',text,re.S)
         assert len(parts)>=2,p

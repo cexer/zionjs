@@ -68,7 +68,7 @@ plugins = [
     ('translate(translate?)', 'jQuery', 'Translates the descendants of each selected container.', '翻译每个匹配容器的后代节点。', '$("#settings").translate();'),
     ('splitter(left, initial, save)', 'function', 'Binds one handle to one pane. Store the returned release function.', '绑定单个分隔条和面板，保存返回的清理函数。', 'var release = $("#bar").splitter($("#left"), 160, saveWidth);'),
     ('tabStrip(host, translate?, request?, options?)', 'ZionJSTabStrip', 'Creates one tab controller with a separate content host.', '把页签栏与内容区配对，返回一个页签控制器。', 'var tabs = $("#tabs").tabStrip($("#page"));'),
-    ('messageBox(translate?)', 'ZionJSMessageBox', 'Creates one dialog controller, ready for show and dismiss.', '返回一个可调用 show 和 dismiss 的消息框控制器。', 'var box = $("#ask").messageBox();')
+    ('messageBox(text?, callback?)', 'ZionJSMessageBox', 'Select one messagebox. Omit arguments for its controller, or pass text and a callback to show it. The callback receives the button command.', '选择一个 messagebox。无参取得控制器，传正文和回调立即显示。回调收到按钮 command。', '$("#ask").messageBox("Save?", function (cmd) { ZionJS.log(cmd); });')
 ]
 
 

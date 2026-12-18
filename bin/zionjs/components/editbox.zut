@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="editbox"><![CDATA[
+    <input if="?{multiline ~= 'true'}" type="#{kind or 'text'}" @{root} @{attributes}
+           field="?{field}" placeholder="?{placeholder}" value="?{value}"
+           readonly="?{readonly == 'true'}" disabled="?{disabled == 'true'}">
+    <textarea if="?{multiline == 'true' and readonly ~= 'true'}" @{root} @{attributes}
+              field="?{field}" placeholder="?{placeholder}"
+              disabled="?{disabled == 'true'}">#{value or text()}</textarea>
+    <pre if="?{multiline == 'true' and readonly == 'true'}" @{root} @{attributes}
+         tabindex="0" role="textbox" aria-readonly="true" aria-multiline="true"
+         mode="#{mode or 'help'}" i18n="?{label}">#{value or text()}</pre>
+  ]]></template>
+</zui>

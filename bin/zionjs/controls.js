@@ -58,7 +58,7 @@
         window.addEventListener("blur",hideTip,false);
         window.addEventListener("resize",hideTip,false);
     }
-    var panels = {};
+    var panels = Object.create(null), instances = Object.create(null);
     bank.parentNode.removeChild(bank);
     for (var i = 0; i < bank.children.length; i++) {
         var item = bank.children[i];
@@ -70,6 +70,7 @@
             }
             continue;
         }
+        if (item.id) instances[item.id] = item;
     }
     var tabs = document.querySelectorAll("[page]");
     for (var t = 0; t < tabs.length; t++) {
@@ -212,7 +213,7 @@
                 if (!this.has(name)) return;
                 buttons.forEach(function (button, i) {
                     button.textContent = translate(button.getAttribute("i18n"));
-                    button.className = name === names[i] ? "selected" : "";
+                    $(button).toggleClass("selected",name === names[i]);
                 });
                 var panel = page(name,host,translate,options);
                 schedule();
@@ -221,28 +222,79 @@
         });
         return controller;
     }
-    function confirmDialog(host, translate) {
-        translate = translate || ZT;
-        var accept = host.querySelector('[invoke="accept"]');
-        var cancel = host.querySelector('[invoke="cancel"]');
-        var message = host.querySelector("label"), pending;
-        function dismiss() {
-            pending = null;
-            host.setAttribute("hidden","");
-            closeMenu();
-        }
-        accept.onclick = function () { var callback = pending; dismiss(); if (callback) callback(); };
-        cancel.onclick = dismiss;
-        document.addEventListener("keydown",function (e) { if (e.keyCode === 27) dismiss(); },false);
-        return $.extend(new ZionJSMessageBox(),{dismiss:dismiss, show:function (text,callback) {
-            pending = callback;
-            message.textContent = text;
-            accept.textContent = translate(accept.getAttribute("i18n"));
-            cancel.textContent = translate(cancel.getAttribute("i18n"));
-            host.removeAttribute("hidden");
-            cancel.focus();
-        }});
+    // A single active session per document. Controllers survive repeated opens.
+    var builtin = instances["zui-okcancelbox"], activeBox = null;
+    function finishBox(host, command) {
+        if (!activeBox || activeBox.host !== host) return;
+        var session = activeBox;
+        activeBox = null;
+        host.setAttribute("hidden","");
+        closeMenu();
+        if (session.focus && document.body.contains(session.focus)) session.focus.focus();
+        // No writes after the callback: it can open the next step immediately.
+        if (session.callback) session.callback(command);
     }
+    document.addEventListener("keydown",function (e) {
+        if (!activeBox) return;
+        if (e.keyCode === 27) {
+            e.preventDefault();
+            e.stopPropagation();
+            finishBox(activeBox.host,"cancel");
+        } else if (e.keyCode === 9) {
+            var controls = activeBox.host.querySelectorAll("button[invoke]:not([disabled])");
+            if (!controls.length) return;
+            var i = Array.prototype.indexOf.call(controls,document.activeElement);
+            e.preventDefault();
+            controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+        }
+    },true);
+    function messageBox(host, args) {
+        if (!$(host).hasClass("zui-messagebox")) throw Error("Expected a messagebox");
+        var box = host._zionBox;
+        if (!box) {
+            var content = host.querySelector(".zui-messagebox-body");
+            var message = content.querySelector(".zui-messagebox-text"), buttons = host.querySelectorAll("button");
+            if (!message) throw Error("Missing messagebox content");
+            Array.prototype.forEach.call(buttons,function (button) {
+                if (!button.getAttribute("invoke")) throw Error("Missing messagebox button command");
+            });
+            host.addEventListener("click",function (e) {
+                for (var node=e.target;node && node!==host;node=node.parentNode) {
+                    if (node.tagName==="BUTTON" && !node.disabled) {
+                        finishBox(host,node.getAttribute("invoke"));
+                        return;
+                    }
+                }
+            },false);
+            box = host._zionBox = new ZionJSMessageBox();
+            box.dismiss = function () { finishBox(host,"dismiss"); };
+            box.show = function (text,callback) {
+                if (text && typeof text==="object") {
+                    callback = text.callback;
+                    text = text.text;
+                }
+                if (typeof text!=="string" || (callback!=null && typeof callback!=="function"))
+                    throw Error("Expected message text and optional callback");
+                var previous = activeBox;
+                if (previous) previous.host.setAttribute("hidden","");
+                var focus = previous ? previous.focus : document.activeElement;
+                if (host===builtin && host.parentNode===bank) document.body.appendChild(host);
+                closeMenu();
+                message.textContent = text;
+                translateTree(host);
+                activeBox = {host:host,callback:callback,focus:focus};
+                host.removeAttribute("hidden");
+                var target = host.querySelector('button[invoke="cancel"]:not([disabled])') ||
+                             host.querySelector('button:not([disabled])');
+                if (target) target.focus();
+                if (previous && previous.callback) previous.callback("dismiss");
+                return box;
+            };
+        }
+        return args.length ? box.show.apply(box,args) : box;
+    }
+    ui.messageBox = function () { return messageBox(builtin,arguments); };
+    $.fn.messageBox = function () { return messageBox(element(this),arguments); };
     function bindValue(input, value, changed) {
         var target = input.getAttribute("output");
         var output = target && document.getElementById(target);
@@ -281,19 +333,83 @@
         },false);
         window.addEventListener("blur",closeMenu,false);
     }
+    // Only trusted declarations supply code. Runtime data is always an argument.
+    var expressions = Object.create(null), scopes = Object.create(null);
+    var own = Object.prototype.hasOwnProperty;
+    function localFunctions(dom) {
+        var id = dom.getAttribute("zui-scope");
+        if (!id) return null;
+        if (own.call(scopes,id)) return scopes[id];
+        var names = [], methods = Object.create(null), attrs = dom.attributes;
+        for (var i=0; i<attrs.length; ++i) {
+            if (!/-if$/.test(attrs[i].name)) continue;
+            var match = /^call:([a-zA-Z_$][\w$]*)$/.exec(attrs[i].value);
+            if (match && names.indexOf(match[1])<0) names.push(match[1]);
+        }
+        // Shadow global candidates with undefined parameters during registration.
+        // Function declarations in this scope replace the corresponding parameters.
+        var body = '"use strict";\n' + dom.getAttribute("zui-embed") +
+                   '\n;return [' + names.join(",") + '];';
+        var values = Function.apply(null,names.concat(body))();
+        for (var n=0; n<names.length; ++n) {
+            if (values[n] !== undefined) methods[names[n]] = values[n];
+        }
+        scopes[id] = methods;
+        return methods;
+    }
+    function resolve(dom, name, data, fallback) {
+        dom = element(dom);
+        var spec = dom.getAttribute(name+"-if");
+        if (spec === null) return fallback;
+        try {
+            var key = spec.slice(5), fn;
+            switch (spec.slice(0,5)) {
+            case "attr:":
+                return dom.getAttribute(key);
+            case "eval:":
+                fn = expressions[key];
+                if (!fn) {
+                    fn = new Function("data", '"use strict";return (\n'+key+'\n);');
+                    expressions[key] = fn;
+                }
+                return fn.call(dom,data);
+            case "call:":
+                if (!/^[a-zA-Z_$][\w$]*$/.test(key)) throw Error("Expected a function name");
+                var methods = localFunctions(dom);
+                if (methods && own.call(methods,key)) fn = methods[key];
+                else if (own.call(window,key)) fn = window[key];
+                if (typeof fn !== "function") throw Error("Unknown function "+key);
+                return fn.call(dom,dom,data);
+            default:
+                throw Error("Unknown binding");
+            }
+        } catch (error) {
+            throw Error((dom.id || dom.getAttribute("invoke") || dom.tagName) +
+                        " " + name + "=" + spec + ": " + error.message);
+        }
+    }
+    ui.resolve = resolve;
     function menu(owner, event, record, choose) {
         event.preventDefault();
         closeMenu();
         var source = part(owner,"menu"), separator = null;
         Array.prototype.slice.call(source.children).forEach(function (button) {
             if (button.tagName === "HR") { separator = button; return; }
-            var show = button.getAttribute("visible-if"), hide = button.getAttribute("hidden-if");
-            if ((show && !record[show]) || (hide && record[hide])) return;
+            try {
+                if (!resolve(button,"visible",record,!button.hasAttribute("hidden")) ||
+                    resolve(button,"hidden",record,false)) return;
+                var mark = button.lastElementChild;
+                if (resolve(button,"checked",record,!mark.hasAttribute("hidden"))) mark.removeAttribute("hidden");
+                else mark.setAttribute("hidden","");
+                button.disabled = !!resolve(button,"disabled",record,button.disabled);
+            } catch (error) {
+                ZionJS.log("error",error.message,"menubox");
+                return;
+            }
             if (separator && popup.children.length) popup.appendChild(separator);
             separator = null;
-            var check = button.getAttribute("checked-if");
-            if (check && record[check]) button.lastElementChild.removeAttribute("hidden");
             button.onclick = function () {
+                if (button.disabled) return;
                 var action = button.getAttribute("invoke");
                 closeMenu();
                 choose(action,record);
@@ -567,8 +683,7 @@
     expose("translate",translateTree);
     expose("tabStrip",tabStrip,true,true);
     expose("splitter",splitter,true,true);
-    expose("messageBox",confirmDialog,false,true);
     ui.closeMenu = closeMenu;
     // Internal template expansion for nested previews.
     Object.defineProperty(ZionJS,"_page",{value:page});
-}(document.getElementById("ZuiTemplates"),ZUI,jQuery));
+}(document.getElementById("zui-templates"),ZUI,jQuery));

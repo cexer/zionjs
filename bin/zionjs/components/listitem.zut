@@ -1,3 +1,0 @@
-<zui-listitem>
-  <template><![CDATA[{{ this.class = class and ("zui-listitem "..class) or "zui-listitem" }}<div @{attributes}>{{ children() }}</div>]]></template>
-</zui-listitem>

@@ -61,11 +61,12 @@ In `.zut`, `#{expr}` escapes output, `?{expr}` makes an attribute optional, `if=
 **Define** `zionjs/components/counter.zut`. Use the component name as the file stem. `@{attributes}` forwards the ID and height. `{{ children() }}` inserts the button content.
 
 ```xml
-<counter>
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="counter"><![CDATA[
     <button type="button" @{attributes}>{{ children() }}</button>
   ]]></template>
-</counter>
+</zui>
 ```
 
 **Declare** the instance in `app/app.xml`. The window creates the HTML document and title bar. The label takes the remaining height.
@@ -136,6 +137,10 @@ Open [zionjs-vs2022.sln](zionjs-vs2022.sln) and select `dll-release | x64` to bu
 Original code uses [0BSD](LICENSE). See [third-party notices](licenses/) including [WKE](licenses/wke/NOTICE.txt). Review the LGPL source and redistribution requirements and Microsoft runtime terms before distributing your application.
 
 [WKE header notice](licenses/wke/wke.LICENSE.txt) declares LGPL without a version. [SwinX](https://gitee.com/setoutsoft/swinx/blob/3b4d72c3358f253e90bac79339b4889a928e4d23/license_EN.txt) requires a paid commercial license when used. The native Windows build disables SwinX.
+
+## Dynamic attributes
+
+Menu items can depend on the current row. Use `visible="eval:data.hasProfile"` for an expression, `attr:invoke` to read a DOM attribute or `call:canOpen` to call a local or window-global function. Use trusted templates only. See [menu items and scope](https://cexer.github.io/zionjs/menuitem.html).
 
 ## Component index
 

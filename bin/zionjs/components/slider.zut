@@ -1,3 +1,8 @@
-<zui-slider>
-  <template><![CDATA[<input type="range" @{attributes} field="?{field}" min="?{min}" max="?{max}" step="?{step}" output="?{output}"><output if="?{output}" width="auto" id="#{output}" for="#{id}"></output>]]></template>
-</zui-slider>
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="slider"><![CDATA[
+    <input type="range" @{root} @{attributes} field="?{field}"
+           min="?{min}" max="?{max}" step="?{step}" output="?{output}"><output
+           if="?{output}" width="auto" id="#{output}" for="#{id}"></output>
+  ]]></template>
+</zui>

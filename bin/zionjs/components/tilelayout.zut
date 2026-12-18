@@ -1,3 +1,6 @@
-<zui-tilelayout>
-  <template><![CDATA[<div class="tiles" @{attributes}>{{ children() }}</div>]]></template>
-</zui-tilelayout>
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="tilelayout"><![CDATA[
+    <div @{root} @{attributes}>{{ children() }}</div>
+  ]]></template>
+</zui>

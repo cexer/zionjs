@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="pushbutton"><![CDATA[
+    {{ this.preserveText = true }}
+    <button type="button" @{root} @{attributes} disabled="?{disabled == 'true'}"
+            invoke="?{command}" field="?{field}" i18n="?{label}">{{ children() }}</button>
+  ]]></template>
+</zui>

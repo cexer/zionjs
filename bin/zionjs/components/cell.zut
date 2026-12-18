@@ -1,3 +1,0 @@
-<zui-cell>
-  <template><![CDATA[<td field="?{field}"><img if="?{image}" alt="" image="#{image}" hidden><span if="?{image}"></span>{{ children() }}</td>]]></template>
-</zui-cell>

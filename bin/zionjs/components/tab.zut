@@ -1,3 +1,7 @@
-<zui-tab>
-  <template><![CDATA[<button type="button" id="#{id or ('tab-' .. target)}" page="#{target}" i18n="#{title}"></button>]]></template>
-</zui-tab>
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="tab" private="true"><![CDATA[
+    <button @{root} class="zui-tab" type="button" id="#{id or ('tab-' .. target)}"
+            page="#{target}" i18n="#{title}"></button>
+  ]]></template>
+</zui>

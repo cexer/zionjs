@@ -41,7 +41,7 @@
                 <pushbutton command="toggle" label="g.toggle"/>
               </column>
               <menubox>
-                <item command="toggle" title="g.done" checked-if="done"/>
+                <item command="toggle" title="g.done" checked="eval:data.done"/>
                 <item command="copy" title="g.duplicate"/>
                 <separator/>
                 <item command="remove" title="g.remove"/>
@@ -80,10 +80,5 @@
       </panel>
     </tablayout>
   </panel>
-  <messagebox id="ask">
-    <static/>
-    <pushbutton command="accept" label="g.ok"/>
-    <pushbutton command="cancel" label="g.cancel"/>
-  </messagebox>
   <statusbar id="status" height="auto"/>
 </window>

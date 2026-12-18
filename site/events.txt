@@ -22,8 +22,9 @@ menu|contextmenu|A bound row opens its menubox when rows() receives choose. With
 columns|onColumnResize(key, widths)|Set resizable="true" on gridbox and provide this rows callback. Releasing a dragged divider supplies preferences and comma-separated pixel widths.|在 gridbox 上设 resizable="true" 并给 rows 提供此回调。拖完列边界后收到 preferences 键和逗号分隔的像素宽度串。
 tab|request(name)|Click passes the target ID to the tabStrip callback. With a custom handler, call tabs.select(name) and ZUI.layout() yourself.|点击后把目标 ID 传给 tabStrip 的回调。提供自定义回调时自行调用 tabs.select(name) 和 ZUI.layout()。
 prepare|onPrepare(name, panel)|The fifth tabStrip argument can supply this callback. Bind once when created, including hidden pages. Wait for selection to measure.|由 tabStrip 第五个参数提供。每页创建时绑定一次，隐藏页也会触发，尺寸测量应等到选中后。
-accept|show(text, callback)|Clicking the accept button dismisses the box before calling callback() with no arguments.|点击 accept 按钮先关闭消息框，再执行无参 callback()。
-cancel|cancel / Escape|The cancel button, Escape and dismiss() discard the pending callback.|取消按钮、Esc 和 dismiss() 都会清除待执行回调。
+action|callback(command)|Click closes the dialog and returns the button command. Built-in buttons return accept or cancel. Custom commands such as save and retry are returned unchanged.|点击先关闭消息框，再回传按钮的 command。内置按钮返回 accept 或 cancel，自定义的 save、retry 等值原样返回。
+escape|Escape|Closes the active dialog with cancel. Focus starts on the cancel button when present.|关闭当前消息框，回传 cancel。若有取消按钮，打开时默认聚焦该按钮。
+dismiss|dismiss()|Closing in code or replacing an active dialog completes it once with dismiss. Repeated dismiss calls do nothing.|代码关闭或被新对话框替换时回传一次 dismiss。重复关闭不会再次回调。
 choose|choose(action, record)|Selecting a visible menu item closes the popup, then calls the rows handler with its command and record.|选择可见菜单项后先关闭菜单，再向 rows 回调传递 command 和当前记录。
 internal|—|This partial emits attributes only and has no DOM node or events.|此片段只输出属性，没有独立节点或事件。
 system|click / dblclick|System buttons invoke host commands. Double-clicking the draggable caption toggles maximize when max is enabled.|系统按钮触发宿主命令。启用 max 时可双击可拖动标题区切换最大化。

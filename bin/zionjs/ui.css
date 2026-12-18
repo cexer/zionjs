@@ -5,7 +5,7 @@ button,input,select,textarea { font:inherit; color:inherit }
 .zui-titlebar { color:white; font-weight:bold }
 [aria-label="Minimize"] i { background:currentColor }
 [aria-label="Maximize"] i { border:1px solid; border-top-width:2px }
-.zui-menu i { font-style:normal }
+.zui-menubox i { font-style:normal }
 button,input,select,textarea { vertical-align:middle }
 button,select,input[type=text],input[type=number] { padding:4px 8px; height:28px }
 button { margin:0; cursor:default; white-space:nowrap; padding:0 12px }
@@ -22,34 +22,34 @@ button { margin:0; cursor:default; white-space:nowrap; padding:0 12px }
 .zui-tabstrip button { margin:0; vertical-align:top; height:31px; padding:0 14px }
 fieldset { margin:0; padding:7px 8px 8px; min-width:0 }
 legend { padding:0 5px; line-height:15px }
-label.check {display:inline-block;position:relative;vertical-align:middle;padding-left:18px;line-height:16px;min-height:15px;cursor:pointer}
-label.check > span {display:block}
-label.check > input[type=checkbox] {position:absolute;left:0;top:50%;margin:-6px 0 0;width:13px;height:13px}
+label.zui-checkbox {display:inline-block;position:relative;vertical-align:middle;padding-left:18px;line-height:16px;min-height:15px;cursor:pointer}
+label.zui-checkbox > span {display:block}
+label.zui-checkbox > input[type=checkbox] {position:absolute;left:0;top:50%;margin:-6px 0 0;width:13px;height:13px}
 .link { padding:0; height:15px }
 pre { white-space:pre-wrap; word-wrap:break-word; margin:0; padding:8px; overflow:auto; -webkit-user-select:text }
-.pane { overflow:auto }
+.zui-pane { overflow:auto }
 table { width:100%; border-spacing:0; table-layout:fixed }
 td,th { text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:6px 8px }
 td img { width:16px; height:16px; margin-right:4px; vertical-align:middle }
 .hint { line-height:14px; padding:0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .zui-listbox button { display:block; width:100%; text-align:left; padding:0 6px; overflow:hidden; text-overflow:ellipsis }
 [hidden] { display:none!important }
-.zui-confirm { position:fixed; top:0; bottom:0; left:0; right:0; z-index:3 }
-.zui-dialog,.zui-menu { padding:4px }
-.zui-dialog { position:absolute; top:35%; left:50%; margin-left:-175px; width:320px; padding:15px; text-align:center }
-.zui-dialog button { min-width:70px }
-.zui-menu { position:fixed; z-index:2; min-width:170px }
-.zui-menu button { display:block; text-align:left; width:100%; padding-left:24px; position:relative }
-.zui-menu .edit-shortcut { float:right; margin-left:18px }
-.zui-menu button[disabled],.zui-menu button[disabled]:hover { color:#808080; background:transparent }
-.zui-menu i { position:absolute; left:5px }
-.zui-menu hr { margin:3px 0 }
-.zui-grid tbody, .zui-listbox .zui-listitem { cursor:default }
+.zui-messagebox { position:fixed; top:0; bottom:0; left:0; right:0; z-index:3 }
+.zui-messagebox-body,.zui-menubox { padding:4px }
+.zui-messagebox-body { position:absolute; top:35%; left:50%; margin-left:-160px; width:320px; padding:15px; text-align:center }
+.zui-messagebox-body button { min-width:70px }
+.zui-menubox { position:fixed; z-index:2; min-width:170px }
+.zui-menubox button { display:block; text-align:left; width:100%; padding-left:24px; position:relative }
+.zui-menubox .edit-shortcut { float:right; margin-left:18px }
+.zui-menubox button[disabled],.zui-menubox button[disabled]:hover { color:#808080; background:transparent }
+.zui-menubox i { position:absolute; left:5px }
+.zui-menubox hr { margin:3px 0 }
+.zui-gridbox tbody, .zui-listbox .zui-listitem { cursor:default }
 .zui-listbox .zui-listitem { position:relative }
 .zui-listbox .zui-listitem button:first-child { padding-right:36px }
 .zui-listbox .zui-listitem .remove { position:absolute; right:4px; top:2px; width:29px; height:23px; padding:0; text-align:center }
-.zui-dialog>label { display:block; margin:12px 0 }
-.zui-dialog button + button { margin-left:4px }
+.zui-messagebox-body>.zui-messagebox-text { display:block; white-space:pre-wrap; word-wrap:break-word; max-height:160px; overflow:auto; margin:12px 0 }
+.zui-messagebox-body button + button { margin-left:4px }
 .zui-window {position:relative;width:100%;height:100%;overflow:hidden}
 .zui-statusbar {line-height:15px;padding:0 6px;white-space:nowrap;overflow:hidden}
 pre[mode="lines"] {white-space:pre;padding:7px}

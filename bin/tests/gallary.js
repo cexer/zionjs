@@ -3,7 +3,7 @@ ZionJS.ready(function () {
     function el(id) { return document.getElementById(id); }
     var ui = ZUI, t = ZT, strip = el("tabs"), page = el("page");
     var log = el("events"), lines = [], sequence = 0, active, release, splitWidth = 150;
-    var tabs = $(strip).tabStrip($(page), t, show, {isolated:true}), dialog = $("#ask").messageBox(t);
+    var tabs = $(strip).tabStrip($(page), t, show, {isolated:true}), dialog = $("#ask").messageBox();
     var clicks = 0, draft = "Atlas", quality = 80, format = "PNG", checked = true;
     var jobs = ["Cover.png","Atlas.png","Poster.jpg","Preview.png","Banner.jpg","Icon.png"].map(function (file,i) {
         return {file:file,done:i<2};
@@ -52,7 +52,9 @@ ZionJS.ready(function () {
         function command(cmd,item) {
             record("command",cmd+" "+item.file);
             if (cmd==="remove") {
-                dialog.show(t("g.confirm")+" "+item.file+"?",function () {
+                dialog.show(t("g.confirm")+" "+item.file+"?",function (command) {
+                    record(command,null,"messagebox");
+                    if (command !== "accept") return;
                     jobs.splice(jobs.indexOf(item),1);
                     grid();
                 });
@@ -114,10 +116,9 @@ ZionJS.ready(function () {
     }
     // The gallery indexes the internal .zut files but displays the public XML spelling.
     function tagName(key) {
-        var aliases = {button:"pushbutton",label:"static",check:"checkbox",input:"editbox",
-            textbox:'editbox multiline="true" readonly="true"',select:"dropbox",grid:"gridbox",
-            confirm:"messagebox",image:"imagebox",menu:"menubox",menuitem:"menubox / item",
-            menusep:"menubox / separator",listitem:"listbox / item",option:"dropbox / item"};
+        var aliases = {gridcol:"column",gridcell:"cell",gridrow:"row","editbox-readonly":'editbox multiline="true" readonly="true"',
+            "menuitem":"menubox / item","menusep":"menubox / separator",
+            "listitem":"listbox / item","dropitem":"dropbox / item"};
         return aliases[key] || key;
     }
     function show(target) {
@@ -190,7 +191,9 @@ ZionJS.ready(function () {
             record("update",clicks,"statusbar");
         };
         if (el("reset")) el("reset").onclick=function () {
-            dialog.show(t("g.resetAsk"),function () {
+            $("#ask").messageBox(t("g.resetAsk"),function (command) {
+                record(command,null,"messagebox");
+                if (command !== "accept") return;
                 draft="Atlas"; quality=80; format="PNG"; checked=true; disabled=false;
                 if (active==="all") show("sample-all");
             });
@@ -199,13 +202,6 @@ ZionJS.ready(function () {
         ZUI.layout();
         if (/layout$/.test(active)) dimensions();
     }
-    el("ask").addEventListener("click",function (e) {
-        var cmd=e.target.getAttribute("invoke");
-        if (cmd) record(cmd,null,"confirm");
-    },true);
-    document.addEventListener("keydown",function (e) {
-        if (e.keyCode===27 && !el("ask").hasAttribute("hidden")) record("cancel","Esc","confirm");
-    },true);
     function filterTabs() {
         var query=el("filter").value.trim().toLowerCase();
         Array.prototype.forEach.call(strip.children,function (tab) {
@@ -262,7 +258,7 @@ ZionJS.ready(function () {
         el("filter").value="gridbox";
         el("filter").oninput();
         if (strip.querySelectorAll("button:not([hidden])").length!==1 ||
-            el("tab-sample-grid").hasAttribute("hidden")) return false;
+            el("tab-sample-gridbox").hasAttribute("hidden")) return false;
         el("clear-filter").click();
         if (strip.querySelector("[hidden]")) return false;
         var items=el("layoutTabs").children;
@@ -278,7 +274,7 @@ ZionJS.ready(function () {
         var count=jobs.length;
         el("add").click();
         if (jobs.length!==count+1 || !el("preview").textContent) return false;
-        visit("button");
+        visit("pushbutton");
         el("run").click();
         Array.prototype.forEach.call(strip.children,function (tab) {
             tab.click();
@@ -286,15 +282,15 @@ ZionJS.ready(function () {
             if (el("jobs") && !el("jobs").querySelector("tbody img").src.match(/^data:image/)) valid=false;
             if (el("folders") && el("folders").querySelectorAll("button").length!==5) valid=false;
         });
-        visit("check");
+        visit("checkbox");
         el("notify").click();
-        visit("confirm");
+        visit("messagebox");
         el("reset").click();
         el("ask").querySelector('[invoke="cancel"]').click();
-        visit("button");
+        visit("pushbutton");
         var history=log.textContent;
         el("clear").click();
         return valid && clicks===before+1 && !log.textContent &&
-            ["button.click","check.change","confirm.cancel"].every(function (s) {return history.indexOf(s)>=0;});
+            ["pushbutton.click","checkbox.change","messagebox.cancel"].every(function (s) {return history.indexOf(s)>=0;});
     };
 });

@@ -1,3 +1,0 @@
-<zui-button>
-  <template><![CDATA[<button type="button" @{attributes} disabled="?{disabled=='true'}" invoke="?{command}" field="?{field}" i18n="?{label}">{{ children() }}</button>]]></template>
-</zui-button>

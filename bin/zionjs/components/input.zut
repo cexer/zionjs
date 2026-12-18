@@ -1,3 +1,0 @@
-<zui-input>
-  <template><![CDATA[<textarea if="?{multiline=='true'}" @{attributes} field="?{field}" placeholder="?{placeholder}" disabled="?{disabled=='true'}">#{value or text()}</textarea><input if="?{multiline~='true'}" type="#{kind or 'text'}" @{attributes} field="?{field}" placeholder="?{placeholder}" value="?{value}" readonly="?{readonly=='true'}" disabled="?{disabled=='true'}">]]></template>
-</zui-input>

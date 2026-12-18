@@ -1,3 +1,0 @@
-<zui-image>
-  <template><![CDATA[<img @{attributes} src="?{src}" alt="#{alt}">]]></template>
-</zui-image>

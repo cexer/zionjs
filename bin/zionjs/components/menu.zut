@@ -1,3 +1,0 @@
-<zui-menu>
-  <template><![CDATA[<div hidden fragment="menu">{{ children() }}</div>]]></template>
-</zui-menu>

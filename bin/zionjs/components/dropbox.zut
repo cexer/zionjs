@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="dropbox" children="item:dropitem option optgroup"><![CDATA[
+    <select @{root} @{attributes}>
+      <option class="zui-dropitem" fragment="option"></option>
+      {{ children() }}
+    </select>
+  ]]></template>
+
+  <template name="dropitem" private="true"><![CDATA[
+    <option @{root} class="zui-dropitem" value="?{value}"
+            selected="?{selected == 'true'}" disabled="?{disabled == 'true'}">#{label or text()}</option>
+  ]]></template>
+</zui>

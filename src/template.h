@@ -4,6 +4,7 @@
 #include <string>
 
 struct lua_State;
+namespace pugi { class xml_document; }
 
 // One compiled-source snapshot and one VM per template instance.
 // Parsing without a window uses a short-lived instance of the same class.
@@ -25,6 +26,7 @@ public:
 private:
     void loadComponents(const std::filesystem::path& directory);
     std::unique_ptr<lua_State,void(*)(lua_State*)> state_;
+    std::unique_ptr<pugi::xml_document> catalog_;
     std::string engine_, components_;
     CacheStatus status_ = CacheStatus::Memory;
 };

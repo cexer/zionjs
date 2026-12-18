@@ -65,7 +65,7 @@
         return call("zionjs.translateTable", {lang:lang});
     }
     function installLanguage(lang) {
-        install(lang ? translateTable(lang) : {});
+        install(lang ? translateTable(lang) : {}, lang);
     }
     global.__zionjsEvent = function (key, json) {
         if (key === "zionjs.language") {
@@ -122,11 +122,11 @@
 
             var pack = call("zionjs.language");
             installLanguage(pack.language);
+            global.sync(pack.language);
             ready = true;
             pending.forEach(function (fn) { fn(); });
             pending = [];
             ZUI.translate(document);
-            global.sync(pack.language);
             ZUI.layout();
             global.__zionjsReady = !global.__zionjsError;
         } catch (e) { report(e); }

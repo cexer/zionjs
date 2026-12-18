@@ -1,3 +1,0 @@
-<zui-option>
-  <template><![CDATA[<option value="?{value}" selected="?{selected=='true'}" disabled="?{disabled=='true'}">#{label or text()}</option>]]></template>
-</zui-option>

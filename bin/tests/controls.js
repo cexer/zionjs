@@ -26,7 +26,7 @@ ZionJS.ready(function () {
         var changed = items[0].state === ZT("demo.pending");
         query.value = "__no_match__";
         render();
-        var empty = grid.querySelector("tbody").textContent === ZT("demo.empty");
+        var empty = grid.querySelector("tbody td").textContent === ZT("demo.empty");
         document.getElementById("clear").click();
         return changed && empty && grid.querySelectorAll("tbody tr").length === items.length;
     };

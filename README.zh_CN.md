@@ -61,11 +61,12 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 **定义组件** `zionjs/components/counter.zut`。文件名与组件名一致。通用属性模板转发 ID 和高度，Lua 转义按钮文字。
 
 ```xml
-<counter>
-  <template><![CDATA[
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="counter"><![CDATA[
     <button type="button" @{attributes}>{{ children() }}</button>
   ]]></template>
-</counter>
+</zui>
 ```
 
 在 `app/app.xml` **声明实例**。窗口生成整份 HTML 和标题栏，标签占用剩余高度。
@@ -136,6 +137,10 @@ int main(void) {
 自有代码使用 [0BSD](LICENSE)。[第三方许可](licenses/)包含 [WKE](licenses/wke/NOTICE.txt)。分发应用前请核对 LGPL 对应源码及再分发要求和微软运行库条款。
 
 [WKE 文件头](licenses/wke/wke.LICENSE.txt) 声明 LGPL，未指定版本。[SwinX](https://gitee.com/setoutsoft/swinx/blob/3b4d72c3358f253e90bac79339b4889a928e4d23/license_CN.txt) 非商用免费，商用需联系作者付费。当前 Windows 构建未启用 SwinX。
+
+## 动态属性
+
+右键菜单可以按记录动态显示操作。`visible="eval:data.hasProfile"` 读取当前行，`attr:invoke` 读取当前 DOM 的属性，`call:canOpen` 调用标签的内嵌函数或窗口全局函数。只执行可信模板中的代码。参见[菜单项和作用域](https://cexer.github.io/zionjs/zh/menuitem.html)。
 
 ## 组件索引
 

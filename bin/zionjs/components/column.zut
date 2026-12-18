@@ -1,3 +1,0 @@
-<zui-column>
-  <template><![CDATA[<th i18n="#{title}"></th>]]></template>
-</zui-column>

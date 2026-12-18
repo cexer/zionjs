@@ -1,11 +1,20 @@
-<zui-attributes>
-  <template><![CDATA[{{
-    for _,key in ipairs({
-        "id","name","class","axis","width","height","spacing","padding","inset",
-        "align","minimum","distribute","columns","column-width","column-gap",
-        "scroll","row-gap","justify","flow","share","tooltip"
-    }) do
-        if this[key] then }} #{key}="#{this[key]}"{{ end
-    end
-}}]]></template>
-</zui-attributes>
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="attributes" private="true"><![CDATA[
+    {{
+      assert(not this.layout, "layout requires autolayout")
+      local keys = {
+        "id", "name", "class", "axis", "width", "height", "spacing", "padding", "inset",
+        "align", "minimum", "distribute", "columns", "column-width", "column-gap",
+        "scroll", "row-gap", "justify", "flow", "share", "tooltip"
+      }
+      for _, key in ipairs(keys) do
+        local value = this[key]
+        if key == "class" and componentClass and componentClass ~= "zui-checkbox" then
+          value = componentClass .. (value and (" " .. value) or "")
+        end
+        if value then }} #{key}="#{value}"{{ end
+      end
+    }}
+  ]]></template>
+</zui>

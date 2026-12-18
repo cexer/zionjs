@@ -8,19 +8,24 @@
 
     // The host owns the active dictionary. init() supplies optional JS defaults.
     var strings = {}, nativeStrings = {}, own = Object.prototype.hasOwnProperty;
+    var en = {"button.ok":"OK", "button.cancel":"Cancel"};
+    var zh = {"button.ok":"确定", "button.cancel":"取消"};
+    var defaults = en;
 
     function t(key, fallback) {
         if (own.call(nativeStrings,key)) return nativeStrings[key];
         if (own.call(strings,key)) return strings[key];
+        if (own.call(defaults,key)) return defaults[key];
         return fallback == null ? key : fallback;
     }
 
     function has(key) {
-        return own.call(nativeStrings,key) || own.call(strings,key);
+        return own.call(nativeStrings,key) || own.call(strings,key) || own.call(defaults,key);
     }
 
-    function install(next) {
+    function install(next, lang) {
         nativeStrings = next || {};
+        defaults = /^zh(?:[-_]|$)/i.test(lang || "") ? zh : en;
     }
 
     function init(next) {

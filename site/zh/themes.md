@@ -90,8 +90,8 @@ CSS 匹配的是模板生成的 HTML。打开对应的组件说明页，展开**
 
 - [pushbutton](button.html) 生成 `button`。用 `button.primary` 单独设置主按钮，可以避免系统按钮跟着变色。
 - [editbox](input.html) 的普通单行文本用 `input[type=text]`，多行编辑用 `textarea`，多行只读用 `pre`。
-- [gridbox](grid.html) 的表头用 `.zui-grid th`，选中行用 `tr.selected td`。
-- [menubox](menu.html) 的悬停菜单项用 `.zui-menu button:hover`，[tabstrip](tabstrip.html) 的当前页签用 `.zui-tabstrip button.selected`。
+- [gridbox](grid.html) 的表头用 `.zui-gridbox th`，选中行用 `tr.selected td`。
+- [menubox](menu.html) 的悬停菜单项用 `.zui-menubox button:hover`，[tabstrip](tabstrip.html) 的当前页签用 `.zui-tabstrip button.selected`。
 
 控件排列和伸缩关系写在 XML 中。颜色、字体、边框和交互状态写在主题里。若改变了标题栏或按钮的高度，还要检查点击区域和文字是否居中。
 

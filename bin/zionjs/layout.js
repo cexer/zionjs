@@ -59,7 +59,7 @@
         });
     }
     function sizeTiles(host) {
-        each.call(shown(host,".tiles"), tiles);
+        each.call(shown(host,".zui-tilelayout"), tiles);
     }
     // A layout without a layout parent participates in normal document flow.
     // Size it against the containing block, not against unrelated siblings.
@@ -209,7 +209,7 @@
             overflow(node);
             if (node.clientWidth !== width) arrange(node,false);
         });
-        each.call(shown(root,".zui-grid"),function (grid) {
+        each.call(shown(root,".zui-gridbox"),function (grid) {
             if (grid._zuiFit && !grid._zuiDragging) grid._zuiFit();
         });
         sizeTiles(root);
