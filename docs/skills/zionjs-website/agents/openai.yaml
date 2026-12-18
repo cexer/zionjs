@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZionJS Website and README"
+  short_description: "Maintain bilingual guides, examples and GitHub Pages"
+  default_prompt: "Use $zionjs-website to synchronize the READMEs and website and verify their examples locally."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZionJS Build"
+  short_description: "Build and verify the x64 Release DLL and test host"
+  default_prompt: "Use $zionjs-build to build and verify the x64 Release without packaging or publishing."

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="counter">
+    <button type="button" @{root} @{attributes} start="#{start or '0'}">
+      {{ children() }}
+      <strong></strong>
+    </button>
+  </template>
+
+  <script for="counter">
+    ZUI.component("counter", {
+      mount: function (dom) {
+        var button = $(dom);
+        var value = Number(button.attr("start"));
+
+        function render() {
+          button.children("strong").text(value);
+        }
+
+        button.on("click.counter", function () {
+          value++;
+          ZUI.counter.clicks++;
+          render();
+          ZUI.notify(dom, "counted", value);
+        });
+        render();
+        return {
+          value: function () { return value; }
+        };
+      },
+
+      unmount: function (dom) {
+        $(dom).off(".counter");
+      }
+    });
+
+    ZUI.counter.clicks = 0;
+  </script>
+</zui>

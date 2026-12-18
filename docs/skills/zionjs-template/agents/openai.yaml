@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZionJS Templates"
+  short_description: "Design XML, ZUT and WKE component behavior"
+  default_prompt: "Use $zionjs-template to create a reusable control and verify two independent instances."

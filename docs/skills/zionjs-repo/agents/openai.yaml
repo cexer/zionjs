@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZionJS Repository"
+  short_description: "Review safe Git changes and manage GitHub releases"
+  default_prompt: "Use $zionjs-repo to review the intended commit and check for sensitive content before an authorized push."

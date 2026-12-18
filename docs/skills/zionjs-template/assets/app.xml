@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window title="Counters" size="480x320" buttons="close">
+  <script src="app.js"/>
+  <vlayout padding="12" spacing="8">
+    <counter id="a" start="2" height="32">A</counter>
+    <counter id="b" start="10" height="32">B</counter>
+    <static id="status">Ready</static>
+  </vlayout>
+</window>

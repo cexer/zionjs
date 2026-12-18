@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZionJS Tests"
+  short_description: "Run targeted WKE, desktop and SDK regression checks"
+  default_prompt: "Use $zionjs-test to choose relevant checks, run them and report any coverage gaps."
