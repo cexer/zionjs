@@ -10,48 +10,57 @@
   &lt;static&gt;Drag the top strip. Alt+F4 closes this panel.&lt;/static&gt;
 &lt;/window&gt;</span></pre><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>title</code></th><td>ZionJS</td><td>Window caption. Supply text to show it in the custom title bar.</td></tr><tr><th scope="row"><code>size</code></th><td>840x560</td><td>Initial logical width x height, each 1–8192. An explicit size must fit min and max.</td></tr><tr><th scope="row"><code>min</code></th><td>400x300</td><td>Smallest window size, e.g. 480x320.</td></tr><tr><th scope="row"><code>max</code></th><td>—</td><td>Largest window size. Both dimensions must be at least min.</td></tr><tr><th scope="row"><code>resizable</code></th><td>true</td><td>Allow border resizing. Use true/false or 1/0.</td></tr><tr><th scope="row"><code>draggable</code></th><td>true</td><td>Allow title dragging or reserve an 8 px drag strip without a title bar.</td></tr><tr><th scope="row"><code>buttons</code></th><td>—</td><td>Join min, max and close with vertical bars. Any button enables the title bar.</td></tr><tr><th scope="row"><code>theme</code></th><td>win98</td><td>win98, winxp, default or the stem of a CSS file under zionjs/themes.</td></tr><tr><th scope="row"><code>icon</code></th><td>—</td><td>XML-relative .png or .ico, up to 1 MiB. Use window.icon for a runtime PNG.</td></tr><tr><th scope="row"><code>padding</code></th><td>0</td><td>Inner edges, one to four pixel numbers in top, right, bottom, left order.</td></tr><tr><th scope="row"><code>spacing</code></th><td>0</td><td>Gap between consecutive participating children, in pixels.</td></tr><tr><th scope="row"><code>distribute</code></th><td>—</td><td>between spreads remaining space between tracks when none uses fill.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>ZionJS.ready(fn)</code></th><td>The language table is installed. Bind controls here. Initial layout follows the queued callbacks.</td></tr><tr><th scope="row"><code>resize</code></th><td>Listen on window. The framework syncs the frame and recalculates layout.</td></tr><tr><th scope="row"><code>languageChanged</code></th><td>ZionJS.on receives the language string after the dictionary and labels change.</td></tr></tbody></table></div><p><a href="javascript.html#window.show">window.show ↗</a></p><div class="detail">Direct style and script children accept a local src or inline text. Paths start beside the XML. Use CDATA for JS comparisons. Styles precede content and scripts follow framework code.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;window title=&quot;Notes&quot; buttons=&quot;min|max|close&quot; size=&quot;640x420&quot; min=&quot;400x300&quot;&gt;
   &lt;static&gt;Ready&lt;/static&gt;
-&lt;/window&gt;</span></pre><h2 id="template">Template</h2><details><summary>window.zut</summary><pre><button>Copy</button><span>&lt;zui-window&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;!doctype html&gt;
-&lt;html&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;utf-8&quot;&gt;
-&lt;title&gt;#{title}&lt;/title&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/ui.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/themes/#{theme or &#x27;win98&#x27;}.css&quot;&gt;
-{{ slot(&quot;styles&quot;) }}
-&lt;script src=&quot;zionjs/jquery.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;zionjs/i18n.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;zionjs/native.js&quot;&gt;&lt;/script&gt;
-&lt;/head&gt;
-&lt;body class=&quot;#{theme or &#x27;win98&#x27;}&quot;&gt;
-{{ this.axis=&quot;vertical&quot; }}
-&lt;div class=&quot;zui-window&quot; @{attributes} role=&quot;application&quot; aria-label=&quot;#{title}&quot;&gt;
-{{ if buttons and buttons ~= &quot;&quot; then }}
-  @{titlebar}
-{{ elseif draggable ~= &quot;false&quot; and draggable ~= &quot;0&quot; then }}
-  &lt;div class=&quot;zui-dragstrip&quot; height=&quot;8&quot;&gt;&lt;/div&gt;
-{{ end }}
-{{ children() }}
-&lt;/div&gt;
-&lt;div id=&quot;ZuiTemplates&quot; hidden&gt;{{ slot(&quot;templates&quot;) }}&lt;/div&gt;
-{{ slot(&quot;popups&quot;) }}
-&lt;div class=&quot;zui-menu&quot; role=&quot;menu&quot; id=&quot;menu&quot; hidden&gt;&lt;/div&gt;
-&lt;div hidden fragment=&quot;edit-menu&quot;&gt;
-  &lt;button type=&quot;button&quot; invoke=&quot;cut&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+X&lt;/span&gt;&lt;/button&gt;
-  &lt;button type=&quot;button&quot; invoke=&quot;copy&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+C&lt;/span&gt;&lt;/button&gt;
-  &lt;button type=&quot;button&quot; invoke=&quot;paste&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+V&lt;/span&gt;&lt;/button&gt;
-  &lt;hr&gt;
-  &lt;button type=&quot;button&quot; invoke=&quot;select-all&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+A&lt;/span&gt;&lt;/button&gt;
-&lt;/div&gt;
-@{tooltip}
-&lt;script src=&quot;zionjs/controls.js&quot;&gt;&lt;/script&gt;
-&lt;script src=&quot;zionjs/layout.js&quot;&gt;&lt;/script&gt;
-&lt;script if=&quot;?{used[&#x27;zui-autolayout&#x27;]}&quot; src=&quot;zionjs/autolayout/solver.js&quot;&gt;&lt;/script&gt;
-&lt;script if=&quot;?{used[&#x27;zui-autolayout&#x27;]}&quot; src=&quot;zionjs/autolayout.js&quot;&gt;&lt;/script&gt;
-{{ slot(&quot;scripts&quot;) }}
-&lt;/body&gt;
-&lt;/html&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-window&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a>
+&lt;/window&gt;</span></pre><h2 id="template">Template</h2><details><summary>window.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;window&quot;&gt;&lt;![CDATA[
+    &lt;!doctype html&gt;
+    &lt;html&gt;
+      &lt;head&gt;
+        &lt;meta charset=&quot;utf-8&quot;&gt;
+        &lt;title&gt;#{title}&lt;/title&gt;
+        &lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/ui.css&quot;&gt;
+        &lt;link rel=&quot;stylesheet&quot; href=&quot;zionjs/themes/#{theme or &#x27;win98&#x27;}.css&quot;&gt;
+        {{ slot(&quot;styles&quot;) }}
+        &lt;script src=&quot;zionjs/jquery.js&quot;&gt;&lt;/script&gt;
+        &lt;script src=&quot;zionjs/i18n.js&quot;&gt;&lt;/script&gt;
+        &lt;script src=&quot;zionjs/native.js&quot;&gt;&lt;/script&gt;
+      &lt;/head&gt;
+
+      &lt;body class=&quot;#{theme or &#x27;win98&#x27;}&quot;&gt;
+        {{ this.axis=&quot;vertical&quot; }}
+        &lt;div @{root} @{attributes} role=&quot;application&quot; aria-label=&quot;#{title}&quot;&gt;
+          {{ if buttons and buttons ~= &quot;&quot; then }}
+            @{titlebar}
+          {{ elseif draggable ~= &quot;false&quot; and draggable ~= &quot;0&quot; then }}
+            &lt;div class=&quot;zui-dragstrip&quot; height=&quot;8&quot;&gt;&lt;/div&gt;
+          {{ end }}
+          {{ children() }}
+        &lt;/div&gt;
+
+        &lt;div id=&quot;zui-templates&quot; hidden&gt;
+          {{ slot(&quot;templates&quot;) }}
+        &lt;/div&gt;
+        {{ slot(&quot;popups&quot;) }}
+
+        &lt;div class=&quot;zui-menubox&quot; role=&quot;menu&quot; id=&quot;menu&quot; hidden&gt;&lt;/div&gt;
+        &lt;div hidden fragment=&quot;edit-menu&quot;&gt;
+          &lt;button type=&quot;button&quot; invoke=&quot;cut&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+X&lt;/span&gt;&lt;/button&gt;
+          &lt;button type=&quot;button&quot; invoke=&quot;copy&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+C&lt;/span&gt;&lt;/button&gt;
+          &lt;button type=&quot;button&quot; invoke=&quot;paste&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+V&lt;/span&gt;&lt;/button&gt;
+          &lt;hr&gt;
+          &lt;button type=&quot;button&quot; invoke=&quot;select-all&quot;&gt;&lt;span class=&quot;edit-shortcut&quot;&gt;Ctrl+A&lt;/span&gt;&lt;/button&gt;
+        &lt;/div&gt;
+
+        @{tooltip}
+        &lt;script src=&quot;zionjs/controls.js&quot;&gt;&lt;/script&gt;
+        &lt;script src=&quot;zionjs/layout.js&quot;&gt;&lt;/script&gt;
+        &lt;script if=&quot;?{used[&#x27;autolayout&#x27;]}&quot; src=&quot;zionjs/autolayout/solver.js&quot;&gt;&lt;/script&gt;
+        &lt;script if=&quot;?{used[&#x27;autolayout&#x27;]}&quot; src=&quot;zionjs/autolayout.js&quot;&gt;&lt;/script&gt;
+        {{ slot(&quot;scripts&quot;) }}
+      &lt;/body&gt;
+    &lt;/html&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/window.zut">GitHub ↗</a>
 <footer><span><a href="release.html">← Build & deploy</a></span><a href="panel.html">panel →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

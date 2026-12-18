@@ -17,9 +17,12 @@
     var tabs = $(&quot;#tabs&quot;).tabStrip($(&quot;#page&quot;));
     tabs.select(&quot;home&quot;);
     ZUI.layout();
-});</span></pre><h2 id="template">Template</h2><details><summary>tabstrip.zut</summary><pre><button>Copy</button><span>&lt;zui-tabstrip&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;zui-tabstrip&quot; id=&quot;?{not id and &#x27;tabs&#x27;}&quot; @{attributes}&gt;{{ children() }}&lt;/div&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-tabstrip&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tabstrip.zut">GitHub ↗</a>
+});</span></pre><h2 id="template">Template</h2><details><summary>tabstrip.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;tabstrip&quot; children=&quot;tab&quot;&gt;&lt;![CDATA[
+    &lt;div id=&quot;?{not id and &#x27;tabs&#x27;}&quot; @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/tabstrip.zut">GitHub ↗</a>
 <footer><span><a href="listitem.html">← listbox / item</a></span><a href="tablayout.html">tablayout →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

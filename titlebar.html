@@ -8,18 +8,26 @@
 <img src="gallery/en_US/winxp-main.png" alt="Title bar · Windows XP" style="width:100.0%;left:0.0%;top:0.0%"></a><a hidden href="gallery/en_US/default-main.png" class="sample" style="max-width:760px;aspect-ratio:760/42">
 <img src="gallery/en_US/default-main.png" alt="Title bar · Modern" style="width:100.0%;left:0.0%;top:0.0%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>title</code></th><td>ZionJS</td><td>Window caption. Supply text to show it in the custom title bar.</td></tr><tr><th scope="row"><code>buttons</code></th><td>—</td><td>Join min, max and close with vertical bars. Any button enables the title bar.</td></tr><tr><th scope="row"><code>icon</code></th><td>—</td><td>XML-relative .png or .ico, up to 1 MiB. Use window.icon for a runtime PNG.</td></tr><tr><th scope="row"><code>draggable</code></th><td>true</td><td>Allow title dragging or reserve an 8 px drag strip without a title bar.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>click / dblclick</code></th><td>System buttons invoke host commands. Double-clicking the draggable caption toggles maximize when max is enabled.</td></tr></tbody></table></div><p><a href="javascript.html#window.sync">window.sync ↗</a></p><div class="detail">The host handles dragging and system buttons. Set the caption text in application code.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;window title=&quot;Studio&quot; buttons=&quot;close&quot;/&gt;</span></pre><p>In the window’s application script</p><pre><button>Copy</button><span>ZionJS.ready(function () {
     $(&quot;#caption&quot;).text(&quot;Studio&quot;);
-});</span></pre><h2 id="template">Template</h2><details><summary>titlebar.zut</summary><pre><button>Copy</button><span>&lt;zui-titlebar&gt;
-  &lt;template&gt;&lt;![CDATA[
-&lt;div class=&quot;zui-titlebar&quot; id=&quot;titlebar&quot; height=&quot;auto&quot;&gt;
-  &lt;img class=&quot;zui-brand&quot; id=&quot;brand&quot; alt=&quot;&quot; hidden=&quot;?{not icon or icon==&#x27;&#x27;}&quot;&gt;&lt;span class=&quot;zui-caption&quot; id=&quot;caption&quot;&gt;#{title}&lt;/span&gt;
-  &lt;div class=&quot;zui-controls&quot; id=&quot;controls&quot;&gt;{{
-    local enabled = &quot;|&quot; .. buttons .. &quot;|&quot;
-    for _,key in ipairs({&quot;min&quot;,&quot;max&quot;,&quot;close&quot;}) do
-      local action=key==&quot;min&quot; and &quot;minimize&quot; or key==&quot;max&quot; and &quot;maximize&quot; or &quot;close&quot;
-}}&lt;button if=&quot;?{enabled:find(&#x27;|&#x27;..key..&#x27;|&#x27;,1,true)}&quot; id=&quot;#{action}&quot; aria-label=&quot;#{action:gsub(&#x27;^%l&#x27;,string.upper)}&quot;&gt;#{action==&quot;close&quot; and &quot;×&quot; or &quot;&quot;}&lt;i if=&quot;?{action~=&#x27;close&#x27;}&quot;&gt;&lt;/i&gt;&lt;/button&gt;{{ end }}&lt;/div&gt;
-&lt;/div&gt;
-]]&gt;&lt;/template&gt;
-&lt;/zui-titlebar&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/titlebar.zut">GitHub ↗</a>
+});</span></pre><h2 id="template">Template</h2><details><summary>titlebar.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;titlebar&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;div class=&quot;zui-titlebar&quot; id=&quot;titlebar&quot; height=&quot;auto&quot;&gt;
+      &lt;img class=&quot;zui-brand&quot; id=&quot;brand&quot; alt=&quot;&quot;
+           hidden=&quot;?{not icon or icon == &#x27;&#x27;}&quot;&gt;&lt;span class=&quot;zui-caption&quot; id=&quot;caption&quot;&gt;#{title}&lt;/span&gt;
+      &lt;div class=&quot;zui-controls&quot; id=&quot;controls&quot;&gt;{{
+        local enabled = &quot;|&quot; .. buttons .. &quot;|&quot;
+        for _, key in ipairs({&quot;min&quot;, &quot;max&quot;, &quot;close&quot;}) do
+          local action = key == &quot;min&quot; and &quot;minimize&quot; or key == &quot;max&quot; and &quot;maximize&quot; or &quot;close&quot;
+          local caption = action:gsub(&quot;^%l&quot;, string.upper)
+      }}&lt;button if=&quot;?{enabled:find(&#x27;|&#x27; .. key .. &#x27;|&#x27;, 1, true)}&quot;
+                id=&quot;#{action}&quot;
+                aria-label=&quot;#{caption}&quot;&gt;#{action == &quot;close&quot; and &quot;×&quot; or &quot;&quot;}&lt;i
+                  if=&quot;?{action ~= &#x27;close&#x27;}&quot;&gt;&lt;/i&gt;&lt;/button&gt;{{
+        end
+      }}&lt;/div&gt;
+    &lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/titlebar.zut">GitHub ↗</a>
 <footer><span><a href="attributes.html">← attributes</a></span><a href="tooltip.html">tooltip →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

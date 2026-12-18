@@ -6,9 +6,61 @@
 <main><div class="eyebrow">Data / row</div><h1>row</h1><p class="lead">A static row contains cell elements.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-main.png" class="sample" style="max-width:444px;aspect-ratio:444/89">
 <img src="gallery/en_US/win98-main.png" alt="Row fragment · Win98" style="width:171.17117117117118%;left:-66.89189189189189%;top:-192.13483146067415%"></a><a hidden href="gallery/en_US/winxp-main.png" class="sample" style="max-width:444px;aspect-ratio:444/89">
 <img src="gallery/en_US/winxp-main.png" alt="Row fragment · Windows XP" style="width:171.17117117117118%;left:-66.89189189189189%;top:-192.13483146067415%"></a><a hidden href="gallery/en_US/default-main.png" class="sample" style="max-width:444px;aspect-ratio:444/89">
-<img src="gallery/en_US/default-main.png" alt="Row fragment · Modern" style="width:171.17117117117118%;left:-66.89189189189189%;top:-192.13483146067415%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><p>No XML attributes. Placement is determined by the parent.</p><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>click</code></th><td>Static rows have no data callback. Delegate click from the grid to td. Dynamic records use rows().</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.rows">ZUI.rows ↗</a></p><div class="detail">Place rows after the column definitions. For dynamic data, use rows() instead.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;gridbox&gt;&lt;column title=&quot;File&quot;/&gt;&lt;row&gt;&lt;cell&gt;Atlas&lt;/cell&gt;&lt;/row&gt;&lt;/gridbox&gt;</span></pre><h2 id="template">Template</h2><details><summary>row.zut</summary><pre><button>Copy</button><span>&lt;zui-row&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;tr&gt;{{ children() }}&lt;/tr&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-row&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/row.zut">GitHub ↗</a>
+<img src="gallery/en_US/default-main.png" alt="Row fragment · Modern" style="width:171.17117117117118%;left:-66.89189189189189%;top:-192.13483146067415%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><p>No XML attributes. Placement is determined by the parent.</p><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>click</code></th><td>Static rows have no data callback. Delegate click from the grid to td. Dynamic records use rows().</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.rows">ZUI.rows ↗</a></p><div class="detail">Place rows after the column definitions. For dynamic data, use rows() instead.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;gridbox&gt;&lt;column title=&quot;File&quot;/&gt;&lt;row&gt;&lt;cell&gt;Atlas&lt;/cell&gt;&lt;/row&gt;&lt;/gridbox&gt;</span></pre><h2 id="template">Template</h2><details><summary>gridbox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;gridbox&quot; children=&quot;column:gridcol row:gridrow menubox&quot;&gt;&lt;![CDATA[
+    {{
+      local seen = {}
+      for _, item in ipairs(items) do
+        if item.tag == &quot;menubox&quot; then
+          assert(not seen[item.tag], &quot;duplicate child &quot; .. item.tag)
+          seen[item.tag] = true
+        end
+      end
+      this.class = class and (&quot;zui-pane &quot; .. class) or &quot;zui-pane&quot;
+    }}
+    &lt;div @{root} @{attributes} resizable=&quot;?{resizable}&quot; widths=&quot;?{preferences}&quot;&gt;
+      &lt;table&gt;
+        &lt;colgroup&gt;
+          {{ for _, col in ipairs(items) do }}
+            &lt;col if=&quot;?{col.tag == &#x27;gridcol&#x27;}&quot; column-width=&quot;?{col.attrs.width}&quot;&gt;
+          {{ end }}
+        &lt;/colgroup&gt;
+
+        &lt;thead&gt;
+          &lt;tr&gt;{{ children(&quot;gridcol&quot;) }}&lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;{{ children(&quot;gridrow&quot;) }}&lt;/tbody&gt;
+
+        &lt;tbody hidden fragment=&quot;row&quot;&gt;
+          &lt;tr class=&quot;zui-gridrow&quot;&gt;{{ children(&quot;gridcol&quot;, &quot;gridcell&quot;) }}&lt;/tr&gt;
+        &lt;/tbody&gt;
+        &lt;tbody hidden fragment=&quot;empty&quot;&gt;
+          &lt;tr&gt;
+            &lt;td i18n=&quot;#{empty}&quot;&gt;&lt;/td&gt;
+          &lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+      {{ children(&quot;menubox&quot;) }}
+    &lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridcol&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;th @{root} class=&quot;zui-gridcol&quot; i18n=&quot;#{title}&quot;&gt;&lt;/th&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridrow&quot; private=&quot;true&quot; children=&quot;cell:gridcell&quot;&gt;&lt;![CDATA[
+    &lt;tr @{root} class=&quot;zui-gridrow&quot;&gt;{{ children() }}&lt;/tr&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridcell&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;td @{root} class=&quot;zui-gridcell&quot; field=&quot;?{field}&quot;&gt;{{
+      if image then
+    }}&lt;img alt=&quot;&quot; image=&quot;#{image}&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;{{
+      end
+    }}{{ children() }}&lt;/td&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/gridbox.zut">GitHub ↗</a>
 <footer><span><a href="cell.html">← cell</a></span><a href="image.html">imagebox →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

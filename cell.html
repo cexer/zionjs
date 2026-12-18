@@ -6,9 +6,61 @@
 <main><div class="eyebrow">Data / cell</div><h1>cell</h1><p class="lead">Declare a static table cell inside row.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-main.png" class="sample" style="max-width:206px;aspect-ratio:206/91">
 <img src="gallery/en_US/win98-main.png" alt="Cell fragment · Win98" style="width:368.93203883495147%;left:-143.6893203883495%;top:-184.6153846153846%"></a><a hidden href="gallery/en_US/winxp-main.png" class="sample" style="max-width:206px;aspect-ratio:206/91">
 <img src="gallery/en_US/winxp-main.png" alt="Cell fragment · Windows XP" style="width:368.93203883495147%;left:-143.6893203883495%;top:-184.6153846153846%"></a><a hidden href="gallery/en_US/default-main.png" class="sample" style="max-width:206px;aspect-ratio:206/91">
-<img src="gallery/en_US/default-main.png" alt="Cell fragment · Modern" style="width:368.93203883495147%;left:-143.6893203883495%;top:-184.6153846153846%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>field</code></th><td>key</td><td>Record key for row binding or a marker for application form code.</td></tr><tr><th scope="row"><code>image</code></th><td>key</td><td>Record key containing a data:image/ URL for the cell icon.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>click</code></th><td>Static rows have no data callback. Delegate click from the grid to td. Dynamic records use rows().</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.rows">ZUI.rows ↗</a></p><div class="detail">For dynamic rows, declare field and image on column. The generated cell reads those record keys.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;gridbox&gt;&lt;column title=&quot;File&quot;/&gt;&lt;row&gt;&lt;cell&gt;Atlas&lt;/cell&gt;&lt;/row&gt;&lt;/gridbox&gt;</span></pre><h2 id="template">Template</h2><details><summary>cell.zut</summary><pre><button>Copy</button><span>&lt;zui-cell&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;td field=&quot;?{field}&quot;&gt;&lt;img if=&quot;?{image}&quot; alt=&quot;&quot; image=&quot;#{image}&quot; hidden&gt;&lt;span if=&quot;?{image}&quot;&gt;&lt;/span&gt;{{ children() }}&lt;/td&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-cell&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/cell.zut">GitHub ↗</a>
+<img src="gallery/en_US/default-main.png" alt="Cell fragment · Modern" style="width:368.93203883495147%;left:-143.6893203883495%;top:-184.6153846153846%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>field</code></th><td>key</td><td>Record key for row binding or a marker for application form code.</td></tr><tr><th scope="row"><code>image</code></th><td>key</td><td>Record key containing a data:image/ URL for the cell icon.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>click</code></th><td>Static rows have no data callback. Delegate click from the grid to td. Dynamic records use rows().</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.rows">ZUI.rows ↗</a></p><div class="detail">For dynamic rows, declare field and image on column. The generated cell reads those record keys.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;gridbox&gt;&lt;column title=&quot;File&quot;/&gt;&lt;row&gt;&lt;cell&gt;Atlas&lt;/cell&gt;&lt;/row&gt;&lt;/gridbox&gt;</span></pre><h2 id="template">Template</h2><details><summary>gridbox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;gridbox&quot; children=&quot;column:gridcol row:gridrow menubox&quot;&gt;&lt;![CDATA[
+    {{
+      local seen = {}
+      for _, item in ipairs(items) do
+        if item.tag == &quot;menubox&quot; then
+          assert(not seen[item.tag], &quot;duplicate child &quot; .. item.tag)
+          seen[item.tag] = true
+        end
+      end
+      this.class = class and (&quot;zui-pane &quot; .. class) or &quot;zui-pane&quot;
+    }}
+    &lt;div @{root} @{attributes} resizable=&quot;?{resizable}&quot; widths=&quot;?{preferences}&quot;&gt;
+      &lt;table&gt;
+        &lt;colgroup&gt;
+          {{ for _, col in ipairs(items) do }}
+            &lt;col if=&quot;?{col.tag == &#x27;gridcol&#x27;}&quot; column-width=&quot;?{col.attrs.width}&quot;&gt;
+          {{ end }}
+        &lt;/colgroup&gt;
+
+        &lt;thead&gt;
+          &lt;tr&gt;{{ children(&quot;gridcol&quot;) }}&lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;{{ children(&quot;gridrow&quot;) }}&lt;/tbody&gt;
+
+        &lt;tbody hidden fragment=&quot;row&quot;&gt;
+          &lt;tr class=&quot;zui-gridrow&quot;&gt;{{ children(&quot;gridcol&quot;, &quot;gridcell&quot;) }}&lt;/tr&gt;
+        &lt;/tbody&gt;
+        &lt;tbody hidden fragment=&quot;empty&quot;&gt;
+          &lt;tr&gt;
+            &lt;td i18n=&quot;#{empty}&quot;&gt;&lt;/td&gt;
+          &lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+      {{ children(&quot;menubox&quot;) }}
+    &lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridcol&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;th @{root} class=&quot;zui-gridcol&quot; i18n=&quot;#{title}&quot;&gt;&lt;/th&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridrow&quot; private=&quot;true&quot; children=&quot;cell:gridcell&quot;&gt;&lt;![CDATA[
+    &lt;tr @{root} class=&quot;zui-gridrow&quot;&gt;{{ children() }}&lt;/tr&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridcell&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;td @{root} class=&quot;zui-gridcell&quot; field=&quot;?{field}&quot;&gt;{{
+      if image then
+    }}&lt;img alt=&quot;&quot; image=&quot;#{image}&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;{{
+      end
+    }}{{ children() }}&lt;/td&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/gridbox.zut">GitHub ↗</a>
 <footer><span><a href="tooltip.html">← tooltip</a></span><a href="row.html">row →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

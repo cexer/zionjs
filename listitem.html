@@ -15,9 +15,29 @@
     $(&quot;#items&quot;).rows([{name:&quot;Atlas&quot;}], {
         command:function (action, record) { ZionJS.log(action + &quot; &quot; + record.name); }
     });
-});</span></pre><h2 id="template">Template</h2><details><summary>listitem.zut</summary><pre><button>Copy</button><span>&lt;zui-listitem&gt;
-  &lt;template&gt;&lt;![CDATA[{{ this.class = class and (&quot;zui-listitem &quot;..class) or &quot;zui-listitem&quot; }}&lt;div @{attributes}&gt;{{ children() }}&lt;/div&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-listitem&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listitem.zut">GitHub ↗</a>
+});</span></pre><h2 id="template">Template</h2><details><summary>listbox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;listbox&quot; children=&quot;item:listitem menubox&quot;&gt;&lt;![CDATA[
+    {{
+      local seen = {}
+      for _, item in ipairs(items) do
+        if item.tag == &quot;menubox&quot; or item.tag == &quot;listitem&quot; then
+          assert(not seen[item.tag], &quot;duplicate child &quot; .. item.tag)
+          seen[item.tag] = true
+        end
+      end
+      this.class = class and (&quot;zui-pane &quot; .. class) or &quot;zui-pane&quot;
+    }}
+    &lt;div @{root} @{attributes}&gt;
+      &lt;div hidden fragment=&quot;item&quot;&gt;{{ children(&quot;listitem&quot;) }}&lt;/div&gt;
+      {{ children(&quot;menubox&quot;) }}
+    &lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;listitem&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;div @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a>
 <footer><span><a href="listbox.html">← listbox</a></span><a href="tabstrip.html">tabstrip →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

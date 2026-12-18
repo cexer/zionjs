@@ -9,17 +9,39 @@
 <img src="gallery/en_US/default-menu.png" alt="Menu separator · Modern" style="width:171.55756207674943%;left:-66.81715575620767%;top:-84.26395939086295%"></a><small>Open full window</small></div><h2 id="parameters">Parameters</h2><p>No XML attributes. Placement is determined by the parent.</p><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>—</code></th><td>No component event. Update the owning control or its text directly.</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.rows">ZUI.rows ↗</a></p><div class="detail">The menu defers inserting a separator until a visible command follows. Leading, repeated and trailing separators collapse.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;gridbox id=&quot;jobs&quot;&gt;
   &lt;column width=&quot;100%&quot; title=&quot;Job&quot; field=&quot;name&quot;/&gt;
   &lt;menubox&gt;
-    &lt;item command=&quot;done&quot; title=&quot;Done&quot; checked-if=&quot;done&quot;/&gt;
+    &lt;item command=&quot;done&quot; title=&quot;Done&quot; checked=&quot;eval:data.done&quot;/&gt;
     &lt;separator/&gt;
-    &lt;item command=&quot;run&quot; title=&quot;Run&quot; visible-if=&quot;done&quot;/&gt;
+    &lt;item command=&quot;run&quot; title=&quot;Run&quot; visible=&quot;call:canRun&quot;&gt;
+      &lt;script embed=&quot;true&quot;&gt;&lt;![CDATA[
+        function canRun(dom, data) {
+          return !!data &amp;&amp; !data.done;
+        }
+      ]]&gt;&lt;/script&gt;
+    &lt;/item&gt;
   &lt;/menubox&gt;
 &lt;/gridbox&gt;</span></pre><p>In the window’s application script</p><pre><button>Copy</button><span>ZionJS.ready(function () {
-    $(&quot;#jobs&quot;).rows([{name:&quot;Atlas&quot;,done:true}], {
+    $(&quot;#jobs&quot;).rows([{name:&quot;Atlas&quot;,done:true}, {name:&quot;Draft&quot;,done:false}], {
         choose:function (action, record) { ZionJS.log(action + &quot; &quot; + record.name); }
     });
-});</span></pre><h2 id="template">Template</h2><details><summary>menusep.zut</summary><pre><button>Copy</button><span>&lt;zui-menusep&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;hr&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-menusep&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menusep.zut">GitHub ↗</a>
+});</span></pre><h2 id="template">Template</h2><details><summary>menubox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;menubox&quot; children=&quot;item:menuitem separator:menusep&quot;&gt;&lt;![CDATA[
+    &lt;div @{root} hidden fragment=&quot;menu&quot;&gt;{{ children() }}&lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;menuitem&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    {{ local caption = title or label or text() }}
+    &lt;button type=&quot;button&quot; @{root} @{attributes} invoke=&quot;?{command}&quot;
+            hidden=&quot;?{visible == &#x27;false&#x27; or hidden == &#x27;true&#x27;}&quot;
+            disabled=&quot;?{disabled == &#x27;true&#x27;}&quot;&gt;
+      &lt;span i18n=&quot;#{caption}&quot;&gt;#{caption}&lt;/span&gt;&lt;i hidden=&quot;?{checked ~= &#x27;true&#x27;}&quot;&gt;&amp;#10003;&lt;/i&gt;
+    &lt;/button&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;menusep&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;hr @{root} class=&quot;zui-menusep&quot;&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/menubox.zut">GitHub ↗</a>
 <footer><span><a href="menuitem.html">← menubox / item</a></span><a href="attributes.html">attributes →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

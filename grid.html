@@ -12,15 +12,61 @@
 &lt;/gridbox&gt;</span></pre><p>In the window’s application script</p><pre><button>Copy</button><span>ZionJS.ready(function () {
     $(&quot;#tasks&quot;).rows([{name:&quot;Build&quot;,n:2}],
         {selectable:true, onColumnResize:function (key,next) { ZionJS.log(next); }});
-});</span></pre><h2 id="template">Template</h2><details><summary>grid.zut</summary><pre><button>Copy</button><span>&lt;zui-grid&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;pane zui-grid&quot; @{attributes} resizable=&quot;?{resizable}&quot; widths=&quot;?{preferences}&quot;&gt;
-&lt;table&gt;&lt;colgroup&gt;{{ for _,col in ipairs(items) do }}&lt;col if=&quot;?{col.tag==&#x27;zui-column&#x27;}&quot; column-width=&quot;?{col.attrs.width}&quot;&gt;{{ end }}&lt;/colgroup&gt;
-&lt;thead&gt;&lt;tr&gt;{{ children(&quot;zui-column&quot;) }}&lt;/tr&gt;&lt;/thead&gt;
-&lt;tbody&gt;{{ children(&quot;zui-row&quot;) }}&lt;/tbody&gt;
-&lt;tbody hidden fragment=&quot;row&quot;&gt;&lt;tr&gt;{{ children(&quot;zui-column&quot;,&quot;zui-cell&quot;) }}&lt;/tr&gt;&lt;/tbody&gt;
-&lt;tbody hidden fragment=&quot;empty&quot;&gt;&lt;tr&gt;&lt;td i18n=&quot;#{empty}&quot;&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
-&lt;/table&gt;{{ children(&quot;zui-menu&quot;) }}&lt;/div&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-grid&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/grid.zut">GitHub ↗</a>
+});</span></pre><h2 id="template">Template</h2><details><summary>gridbox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;gridbox&quot; children=&quot;column:gridcol row:gridrow menubox&quot;&gt;&lt;![CDATA[
+    {{
+      local seen = {}
+      for _, item in ipairs(items) do
+        if item.tag == &quot;menubox&quot; then
+          assert(not seen[item.tag], &quot;duplicate child &quot; .. item.tag)
+          seen[item.tag] = true
+        end
+      end
+      this.class = class and (&quot;zui-pane &quot; .. class) or &quot;zui-pane&quot;
+    }}
+    &lt;div @{root} @{attributes} resizable=&quot;?{resizable}&quot; widths=&quot;?{preferences}&quot;&gt;
+      &lt;table&gt;
+        &lt;colgroup&gt;
+          {{ for _, col in ipairs(items) do }}
+            &lt;col if=&quot;?{col.tag == &#x27;gridcol&#x27;}&quot; column-width=&quot;?{col.attrs.width}&quot;&gt;
+          {{ end }}
+        &lt;/colgroup&gt;
+
+        &lt;thead&gt;
+          &lt;tr&gt;{{ children(&quot;gridcol&quot;) }}&lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;{{ children(&quot;gridrow&quot;) }}&lt;/tbody&gt;
+
+        &lt;tbody hidden fragment=&quot;row&quot;&gt;
+          &lt;tr class=&quot;zui-gridrow&quot;&gt;{{ children(&quot;gridcol&quot;, &quot;gridcell&quot;) }}&lt;/tr&gt;
+        &lt;/tbody&gt;
+        &lt;tbody hidden fragment=&quot;empty&quot;&gt;
+          &lt;tr&gt;
+            &lt;td i18n=&quot;#{empty}&quot;&gt;&lt;/td&gt;
+          &lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+      {{ children(&quot;menubox&quot;) }}
+    &lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridcol&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;th @{root} class=&quot;zui-gridcol&quot; i18n=&quot;#{title}&quot;&gt;&lt;/th&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridrow&quot; private=&quot;true&quot; children=&quot;cell:gridcell&quot;&gt;&lt;![CDATA[
+    &lt;tr @{root} class=&quot;zui-gridrow&quot;&gt;{{ children() }}&lt;/tr&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;gridcell&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;td @{root} class=&quot;zui-gridcell&quot; field=&quot;?{field}&quot;&gt;{{
+      if image then
+    }}&lt;img alt=&quot;&quot; image=&quot;#{image}&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;{{
+      end
+    }}{{ children() }}&lt;/td&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/gridbox.zut">GitHub ↗</a>
 <footer><span><a href="textbox.html">← editbox · multiline</a></span><a href="column.html">column →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

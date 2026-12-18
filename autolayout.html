@@ -13,17 +13,25 @@
     V:|[b]|
   &lt;/script&gt;
   &lt;panel name=&quot;a&quot;/&gt;&lt;panel name=&quot;b&quot;/&gt;
-&lt;/autolayout&gt;</span></pre><h2 id="template">Template</h2><details><summary>autolayout.zut</summary><pre><button>Copy</button><span>&lt;zui-autolayout&gt;
-  &lt;template&gt;&lt;![CDATA[
-{{ local rules = layout or text()
-   for _,item in ipairs(items) do
-       if item.tag == &quot;script&quot; and item.attrs.language == &quot;vfl&quot; and item.text:match(&quot;%S&quot;) then
-           rules = item.text
-       end
-   end
-}}&lt;div @{attributes} vfl=&quot;#{rules}&quot; &gt;{{ children() }}&lt;/div&gt;
-]]&gt;&lt;/template&gt;
-&lt;/zui-autolayout&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/autolayout.zut">GitHub ↗</a>
+&lt;/autolayout&gt;</span></pre><h2 id="template">Template</h2><details><summary>autolayout.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;autolayout&quot;&gt;&lt;![CDATA[
+    {{
+      assert(not spacing, &quot;autolayout: declare spacing in VFL&quot;)
+      assert(not fallback, &quot;autolayout: fallback is unsupported&quot;)
+      local rules = layout or text()
+      this.layout = nil
+      this.suppressText = true
+      for _, item in ipairs(items) do
+        if item.tag == &quot;script&quot; and item.attrs.language == &quot;vfl&quot; then
+          item.skip = true
+          if item.text:match(&quot;%S&quot;) then rules = item.text end
+        end
+      end
+    }}
+    &lt;div @{root} @{attributes} vfl=&quot;#{rules}&quot;&gt;{{ children() }}&lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/autolayout.zut">GitHub ↗</a>
 <footer><span><a href="tilelayout.html">← tilelayout</a></span><a href="splitter.html">splitter →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');

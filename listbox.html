@@ -11,10 +11,29 @@
 &lt;/listbox&gt;</span></pre><p>In the window’s application script</p><pre><button>Copy</button><span>ZionJS.ready(function () {
     $(&quot;#files&quot;).rows([{name:&quot;Readme&quot;}],
         {command:function (action,row) { ZionJS.log(row.name); }});
-});</span></pre><h2 id="template">Template</h2><details><summary>listbox.zut</summary><pre><button>Copy</button><span>&lt;zui-listbox&gt;
-  &lt;template&gt;&lt;![CDATA[&lt;div class=&quot;pane zui-listbox&quot; @{attributes}&gt;
-&lt;div hidden fragment=&quot;item&quot;&gt;{{ children(&quot;zui-listitem&quot;) }}&lt;/div&gt;{{ children(&quot;zui-menu&quot;) }}&lt;/div&gt;]]&gt;&lt;/template&gt;
-&lt;/zui-listbox&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a>
+});</span></pre><h2 id="template">Template</h2><details><summary>listbox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;template name=&quot;listbox&quot; children=&quot;item:listitem menubox&quot;&gt;&lt;![CDATA[
+    {{
+      local seen = {}
+      for _, item in ipairs(items) do
+        if item.tag == &quot;menubox&quot; or item.tag == &quot;listitem&quot; then
+          assert(not seen[item.tag], &quot;duplicate child &quot; .. item.tag)
+          seen[item.tag] = true
+        end
+      end
+      this.class = class and (&quot;zui-pane &quot; .. class) or &quot;zui-pane&quot;
+    }}
+    &lt;div @{root} @{attributes}&gt;
+      &lt;div hidden fragment=&quot;item&quot;&gt;{{ children(&quot;listitem&quot;) }}&lt;/div&gt;
+      {{ children(&quot;menubox&quot;) }}
+    &lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+
+  &lt;template name=&quot;listitem&quot; private=&quot;true&quot;&gt;&lt;![CDATA[
+    &lt;div @{root} @{attributes}&gt;{{ children() }}&lt;/div&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/listbox.zut">GitHub ↗</a>
 <footer><span><a href="column.html">← column</a></span><a href="listitem.html">listbox / item →</a></footer></main></div>
 <script>
 const apiFilter=document.getElementById('api-filter');
