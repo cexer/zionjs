@@ -14,7 +14,7 @@
 
 ### 第一步：写模板
 
-新建 `app/components/notice.zut`。文件使用 UTF-8 编码，唯一根节点是 `<zui>`。第一个模板的 `name="notice"` 对应文件名 `notice.zut`。`template` 里面写要生成的 HTML。
+新建 `app/components/notice.zut`。文件使用 UTF-8 编码，唯一根节点是 `<zui>`。文件中要有与文件同名的模板，例如 `notice.zut` 包含 `name="notice"`。私有模板也可以排在它前面。`template` 里面写要生成的 HTML。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -341,6 +341,8 @@ ZionJS.ready(function () {
 正常启动时，ZionJS 在 XML 旁缓存生成的 HTML。需要改界面时请编辑 XML 或 ZUT 源文件。拖放预览只在内存中生成文档。内联脚本、样式正文和事件属性保留原文。应用 XML 的脚本中出现特殊字符时可用 CDATA 包裹。
 
 ## 模板定义与默认实例
+
+例如 `menubox.zut` 声明共用浮层 `menu`，`editbox.zut` 用 `menubox`、`item` 和 `separator` 声明 `edit-menu`。右键打开编辑菜单时，组件根据选区和只读状态计算可用项。
 
 `<zui>` 下的 `<template name="…">` 定义生成 HTML 的规则。与它并列的组件标签声明默认实例。编译器先登记全部模板，再解析实例。每个顶层实例必须有唯一 id，顺序不限。普通组件只需要定义模板。
 

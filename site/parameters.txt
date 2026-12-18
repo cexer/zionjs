@@ -75,3 +75,5 @@ context.bindings|table|Dynamic values keyed by property. root.zut emits them in 
 context.scope|string|Identity shared by clones of an embedded script declaration.|同一内嵌脚本声明的副本共享的标识。
 context.script|string|Source of the embedded script, escaped for attribute output.|内嵌脚本源码，作为属性输出时自动转义。
 context.initializer|string|Name of the component initializer declared by script for.|由 script for 指定的组件初始化器名称。
+border|false|Use true or 1 for a tab-style frame. Omit it or use false or 0 for a borderless panel. Win98 draws an inset 3D bevel.|true 或 1 启用与标签页内容区相同的边框，Win98 使用立体明暗边。省略、false 或 0 均无边框。
+shortcut|text|Right-aligned key label on a menu item. The label alone does not register a shortcut.|菜单项右侧的快捷键提示。该文字本身不注册键盘事件。

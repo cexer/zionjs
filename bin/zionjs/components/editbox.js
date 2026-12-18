@@ -1,6 +1,6 @@
 ZUI.install(function () {
     "use strict";
-    function closeMenu() { ZUI.emit("closeMenu"); }
+    function closeMenu() { $menubox("#menu").close(); }
     function editor(node) {
         if (!node || node.disabled) return false;
         return node.tagName === "TEXTAREA" || (node.tagName === "PRE" && node.hasAttribute("mode")) ||
@@ -33,28 +33,19 @@ ZUI.install(function () {
         event.preventDefault();
         closeMenu();
         if (document.activeElement !== node) node.focus();
-        var selected = hasSelection(node), readonly = node.readOnly || node.tagName === "PRE";
-        var source = ZUI.clone(document.body,"edit-menu"), popup = document.createDocumentFragment();
-        Array.prototype.slice.call(source.children).forEach(function (button) {
-            var command = button.getAttribute("invoke");
-            if (!command) { popup.appendChild(button); return; }
-            if (readonly && (command === "paste" || command === "cut")) return;
-            var text = {"cut":"Cut","copy":"Copy","paste":"Paste","select-all":"Select all"};
-            var token = "edit." + command;
-            button.appendChild(document.createTextNode(ZT(token,text[command])));
-            button.disabled = !selected && (command === "copy" || command === "cut");
-            button.onmousedown = function (e) { e.preventDefault(); };
-            button.onclick = function () {
-                closeMenu();
+        ZUI.emit("popup",{
+            template:ZUI.templates("#edit-menu"),
+            event:event,
+            record:{selected:hasSelection(node), readonly:!!node.readOnly || node.tagName === "PRE"},
+            keepFocus:true,
+            choose:function (command) {
                 if (document.activeElement !== node || node.disabled) return;
                 if (command === "select-all") selectText(node);
                 else if (command === "paste" && !node.readOnly) {
                     if (!document.execCommand("paste",false,null) && window.wkeCallNative)
                         ZionJS.call("editorPaste",{});
                 } else if (hasSelection(node)) document.execCommand(command,false,null);
-            };
-            popup.appendChild(button);
+            }
         });
-        ZUI.emit("popup",{content:popup,event:event});
     },false);
 });

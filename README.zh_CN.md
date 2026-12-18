@@ -4,7 +4,7 @@
 
 ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
 
-[下载源码和 x64 产物](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [JavaScript API](https://cexer.github.io/zionjs/zh/javascript.html) · [模板语法](https://cexer.github.io/zionjs/zh/templates.html) · [C 接口与事件](https://cexer.github.io/zionjs/zh/bridge.html) · [C 函数参考](https://cexer.github.io/zionjs/zh/api.html) · [多语言](https://cexer.github.io/zionjs/zh/locale.html) · [主题](https://cexer.github.io/zionjs/zh/themes.html)
+[下载 x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [JavaScript API](https://cexer.github.io/zionjs/zh/javascript.html) · [模板语法](https://cexer.github.io/zionjs/zh/templates.html) · [C 接口与事件](https://cexer.github.io/zionjs/zh/bridge.html) · [C 函数参考](https://cexer.github.io/zionjs/zh/api.html) · [多语言](https://cexer.github.io/zionjs/zh/locale.html) · [主题](https://cexer.github.io/zionjs/zh/themes.html)
 
 同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZUI.theme("winxp")`。现代主题用 `theme="default"`。
 
@@ -42,6 +42,8 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 ## XML 与 ZUT
 
 业务 XML 以 `window` 为根，原生 HTML 和框架组件可以混写。`button` 是原生按钮，`pushbutton` 是 ZionJS 按钮。
+
+[窗口](https://cexer.github.io/zionjs/zh/window.html)的内容区是无边框面板。多个控件要纵向排列时，像下面这样用 `vlayout` 包起来。横排用 `hlayout`。要给一组控件加上与标签页相同的边框，可在布局外包一层 `<panel border="true">`。
 
 ```xml
 <window title="导出" buttons="close">

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
+  <script for="menubox" src="components/menubox.js"/>
+
   <template name="menubox" children="item:menuitem separator:menusep">
-    <div @{root} hidden fragment="menu">
+    <div @{root} @{attributes} role="menu" hidden fragment="?{not id and 'menu'}">
       {{ children() }}
     </div>
   </template>
@@ -11,11 +13,14 @@
     <button type="button" @{root} @{attributes} invoke="?{command}"
             hidden="?{visible == 'false' or hidden == 'true'}"
             disabled="?{disabled == 'true'}">
-      <span i18n="#{caption}">#{caption}</span><i hidden="?{checked ~= 'true'}">&#10003;</i>
+      <span if="?{shortcut}" class="zui-shortcut">#{shortcut}</span>
+      <span i18n="#{caption}">#{text() ~= "" and text() or caption}</span><i hidden="?{checked ~= 'true'}">&#10003;</i>
     </button>
   </template>
 
   <template name="menusep" private="true">
     <hr @{root} class="zui-menusep">
   </template>
+
+  <menubox id="menu"/>
 </zui>

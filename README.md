@@ -4,7 +4,7 @@
 
 Build a Windows x64 desktop tool from a C host, an XML view and a few lines of JavaScript. ZionJS turns local component templates into HTML, renders them inside a Win32 window and passes JSON between the view and your application. The host keeps control of business data, the message loop and the window lifetime.
 
-[Download source and x64 binaries](https://github.com/cexer/zionjs/archive/refs/heads/master.zip) · [JavaScript API](https://cexer.github.io/zionjs/javascript.html) · [Template syntax](https://cexer.github.io/zionjs/templates.html) · [C API and events](https://cexer.github.io/zionjs/bridge.html) · [C reference](https://cexer.github.io/zionjs/api.html) · [Languages](https://cexer.github.io/zionjs/locale.html) · [Themes](https://cexer.github.io/zionjs/themes.html)
+[Download the x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [JavaScript API](https://cexer.github.io/zionjs/javascript.html) · [Template syntax](https://cexer.github.io/zionjs/templates.html) · [C API and events](https://cexer.github.io/zionjs/bridge.html) · [C reference](https://cexer.github.io/zionjs/api.html) · [Languages](https://cexer.github.io/zionjs/locale.html) · [Themes](https://cexer.github.io/zionjs/themes.html)
 
 The same [gallary.xml](bin/tests/gallary.xml) supports **Win98**, **Windows XP (Luna Blue)** and **Modern**. Click **Theme** once in the default Win98 gallery to preview XP. Set `theme="winxp"` on `window` or call `ZUI.theme("winxp")` at runtime. Modern uses `theme="default"`.
 
@@ -42,6 +42,8 @@ For a complete application, see [ZTrayIt](https://github.com/cexer/ztrayit). Fol
 ## XML and ZUT
 
 Start with a `window` root. Native HTML and framework controls can appear side by side. Use `button` for a native button and `pushbutton` for a ZionJS button.
+
+The [window](https://cexer.github.io/zionjs/window.html) provides a borderless content panel. Use `vlayout` to stack controls as shown below, or `hlayout` to place them side by side. Wrap a layout in `<panel border="true">` for a frame matching the current theme’s tab content.
 
 ```xml
 <window title="Export" buttons="close">

@@ -56,6 +56,21 @@ def verify(z, home):
     assert default.count(b'>content</label>')==1
     assert b'zui-messagebox' not in z.zionjsParseTemplate(b'<static>plain</static>')
 
+    # Only the frame layout owns the title/content tracks.
+    assert not (templates/"titlebar.zut").exists()
+    shell=(templates/"window.zut").read_text("utf8")
+    assert shell.index('<template name="titlebar" private="true">') < shell.index('<template name="window"')
+    assert all(word not in shell for word in ('edit-menu','menubox','editbox.js','id="menu"'))
+    assert '<menubox id="edit-menu">' in (templates/"editbox.zut").read_text("utf8")
+    assert '<menubox id="menu"/>' in (templates/"menubox.zut").read_text("utf8")
+    assert default.count(b'id="edit-menu"')==1 and default.count(b'id="menu"')==1
+    parse('<window axis="vertical"/>')
+    parse('<panel border="round"/>')
+    parse('<panel border="true" class="demo"/>', 'class="zui-panel zui-frame demo"')
+    for value in ('', ' border="false"', ' border="0"'):
+        node=z.zionjsParseTemplate(('<panel'+value+'/>').encode())
+        assert node and b'zui-frame' not in node and b'border=' not in node
+    print("Window and borderless content use real layout/panel templates; panel border flags passed")
     # One detached bank per window. Caller attributes and child content stay local.
     doc=z.zionjsParseTemplate(b"""<window id="main" class="studio">
       <tablayout id="pages-a"><panel id="one"/></tablayout>

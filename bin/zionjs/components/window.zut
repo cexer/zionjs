@@ -1,12 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
   <script for="window" src="components/window.js"/>
-  <script for="window" src="components/menubox.js"/>
-  <script for="window" src="components/editbox.js"/>
+
+  <template name="titlebar" private="true">
+    <div class="zui-titlebar" id="titlebar" height="auto">
+      <img class="zui-brand" id="brand" alt="" hidden="?{not icon or icon == ''}">
+      {{ local caption = title or "" }}
+      <span class="zui-caption" id="caption">#{caption}</span>
+      <div class="zui-controls" id="controls">
+        {{ local enabled = "|" .. buttons .. "|" }}
+        {{ for _, key in ipairs({"min", "max", "close"}) do }}
+          {{
+            local action = key == "min" and "minimize" or key == "max" and "maximize" or "close"
+            local label = action:gsub("^%l", string.upper)
+          }}
+          <button if="?{enabled:find('|' .. key .. '|', 1, true)}"
+                  id="#{action}"
+                  aria-label="#{label}">
+            {{ if action == "close" then }}
+              {{ write("×") }}
+            {{ else }}
+              <i></i>
+            {{ end }}
+          </button>
+        {{ end }}
+      </div>
+    </div>
+  </template>
 
   <template name="window" document="true">
     {{
       assert(not this.stylesheet and not this.scripts, "use style/script children")
+      for _, key in ipairs({"axis", "spacing", "distribute", "flow", "justify",
+                            "row-gap", "column-gap", "column-width", "columns"}) do
+        assert(not this[key], "window: " .. key .. " belongs on a layout component")
+      end
       if theme then
         this.theme = theme:gsub("%.css$", "")
         assert(this.theme:match("^[%w_-]+$"), "invalid window theme")
@@ -26,29 +54,23 @@
       </head>
 
       <body class="#{theme or 'win98'}">
-        {{ this.axis="vertical" }}
         <div @{root} @{attributes} layout-root role="application" aria-label="#{title}">
-          {{ if buttons and buttons ~= "" then }}
-            @{titlebar}
-          {{ elseif draggable ~= "false" and draggable ~= "0" then }}
-            <div class="zui-dragstrip" height="8"></div>
-          {{ end }}
-          {{ children() }}
+          <vlayout>
+            {{ if buttons and buttons ~= "" then }}
+              @{titlebar}
+            {{ elseif draggable ~= "false" and draggable ~= "0" then }}
+              <div class="zui-dragstrip" height="8"></div>
+            {{ end }}
+            <panel class="zui-window-content">
+              {{ children() }}
+            </panel>
+          </vlayout>
         </div>
 
         <div id="zui-templates" hidden>
           {{ slot("templates") }}
         </div>
         {{ slot("popups") }}
-
-        <div class="zui-menubox" role="menu" zui-init="menubox" id="menu" hidden></div>
-        <div hidden fragment="edit-menu">
-          <button type="button" invoke="cut"><span class="edit-shortcut">Ctrl+X</span></button>
-          <button type="button" invoke="copy"><span class="edit-shortcut">Ctrl+C</span></button>
-          <button type="button" invoke="paste"><span class="edit-shortcut">Ctrl+V</span></button>
-          <hr>
-          <button type="button" invoke="select-all"><span class="edit-shortcut">Ctrl+A</span></button>
-        </div>
 
         @{tooltip}
         <script src="zionjs/ui.js"></script>

@@ -1,3 +1,22 @@
+## Window and content area
+
+In `window.zut` the private `titlebar` precedes `window`. The window provides the frame. An internal `vlayout` places the title bar or drag strip above a borderless `panel` that fills the available space. Neither the window nor the content panel chooses a layout direction for application controls.
+
+Choose a layout explicitly to arrange multiple controls. This window uses an `hlayout` with a framed panel on the left and a borderless panel on the right. The Win98 theme gives `border="true"` the same bevel as the tab content area.
+
+```xml
+<window title="Panels" buttons="close">
+  <hlayout padding="12" spacing="8">
+    <panel border="true" padding="8">
+      <static>Files</static>
+    </panel>
+    <panel padding="8">
+      <static>Preview</static>
+    </panel>
+  </hlayout>
+</window>
+```
+
 ## Frame and theme
 
 - `buttons="min|max|close"` shows all three buttons. Use any subset, such as `buttons="close"`. Omit buttons or set it to an empty string for a panel without a title bar.

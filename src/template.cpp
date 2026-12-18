@@ -221,7 +221,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
         auto root = doc.document_element();
         if (std::wstring_view(root.name()) != L"zui" || root.first_attribute())
             throw ZionJSError(name + ": expected <zui> root");
-        bool first = true;
+        bool hasFileTemplate = false;
         for (auto item : root.children()) {
             if (item.type() != pugi::node_element) {
                 if (std::wstring_view(item.value()).find_first_not_of(L" \r\n\t") != std::wstring_view::npos)
@@ -230,9 +230,8 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             }
             if (std::wstring_view(item.name()) == L"template") {
                 auto tag = pugi::as_utf8(item.attribute(L"name").value());
-                if (tag.empty() || (first && name != tag + ".zut"))
-                    throw ZionJSError(name + ": expected a named template matching the file");
-                first = false;
+                if (tag.empty()) throw ZionJSError(name + ": missing template name");
+                if (name == tag + ".zut") hasFileTemplate = true;
                 for (auto attr : item.attributes()) {
                     std::wstring_view key(attr.name());
                     if ((key == L"private" || key == L"override" || key == L"document") &&
@@ -253,7 +252,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             }
             if (!catalog.append_copy(item)) throw ZionJSError("Cannot store ZUT declaration");
         }
-        if (first) throw ZionJSError(name + ": missing template");
+        if (!hasFileTemplate) throw ZionJSError(name + ": missing template matching the file name");
         // Fingerprint file boundaries as well as the default instance declarations.
         components_ += std::to_string(source.size()) + ":" + source;
     }

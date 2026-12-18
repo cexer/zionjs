@@ -3,82 +3,84 @@
   <style src="demo.css"/>
   <script src="overview.js"/>
   <script src="demo.js"/>
-  <hlayout height="58" inset="14 14 10" spacing="8">
-    <static class="heading" label="g.heading"/>
-    <pushbutton id="language" width="96" label="hello.switch"/>
-    <pushbutton id="theme" width="114" label="hello.theme"/>
-  </hlayout>
-  <tabstrip height="auto" inset="0 12">
-    <tab target="studio" title="g.controls"/>
-    <tab target="panes" title="g.layout"/>
-  </tabstrip>
-  <panel class="zui-frame" inset="0 12 8" padding="10">
-    <tablayout>
-      <panel id="studio">
-        <hlayout spacing="12" id="columns">
-          <groupbox label="g.settings" width="265" axis="vertical" padding="25 12 12" spacing="8" id="settings">
-            <static for="project" label="g.name" height="18"/>
-            <editbox id="project" height="28" placeholder="g.name"/>
-            <static for="preset" label="g.format" height="18"/>
-            <dropbox id="preset" height="28"/>
-            <checkbox id="notify" title="g.notify" height="24"/>
-            <static for="quality" label="g.quality" height="18"/>
-            <hlayout flow="row" height="24" spacing="8" id="range">
-              <slider id="quality" output="percent" min="10" max="100" step="5"/>
-            </hlayout>
-            <panel/>
-            <hlayout id="actions" height="30" spacing="8">
-              <pushbutton id="reset" label="g.reset"/>
-              <pushbutton id="add" class="primary" label="g.add" tooltip="g.tip"/>
-            </hlayout>
-          </groupbox>
-          <vlayout id="queue" spacing="6">
-            <static label="g.queue" height="20" class="kicker"/>
-            <gridbox id="jobs" resizable="true" empty="demo.empty">
-              <column title="g.file" width="50%" field="file" image="icon"/>
-              <column title="demo.state" width="26%" field="state"/>
-              <column title="demo.action" width="24%">
-                <pushbutton command="toggle" label="g.toggle"/>
-              </column>
-              <menubox>
-                <item command="toggle" title="g.done" checked="eval:data.done"/>
-                <item command="copy" title="g.duplicate"/>
-                <separator/>
-                <item command="remove" title="g.remove"/>
-              </menubox>
-            </gridbox>
-            <editbox multiline="true" readonly="true" id="notes" height="64" mode="help" label="g.notes"/>
-          </vlayout>
-        </hlayout>
-      </panel>
-      <panel id="panes">
-        <hlayout>
-          <listbox id="folders" width="175">
-            <item>
-              <pushbutton field="name" command="select"/>
-            </item>
-          </listbox>
-          <hsplitter id="split" min-width="120" max-width="240" initial-width="175" width="9"/>
-          <vlayout spacing="12">
-            <autolayout id="pair" height="155" layout="H:|[a]-10-[b(==a)]|;V:|[a]|;V:|[b]|">
-              <groupbox name="a" label="g.source" axis="vertical" padding="28 10 12" spacing="8">
-                <editbox id="source" height="28"/>
-                <static label="g.type"/>
-              </groupbox>
-              <groupbox name="b" label="g.preview" axis="vertical" padding="28 10 12">
-                <editbox multiline="true" readonly="true" id="result" mode="help"/>
-              </groupbox>
-            </autolayout>
-            <static label="g.columns" class="kicker" height="20"/>
-            <tilelayout id="tiles" column-width="130" column-gap="8" row-gap="8">
-              <checkbox title="g.file"/><checkbox title="g.format"/><checkbox title="g.quality"/>
-              <checkbox title="demo.state"/><checkbox title="g.source"/><checkbox title="demo.action"/>
-            </tilelayout>
-            <static label="g.drag" height="30"/>
-          </vlayout>
-        </hlayout>
-      </panel>
-    </tablayout>
-  </panel>
-  <statusbar id="status" height="auto"/>
+  <vlayout>
+    <hlayout height="58" inset="14 14 10" spacing="8">
+      <static class="heading" label="g.heading"/>
+      <pushbutton id="language" width="96" label="hello.switch"/>
+      <pushbutton id="theme" width="114" label="hello.theme"/>
+    </hlayout>
+    <tabstrip height="auto" inset="0 12">
+      <tab target="studio" title="g.controls"/>
+      <tab target="panes" title="g.layout"/>
+    </tabstrip>
+    <panel border="true" inset="0 12 8" padding="10">
+      <tablayout>
+        <panel id="studio">
+          <hlayout spacing="12" id="columns">
+            <groupbox label="g.settings" width="265" axis="vertical" padding="25 12 12" spacing="8" id="settings">
+              <static for="project" label="g.name" height="18"/>
+              <editbox id="project" height="28" placeholder="g.name"/>
+              <static for="preset" label="g.format" height="18"/>
+              <dropbox id="preset" height="28"/>
+              <checkbox id="notify" title="g.notify" height="24"/>
+              <static for="quality" label="g.quality" height="18"/>
+              <hlayout flow="row" height="24" spacing="8" id="range">
+                <slider id="quality" output="percent" min="10" max="100" step="5"/>
+              </hlayout>
+              <panel/>
+              <hlayout id="actions" height="30" spacing="8">
+                <pushbutton id="reset" label="g.reset"/>
+                <pushbutton id="add" class="primary" label="g.add" tooltip="g.tip"/>
+              </hlayout>
+            </groupbox>
+            <vlayout id="queue" spacing="6">
+              <static label="g.queue" height="20" class="kicker"/>
+              <gridbox id="jobs" resizable="true" empty="demo.empty">
+                <column title="g.file" width="50%" field="file" image="icon"/>
+                <column title="demo.state" width="26%" field="state"/>
+                <column title="demo.action" width="24%">
+                  <pushbutton command="toggle" label="g.toggle"/>
+                </column>
+                <menubox>
+                  <item command="toggle" title="g.done" checked="eval:data.done"/>
+                  <item command="copy" title="g.duplicate"/>
+                  <separator/>
+                  <item command="remove" title="g.remove"/>
+                </menubox>
+              </gridbox>
+              <editbox multiline="true" readonly="true" id="notes" height="64" mode="help" label="g.notes"/>
+            </vlayout>
+          </hlayout>
+        </panel>
+        <panel id="panes">
+          <hlayout>
+            <listbox id="folders" width="175">
+              <item>
+                <pushbutton field="name" command="select"/>
+              </item>
+            </listbox>
+            <hsplitter id="split" min-width="120" max-width="240" initial-width="175" width="9"/>
+            <vlayout spacing="12">
+              <autolayout id="pair" height="155" layout="H:|[a]-10-[b(==a)]|;V:|[a]|;V:|[b]|">
+                <groupbox name="a" label="g.source" axis="vertical" padding="28 10 12" spacing="8">
+                  <editbox id="source" height="28"/>
+                  <static label="g.type"/>
+                </groupbox>
+                <groupbox name="b" label="g.preview" axis="vertical" padding="28 10 12">
+                  <editbox multiline="true" readonly="true" id="result" mode="help"/>
+                </groupbox>
+              </autolayout>
+              <static label="g.columns" class="kicker" height="20"/>
+              <tilelayout id="tiles" column-width="130" column-gap="8" row-gap="8">
+                <checkbox title="g.file"/><checkbox title="g.format"/><checkbox title="g.quality"/>
+                <checkbox title="demo.state"/><checkbox title="g.source"/><checkbox title="demo.action"/>
+              </tilelayout>
+              <static label="g.drag" height="30"/>
+            </vlayout>
+          </hlayout>
+        </panel>
+      </tablayout>
+    </panel>
+    <statusbar id="status" height="auto"/>
+  </vlayout>
 </window>

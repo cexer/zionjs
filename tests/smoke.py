@@ -462,6 +462,11 @@ def abi(bin_dir):
     assert not user.GetWindowLongW(ptr(ha),-20)&8
     verify("!window.resize(-1,0) && !window.show('unknown') && !window.ontop('true') && !window.icon('invalid')")
     verify("window.icon('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=') && !!$('#brand').attr('src')")
+    verify("""(function(){
+        var icon=$("#brand")[0], title=$("#caption")[0];
+        var gap=title.getBoundingClientRect().left-icon.getBoundingClientRect().right;
+        return gap===parseInt($(icon).css("margin-right"),10);
+    })()""")
     assert user.SendMessageW(ptr(ha),0x7f,0,0) and user.SendMessageW(ptr(ha),0x7f,1,0)
     verify("window.hide()")
     assert not user.IsWindowVisible(ha) and user.IsWindowVisible(hb)
@@ -501,6 +506,15 @@ def abi(bin_dir):
     thread.start()
     assert z.zionjsRunLoop()==0,z.zionjsGetLastError()
     thread.join()
+    verify("""(function(){
+        var shell=$(".zui-window"), tracks=shell.children(".zui-vlayout");
+        var title=tracks.children("#titlebar"), content=tracks.children(".zui-panel.zui-window-content");
+        return shell.length===1 && !shell.is("[axis]") && tracks.length===1 && tracks.is('[axis="vertical"]') &&
+            title.length===1 && content.length===1 && !content.is(".zui-frame,[axis]") &&
+            content.children(".zui-vlayout").length===1 &&
+            title[0].getBoundingClientRect().bottom===content[0].getBoundingClientRect().top &&
+            content[0].getBoundingClientRect().bottom===shell[0].getBoundingClientRect().bottom;
+    })()""")
     verify("""$("#widgets").is(":visible") && $("#second").is("[hidden]") &&
         $("#format").val()==="jpg" && $("#reading").text()==="50" &&
         $("#files")[0].offsetWidth===160 && $("#top")[0].offsetHeight===70 &&
@@ -732,51 +746,53 @@ def standalone(home):
     (ui/"standalone.xml").write_text("""<window title="ABI" buttons="min|max|close" size="632x414"
         min="400x300" max="750x480" theme="ink">
       <script src="standalone.js"/>
-      <hlayout height="48">
-        <panel id="left"/>
-        <hsplitter id="horizontal" width="10" min-width="40" max-width="180" initial-width="90"/>
-        <panel/>
-      </hlayout>
-      <vlayout height="170">
-        <panel id="upper"/>
-        <vsplitter id="vertical" height="10" min-height="40" max-height="110" initial-height="80"/>
-        <panel/>
+      <vlayout>
+        <hlayout height="48">
+          <panel id="left"/>
+          <hsplitter id="horizontal" width="10" min-width="40" max-width="180" initial-width="90"/>
+          <panel/>
+        </hlayout>
+        <vlayout height="170">
+          <panel id="upper"/>
+          <vsplitter id="vertical" height="10" min-height="40" max-height="110" initial-height="80"/>
+          <panel/>
+        </vlayout>
+        <static id="greeting" label="greet"/>
+        <editbox id="draft" placeholder="greet" value="hello"
+                 raw="attr:value" live="eval:this.value" missing="eval:data === undefined"/>
+        <messagebox id="ask">
+          <static>Keep</static>
+          <pushbutton command="retry" label="Retry"/>
+          <pushbutton command="cancel" label="Cancel"/>
+        </messagebox>
+        <checkbox id="pin" title="Pin" disabled="eval:data.locked" visible="attr:missing"/>
+        <listbox id="records">
+          <item><pushbutton field="name"/></item>
+          <menubox>
+            <item command="edit" title="Edit" visible="call:canOpen" checked="eval:data.done"
+                  disabled="eval:this.getAttribute('invoke') === 'edit' &amp;&amp; data.locked">
+              <script embed="true"><![CDATA[
+                window.scopeRuns++;
+                function canOpen(dom, data) {
+                  return dom === this && data.count < 5 && data.hasProfile;
+                }
+              ]]></script>
+            </item>
+            <item command="create" title="Create" visible="call:canOpen">
+              <script embed="true">function canOpen(dom, data) {return !data.hasProfile;}</script>
+            </item>
+            <separator/>
+            <item command="always" title="Always" visible="attr:invoke" checked="call:globalCheck"/>
+            <item command="broken" title="Broken" visible="call:fail">
+              <script embed="true">function fail() {throw Error("local failure");}</script>
+            </item>
+            <item command="missing" title="Missing" visible="call:noSuchFunction"/>
+            <item command="invalid" title="Invalid" visible="eval:("/>
+            <item command="off" title="Never" visible="false"/>
+            <item command="static" title="Static" checked="true" disabled="true"/>
+          </menubox>
+        </listbox>
       </vlayout>
-      <static id="greeting" label="greet"/>
-      <editbox id="draft" placeholder="greet" value="hello"
-               raw="attr:value" live="eval:this.value" missing="eval:data === undefined"/>
-      <messagebox id="ask">
-        <static>Keep</static>
-        <pushbutton command="retry" label="Retry"/>
-        <pushbutton command="cancel" label="Cancel"/>
-      </messagebox>
-      <checkbox id="pin" title="Pin" disabled="eval:data.locked" visible="attr:missing"/>
-      <listbox id="records">
-        <item><pushbutton field="name"/></item>
-        <menubox>
-          <item command="edit" title="Edit" visible="call:canOpen" checked="eval:data.done"
-                disabled="eval:this.getAttribute('invoke') === 'edit' &amp;&amp; data.locked">
-            <script embed="true"><![CDATA[
-              window.scopeRuns++;
-              function canOpen(dom, data) {
-                return dom === this && data.count < 5 && data.hasProfile;
-              }
-            ]]></script>
-          </item>
-          <item command="create" title="Create" visible="call:canOpen">
-            <script embed="true">function canOpen(dom, data) {return !data.hasProfile;}</script>
-          </item>
-          <separator/>
-          <item command="always" title="Always" visible="attr:invoke" checked="call:globalCheck"/>
-          <item command="broken" title="Broken" visible="call:fail">
-            <script embed="true">function fail() {throw Error("local failure");}</script>
-          </item>
-          <item command="missing" title="Missing" visible="call:noSuchFunction"/>
-          <item command="invalid" title="Invalid" visible="eval:("/>
-          <item command="off" title="Never" visible="false"/>
-          <item command="static" title="Static" checked="true" disabled="true"/>
-        </menubox>
-      </listbox>
     </window>""","utf8")
     (ui/"standalone.js").write_text("""
     var saved=null,initial;

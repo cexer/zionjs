@@ -524,8 +524,6 @@ local function children(node,filter,asTemplate)
             end
         elseif part.markup then
             if not filter then emit(part.markup) end
-        elseif node==root and definitions[node.tag] and definitions[node.tag].document and (part.tag=="style" or part.tag=="script") and part.attrs.src then
-            resource(part)
         elseif (not filter or part.tag==filter) and not part.skip then
             render(part,asTemplate or part.tag)
         end
@@ -685,6 +683,16 @@ end
 -- Default instances use the same normalized nodes as application XML.
 local document=definitions[root.tag] and definitions[root.tag].document
 if document then
+    -- Collect document resources before projecting children into nested layouts.
+    local content={}
+    for _,part in ipairs(root.content) do
+        if type(part)=="table" and (part.tag=="style" or part.tag=="script") and part.attrs.src then
+            resource(part)
+        else
+            content[#content+1]=part
+        end
+    end
+    root.content=content
     for _,instance in ipairs(instances) do
         place("templates", "", function() render(instance,instance.tag) end)
     end

@@ -14,7 +14,7 @@ We’ll build a status notice that says **Saved** in bold. Start with fixed text
 
 ### Define the template
 
-Create `app/components/notice.zut`. Save as UTF-8 with a single `<zui>` root. The first template name, `notice`, matches the file stem. The `template` element holds the HTML to generate.
+Create `app/components/notice.zut`. Save as UTF-8 with a single `<zui>` root. One template must match the file stem, here `notice`. Private templates may precede it. The `template` element holds the HTML to generate.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -341,6 +341,8 @@ Call `zionjsParseTemplateFile("app/app.xml")` to inspect the generated document 
 During a normal launch, ZionJS caches the generated HTML beside the XML. Edit the XML or ZUT source. Drag-and-drop preview renders in memory. Inline JS, CSS and event attributes keep their literal source. In application XML, use CDATA when a script contains XML-sensitive characters.
 
 ## Templates and default instances
+
+For example, `menubox.zut` declares the shared popup `menu`. The editor declares `edit-menu` with `menubox`, `item` and `separator` in `editbox.zut`. Opening it resolves the available actions against the current selection and read-only state.
 
 Each `<template name="…">` under `<zui>` defines how to render a component. Sibling component elements declare default instances. Each instance needs a unique id. The compiler registers all templates before resolving instances so declaration order does not matter. Most files contain only templates.
 

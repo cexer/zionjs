@@ -1,7 +1,7 @@
 ZUI.install(function () {
     "use strict";
     var resolve=ZUI.resolve;
-    var popup = $("#menu")[0];
+    var popup = ZUI.templates("#menu").appendTo(document.body)[0];
     function closeMenu() {
         ZUI.emit("hideTip");
         if (!popup) return;
@@ -14,10 +14,17 @@ ZUI.install(function () {
         },false);
         window.addEventListener("blur",closeMenu,false);
     }
-    function menu(owner, event, record, choose) {
+    function menu(request) {
+        var event=request.event, record=request.record, choose=request.choose;
         event.preventDefault();
         closeMenu();
-        var source = ZUI.clone(owner,"menu"), separator = null;
+        var separator = null;
+        var source = request.template ? request.template.clone()[0] : ZUI.clone(request.owner,"menu");
+        if (request.template) {
+            $(source).find("[i18n]").each(function () {
+                $(this).text(ZT($(this).attr("i18n"),$(this).text()));
+            });
+        }
         Array.prototype.slice.call(source.children).forEach(function (button) {
             if (button.tagName === "HR") { separator = button; return; }
             try {
@@ -33,6 +40,7 @@ ZUI.install(function () {
             }
             if (separator && popup.children.length) popup.appendChild(separator);
             separator = null;
+            if (request.keepFocus) button.onmousedown = function (e) { e.preventDefault(); };
             button.onclick = function () {
                 if (button.disabled) return;
                 var action = button.getAttribute("invoke");
@@ -52,14 +60,7 @@ ZUI.install(function () {
     ZUI.component("menubox", {
         mount:function () { return {close:closeMenu}; }
     });
-    ZUI.on("closeMenu",closeMenu);
     ZUI.on("dismiss",closeMenu);
     $(document).on("zion-language",closeMenu);
-    ZUI.on("popup",function (request) {
-        if (request.content) {
-            popup.appendChild(request.content);
-            popup.removeAttribute("hidden");
-            positionMenu(popup,request.event);
-        } else menu(request.owner,request.event,request.record,request.choose);
-    });
+    ZUI.on("popup",menu);
 });

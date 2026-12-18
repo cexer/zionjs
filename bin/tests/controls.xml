@@ -2,26 +2,28 @@
   <style src="demo.css"/>
   <script src="controls.js"/>
   <script src="demo.js"/>
-  <vlayout padding="18" spacing="12">
-    <static class="kicker" height="20">02    /    TABLE &amp; EVENTS</static>
-    <hlayout height="32" spacing="8">
-      <editbox id="query" placeholder="demo.query" />
-      <pushbutton id="clear" width="75" label="demo.clear"/>
-      <pushbutton id="theme" width="120" label="hello.theme"/>
-    </hlayout>
-    <gridbox id="tasks" empty="demo.empty" resizable="true">
-      <column width="46%" title="demo.task" field="title" />
-      <column width="28%" title="demo.state" field="state" />
-      <column width="26%" title="demo.action">
-        <pushbutton command="toggle" label="demo.toggle" />
-      </column>
-      <menubox>
-        <item command="toggle" title="demo.toggle" />
-        <separator />
-        <item command="details" title="demo.details" />
-      </menubox>
-    </gridbox>
-    <static id="detail" height="24" label="demo.hint"/>
+  <vlayout>
+    <vlayout padding="18" spacing="12">
+      <static class="kicker" height="20">02    /    TABLE &amp; EVENTS</static>
+      <hlayout height="32" spacing="8">
+        <editbox id="query" placeholder="demo.query" />
+        <pushbutton id="clear" width="75" label="demo.clear"/>
+        <pushbutton id="theme" width="120" label="hello.theme"/>
+      </hlayout>
+      <gridbox id="tasks" empty="demo.empty" resizable="true">
+        <column width="46%" title="demo.task" field="title" />
+        <column width="28%" title="demo.state" field="state" />
+        <column width="26%" title="demo.action">
+          <pushbutton command="toggle" label="demo.toggle" />
+        </column>
+        <menubox>
+          <item command="toggle" title="demo.toggle" />
+          <separator />
+          <item command="details" title="demo.details" />
+        </menubox>
+      </gridbox>
+      <static id="detail" height="24" label="demo.hint"/>
+    </vlayout>
+    <statusbar id="status" height="auto"/>
   </vlayout>
-  <statusbar id="status" height="auto"/>
 </window>

@@ -15,7 +15,6 @@
 #hint {line-height:19px}
 #events {font:12px/19px Consolas,"Microsoft YaHei UI",monospace;white-space:pre-wrap;word-wrap:break-word}
 #counter {font:bold 16px/24px Consolas,monospace}
-.default .zui-frame {background:white;border:1px solid #bbcbd6;border-radius:5px}
 #split:hover {background-color:#93bafa}
 #sample-all #jobs table {min-width:240px}
 #sample-all #jobs th, #sample-all #jobs td {padding-left:4px; padding-right:4px}

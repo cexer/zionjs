@@ -1,5 +1,5 @@
-window|window.title size min max resizable draggable buttons theme icon padding spacing distribute|ready resize language
-panel|scroll padding|scroll
+window|window.title size min max resizable draggable buttons theme icon|ready resize language
+panel|border scroll padding|scroll
 groupbox|label axis spacing padding distribute|container
 statusbar|padding|display
 hlayout|spacing padding distribute flow justify|layout
@@ -24,7 +24,7 @@ tablayout|tablayout.id scroll padding|pageselect prepare scroll
 tab|tab.id title target|tab
 confirm|id|action escape dismiss
 menu||menu choose
-menuitem|title label command menu.visible menu.hidden menu.checked menu.disabled|choose
+menuitem|title label command shortcut menu.visible menu.hidden menu.checked menu.disabled|choose
 menusep||display
 attributes|id name class width height tooltip minimum align inset padding spacing scroll axis flow justify share distribute columns column-width column-gap row-gap|internal
 titlebar|window.title buttons icon draggable|system

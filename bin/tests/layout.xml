@@ -2,31 +2,33 @@
   <style src="demo.css"/>
   <script src="layout.js"/>
   <script src="demo.js"/>
-  <vlayout padding="20" spacing="12">
-    <static class="kicker" height="20">03    /    VISUAL FORMAT LANGUAGE</static>
-    <autolayout id="split">
-      <script language="vfl">
-        H:|[left]-12-[right(==left)]|
-        V:|[left]|
-        V:|[right]|
-      </script>
-      <groupbox name="left" label="demo.input" axis="vertical" padding="32 16 16" spacing="12">
-        <static height="24" label="demo.adjust"/>
-        <editbox height="32" id="message" placeholder="demo.message" />
-        <hlayout height="30" flow="row" spacing="8">
-          <slider id="level" min="10" max="100" step="5" output="level-output" />
-        </hlayout>
-        <checkbox id="caps" title="demo.caps" height="24" />
-      </groupbox>
-      <groupbox name="right" label="demo.preview" axis="vertical" padding="32 16 16" spacing="12">
-        <editbox multiline="true" readonly="true" id="preview" mode="help"/>
-        <static id="geometry" height="24"/>
-      </groupbox>
-    </autolayout>
-    <hlayout height="32" spacing="12">
-      <static label="demo.resize"/>
-      <pushbutton id="theme" width="120" label="hello.theme"/>
-    </hlayout>
+  <vlayout>
+    <vlayout padding="20" spacing="12">
+      <static class="kicker" height="20">03    /    VISUAL FORMAT LANGUAGE</static>
+      <autolayout id="split">
+        <script language="vfl">
+          H:|[left]-12-[right(==left)]|
+          V:|[left]|
+          V:|[right]|
+        </script>
+        <groupbox name="left" label="demo.input" axis="vertical" padding="32 16 16" spacing="12">
+          <static height="24" label="demo.adjust"/>
+          <editbox height="32" id="message" placeholder="demo.message" />
+          <hlayout height="30" flow="row" spacing="8">
+            <slider id="level" min="10" max="100" step="5" output="level-output" />
+          </hlayout>
+          <checkbox id="caps" title="demo.caps" height="24" />
+        </groupbox>
+        <groupbox name="right" label="demo.preview" axis="vertical" padding="32 16 16" spacing="12">
+          <editbox multiline="true" readonly="true" id="preview" mode="help"/>
+          <static id="geometry" height="24"/>
+        </groupbox>
+      </autolayout>
+      <hlayout height="32" spacing="12">
+        <static label="demo.resize"/>
+        <pushbutton id="theme" width="120" label="hello.theme"/>
+      </hlayout>
+    </vlayout>
+    <statusbar id="status" height="auto"/>
   </vlayout>
-  <statusbar id="status" height="auto"/>
 </window>
