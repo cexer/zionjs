@@ -2,7 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C 接口与事件 · ZionJS</title><link rel="stylesheet" href="../site.css">
 <header><button id="toggle" aria-label="目录">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.17 · x64 / ABI 1.0</small><a href="../bridge.html">English</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
-<div class="wrap"><aside><input type="search" aria-label="筛选" placeholder="查找指南或组件…"><nav><section><b>指南</b><a data-key="index index" href="index.html">快速开始</a><a data-key="templates templates" href="templates.html">模板与 XML</a><a aria-current="page" data-key="bridge bridge" href="bridge.html">C 接口与事件</a><a data-key="api api" href="api.html">C 函数参考</a><a data-key="javascript javascript" href="javascript.html">JavaScript 接口</a><a data-key="locale locale" href="locale.html">多语言</a><a data-key="themes themes" href="themes.html">主题</a><a data-key="release release" href="release.html">构建与发布</a></section><section><b>窗口</b><a data-key="window window" href="window.html">window · 窗口</a><a data-key="panel panel" href="panel.html">panel · 面板</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox · 分组框</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar · 状态栏</a></section><section><b>排版</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout · 横向布局</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout · 纵向布局</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout · 平铺布局</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout · 约束布局</a><a data-key="splitter splitter" href="splitter.html">splitter · 分隔条</a></section><section><b>表单</b><a data-key="label static" href="label.html">static · 标签</a><a data-key="button pushbutton" href="button.html">pushbutton · 按钮</a><a data-key="input editbox" href="input.html">editbox · 单行输入</a><a data-key="check checkbox" href="check.html">checkbox · 复选框</a><a data-key="select dropbox" href="select.html">dropbox · 下拉选择</a><a data-key="slider slider" href="slider.html">slider · 滑块</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline · 只读文本框</a></section><section><b>数据</b><a data-key="grid gridbox" href="grid.html">gridbox · 表格</a><a data-key="column column" href="column.html">column · 表格列</a><a data-key="row row" href="row.html">row · 行片段</a><a data-key="cell cell" href="cell.html">cell · 单元格片段</a><a data-key="listbox listbox" href="listbox.html">listbox · 列表框</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item · 列表项</a><a data-key="option dropbox / item" href="option.html">dropbox / item · 下拉选项</a><a data-key="image imagebox" href="image.html">imagebox · 图片</a></section><section><b>导航</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip · 页签栏</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout · 页签内容区</a><a data-key="tab tab" href="tab.html">tab · 页签</a></section><section><b>对话框与菜单</b><a data-key="confirm messagebox" href="confirm.html">messagebox · 消息框</a><a data-key="menu menubox" href="menu.html">menubox · 右键菜单</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item · 菜单项</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator · 菜单分隔线</a></section><section><b>内部模板</b><a data-key="attributes attributes" href="attributes.html">attributes · 属性转发</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar · 标题栏</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip · 悬停提示</a></section></nav></aside>
+<div class="wrap"><aside><input type="search" aria-label="筛选" placeholder="查找指南或组件…"><nav><section><b>指南</b><a data-key="index index" href="index.html">快速开始</a><a data-key="templates templates" href="templates.html">模板与 XML</a><a data-key="components components" href="components.html">定义组件与运行时</a><a aria-current="page" data-key="bridge bridge" href="bridge.html">C 接口与事件</a><a data-key="api api" href="api.html">C 函数参考</a><a data-key="javascript javascript" href="javascript.html">JavaScript 接口</a><a data-key="locale locale" href="locale.html">多语言</a><a data-key="themes themes" href="themes.html">主题</a><a data-key="release release" href="release.html">构建与发布</a></section><section><b>窗口</b><a data-key="window window" href="window.html">window · 窗口</a><a data-key="panel panel" href="panel.html">panel · 面板</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox · 分组框</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar · 状态栏</a></section><section><b>排版</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout · 横向布局</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout · 纵向布局</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout · 平铺布局</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout · 约束布局</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter · 水平分隔条</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter · 垂直分隔条</a></section><section><b>表单</b><a data-key="label static" href="label.html">static · 标签</a><a data-key="button pushbutton" href="button.html">pushbutton · 按钮</a><a data-key="input editbox" href="input.html">editbox · 单行输入</a><a data-key="check checkbox" href="check.html">checkbox · 复选框</a><a data-key="select dropbox" href="select.html">dropbox · 下拉选择</a><a data-key="slider slider" href="slider.html">slider · 滑块</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline · 只读文本框</a></section><section><b>数据</b><a data-key="grid gridbox" href="grid.html">gridbox · 表格</a><a data-key="column column" href="column.html">column · 表格列</a><a data-key="row row" href="row.html">row · 行片段</a><a data-key="cell cell" href="cell.html">cell · 单元格片段</a><a data-key="listbox listbox" href="listbox.html">listbox · 列表框</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item · 列表项</a><a data-key="option dropbox / item" href="option.html">dropbox / item · 下拉选项</a><a data-key="image imagebox" href="image.html">imagebox · 图片</a></section><section><b>导航</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip · 页签栏</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout · 页签内容区</a><a data-key="tab tab" href="tab.html">tab · 页签</a></section><section><b>对话框与菜单</b><a data-key="confirm messagebox" href="confirm.html">messagebox · 消息框</a><a data-key="menu menubox" href="menu.html">menubox · 右键菜单</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item · 菜单项</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator · 菜单分隔线</a></section><section><b>内部模板</b><a data-key="attributes attributes" href="attributes.html">attributes · 属性转发</a><a data-key="root root" href="root.html">root · 根节点绑定</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar · 标题栏</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip · 悬停提示</a></section></nav></aside>
 <main><div class="eyebrow">指南</div><h1>C 接口与事件</h1><p><strong>C 宿主负责窗口和业务状态。</strong> XML 声明要显示哪些控件，JavaScript 处理用户输入并调用宿主。下面先用 C 打开一个窗口，再让页面和宿主双向通信。查函数原型、参数和返回值可直接打开 <a href="api.html">C 函数参考</a>。</p><h2>1. 用 C 打开窗口</h2><p>将 SDK 中的 <code>bin/</code> 复制到工程目录，保留其中的 DLL 和 <code>zionjs/</code> 资源。把 <code>include/</code> 和 <code>lib/</code> 放在 <code>bin/</code> 旁。先将下面的窗口保存为 <code>bin/app/app.xml</code>。</p><pre><button>复制</button><span>&lt;window title=&quot;Hello&quot; size=&quot;480x320&quot; buttons=&quot;close&quot;&gt;
   &lt;static&gt;Hello, ZionJS&lt;/static&gt;
 &lt;/window&gt;</span></pre><p>在工程根目录创建 <code>main.c</code>。下面是可直接编译的完整程序。</p><pre><button>复制</button><span>#include &lt;stdio.h&gt;
@@ -55,58 +55,4 @@ options.opaque = &amp;count;</span></pre><h2>3. 从 C 向页面投递事件</h2>
     fprintf((FILE*)opaque, &quot;[%d] %s:%d %s\n&quot;, level, source, line, message);
 }</span></pre><p>在创建窗口前注册。最低日志级别可以用 DEBUG、INFO、WARNING、ERROR 对应的常量指定。回调在产生日志的线程上同步执行，需保留的文字应在回调结束前复制。</p><pre><button>复制</button><span>ZionJSLogOptions logs = { ZIONJS_LOG_INFO, logLine, stderr };
 if (!zionjsSetLogOptions(&amp;logs)) return 1;</span></pre><p>释放日志上下文前调用 <code>zionjsSetLogOptions(NULL)</code>。全部函数的原型和返回值见 <a href="api.html">C 函数参考</a>。</p>
-<footer><span><a href="templates.html">← 模板与 XML</a></span><a href="api.html">C 函数参考 →</a></footer></main></div>
-<script>
-const apiFilter=document.getElementById('api-filter');
-if(apiFilter){
- apiFilter.oninput=()=>{
-  const q=apiFilter.value.trim().toLowerCase();
-  let matches=0;
-  for(const group of document.querySelectorAll('.api-group')){
-   let visible=0;
-   for(const item of group.querySelectorAll('article')){
-    item.hidden=!item.textContent.toLowerCase().includes(q);
-    if(!item.hidden)visible++;
-   }
-   group.hidden=!visible;
-   matches+=visible;
-  }
-  document.getElementById('api-empty').hidden=matches!==0;
- };
- const other=document.querySelector('header a[href$=".html"]');
- if(other){
-  const target=other.getAttribute('href');
-  const sync=()=>other.href=target+location.hash;
-  sync();
-  window.addEventListener('hashchange',sync);
- }
-}
-document.querySelectorAll('.preview').forEach(box=>{
- const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
- buttons.forEach((button,i)=>button.onclick=()=>{
-  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
- });
-});
-const aside=document.querySelector('aside'),input=document.querySelector('input');
-function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
-reveal();
-document.getElementById('toggle').onclick=()=>{aside.classList.toggle('open');reveal()};
-document.onkeydown=e=>{if(e.key==='Escape')aside.classList.remove('open')};
-input.oninput=()=>{
- const q=input.value.toLowerCase().trim().replace(/^zui-/,'');
- for(const section of document.querySelectorAll('nav section')){
-  let count=0;
-  for(const a of section.querySelectorAll('a')){
-   a.hidden=!(a.dataset.key+' '+a.textContent).toLowerCase().includes(q);
-   if(!a.hidden)count++;
-  }
-  section.hidden=!count;
- }
-};
-for(const b of document.querySelectorAll('pre button'))b.onclick=async()=>{
- const old=b.textContent;
- try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='✓'}
- catch(e){window.getSelection().selectAllChildren(b.nextElementSibling)}
- setTimeout(()=>b.textContent=old,1400)
-};
-</script></html>
+<footer><span><a href="components.html">← 定义组件与运行时</a></span><a href="api.html">C 函数参考 →</a></footer></main></div><script src="../jquery.js"></script><script src="../manual.js"></script></html>

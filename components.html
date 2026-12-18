@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a component · ZionJS</title><link rel="stylesheet" href="site.css">
+<header><button id="toggle" aria-label="Menu">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.17 · x64 / ABI 1.0</small><a href="zh/components.html">简体中文</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
+<div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a aria-current="page" data-key="components components" href="components.html">Build a component</a><a data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="javascript javascript" href="javascript.html">JavaScript API</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">window</a><a data-key="panel panel" href="panel.html">panel</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">static</a><a data-key="button pushbutton" href="button.html">pushbutton</a><a data-key="input editbox" href="input.html">editbox</a><a data-key="check checkbox" href="check.html">checkbox</a><a data-key="select dropbox" href="select.html">dropbox</a><a data-key="slider slider" href="slider.html">slider</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">gridbox</a><a data-key="column column" href="column.html">column</a><a data-key="row row" href="row.html">row</a><a data-key="cell cell" href="cell.html">cell</a><a data-key="listbox listbox" href="listbox.html">listbox</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item</a><a data-key="option dropbox / item" href="option.html">dropbox / item</a><a data-key="image imagebox" href="image.html">imagebox</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout</a><a data-key="tab tab" href="tab.html">tab</a></section><section><b>Dialogs and menus</b><a data-key="confirm messagebox" href="confirm.html">messagebox</a><a data-key="menu menubox" href="menu.html">menubox</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">attributes</a><a data-key="root root" href="root.html">root</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip</a></section></nav></aside>
+<main><div class="eyebrow">Guides</div><h1>Build a component</h1><p>A component combines a structure, a behavior and a public API. The ZUT template describes the HTML. JavaScript handles interaction. Window XML places each instance and supplies its parameters. A component that only displays fixed content can stop at the template.</p><h2>Start with the caller</h2><p>Build two counting buttons. A starts at 2 and B starts at 10. Clicking A once displays A 3 on the button and <code>a = 3</code> in the status line. B still reads 10. The button owns the count and its display. The application listens for <code>counted</code>.</p><ul><li><code>$(&quot;#a&quot;)</code> returns a jQuery selection for events and styling.</li><li><code>$counter(&quot;#a&quot;)</code> and <code>$(&quot;#a&quot;).counter</code> return the same public instance. Read the property without parentheses.</li><li><code>$counter(&quot;#a&quot;).value()</code> reads A. <code>$(&quot;#b&quot;).counter.reset()</code> resets only B.</li><li><code>$counter(&quot;#a&quot;).dom</code> returns the root as a jQuery object. Use <code>.dom[0]</code> for the native element.</li></ul><h2>1. Define the structure</h2><p>Create an <code>app</code> directory beside the executable. Save the following file as <code>app/components/counter.zut</code>. Use UTF-8 throughout.</p><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;zui&gt;
+  &lt;script for=&quot;counter&quot; src=&quot;components/counter.js&quot;/&gt;
+
+  &lt;template name=&quot;counter&quot;&gt;&lt;![CDATA[
+    &lt;button type=&quot;button&quot; @{root} @{attributes} start=&quot;#{start or &#x27;0&#x27;}&quot;&gt;
+      {{ children() }} &lt;strong&gt;&lt;/strong&gt;
+    &lt;/button&gt;
+  ]]&gt;&lt;/template&gt;
+&lt;/zui&gt;</span></pre><p>ZionJS passes the attributes of the XML tag to the template. Lua renders a native button. <code>@{root}</code> identifies the element to mount. <code>@{attributes}</code> forwards common attributes such as id and height. The template emits start explicitly, inserts the caption with <code>children()</code> and leaves a strong element for the number. When the ID and the component root belong to different elements, select the root to get the instance.</p><p><code>for=&quot;counter&quot;</code> includes this script when the page uses the template. <code>src</code> gives the source path relative to the window XML. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with <code>ZUI.component</code>. Wrap inline code containing XML metacharacters in CDATA. Application scripts declared in the window run after the initial mount.</p><h2>2. Give each button its own count</h2><p>Save this as <code>app/components/counter.js</code>. Read it from the outside in. First find the module setup in <code>install</code>, then the instance setup in <code>mount</code>, then the public methods it returns.</p><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+    &quot;use strict&quot;;
+
+    function number(value) {
+        var n = Number(value);
+        return isFinite(n) ? n : 0;
+    }
+
+    ZUI.component(&quot;counter&quot;, {
+        mount: function (dom) {
+            var $button = $(dom);
+            var $output = $button.children(&quot;strong&quot;);
+            var count = number($button.attr(&quot;start&quot;));
+
+            function set(next) {
+                count = number(next);
+                $output.text(count);
+            }
+
+            function increment() {
+                set(count + 1);
+                runtime.notify(dom, &quot;counted&quot;, count);
+            }
+
+            set(count);
+            $button.on(&quot;click.counter&quot;, increment);
+            this.set = set;
+            this.dispose = function () {
+                $button.off(&quot;click.counter&quot;, increment);
+            };
+
+            return {
+                value: function () { return count; },
+                reset: function () { set(0); }
+            };
+        },
+
+        update: function (dom, changes) {
+            if (changes.start !== undefined) this.set(changes.start);
+        },
+
+        unmount: function (dom) {
+            this.dispose();
+        }
+    });
+});</span></pre><p>The page defines <code>number</code> once. Each mount creates a separate <code>count</code> and click handler. All three lifecycle methods share a private <code>this</code> for that instance, so <code>update</code> can call <code>this.set</code>. The application sees <code>value</code>, <code>reset</code> and the read-only <code>dom</code> property supplied by the framework. In a regular jQuery event handler, <code>this</code> points to the DOM element.</p><h2>3. Declare two instances</h2><p>Save this as <code>app/app.xml</code>. The tag chooses the template. The IDs distinguish instances. Keeping the application script in the window lets other applications reuse the counter.</p><pre><button>Copy</button><span>&lt;window title=&quot;Counters&quot; buttons=&quot;close&quot; size=&quot;480x320&quot;&gt;
+  &lt;script src=&quot;app.js&quot;/&gt;
+  &lt;vlayout padding=&quot;12&quot; spacing=&quot;8&quot;&gt;
+    &lt;counter id=&quot;a&quot; height=&quot;32&quot; start=&quot;2&quot;&gt;A&lt;/counter&gt;
+    &lt;counter id=&quot;b&quot; height=&quot;32&quot; start=&quot;10&quot;&gt;B&lt;/counter&gt;
+    &lt;static id=&quot;status&quot;&gt;Ready&lt;/static&gt;
+  &lt;/vlayout&gt;
+&lt;/window&gt;</span></pre><p>Save this as <code>app/app.js</code>. The component sends a bubbling DOM event with <code>runtime.notify</code>. jQuery exposes the original event as <code>event.originalEvent</code>. Read the number from the event to keep the handler independent of the caption.</p><pre><button>Copy</button><span>ZionJS.ready(function () {
+    $(&quot;#a, #b&quot;).on(&quot;counted.app&quot;, function (event) {
+        var value = event.originalEvent.detail;
+        $(&quot;#status&quot;).text(this.id + &quot; = &quot; + value);
+    });
+});</span></pre><p>Drop <code>app.xml</code> onto an open <code>tests.exe</code> window or use <code>app/app.xml</code> as the <a href="bridge.html">C host entry</a>. Click each button. To try the following snippets, insert them at the end of the ready callback above, one at a time.</p><pre><button>Copy</button><span>var a = $counter(&quot;#a&quot;);
+var b = $(&quot;#b&quot;).counter;
+a.dom.trigger(&quot;click&quot;);
+ZionJS.log([a.value(), b.value(), $(&quot;#status&quot;).text()].join(&quot; / &quot;));</span></pre><p>On a fresh launch the log should read <code>3 / 10 / a = 3</code>. Both accessors require exactly one mounted root. <code>$counter</code> also accepts a DOM node or a single-element jQuery object. An empty selection, multiple matches, a different component type or a pending mount raises an error. Wait for a deferred panel to be prepared before querying its controls.</p><h2>4. Who owns runtime?</h2><p>Loading <code>runtime.js</code> creates one runtime per window document. <code>ZUI.install(fn)</code> immediately calls <code>fn(runtime)</code>. Every module in that document receives the same object. Calling install twice runs the callback twice. External script paths are deduplicated separately. Reloading or opening another window creates a fresh runtime.</p><ul><li>The runtime maintains shared module exports, event subscriptions, layout engines and template nodes. <code>runtime.bank</code> holds the detached template container. <code>runtime.instances</code> indexes its direct children by ID. To find a live control, use its component accessor.</li><li>Keep helpers shared by one component type inside its install closure. Here <code>number</code> belongs there. Avoid adding fields to runtime.</li><li>Keep values, listeners and cleanup functions in the mount closure or the instance context. A count declared in the install closure would make A and B share one number.</li></ul><h3>From page load to mounted instances</h3><ol><li>Lua generates the document and collects the scripts required by its components. JavaScript runs later.</li><li>WKE loads the framework and component scripts. <code>install</code> supplies the runtime and <code>component</code> registers the definition. No counter has mounted yet.</li><li><code>ZUI.mount(document)</code> extracts template fragments and initializes marked controls in the current document. A deferred panel may mount during background preparation or when selected.</li><li>Application code subscribes in <code>ZionJS.ready</code>. Clicking A invokes the handler for A and updates only that count.</li></ol><p>A component that only counts locally can call <code>ZUI.component</code> directly. This example uses <code>install</code> to access <code>runtime.notify</code>. The JavaScript runtime belongs to this document. The native C++ ZionJSRuntime manages windows and the message loop.</p><h3>Choosing the right tool</h3><p>Use <code>runtime.notify(dom, type, detail)</code> to deliver a component event to application code. Use <code>runtime.on(name, fn)</code> and <code>runtime.emit(name, value)</code> to communicate between modules in one document without dispatching a DOM event. Register page-wide listeners in install so each mount does not add another listener. Use jQuery <code>.on()</code> for application events.</p><p>For shared implementations, a provider registers a function with <code>runtime.provide(&quot;rows&quot;, attachRows)</code>. Grid and list modules get it with <code>runtime.require(&quot;rows&quot;)</code> and pass their own roots. Duplicate registrations and missing dependencies raise errors. Declare the provider script first. Calling require never loads a file.</p><p><code>runtime.part(owner, key)</code> clones a stored fragment. <code>runtime.mount(root)</code> extracts fragments and mounts a new subtree. <code>runtime.mountControls(root)</code> only initializes marked roots. <code>runtime.element</code> unwraps a single match. <code>runtime.clear</code> removes children, so unmount them first. Layout modules use <code>runtime.shown</code> and <code>runtime.engines</code>. Applications usually just call <code>ZUI.layout()</code>.</p><h2>5. Update, release and remount</h2><p><code>ZUI.update</code> explicitly invokes the optional update hook. Editing an HTML attribute does not invoke it. Keep the instance when temporarily hiding a control. Before removing a subtree, call <code>ZUI.unmount</code> to release children before their parent. It leaves the DOM in place. The application owns its own event listeners.</p><pre><button>Copy</button><span>var root = $(&quot;#a&quot;);
+ZUI.update(root, {start: 8});
+ZUI.unmount(root);
+ZUI.mount(root);
+var fresh = root.counter;
+fresh.dom.trigger(&quot;click&quot;);</span></pre><p>The update sets A to 8. Remounting reads the original start value of 2, so the click produces 3. Fetch the new public object after remounting. Mounting an already active node again does not duplicate its listeners. Registration checks for name collisions with global functions and jQuery properties. Window operations use <code>window.ontop(true)</code> and other window methods directly.</p><p>Continue with the <a href="javascript.html">JavaScript reference</a>, <a href="menu.html">dynamic conditions</a> or <a href="templates.html">templates and XML</a>.</p>
+<footer><span><a href="templates.html">← Templates & XML</a></span><a href="bridge.html">C API & events →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>

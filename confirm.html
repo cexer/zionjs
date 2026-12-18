@@ -2,12 +2,12 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>messagebox · ZionJS</title><link rel="stylesheet" href="site.css">
 <header><button id="toggle" aria-label="Menu">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>1.0.0.17 · x64 / ABI 1.0</small><a href="zh/confirm.html">简体中文</a><a href="https://github.com/cexer/zionjs">GitHub ↗</a></header>
-<div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="javascript javascript" href="javascript.html">JavaScript API</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">window</a><a data-key="panel panel" href="panel.html">panel</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout</a><a data-key="splitter splitter" href="splitter.html">splitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">static</a><a data-key="button pushbutton" href="button.html">pushbutton</a><a data-key="input editbox" href="input.html">editbox</a><a data-key="check checkbox" href="check.html">checkbox</a><a data-key="select dropbox" href="select.html">dropbox</a><a data-key="slider slider" href="slider.html">slider</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">gridbox</a><a data-key="column column" href="column.html">column</a><a data-key="row row" href="row.html">row</a><a data-key="cell cell" href="cell.html">cell</a><a data-key="listbox listbox" href="listbox.html">listbox</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item</a><a data-key="option dropbox / item" href="option.html">dropbox / item</a><a data-key="image imagebox" href="image.html">imagebox</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout</a><a data-key="tab tab" href="tab.html">tab</a></section><section><b>Dialogs and menus</b><a aria-current="page" data-key="confirm messagebox" href="confirm.html">messagebox</a><a data-key="menu menubox" href="menu.html">menubox</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">attributes</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip</a></section></nav></aside>
-<main><div class="eyebrow">Dialogs and menus / messagebox</div><h1>messagebox</h1><p class="lead">Call ZUI.messageBox for the built-in OK and Cancel dialog. Declare a messagebox only to customize the contents or buttons.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
+<div class="wrap"><aside><input type="search" aria-label="Filter" placeholder="Find a guide or control…"><nav><section><b>Guides</b><a data-key="index index" href="index.html">Get started</a><a data-key="templates templates" href="templates.html">Templates & XML</a><a data-key="components components" href="components.html">Build a component</a><a data-key="bridge bridge" href="bridge.html">C API & events</a><a data-key="api api" href="api.html">C function reference</a><a data-key="javascript javascript" href="javascript.html">JavaScript API</a><a data-key="locale locale" href="locale.html">Languages</a><a data-key="themes themes" href="themes.html">Themes</a><a data-key="release release" href="release.html">Build & deploy</a></section><section><b>Window</b><a data-key="window window" href="window.html">window</a><a data-key="panel panel" href="panel.html">panel</a><a data-key="groupbox groupbox" href="groupbox.html">groupbox</a><a data-key="statusbar statusbar" href="statusbar.html">statusbar</a></section><section><b>Layout</b><a data-key="hlayout hlayout" href="hlayout.html">hlayout</a><a data-key="vlayout vlayout" href="vlayout.html">vlayout</a><a data-key="tilelayout tilelayout" href="tilelayout.html">tilelayout</a><a data-key="autolayout autolayout" href="autolayout.html">autolayout</a><a data-key="hsplitter hsplitter" href="hsplitter.html">hsplitter</a><a data-key="vsplitter vsplitter" href="vsplitter.html">vsplitter</a></section><section><b>Forms</b><a data-key="label static" href="label.html">static</a><a data-key="button pushbutton" href="button.html">pushbutton</a><a data-key="input editbox" href="input.html">editbox</a><a data-key="check checkbox" href="check.html">checkbox</a><a data-key="select dropbox" href="select.html">dropbox</a><a data-key="slider slider" href="slider.html">slider</a><a data-key="textbox editbox · multiline" href="textbox.html">editbox · multiline</a></section><section><b>Data</b><a data-key="grid gridbox" href="grid.html">gridbox</a><a data-key="column column" href="column.html">column</a><a data-key="row row" href="row.html">row</a><a data-key="cell cell" href="cell.html">cell</a><a data-key="listbox listbox" href="listbox.html">listbox</a><a data-key="listitem listbox / item" href="listitem.html">listbox / item</a><a data-key="option dropbox / item" href="option.html">dropbox / item</a><a data-key="image imagebox" href="image.html">imagebox</a></section><section><b>Navigation</b><a data-key="tabstrip tabstrip" href="tabstrip.html">tabstrip</a><a data-key="tablayout tablayout" href="tablayout.html">tablayout</a><a data-key="tab tab" href="tab.html">tab</a></section><section><b>Dialogs and menus</b><a aria-current="page" data-key="confirm messagebox" href="confirm.html">messagebox</a><a data-key="menu menubox" href="menu.html">menubox</a><a data-key="menuitem menubox / item" href="menuitem.html">menubox / item</a><a data-key="menusep menubox / separator" href="menusep.html">menubox / separator</a></section><section><b>Framework parts</b><a data-key="attributes attributes" href="attributes.html">attributes</a><a data-key="root root" href="root.html">root</a><a data-key="titlebar titlebar" href="titlebar.html">titlebar</a><a data-key="tooltip tooltip" href="tooltip.html">tooltip</a></section></nav></aside>
+<main><div class="eyebrow">Dialogs and menus / messagebox</div><h1>messagebox</h1><p class="lead">Call $messagebox().show for the built-in OK and Cancel dialog. Declare a messagebox only to customize the contents or buttons.</p><p class="jump"><a href="#parameters">Parameters</a><a href="#events">Events</a><a href="#example">Example</a><a href="#template">Source</a></p><div class="preview"><div class="themes"><button type="button" aria-pressed="true">Win98</button><button type="button" aria-pressed="false">Windows XP</button><button type="button" aria-pressed="false">Modern</button></div><a href="gallery/en_US/win98-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
 <img src="gallery/en_US/win98-confirm.png" alt="Message box · Win98" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><a hidden href="gallery/en_US/winxp-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
 <img src="gallery/en_US/winxp-confirm.png" alt="Message box · Windows XP" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><a hidden href="gallery/en_US/default-confirm.png" class="sample" style="max-width:451px;aspect-ratio:451/160">
 <img src="gallery/en_US/default-confirm.png" alt="Message box · Modern" style="width:168.51441241685143%;left:-32.81596452328159%;top:-85.625%"></a><small>Open full window</small></div><h2>Show the built-in dialog</h2><p>Every window supplies a message box. This example needs no additional XML. Button captions can change with the language. Clicking OK always returns the command <code>accept</code>.</p><pre><button>Copy</button><span>ZionJS.ready(function () {
-    ZUI.messageBox(&quot;Save changes?&quot;, function (command) {
+    $messagebox().show(&quot;Save changes?&quot;, function (command) {
         if (command === &quot;accept&quot;) {
             ZionJS.log(&quot;Save confirmed&quot;);
         } else if (command === &quot;cancel&quot;) {
@@ -17,23 +17,25 @@
         }
     });
 });</span></pre><h2>Ask a follow-up question</h2><p>Calling without arguments returns a controller without opening the dialog. Each prompt closes before its callback runs, so the callback can safely start the next step. Both forms also accept <code>{text, callback}</code>. Each window displays one prompt at a time.</p><pre><button>Copy</button><span>ZionJS.ready(function () {
-    var box = ZUI.messageBox();
+    var box = $messagebox();
     box.show(&quot;Start export?&quot;, function (command) {
         if (command !== &quot;accept&quot;) return;
         box.show(&quot;Open the output folder?&quot;, function (next) {
             ZionJS.log(next);
         });
     });
-});</span></pre><h2>Customize the buttons</h2><p>The XML below places two buttons under the built-in message area. The <code>label</code> supplies the caption. The <code>command</code> determines the string sent to the callback. A button with <code>command=&quot;save&quot;</code> returns <code>&quot;save&quot;</code> without calling the host. Use <code>$(&quot;#ask&quot;).messageBox()</code> to get the custom controller, or pass arguments to open it directly as shown below.</p><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>id</code></th><td>string</td><td>Document ID. Keep it unique across mounted panels.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>callback(command)</code></th><td>Click closes the dialog and returns the button command. Built-in buttons return accept or cancel. Custom commands such as save and retry are returned unchanged.</td></tr><tr><th scope="row"><code>Escape</code></th><td>Closes the active dialog with cancel. Focus starts on the cancel button when present.</td></tr><tr><th scope="row"><code>dismiss()</code></th><td>Closing in code or replacing an active dialog completes it once with dismiss. Repeated dismiss calls do nothing.</td></tr></tbody></table></div><p><a href="javascript.html#ZUI.messageBox">ZUI.messageBox ↗</a></p><div class="detail">The component owns its message area. Each pushbutton command is the exact string passed to the callback. Only perform the action on an explicit match.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;messagebox id=&quot;ask&quot;&gt;
+});</span></pre><h2>Customize the buttons</h2><p>The XML below places two buttons under the built-in message area. The <code>label</code> supplies the caption. The <code>command</code> determines the string sent to the callback. A button with <code>command=&quot;save&quot;</code> returns <code>&quot;save&quot;</code> without calling the host. Use <code>$messagebox(&quot;#ask&quot;)</code> to get the custom controller, then call its show method.</p><h2 id="parameters">Parameters</h2><div class="spec"><table><thead><tr><th scope="col">Attribute</th><th scope="col">Default / format</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row"><code>id</code></th><td>string</td><td>Document ID. Keep it unique across mounted panels.</td></tr></tbody></table></div><h2 id="events">Events and callbacks</h2><div class="spec"><table><thead><tr><th scope="col">Event or callback</th><th scope="col">When it runs</th></tr></thead><tbody><tr><th scope="row"><code>callback(command)</code></th><td>Click closes the dialog and returns the button command. Built-in buttons return accept or cancel. Custom commands such as save and retry are returned unchanged.</td></tr><tr><th scope="row"><code>Escape</code></th><td>Closes the active dialog with cancel. Focus starts on the cancel button when present.</td></tr><tr><th scope="row"><code>dismiss()</code></th><td>Closing in code or replacing an active dialog completes it once with dismiss. Repeated dismiss calls do nothing.</td></tr></tbody></table></div><p><a href="javascript.html#$messagebox">$messagebox ↗</a></p><div class="detail">The component owns its message area. Each pushbutton command is the exact string passed to the callback. Only perform the action on an explicit match.</div><h2 id="example">Example</h2><pre><button>Copy</button><span>&lt;messagebox id=&quot;ask&quot;&gt;
   &lt;pushbutton command=&quot;save&quot; label=&quot;Save&quot;/&gt;
   &lt;pushbutton command=&quot;cancel&quot; label=&quot;Cancel&quot;/&gt;
 &lt;/messagebox&gt;</span></pre><p>In the window’s application script</p><pre><button>Copy</button><span>ZionJS.ready(function () {
-    $(&quot;#ask&quot;).messageBox(&quot;Save?&quot;, function (command) {
+    $(&quot;#ask&quot;).messagebox.show(&quot;Save?&quot;, function (command) {
         if (command === &quot;save&quot;) ZionJS.log(&quot;Saved&quot;);
         else ZionJS.log(command);
     });
 });</span></pre><h2 id="template">Template</h2><details><summary>messagebox.zut</summary><pre><button>Copy</button><span>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
 &lt;zui&gt;
+  &lt;script for=&quot;messagebox&quot; src=&quot;components/messagebox.js&quot;/&gt;
+
   &lt;template name=&quot;messagebox&quot;&gt;&lt;![CDATA[
     {{
       local action = false
@@ -45,7 +47,7 @@
       end
       assert(action, &quot;messagebox: declare at least one pushbutton&quot;)
     }}
-    &lt;div role=&quot;dialog&quot; aria-modal=&quot;true&quot; hidden @{root} @{attributes}&gt;
+    &lt;div role=&quot;dialog&quot; aria-modal=&quot;true&quot; floating hidden @{root} @{attributes}&gt;
       &lt;div class=&quot;zui-messagebox-body&quot;&gt;
         &lt;div class=&quot;zui-messagebox-text&quot;&gt;&lt;/div&gt;
         {{ children() }}
@@ -57,59 +59,87 @@
     &lt;pushbutton command=&quot;accept&quot; label=&quot;button.ok&quot;/&gt;
     &lt;pushbutton command=&quot;cancel&quot; label=&quot;button.cancel&quot;/&gt;
   &lt;/messagebox&gt;
-&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox.zut">GitHub ↗</a>
-<footer><span><a href="tab.html">← tab</a></span><a href="menu.html">menubox →</a></footer></main></div>
-<script>
-const apiFilter=document.getElementById('api-filter');
-if(apiFilter){
- apiFilter.oninput=()=>{
-  const q=apiFilter.value.trim().toLowerCase();
-  let matches=0;
-  for(const group of document.querySelectorAll('.api-group')){
-   let visible=0;
-   for(const item of group.querySelectorAll('article')){
-    item.hidden=!item.textContent.toLowerCase().includes(q);
-    if(!item.hidden)visible++;
-   }
-   group.hidden=!visible;
-   matches+=visible;
-  }
-  document.getElementById('api-empty').hidden=matches!==0;
- };
- const other=document.querySelector('header a[href$=".html"]');
- if(other){
-  const target=other.getAttribute('href');
-  const sync=()=>other.href=target+location.hash;
-  sync();
-  window.addEventListener('hashchange',sync);
- }
-}
-document.querySelectorAll('.preview').forEach(box=>{
- const buttons=box.querySelectorAll('button'),links=box.querySelectorAll('a');
- buttons.forEach((button,i)=>button.onclick=()=>{
-  buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));links[j].hidden=i!==j});
- });
-});
-const aside=document.querySelector('aside'),input=document.querySelector('input');
-function reveal(){const active=document.querySelector('[aria-current]');if(active.offsetTop>aside.clientHeight-60)aside.scrollTop=active.offsetTop-140}
-reveal();
-document.getElementById('toggle').onclick=()=>{aside.classList.toggle('open');reveal()};
-document.onkeydown=e=>{if(e.key==='Escape')aside.classList.remove('open')};
-input.oninput=()=>{
- const q=input.value.toLowerCase().trim().replace(/^zui-/,'');
- for(const section of document.querySelectorAll('nav section')){
-  let count=0;
-  for(const a of section.querySelectorAll('a')){
-   a.hidden=!(a.dataset.key+' '+a.textContent).toLowerCase().includes(q);
-   if(!a.hidden)count++;
-  }
-  section.hidden=!count;
- }
-};
-for(const b of document.querySelectorAll('pre button'))b.onclick=async()=>{
- const old=b.textContent;
- try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='✓'}
- catch(e){window.getSelection().selectAllChildren(b.nextElementSibling)}
- setTimeout(()=>b.textContent=old,1400)
-};
-</script></html>
+&lt;/zui&gt;</span></pre></details><a href="https://github.com/cexer/zionjs/blob/master/bin/zionjs/components/messagebox.zut">GitHub ↗</a><details><summary>messagebox.js</summary><pre><button>Copy</button><span>ZUI.install(function (runtime) {
+    &quot;use strict&quot;;
+    var bank=runtime.bank, instances=runtime.instances, translateTree=ZUI.translate;
+    function ZionJSMessageBox() {}
+    // A single active session per document. Controllers survive repeated opens.
+    var builtin = instances[&quot;zui-okcancelbox&quot;], activeBox = null;
+    function finishBox(host, command) {
+        if (!activeBox || activeBox.host !== host) return;
+        var session = activeBox;
+        activeBox = null;
+        host.setAttribute(&quot;hidden&quot;,&quot;&quot;);
+        runtime.emit(&quot;dismiss&quot;);
+        if (session.focus &amp;&amp; document.body.contains(session.focus)) session.focus.focus();
+        // No writes after the callback: it can open the next step immediately.
+        if (session.callback) session.callback(command);
+    }
+    document.addEventListener(&quot;keydown&quot;,function (e) {
+        if (!activeBox) return;
+        if (e.keyCode === 27) {
+            e.preventDefault();
+            e.stopPropagation();
+            finishBox(activeBox.host,&quot;cancel&quot;);
+        } else if (e.keyCode === 9) {
+            var controls = activeBox.host.querySelectorAll(&quot;button[invoke]:not([disabled])&quot;);
+            if (!controls.length) return;
+            var i = Array.prototype.indexOf.call(controls,document.activeElement);
+            e.preventDefault();
+            controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+        }
+    },true);
+    function messageBox(host) {
+        if (!$(host).hasClass(&quot;zui-messagebox&quot;)) throw Error(&quot;Expected a messagebox&quot;);
+        var box = host._zionBox;
+        if (!box) {
+            var content = host.querySelector(&quot;.zui-messagebox-body&quot;);
+            var message = content.querySelector(&quot;.zui-messagebox-text&quot;), buttons = host.querySelectorAll(&quot;button&quot;);
+            if (!message) throw Error(&quot;Missing messagebox content&quot;);
+            Array.prototype.forEach.call(buttons,function (button) {
+                if (!button.getAttribute(&quot;invoke&quot;)) throw Error(&quot;Missing messagebox button command&quot;);
+            });
+            host.addEventListener(&quot;click&quot;,function (e) {
+                for (var node=e.target;node &amp;&amp; node!==host;node=node.parentNode) {
+                    if (node.tagName===&quot;BUTTON&quot; &amp;&amp; !node.disabled) {
+                        finishBox(host,node.getAttribute(&quot;invoke&quot;));
+                        return;
+                    }
+                }
+            },false);
+            box = host._zionBox = new ZionJSMessageBox();
+            box.dismiss = function () { finishBox(host,&quot;dismiss&quot;); };
+            box.show = function (text,callback) {
+                if (text &amp;&amp; typeof text===&quot;object&quot;) {
+                    callback = text.callback;
+                    text = text.text;
+                }
+                if (typeof text!==&quot;string&quot; || (callback!=null &amp;&amp; typeof callback!==&quot;function&quot;))
+                    throw Error(&quot;Expected message text and optional callback&quot;);
+                var previous = activeBox;
+                if (previous) previous.host.setAttribute(&quot;hidden&quot;,&quot;&quot;);
+                var focus = previous ? previous.focus : document.activeElement;
+                if (host===builtin &amp;&amp; host.parentNode===bank) document.body.appendChild(host);
+                runtime.emit(&quot;dismiss&quot;);
+                message.textContent = text;
+                translateTree(host);
+                activeBox = {host:host,callback:callback,focus:focus};
+                host.removeAttribute(&quot;hidden&quot;);
+                var target = host.querySelector(&#x27;button[invoke=&quot;cancel&quot;]:not([disabled])&#x27;) ||
+                             host.querySelector(&#x27;button:not([disabled])&#x27;);
+                if (target) target.focus();
+                if (previous &amp;&amp; previous.callback) previous.callback(&quot;dismiss&quot;);
+                return box;
+            };
+        }
+        return box;
+    }
+    runtime.on(&quot;pageleave&quot;,function (old) {
+        if (old &amp;&amp; activeBox) finishBox(activeBox.host,&quot;dismiss&quot;);
+    });
+    ZUI.component(&quot;messagebox&quot;, {
+        defaultRoot:builtin,
+        mount:messageBox
+    });
+});</span></pre></details>
+<footer><span><a href="tab.html">← tab</a></span><a href="menu.html">menubox →</a></footer></main></div><script src="jquery.js"></script><script src="manual.js"></script></html>
