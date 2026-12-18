@@ -51,7 +51,7 @@
         </div>
 
         @{tooltip}
-        <script src="zionjs/runtime.js"></script>
+        <script src="zionjs/ui.js"></script>
         <script src="zionjs/layout.js"></script>
         {{ slot("components") }}
         <script>ZUI.mount(document);</script>

@@ -34,6 +34,6 @@ WKE 1.2.1.5 首次标脏时用 wkeOnRepaintRequested 通知窗口。此回调仅
 
 ## 每个窗口的 JavaScript 运行时
 
-`bin/zionjs/runtime.js` 在每份文档内执行一次。`ZUI` 是应用可用的框架入口。`ZUI.install(fn)` 立即调用模块函数并传入本页的 `ZUI`。所有模块共享同一对象，新文档重新创建。运行时私有管理注册表、页面事件和模板节点。注册组件后，组件名下可定义本页共享的方法和状态，例如 `ZUI.gridbox.cancelDrag` 和 `ZUI.gridbox.dragOwner`。列宽、滑块值等实例数据由各实例维护。
+`bin/zionjs/ui.js` 在每份文档内执行一次。`ZUI` 是应用可用的框架入口。`ZUI.install(fn)` 立即调用模块函数并传入本页的 `ZUI`。所有模块共享同一对象，新文档重新创建。运行时私有管理注册表、页面事件和模板节点。注册组件后，组件名下可定义本页共享的方法和状态，例如 `ZUI.gridbox.cancelDrag` 和 `ZUI.gridbox.dragOwner`。列宽、滑块值等实例数据由各实例维护。
 
 组件脚本调用 `ZUI.component(name, definition)` 登记生命周期。`ZUI.mount` 从根节点标记找到定义，为每个新根创建独立上下文，保存 `mount(dom)` 返回的公开对象。`$gridbox("#files")` 和 `$("#files").gridbox` 查找同一份接口，`.dom` 指回根的 jQuery 对象。详细过程见[定义组件与运行时](../site/zh/components.md)。

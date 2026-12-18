@@ -130,7 +130,7 @@ On a fresh launch the log should read `3 / 10 / a = 3`. Both accessors require e
 
 ## 4. ZUI and the page runtime
 
-Each document loads `runtime.js`. The script keeps component definitions, subscriptions, template nodes and cached expressions in its closure. Applications and components use the same `ZUI` API. Try the snippets individually at the end of the counter example’s ready callback on a fresh page.
+Each document loads `ui.js`. The script keeps component definitions, subscriptions, template nodes and cached expressions in its closure. Applications and components use the same `ZUI` API. Try the snippets individually at the end of the counter example’s ready callback on a fresh page.
 
 ### What does install pass to the callback?
 
