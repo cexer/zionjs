@@ -72,7 +72,63 @@
 });</span></pre><p>将 <code>app.xml</code> 拖入已打开的 <code>tests.exe</code> 窗口，或把 <code>app/app.xml</code> 作为 <a href="bridge.html">C 宿主的入口</a>。点击两个按钮，观察各自的值。下面的片段可以放在刚才的 <code>ready</code> 回调末尾，逐段试验。</p><pre><button>复制</button><span>var a = $counter(&quot;#a&quot;);
 var b = $(&quot;#b&quot;).counter;
 a.dom.trigger(&quot;click&quot;);
-ZionJS.log([a.value(), b.value(), $(&quot;#status&quot;).text()].join(&quot; / &quot;));</span></pre><p>从全新窗口执行这段代码，日志应为 <code>3 / 10 / a = 3</code>。组件选择器要求恰好一个已挂载的根节点。<code>$counter</code> 也接受单个 DOM 元素或只含一个元素的 jQuery 对象。选不到、选中多个、类型不符或尚未挂载都会报错。懒加载页应等到该页创建后再取实例。</p><h2>4. runtime 属于谁</h2><p>每个窗口文档加载 <code>runtime.js</code> 时创建一份运行时。<code>ZUI.install(fn)</code> 立即调用 <code>fn(runtime)</code>，同一文档内所有模块收到同一个对象。再次调用 install 会再次执行回调。外部脚本按路径去重和 install 的行为是两件事。另开窗口或重载文档会创建新的运行时。</p><ul><li>页面共享的工具和数据放在运行时。它维护模块表、事件订阅、布局引擎和模板节点。<code>runtime.bank</code> 是移出文档树的模板容器，<code>runtime.instances</code> 按 ID 索引其中的直属节点，不能用来查找任意已挂载组件。</li><li>同类组件共用的纯函数放在 install 闭包里，如 <code>number</code>。不要把自己的字段写到 runtime 上。</li><li>单个控件的值、监听器和清理函数放在 mount 闭包或实例的 <code>this</code> 上。把 count 移到 install 回调的共享作用域会让 A、B 误用同一个计数器。</li></ul><h3>从页面加载到实例挂载</h3><ol><li>Lua 根据 XML 生成页面，收集用到的组件脚本。它不执行 JavaScript。</li><li>WKE 加载框架脚本和组件模块。<code>install</code> 把运行时交给模块，<code>component</code> 记录定义，此时还没有调用按钮的 <code>mount</code>。</li><li><code>ZUI.mount(document)</code> 提取模板片段，再为当前文档中标记过的控件创建实例。隐藏页可能要等后台任务或用户切换时才挂载。</li><li>业务脚本在 <code>ZionJS.ready</code> 中订阅事件。点击 A 调用 A 的处理函数，只更新 A 的值。</li></ol><p>如果只需要本地计数，组件可直接调用 <code>ZUI.component</code>。本例使用 <code>install</code>，因为要通过 <code>runtime.notify</code> 对外发送事件。这里的 runtime 是文档内的 JavaScript 对象。原生 C++ 的 ZionJSRuntime 管理窗口和消息循环，两者的职责和生命周期不同。</p><h3>什么时候用 runtime</h3><p><code>runtime.notify(dom, type, detail)</code> 把控件事件交给页面。<code>runtime.on(name, fn)</code> 和 <code>runtime.emit(name, value)</code> 在本页的框架模块之间传递通知。后者不经过 DOM。页面级订阅放在 install 中，避免每次 mount 多订阅一次。业务响应按钮点击时用 jQuery 的 <code>.on()</code>。</p><p>需要共享跨组件实现时，在先加载的模块里用 <code>runtime.provide(&quot;rows&quot;, attachRows)</code> 登记函数。表格和列表模块用 <code>runtime.require(&quot;rows&quot;)</code> 取出函数，再传入各自的根节点。登记重名或读取缺失模块会报错。require 不读文件，先用 <code>script src</code> 按顺序声明依赖。</p><p><code>runtime.part(owner, key)</code> 克隆当前组件保存的片段。动态插入的新子树可用 <code>runtime.mount(root)</code> 提取片段并挂载，<code>runtime.mountControls(root)</code> 只处理标记过的根。<code>runtime.element</code> 从单元素选择集取得 DOM，<code>runtime.clear</code> 只清空后代，清空前先释放子组件。<code>runtime.shown</code> 和 <code>runtime.engines</code> 供布局模块使用。应用层通常只需调用 <code>ZUI.layout()</code>。</p><h2>5. 更新、销毁和重新挂载</h2><p><code>ZUI.update</code> 显式调用可选的更新钩子，修改 DOM 属性不会自动调用它。临时隐藏控件时保留实例即可。移除子树前调用 <code>ZUI.unmount</code>，它先释放子节点，再释放父节点，保留 DOM。业务自己绑定的监听器仍由业务管理。</p><pre><button>复制</button><span>var root = $(&quot;#a&quot;);
+ZionJS.log([a.value(), b.value(), $(&quot;#status&quot;).text()].join(&quot; / &quot;));</span></pre><p>从全新窗口执行这段代码，日志应为 <code>3 / 10 / a = 3</code>。组件选择器要求恰好一个已挂载的根节点。<code>$counter</code> 也接受单个 DOM 元素或只含一个元素的 jQuery 对象。选不到、选中多个、类型不符或尚未挂载都会报错。懒加载页应等到该页创建后再取实例。</p><h2>4. runtime 属于谁</h2><p><code>runtime</code> 是当前文档内各模块共享的 JavaScript 对象。Lua 先生成 HTML，组件脚本登记定义，<code>ZUI.mount(document)</code> 初始化首批控件，随后执行业务脚本。以下小例子都基于前面的双计数器。每次只复制一段到 <code>ready</code> 回调末尾，重新打开窗口查看日志。</p><h3>同一页面有几份 runtime？</h3><pre><button>复制</button><span>var first;
+ZUI.install(function (runtime) {
+    first = runtime;
+});
+ZUI.install(function (runtime) {
+    ZionJS.log(String(first === runtime));
+});</span></pre><p>日志输出 <code>true</code>。两次 install 都立即执行，传入同一对象。另开窗口或重载文档会创建另一份。原生端的 ZionJSRuntime 则管理窗口和消息循环。</p><h3>状态应该放在哪里？</h3><pre><button>复制</button><span>$counter(&quot;#a&quot;).reset();
+ZionJS.log($(&quot;#a&quot;).counter.value() + &quot; / &quot; + $(&quot;#b&quot;).counter.value());</span></pre><p>日志输出 <code>0 / 10</code>。只重置了 A。共享辅助函数放在 install 闭包里。每个根在 mount 时获得自己的 count。生命周期方法用 this 共享本实例的私有状态。</p><h3>notify 把事件发给业务</h3><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    var button = $counter(&quot;#a&quot;);
+    runtime.notify(button.dom[0], &quot;counted&quot;, 7);
+    ZionJS.log($(&quot;#status&quot;).text());
+});</span></pre><p>日志输出 <code>a = 7</code>。按钮仍显示 2。notify 只发出冒泡事件。参数是原生节点、事件名和附带值。业务通过 event.originalEvent.detail 读取 7。</p><h3>on 和 emit 让模块互相通知</h3><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    runtime.on(&quot;demo:format&quot;, function (unit) {
+        ZionJS.log(unit);
+    });
+});
+ZUI.install(function (runtime) {
+    runtime.emit(&quot;demo:format&quot;, &quot;px&quot;);
+});</span></pre><p>日志输出 <code>px</code>。先订阅，再发送。事件只在本页运行时内传递，不经过 DOM。页面级监听放在 install，放进 mount 会让每个实例都订阅。</p><h3>provide 与 require 共享实现</h3><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    runtime.provide(&quot;demo:formatCount&quot;, function (n) {
+        return &quot;[&quot; + n + &quot;]&quot;;
+    });
+});
+ZUI.install(function (runtime) {
+    var format = runtime.require(&quot;demo:formatCount&quot;);
+    ZionJS.log(format($counter(&quot;#b&quot;).value()));
+});</span></pre><p>日志输出 <code>[10]</code>。先加载提供方。require 只查询模块表，不读文件。重复登记或读取未登记的名称会报错。表格和列表用这种方式共享行处理函数。</p><h3>element 取出一个原生节点</h3><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    var node = runtime.element($(&quot;#a&quot;));
+    ZionJS.log(String(node === $counter(&quot;#a&quot;).dom[0]));
+});</span></pre><p>日志输出 <code>true</code>。可以传原生节点，也可以传只含一个元素的 jQuery 对象。多选或空选会报错。</p><h3>bank 和 instances 保存什么？</h3><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    var node = runtime.instances[&quot;zui-okcancelbox&quot;];
+    ZionJS.log(String($(node).parent()[0] === runtime.bank));
+});</span></pre><p>日志输出 <code>true</code>。默认消息框首次显示前位于移出文档树的模板容器 bank。instances 索引原有直属节点。取活组件仍用 $counter(&quot;#a&quot;)。</p><h3>挂载和释放一个副本</h3><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    var copy = $(&quot;#a&quot;).clone().attr(&quot;id&quot;, &quot;copy&quot;);
+    copy.insertAfter(&quot;#a&quot;);
+    runtime.mount(copy[0]);
+    copy.counter.reset();
+    ZionJS.log(String(copy.counter.value()));
+    ZUI.unmount(copy);
+    copy.remove();
+});</span></pre><p>日志输出 <code>0</code>。mount 先提取片段再挂载。mountControls 只处理挂载。clear 只清空子节点，应先释放子组件。</p><h3>布局时筛选可见节点</h3><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    var nodes = runtime.shown(document.body, &quot;#a, #b&quot;);
+    ZionJS.log(String(nodes.length));
+});</span></pre><p>日志输出 <code>2</code>。shown 跳过范围内自身或祖先标有 hidden 的节点，不检测遮挡。engines 保存布局引擎。业务修改内容后通常调用 ZUI.layout()。</p><h3>part 如何复用同一份片段？</h3><p>先在脱离页面的临时容器中保存一份名为 badge 的片段。每次调用 <code>part</code> 都会得到新的节点。</p><pre><button>复制</button><span>ZUI.install(function (runtime) {
+    var box = $(&#x27;&lt;div&gt;&lt;span fragment=&quot;badge&quot;&gt;&lt;/span&gt;&lt;/div&gt;&#x27;);
+    var root = box[0];
+    runtime.mount(root);
+
+    $(runtime.part(root, &quot;badge&quot;)).text(&quot;A&quot;).appendTo(box);
+    $(runtime.part(root, &quot;badge&quot;)).text(&quot;B&quot;).appendTo(box);
+    runtime.mountControls(root);
+
+    ZionJS.log(box.children().first().text() + &quot; / &quot; +
+               box.children().last().text());
+    ZUI.unmount(root);
+    runtime.clear(root);
+});</span></pre><p>日志输出 <code>A / B</code>。<code>mount</code> 提取了片段。副本已是普通节点，<code>mountControls</code> 只初始化其中带挂载标记的控件。最后先释放实例，再用 <code>clear</code> 清空容器。</p><h2>5. 更新、销毁和重新挂载</h2><p><code>ZUI.update</code> 显式调用可选的更新钩子，修改 DOM 属性不会自动调用它。临时隐藏控件时保留实例即可。移除子树前调用 <code>ZUI.unmount</code>，它先释放子节点，再释放父节点，保留 DOM。业务自己绑定的监听器仍由业务管理。</p><pre><button>复制</button><span>var root = $(&quot;#a&quot;);
 ZUI.update(root, {start: 8});
 ZUI.unmount(root);
 ZUI.mount(root);
