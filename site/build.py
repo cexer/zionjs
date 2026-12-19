@@ -3,7 +3,7 @@ from pathlib import Path
 from html import escape as esc
 import re, shutil
 import sys
-from gallery import screenshot, overview
+from gallery import screenshot, overview, counter_shot
 from c_api import reference
 import js_reference
 base = Path(__file__).resolve().parent
@@ -206,7 +206,7 @@ for zh in (0,1):
             body=reference(zh,code,md)
         elif slug=='index':
             guide=(base/('zh' if zh else 'en')/'index.md').read_text('utf8')
-            body=md(guide).replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh))
+            body=md(guide).replace('<p>&lt;!-- COUNTER_SHOT --&gt;</p>',counter_shot(zh))
         else:
             guide=(base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8')
             if slug=='templates':

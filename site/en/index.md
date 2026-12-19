@@ -1,75 +1,8 @@
-**A ZionJS application is a small, explicit stack.** A C host owns the window, the message loop and your data. XML describes the controls. ZUT compiles reusable templates to HTML. The page runtime (`ZUI`, `ZI18N`, jQuery) mounts components and exchanges JSON with the host. CSS themes skin that document from one shared description.
+**Start with a small window.** This page builds the counter example in four short files: XML describes the window, a template makes the `+1` button, the page script connects the button to the C host, and the host keeps the count.
 
-## How the framework fits together
+## 1. Start with the window: app.xml
 
-| Layer | You write | ZionJS provides | Where it is explained |
-| --- | --- | --- | --- |
-| Host | C/C++ entry, callbacks and state | Window lifetime, one STA loop, ABI handles, JSON bridge | [Host C integration](bridge.html) · [C API reference](api.html) |
-| View | `app.xml` with controls and data bindings | Parser, component resolution, generated HTML cache | [Template authoring](templates.html) · [Dynamic bindings](bindings.html) |
-| Components | `.zut` templates, component scripts | Compiler, mounting, instance APIs, events | [Components & business integration](components.html) · [Component reference](window.html) |
-| Page runtime | `ZionJS.ready` callbacks and UI rules | `ZionJS`, `ZUI`, `ZI18N`, jQuery, tiny plugins | [JavaScript & component API](javascript.html) |
-| Appearance | Component styles and theme files | Cascade, per-component overrides, live switching | [Themes & adaptation](themes.html) |
-| Distribution | Build and package scripts | LuaJIT cache, SDK layout, diagnostics | [Build, test & deploy](release.html) |
-
-Read [Concepts & architecture](concepts.html) first for the full lifecycle and ownership rules. The examples below move in the same order as the framework: XML → template → instance → page behavior → host.
-
-## Start with the simplest view
-
-One file, one window. Save this as `app/app.xml` and point a host at it. There is no JavaScript to write yet.
-
-```xml
-<window title="Export" buttons="close">
-  <vlayout padding="12" spacing="8">
-    <div>Enter a <strong>project name</strong> and select a format.</div>
-    <editbox id="name" height="28"/>
-    <dropbox height="28"><item value="png">PNG</item></dropbox>
-    <pushbutton height="30">Save</pushbutton>
-  </vlayout>
-</window>
-```
-
-The same gallery XML renders in all three built-in themes. Switch the preview to compare styles; see [Themes & adaptation](themes.html) for the CSS cascade and custom themes.
-
-<!-- GALLERY_PREVIEW -->
-
-## Add behavior: from a component to host data
-
-### 1. Define a component template
-
-A `.zut` file holds a template (HTML structure) and, when needed, a component script. Save this as `app/components/counter/counter.zut`. `@{root}` marks the interactive element, `@{attributes}` forwards common attributes, and `children()` inserts the caller's caption.
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<zui>
-  <template name="counter">
-    <button type="button" @{root} @{attributes}>
-      {{ children() }}
-    </button>
-  </template>
-
-  <script for="counter">
-    ZUI.install(function () {
-      ZUI.component("counter", {
-        mount: function (dom) {
-          $(dom).on("click.counter", function () {
-            ZUI.notify(dom, "increment", 1);
-          });
-          return {
-            enable: function (yes) { $(dom).prop("disabled", !yes); }
-          };
-        },
-        unmount: function (dom) {
-          $(dom).off(".counter");
-        }
-      });
-    });
-  </script>
-</zui>
-```
-
-### 2. Declare an instance
-
-XML chooses the component by tag name and supplies its parameters. Each instance keeps its own state and public API.
+Save this as `app/app.xml`. It uses built-in controls plus one small reusable tag, `<counter>`.
 
 ```xml
 <window buttons="min|max|close" title="Counter" size="480x320">
@@ -81,30 +14,53 @@ XML chooses the component by tag name and supplies its parameters. Each instance
 </window>
 ```
 
-### 3. Bind the page script
+<!-- COUNTER_SHOT -->
 
-`ZionJS.ready` runs after the language table and runtime are ready. The page listens for the component event, calls the host synchronously, and later receives the host's queued event. This is the complete business loop; see [Components & business integration](components.html) for shared state, lifecycle and error rules.
+This XML produces the window above. `<static id="total">0</static>` shows the current number. `<counter id="add">+1</counter>` looks like a button because of the template in the next file. Clicking it does nothing yet; the script and host come next.
+
+## 2. Make `<counter>` a button: counter.zut
+
+Save this as `app/components/counter/counter.zut`. It is the complete template behind `<counter>`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="counter">
+    <button type="button" @{attributes}>
+      {{ children() }}
+    </button>
+  </template>
+</zui>
+```
+
+`@{attributes}` copies `id="add"`, `height="32"` and other common attributes onto the `<button>`; `{{ children() }}` inserts `+1`. So `<counter id="add" height="32">+1</counter>` becomes `<button type="button" id="add" height="32">+1</button>`. See [Template authoring](templates.html) for the full template syntax.
+
+## 3. Add page behavior: app.js
+
+Save this as `app/app.js`. It reacts to a click, asks the host to count, and updates the number when the host answers.
 
 ```js
 ZionJS.ready(function () {
-    var button = $counter("#add");
-    button.dom.on("increment", function () {
-        button.enable(false);
-        if (!ZionJS.call("increment", {})) {
-            button.enable(true);
-            ZionJS.log("error", "Post failed");
-        }
+    $("#add").on("click", function () {
+        if (!ZionJS.call("increment", {})) ZionJS.log("error", "Post failed");
     });
     ZionJS.on("count", function (value) {
         $("#total").text(value);
-        $("#add").counter.enable(true);
     });
 });
 ```
 
-### 4. Open the window from C
+These three calls are easy to mix up; the table shows who triggers each one and which direction it travels:
 
-The host receives `increment`, returns synchronously and posts the next value back to the page. `zionjsRunWindow` shows the window and pumps its messages until it closes.
+| Code | Trigger | Direction | What it does |
+| --- | --- | --- | --- |
+| `$("#add").on("click", ...)` | The user clicks `+1` | inside the page (DOM) | Runs the click handler |
+| `ZionJS.call("increment", {})` | Called inside the click handler | page → C host, synchronous | Asks the host to increment and waits for its reply |
+| `ZionJS.on("count", ...)` | The C host calls `zionjsPostToWeb(window, "count", ...)` | C host → page, queued | Receives the new number and writes it into `#total` |
+
+## 4. Keep the count in C: main.c
+
+The host owns the number. Save this as `main.c`:
 
 ```c
 #include <zionjs.h>
@@ -136,12 +92,14 @@ int main(void) {
 }
 ```
 
-## Choose your path
+Clicking `+1` calls `ZionJS.call("increment", {})`; `receive` increments `count` and calls `zionjsPostToWeb(window, "count", json)`. That queued message invokes the `ZionJS.on("count", ...)` callback and updates `#total`. `zionjsRunWindow` shows the window and pumps its messages until it closes.
 
-- **Understand the architecture first:** [Concepts & architecture](concepts.html) explains the runtime lifecycle, data flow, threading, ownership and trust model. Return here for runnable examples.
-- **Author templates and UI:** [Template authoring](templates.html) goes from the first template to Lua, fragments and overrides. [Dynamic bindings](bindings.html) covers `eval:`, `attr:` and `call:` conditions.
-- **Build reusable controls and consume them in business code:** [Components & business integration](components.html) covers module vs instance state, public APIs, events, updates and cleanup, then shows how host calls and queued events connect to C. Use the [JavaScript & component API](javascript.html) and [Component reference](window.html) when you need exact signatures, parameters and events.
-- **Adapt appearance and language:** [Themes & adaptation](themes.html) explains the style cascade, component resource declarations, custom themes and runtime switching. [Languages & localization](locale.html) covers tables, fallback rules and live language changes.
-- **Integrate a C host or ship an SDK:** [Host C integration](bridge.html) walks through the full bridge; [C API reference](api.html) lists every exported function, type and ownership rule. [Build, test & deploy](release.html) covers zmake/VS builds, tests, packaging and runtime layout.
+## Run it
 
-Download the x64 SDK from [GitHub Releases](https://github.com/cexer/zionjs/releases/latest). The complete [gallary.xml](bin/tests/gallary.xml) example and the [counter example](examples/counter/) are in the repository.
+In a source checkout, run `examples\counter\build.cmd` in a VS 2022 x64 command prompt, then start `build\counter\counter.exe`. The same four files are in [examples/counter](examples/counter/).
+
+## Next steps
+
+- Understand the whole design: [Concepts & architecture](concepts.html)
+- Write templates and reusable controls: [Template authoring](templates.html) · [Components & business integration](components.html)
+- Change looks, language or call the full API: [Themes & adaptation](themes.html) · [Languages & localization](locale.html) · [C API reference](api.html) · [JavaScript & component API](javascript.html)

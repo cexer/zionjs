@@ -60,7 +60,11 @@ def run(page):
             page.read_text("utf8").split('<section class="lesson">')[1].split('</section>')[0], re.S)]
         assert len(parts) == 7
     else:
-        assert len(parts) == (5 if intro else 16)
+        assert len(parts) == (4 if intro else 16)
+        if intro:
+            for part, name in zip(parts, ("app.xml", "counter.zut", "app.js", "main.c")):
+                expected = (root / "examples/counter" / name).read_text("utf8").replace("\r\n", "\n").strip()
+                assert part.replace("\r\n", "\n").strip() == expected, name
     reply = c.create_string_buffer(b"true")
 
     @handler
@@ -77,11 +81,15 @@ def run(page):
         else:
             components = folder / "components" / "counter"
             components.mkdir(parents=True)
-            (components / "counter.zut").write_text(parts[1 if intro else 0], "utf8")
-            if not intro:
+            if intro:
+                (folder / "app.xml").write_text(parts[0], "utf8")
+                (components / "counter.zut").write_text(parts[1], "utf8")
+                (folder / "app.js").write_text(parts[2], "utf8")
+            else:
+                (components / "counter.zut").write_text(parts[0], "utf8")
                 (components / "counter.js").write_text(parts[1], "utf8")
-            (folder / "app.xml").write_text(parts[2], "utf8")
-            (folder / "app.js").write_text(parts[3], "utf8")
+                (folder / "app.xml").write_text(parts[2], "utf8")
+                (folder / "app.js").write_text(parts[3], "utf8")
         opts = Options(c.sizeof(Options), (folder.name + "/app.xml").encode(), receive)
         window = z.zionjsCreateWindow(c.byref(opts))
         assert window, (page, z.zionjsGetLastError())
@@ -103,9 +111,10 @@ def run(page):
                            '$("#menu button i").prop("hidden")===%s' %
                            (index, json.dumps(bool(index)), json.dumps(bool(index))))
             elif intro:
-                verify('$("#add").trigger("click").prop("disabled")')
+                verify('$("#add").text()==="+1" && $("#total").text()==="0"')
+                verify('$("#add").trigger("click"); true')
                 pump()
-                verify('$("#total").text()==="1" && !$("#add").prop("disabled")')
+                verify('$("#total").text()==="1"')
             else:
                 verify(parts[4] + '\na===$("#a").counter && a.value()===3 && b.value()===10 && $("#status").text()==="a = 3"')
                 expected = ["true","0 / 10","a = 7","px","[3] / [10] / 1","true","true","0","2","A / B"]

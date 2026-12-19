@@ -21,7 +21,7 @@ for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
 def check_tutorial(doc, lang):
     # Validate the actual text behind each Copy button in teaching order.
     blocks = [html.unescape(x) for x in re.findall(r'<button>[^<]+</button><span>(.*?)</span>', doc, re.S)]
-    assert len(blocks) == 14, (lang, len(blocks))
+    assert len(blocks) == 15, (lang, len(blocks))
     with tempfile.TemporaryDirectory(dir=root/"bin") as test:
         folder = Path(test)
         components = folder/"components"
@@ -36,29 +36,32 @@ def check_tutorial(doc, lang):
             assert result, (lang, dll.zionjsGetLastError())
             return result.decode()
 
-        assert blocks[2] in render(blocks[1], blocks[0])
-        assert blocks[2] in render(blocks[4], blocks[3])
+        (components/"counter.zut").write_text(blocks[0], "utf8")
+        assert '<button type="button" id="add" height="32">+1</button>' in render(
+            '<window><counter id="add" height="32">+1</counter></window>')
+        assert blocks[3] in render(blocks[2], blocks[1])
+        assert blocks[3] in render(blocks[5], blocks[4])
 
         def fragment(index, instance):
             wrapper = '<?xml version="1.0" encoding="UTF-8"?><zui><template name="notice">'+blocks[index]+'</template></zui>'
             return render('<window>'+instance+'</window>', wrapper)
 
-        assert '<strong title="Local">OK</strong>' in fragment(5, '<notice message="OK" hint="Local"/>')
-        assert '<strong>OK</strong>' in fragment(5, '<notice message="OK"/>')
-        assert '<strong' not in fragment(6, '<notice/>')
+        assert '<strong title="Local">OK</strong>' in fragment(6, '<notice message="OK" hint="Local"/>')
         assert '<strong>OK</strong>' in fragment(6, '<notice message="OK"/>')
-        assert '<strong id="state">OK</strong>' in fragment(7, '<notice message="OK" id="state"/>')
-        assert ('正在保存…' if lang=='zh' else 'Saving…') in fragment(8, '<notice/>')
+        assert '<strong' not in fragment(7, '<notice/>')
+        assert '<strong>OK</strong>' in fragment(7, '<notice message="OK"/>')
+        assert '<strong id="state">OK</strong>' in fragment(8, '<notice message="OK" id="state"/>')
+        assert ('正在保存…' if lang=='zh' else 'Saving…') in fragment(9, '<notice/>')
         mixed = 'File <strong>Atlas</strong> saved.'
-        assert '<div>'+mixed+'</div>' in fragment(9, '<notice>'+mixed+'</notice>')
-        loop = fragment(10, '<notice count="2" message="OK"/>')
+        assert '<div>'+mixed+'</div>' in fragment(10, '<notice>'+mixed+'</notice>')
+        loop = fragment(11, '<notice count="2" message="OK"/>')
         assert '<div>1. OK</div>' in loop and '<div>2. OK</div>' in loop
-        assert '<option class="zui-dropitem" value="png">PNG</option>' in render(blocks[11])
-        (components/"select.zut").write_text(blocks[12], "utf8")
+        assert '<option class="zui-dropitem" value="png">PNG</option>' in render(blocks[12])
+        (components/"select.zut").write_text(blocks[13], "utf8")
         out = render('<window><select id="a"/><html:select id="b"/></window>')
         assert '<section><select id="a"></select></section>' in out
         assert '<select id="b"></select>' in out and out.count('<section>') == 1
-        assert blocks[13].strip()==(root/'bin/zionjs/components/messagebox/messagebox.zut').read_text('utf8').strip()
+        assert blocks[14].strip()==(root/'bin/zionjs/components/messagebox/messagebox.zut').read_text('utf8').strip()
     print(lang, len(blocks), 'tutorial blocks verified')
 
 
@@ -120,12 +123,17 @@ for p in files:
             dest=p.parent/path if path else p
             assert dest.is_file(),(p,link)
             if anchor: assert f'id="{anchor}"' in dest.read_text('utf8'), (p,link)
-    if p.stem in component_pages or p.stem in ("index","themes"):
+    if p.stem == "index":
+        images=re.findall(r'<img [^>]*src="([^"]+)"',text)
+        lang="en_US" if p.parent==pages else "zh_CN"
+        assert len(images)==1 and images[0].endswith("/"+lang+"/counter.png"), p
+        assert (p.parent/images[0]).is_file(), p
+    if p.stem in component_pages or p.stem == "themes":
         images=re.findall(r'<img [^>]*src="([^"]+)"',text)
         lang="en_US" if p.parent==pages else "zh_CN"
         assert len(images)==3 and all((p.parent/src).is_file() and "/"+lang+"/" in src for src in images),p
         assert "win98-" in images[0] and "winxp-" in images[1] and "modern-" in images[2]
-        if p.stem in ("index","themes"):
+        if p.stem == "themes":
             assert all(x.endswith("-gallery.png") for x in images)
             continue
         template=re.search(r'<summary>([a-z-]+\.zut)</summary>',text)[1]

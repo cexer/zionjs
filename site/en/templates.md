@@ -1,30 +1,48 @@
-**A component template defines how a component becomes HTML.** XML declares each component with a tag and passes its parameters as attributes and child nodes. ZionJS calls the corresponding component template and passes it these parameters. The Lua code in the template uses them to generate HTML for that instance. WKE then renders the resulting document in a window.
+**A component template defines how a component becomes HTML.** Start with one real, small template, use it to recognize the template syntax, then go through each syntax in turn; caveats come at the end.
 
-## How this guide is organized
+## 1. Start with the counter template
 
-This is the complete authoring path for templates, in the same order the compiler processes them: **concept → smallest instance → composition → runtime decisions → inspection**.
+This is `counter.zut` from the [counter example](examples/counter/). The tag `<counter id="add" height="32">+1</counter>` in the window XML becomes the +1 button through this file:
 
-| Part | Sections | Question answered |
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="counter">
+    <button type="button" @{attributes}>
+      {{ children() }}
+    </button>
+  </template>
+</zui>
+```
+
+Read it from the outside in:
+
+- `<zui>` is the file root; one `.zut` file can declare several `<template>` elements side by side.
+- `<template name="counter">` says every `<counter>` tag in a window uses this HTML. The template name usually matches the `.zut` file stem.
+- The body is the HTML the tag produces: here a `<button>`.
+- `@{attributes}` forwards common attributes from the call site (`id="add"`, `height="32"`) onto the button.
+- `{{ children() }}` inserts what sits between the opening and closing `<counter>` tags — here `+1`.
+
+So `<counter id="add" height="32">+1</counter>` produces `<button type="button" id="add" height="32">+1</button>`. The table below lists the syntaxes used in templates, each followed by a detailed section; caveats are collected at the very end.
+
+### Template syntax at a glance
+
+| Syntax | Purpose | Details |
 | --- | --- | --- |
-| Foundations | 1–2 | What is a template, what is a ZUT file and how does one XML tag become HTML? |
-| Data and logic | 3–6 | How do values, conditional attributes/elements, fragments and Lua loops shape one instance? |
-| Composition | 7–9 | How do native HTML, nested components, tag overrides and forwarded attributes work together? |
-| Runtime decisions | 10 | What is `@{root}` and when should a condition wait until runtime (`eval:`, `attr:`, `call:`)? |
-| Verification | 11 and defaults | How do I inspect generated HTML, cache behavior and default instances? |
-
-Rules that recur in every section: ZUT bodies under `<zui>` are raw text; Lua expressions run at compile time; template-generated output is never compiled again; XML callers are plain XML; only trusted templates belong in an application. The summary table at the end collects the syntax and boundaries in one place.
-
-## 1. How the window reaches the screen
-
-**Declare a window in XML.** The root element is `window`. The tags inside it specify which components to use, their order and how they nest. Attributes can set titles or dimensions. Child nodes can contain text, native HTML or other components.
-
-**Define a component with a template.** A `.zut` file holds the template. Each instance of a component uses the same template but can supply different text or attributes. ZionJS already provides templates for the built-in controls, so you can use them by writing just the XML.
-
-**Display the page with WKE.** ZionJS combines the HTML from the components into one document. WKE reads it, builds the tree of page elements (the DOM), applies CSS and draws the window. JavaScript can then respond to clicks or update the text.
+| `<template name="x">` | Declares the HTML template for tag `x` | Section 2 |
+| `#{expr}` | Evaluates a Lua expression at compile time and emits escaped text | Section 3 |
+| `?{expr}` | Inside an attribute value: omits the attribute when the condition is false | Section 4 |
+| `if="?{expr}"` | Skips the whole element and subtree when the condition is false | Section 4 |
+| `@{attributes}` | Forwards common attributes from the caller | Used by counter; section 9 |
+| `@{name}` | Inserts another template fragment | Section 5 |
+| `{{ code }}` / `{% code %}` | Runs Lua statements (without emitting output) | Section 6 and the closing note |
+| `children()` / `text()` | Emits caller children in order / direct text only | Used by counter; section 6 |
+| `@{root}`, `eval:` / `attr:` / `call:` | Marks the behavior root and resolves runtime bindings | Section 10 and [Dynamic attributes & bindings](bindings.html) |
+| `override="true"` / `<html:tag>` | Overrides a native HTML tag / bypasses the override | Section 8 |
 
 ## 2. Define a component and use it in XML
 
-We’ll build a status notice that says **Saved** in bold. Start with fixed text so you can see exactly which tag becomes which HTML element.
+The examples below switch to a `notice` template, start with fixed text, and verify each syntax from the table one at a time.
 
 ### Define the template
 
@@ -38,16 +56,6 @@ Create `app/components/notice.zut`. Save as UTF-8 with a single `<zui>` root. On
   </template>
 </zui>
 ```
-
-### ZUT reads declaration bodies as raw text
-
-ZUT uses an XML envelope. Write HTML, Lua or JavaScript directly in the bodies of `<template>` and non-self-closing `<script>` declarations directly under `<zui>`. ZionJS protects those bodies before pugixml parses the surrounding structure. Omit CDATA wrappers. A generic XML reader may reject the unprocessed .zut file.
-
-- Give Lua statements their own lines. For example, place `{{ children() }}` on a separate line between the opening and closing tags. Formatting whitespace between tags and standalone statements adds no extra text. Use `&nbsp;` for an explicit nonbreaking space.
-- Use `{{ if n < 3 then }}` in a template or `a < b && ready` in a script. Entity references remain literal at this stage. For example, use `&amp;` in template HTML to display an ampersand. ZionJS handles `]]>` automatically.
-- The corresponding `</template>` or `</script>` ends the body even inside a string. Construct a literal closing tag from separate pieces, for example `"</" + "script>"` in JavaScript. Declare multiple templates as siblings. Use component tags inside a template, but do not nest `<template>` declarations.
-- HTML, CSS and page scripts inside a template stay together. External declarations such as `<script for="counter" src="counter.js"/>` use normal XML syntax.
-- Opening tag attributes, default instances and application files such as `app.xml` still use XML. Write `a &amp;&amp; b` in XML attributes and use CDATA as needed in inline application scripts. The raw body rule applies only to ZUT.
 
 ### Use the component
 
@@ -411,3 +419,13 @@ You may also write `{% code %}`. It executes exactly the same Lua statements as 
 | `includedBy` | Compile (Lua) | Name of the template that directly included the current template | XML children and default instances see `nil` |
 
 For runtime binding details and examples, continue with [Dynamic attributes & bindings](bindings.html); for behavior, state and public APIs after the template emits HTML, continue with [Components & business integration](components.html).
+
+## Caveats: ZUT reads declaration bodies as raw text
+
+ZUT uses an XML envelope. Write HTML, Lua or JavaScript directly in the bodies of `<template>` and non-self-closing `<script>` declarations directly under `<zui>`. ZionJS protects those bodies before pugixml parses the surrounding structure. Omit CDATA wrappers. A generic XML reader may reject the unprocessed .zut file.
+
+- Give Lua statements their own lines. For example, place `{{ children() }}` on a separate line between the opening and closing tags. Formatting whitespace between tags and standalone statements adds no extra text. Use `&nbsp;` for an explicit nonbreaking space.
+- Use `{{ if n < 3 then }}` in a template or `a < b && ready` in a script. Entity references remain literal at this stage. For example, use `&amp;` in template HTML to display an ampersand. ZionJS handles `]]>` automatically.
+- The corresponding `</template>` or `</script>` ends the body even inside a string. Construct a literal closing tag from separate pieces, for example `"</" + "script>"` in JavaScript. Declare multiple templates as siblings. Use component tags inside a template, but do not nest `<template>` declarations.
+- HTML, CSS and page scripts inside a template stay together. External declarations such as `<script for="counter" src="counter.js"/>` use normal XML syntax.
+- Opening tag attributes, default instances and application files such as `app.xml` still use XML. Write `a &amp;&amp; b` in XML attributes and use CDATA as needed in inline application scripts. The raw body rule applies only to ZUT.
