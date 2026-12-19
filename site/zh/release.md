@@ -26,12 +26,12 @@ python -B site/check_examples.py
 python -B tools/package.py
 ```
 
-| 检查 | 证明什么 |
-| --- | --- |
-| `tests/smoke.py` | 真实 WKE 下的原生窗口创建、桥接、语言和日志行为 |
-| `site/build.py` + `site/check.py` | 双语文档生成、链接、锚点、组件清单、教程/API 表完整性 |
-| `site/check_examples.py` | 手册全部可复制代码块能用本地 DLL/WKE 编译/运行；主题指南执行 ink → modern → ink 往返 |
-| `tools/package.py` | 带版本号 SDK ZIP 布局与换目录解压验证 |
+每一项检查证明什么：
+
+- `tests/smoke.py`：真实 WKE 下的原生窗口创建、桥接、语言和日志行为。
+- `site/build.py` + `site/check.py`：双语文档生成、链接、锚点、组件清单、教程/API 表完整性。
+- `site/check_examples.py`：手册全部可复制代码块能用本地 DLL/WKE 编译/运行；主题指南执行 ink → modern → ink 往返。
+- `tools/package.py`：带版本号 SDK ZIP 布局与换目录解压验证。
 
 **桌面隔离：** 冒烟测试和 SDK 打包都会启动桌面窗口，`--smoke` 也会显示窗口。无人值守时应在独立测试会话中运行，避免抢占当前桌面焦点；如必须使用当前桌面，先取得本次运行的明确许可，并单独报告未验证的交互。静态检查 `site/check.py` 可不显示窗口运行。
 

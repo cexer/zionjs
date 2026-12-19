@@ -1,7 +1,7 @@
-<window buttons="min|max|close" title="Counter" size="480x320">
+<window buttons="min|max|close" title="Counter" size="360x130" min="320x120">
   <script src="app.js"/>
-  <vlayout padding="16" spacing="10">
-    <counter id="add" height="32">+1</counter>
+  <vlayout padding="12" spacing="8">
+    <counter id="add" height="32" message="+1"/>
     <static id="total">0</static>
   </vlayout>
 </window>

@@ -1,71 +1,54 @@
-ZionJS is a single-process desktop UI runtime for trusted local content. It does not try to be a general-purpose browser or an application framework. Its job is narrow: turn declarative XML and small component templates into one HTML document, render it in an embedded WKE/WebKit view, and provide a small, explicit bridge between that document and your C host.
+**ZionJS is a small desktop UI runtime that runs inside your own program.** It is not a browser and not a full application framework. You describe windows in XML, turn tags into HTML with `.zut` templates, handle interaction with page scripts, and keep data in your C host; ZionJS compiles XML and templates into a document, renders it in the embedded WKE view and bridges calls between the page and C.
 
-## The five mental models
+## Meet it through the counter
 
-Keep these five ideas in mind; every guide in this manual is a deeper view of one of them.
+Recall the four files in the [minimal demo](index.html):
 
-| Model | Question it answers | Main API or file |
-| --- | --- | --- |
-| **Host owns the application** | Where do business data, commands and the message loop live? | `zionjs.h`, `ZionJSWindowOptions` |
-| **XML declares structure** | What controls exist in this window and how are they configured? | `app.xml`, [Component reference](window.html) |
-| **ZUT compiles views** | How does a component tag become HTML? | `.zut` templates, [Template authoring](templates.html) |
-| **Page runtime gives behavior** | How do controls keep state, react to users and exchange data? | `ZUI`, `ZionJS`, `ZI18N`, [JavaScript API](javascript.html) |
-| **Theme and language are data** | How do one document and one set of markup change appearance and text? | CSS files, translation XML, [Themes](themes.html), [Languages](locale.html) |
+- `app.xml` declares what is in the window: a `<counter>` tag and a `<static id="total">` number.
+- `counter.zut` says what HTML `<counter>` becomes: a button whose label comes from `#{message}`.
+- `app.js` handles clicks in the page, asks the host to add one with `ZionJS.call("js-add", ...)` and receives the new number with `ZionJS.on("native-count", ...)`.
+- `main.c` is the C host: it creates the window, owns the `count` variable, and after handling `js-add` sends the new value back with `zionjsPostToWeb`.
 
-## Architecture at a glance
+So a ZionJS application is always two sides working together: a page (XML, templates, CSS, JavaScript plus the bundled `ZUI`/`ZionJS` runtime) and a C host that owns windows and business data. ZionJS is the layer that connects them.
 
-| Layer | Responsibilities | Owns | Does not own |
-| --- | --- | --- | --- |
-| **C host** | Create windows, pump messages, answer `ZionJS.call`, post events, decide application state | Business objects, process lifetime, user configuration | HTML generation, component internals |
-| **ZionJS C runtime** (`zionjs.dll`) | One STA UI thread, window lifecycle, WKE embedding and input, LuaJIT template compiler, HTML cache, language service, event queue | Windows and views, compiled templates, bridge transport | Your data model, application policy |
-| **Page runtime** (`bin/zionjs/*.js`) | `ZionJS.ready/call/on/log`, `window` helpers, `ZUI` mounting/layout/theme/i18n, bundled jQuery | Document DOM, component instances, per-document state | Window creation, native message loop |
-| **Views and components** | XML structure, `.zut` templates, component scripts, CSS themes, translations | Control behavior and presentation | Native window lifetime |
+## One click through the layers
 
-The process is one executable, one STA UI thread and one or more windows. All windows share the UI thread; each window has its own WKE view, document and JavaScript global environment. `ZUI` and component registrations are per document, so opening a second window gives it a fresh runtime; the native `JSRuntime` manages shared resources and the message loop.
+These layers are just the parts you already saw in the counter; there is no second set of concepts to memorize:
 
-## Lifecycle: from entry file to ready page
+- **C host:** owns window lifetime, the message loop and business state. It calls `zionjsCreateWindow` and `zionjsRunWindow`, answers page requests in `onWebCall`, and posts results or notifications back with `zionjsPostToWeb`.
+- **ZionJS runtime (`zionjs.dll`):** loads and compiles XML and `.zut` templates into HTML and caches it; it embeds WKE, runs the single UI thread and input events, holds language tables and delivers queued calls.
+- **Templates and views:** XML chooses components and passes attributes and children; templates generate HTML at compile time with `#{...}`, `if`, `@{...}` and related syntax; CSS themes change only appearance and language tables change only text.
+- **Page runtime:** each document gets `ZionJS`, `ZUI`, `ZI18N` and jQuery. `ZionJS.ready` runs when the page is ready; `ZUI` mounts components, lays out the page and translates text; component scripts keep each instance's own state in `mount`.
+- **Business wiring:** stays between the page script and the C host. The page sends requests with `ZionJS.call` and receives events with `ZionJS.on`; the host decides how requests are handled and where state lives. Components only own their view, instance state and a small public interface.
 
-1. **Create.** `zionjsCreateWindow` validates options, resolves the entry XML relative to `zionjs.dll` (or accepts an absolute path in `preview` mode), and starts loading. A handle is returned immediately; the page is not ready yet.
-2. **Compile.** The document loader reads XML, resolves component templates from the framework directory and the adjacent `components/` directory, runs the LuaJIT template engine and writes or reuses the HTML cache. Template expansion is pure compilation: no JavaScript runs and no WKE view exists yet.
-3. **Render.** The host calls `zionjsShowWindow` or `zionjsRunWindow`. WKE loads the generated HTML/CSS/JS. `DOMContentLoaded` installs the language tables, runs queued `ZionJS.ready` callbacks, mounts controls in document order and performs the first layout.
-4. **Interact.** User events run in the page. Components call `ZionJS.call(name, args)` for synchronous host commands and post DOM or page events for local listeners. The host answers synchronously and may use `zionjsPostToWeb` to queue an asynchronous event back to `ZionJS.on`.
-5. **Release.** Closing a window through the host destroys the WKE view and HWND, releases the document's Lua state and COM objects. In an explicit shared loop, `zionjsDestroyWindow` marks cleanup to run after dispatch unwinds; `zionjsQuitLoop` can stop the loop from any thread while live windows remain valid.
+## Where a click goes and comes back
 
-Read [Host C integration](bridge.html) for the concrete calls and [C API reference](api.html) for every signature.
+Using `+1` in the counter:
 
-## Data flow between host and page
+1. The user clicks the button, so the ordinary DOM click handler in `app.js`, `$("#add").on("click", ...)`, runs.
+2. The handler calls `ZionJS.call("js-add", {})`. This is a synchronous page → host request: the C runtime passes the method name and arguments to the host's `onWebCall`, and the page waits for the return value.
+3. `receive` in `main.c` checks for `js-add`, increments `count`, calls `zionjsPostToWeb(window, "native-count", json)` to queue the new number for the page, and returns `"true"` immediately.
+4. After the synchronous call returns, the queued `native-count` event reaches the page, invokes the `ZionJS.on("native-count", ...)` callback, and that callback writes the new number into `#total`.
+5. If the page calls a method the host does not handle, `onWebCall` returns `NULL`, `ZionJS.call` returns a false value, and the page script can log the error.
 
-| Direction | Mechanism | Timing and semantics | Use it for |
-| --- | --- | --- | --- |
-| Page → host | `ZionJS.call(name, args)` → `onWebCall(window, method, args_json, opaque)` | Synchronous. Return UTF-8 JSON or `NULL` for unhandled methods. The returned string is borrowed and must stay valid until the next call. | Queries and commands that need an immediate answer (validation, save, current selection). |
-| Host → page | `zionjsPostToWeb(window, event, json)` → `ZionJS.on(event, fn)` | Asynchronous queue; returns 1 when queued, not delivered. Strings are copied. | Results, notifications, progress, restore/show requests. |
-| Component → local page | `ZUI.notify(node, type, detail)` (bubbling DOM event) or `ZUI.emit(name, ...args)` (document-level framework hooks) | Synchronous inside the document; no host round trip. | Wiring a reusable component to its owning page or sibling modules. |
-| C host diagnostics | `ZionJSLogOptions` + `zionjsSetLogOptions`, `window.onConsole` | Process-wide log sink runs synchronously on the emitting thread; console callback is per window. | Debugging and failure reporting. |
+From opening a window to closing it follows the same order:
 
-Keep callbacks short: the page waits synchronously during `ZionJS.call`. For long work, return promptly, run the work off the calling path and post results from the owning UI thread after checking that the window is still alive.
+1. `zionjsCreateWindow` reads and compiles the entry XML and `.zut` templates, writes or reuses the HTML cache, and returns a window handle.
+2. The host calls `zionjsShowWindow` or `zionjsRunWindow`; WKE loads the generated HTML/CSS/JS, runs `ZionJS.ready` callbacks and mounts components.
+3. User interaction runs in the page, exchanging commands and events with the host as above.
+4. Closing a window destroys the WKE view and window first, then releases the document's Lua state; in shared-loop mode `zionjsDestroyWindow` performs the cleanup.
 
-## Ownership and threading rules
+## Who owns what
 
-- **One STA UI thread** creates and operates windows, WKE views and native controls. `zionjsQuitLoop`, `zionjsAlloc` and `zionjsFree` are callable from any thread.
-- **UTF-8 everywhere.** Strings passed in or returned are UTF-8; the host must copy strings it keeps beyond their documented lifetime.
-- **Borrowed results.** `zionjsPostToWeb` copies its inputs. `onWebCall`'s return value, host-window/WebView/Lua handles, `zionjsGetLastError`, cache state strings and parse results are borrowed; copy before the next call or window close.
-- **Memory.** `zionjsAlloc` memory is owned by the caller and freed exactly once with `zionjsFree`; never free borrowed results, handles or memory from another allocator. No cross-CRT `free`.
-- **Trusted local content only.** WKE is embedded in-process and legacy; it cannot sandbox untrusted pages. Scripts have the same trust level as the application. XML, ZUT, CSS, JS and images must all be trusted local files.
+- **Threading:** all windows are created and operated on one STA UI thread that also pumps the message loop; only `zionjsQuitLoop`, `zionjsAlloc` and `zionjsFree` may be called from other threads.
+- **Data:** the C host owns business data, window closing policy and configuration; per-instance component state lives in each component's `mount` closure; pages hold only the current document's DOM and temporary state.
+- **Strings and memory:** all text is UTF-8. Returned strings and handles are borrowed by default; copy them if you keep them. Memory from `zionjsAlloc` belongs to the caller and is freed once with `zionjsFree`; never free borrowed memory or cross CRT boundaries.
+- **Errors and logs:** after a C failure read `zionjsGetLastError()` immediately; pages report with `ZionJS.log` or `console.*`, which the host receives via log options or `onConsole`.
+- **Trust:** WKE runs inside the host process and cannot sandbox untrusted pages. Load only trusted local XML, ZUT, CSS, JavaScript and images.
 
-## Components, templates and themes are separate concerns
+## Continue reading
 
-- A **template** (`.zut`) is a compile-time rule that transforms one component tag plus its attributes and children into HTML. Templates can include Lua, fragments, other components and dynamic binding attributes. See [Template authoring](templates.html).
-- A **component** adds behavior. `ZUI.component(name, definition)` registers one `mount(dom)` (and optional `update`/`unmount`) implementation. Each mounted root gets a private instance context and public API object; the component name also holds shared module state and functions for the document. See [Components & business integration](components.html).
-- **Business consumption** is just the page and host around them: `ZionJS.ready` wires DOM/component events, `ZionJS.call` talks to C, `ZionJS.on` receives queued host events, and `ZionJS.log` reports diagnostics. Component authors expose a small API; consumers use instance accessors (`$counter("#a")`) or DOM/jQuery events; the host stays in C.
-- A **theme** changes colors, typography and control skins through CSS: shared theme files in `bin/zionjs/themes/` plus per-component base and theme-specific styles declared beside the ZUT. Templates do not switch on the theme name; CSS cascade and `body.<theme>` classes do. See [Themes & adaptation](themes.html).
-- **Language tables** are data keyed by stable strings. XML labels can name keys; `ZI18N` and `ZUI.translate` apply them, and `ZionJS.on("languageChanged")` lets dynamic text refresh. See [Languages & localization](locale.html).
-- **Dynamic bindings** are deferred decisions: `eval:` runs a cached JavaScript expression with `data` and root `this`, `attr:` reads a root HTML attribute, and `call:` invokes a named function with a private embedded scope. Components resolve them with `ZUI.resolve`. See [Dynamic attributes & bindings](bindings.html).
-
-## Reading paths
-
-- **New to ZionJS:** this page → [Get started](index.html) → [Template authoring](templates.html) → [Components & business integration](components.html) → [Host C integration](bridge.html).
-- **Building UI:** [Template authoring](templates.html) → [Dynamic attributes & bindings](bindings.html) → [Themes & adaptation](themes.html) → [Component reference](window.html).
-- **Writing a host or shipping:** [Host C integration](bridge.html) → [C API reference](api.html) → [Build, test & deploy](release.html).
-- **Looking up exact signatures:** [JavaScript & component API](javascript.html) and [C API reference](api.html) are generated from the runtime tables and `zionjs.h`; component pages list parameters, events, examples and the actual template source.
-
-Continue with [Get started](index.html) for the smallest runnable example, or jump to the layer you are working on from the sidebar.
+- Change the UI: [Authoring component templates](templates.html) → [Integrating components in business code](components.html)
+- Connect and verify the C host: [C host integration and testing](bridge.html)
+- Look up complete details: [Template syntax reference](template-syntax.html) · [JavaScript API reference](javascript.html) · [C API reference](api.html)
+- Appearance, languages and publishing: [Themes & adaptation](themes.html) · [Languages & localization](locale.html) · [Build, test & deploy](release.html)

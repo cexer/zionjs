@@ -2,17 +2,15 @@
 
 ## 概念：三层结构与两种生命周期
 
-先区分三个听起来都像“组件”的东西：
+先把三个容易都叫“组件”的东西分开：
 
-| 层 | 声明位置 | 生命周期 | 你编写 | 使用者看到 |
-| --- | --- | --- | --- | --- |
-| **模板** | `.zut` 的 `<template>` | 编译期规则，每份文档编译一次 | HTML 结构、Lua 表达式、`@{attributes}`、`@{root}` | 渲染出的 DOM 元素 |
-| **组件类型** | `.zut` 脚本中的 `ZUI.component(name, definition)` | 每份文档注册一次 | `mount`、可选 `update`/`unmount`；`ZUI.<name>` 上的共享函数 | `mount` 返回的公开接口对象 |
-| **实例** | XML 标签，例如 `<counter id="a">` | 挂载时创建，卸载时释放 | mount 闭包中的实例状态与私有辅助函数 | `$counter("#a")` / `$("#a").counter`、`.dom` 与通知 DOM 事件 |
+- **模板**写在 `.zut` 的 `<template>` 里，是编译期规则，每份文档编译一次；它决定标签生成什么 DOM 结构，可以使用 `#{...}`、`@{attributes}`、`@{root}` 等语法。
+- **组件类型**由组件脚本里的 `ZUI.component(name, definition)` 注册，每份文档注册一次；它编写 `mount`、可选的 `update`/`unmount`，并可在 `ZUI.<name>` 上放所有实例共享的函数。
+- **实例**对应窗口里的一个标签，例如 `<counter id="a">`。挂载时创建，卸载时释放；`mount` 闭包中的状态和返回的公开对象只属于这个实例，使用者通过 `$counter("#a")`、`$("#a").counter` 和 `.dom` 访问。
 
-接入业务时有两种生命周期需要分清：**模块作用域**（`ZUI.install` 回调和 `ZUI.<name>`）属于整份文档，被所有实例共享；**实例作用域**（`mount` 闭包和返回的公开对象）属于单个根节点，直到 `ZUI.unmount` 才释放。页面脚本 `app.js` 是这些对象、DOM 与 C 宿主之间的消费桥。
+接入业务时要分清两种生命周期：**模块作用域**（`ZUI.install` 回调和 `ZUI.<name>`）属于整份文档，被所有实例共享；**实例作用域**（`mount` 闭包和返回的公开对象）属于单个根节点，直到 `ZUI.unmount` 才释放。页面脚本 `app.js` 是组件实例、DOM 与 C 宿主之间的消费桥。
 
-本指南按“从单个实例到框架，再回到业务消费”的顺序展开：先构建双按钮示例，再看运行时辅助接口，最后第 6 节说明 `ZionJS.ready`、事件、`ZionJS.call`、清理与错误处理如何串成完整业务闭环。
+本指南沿用[编写组件模板](templates.html)里的 counter，先给它补上每实例状态和动态绑定，再从使用者角度查看运行时接口，最后第 6 节说明页面与 C 宿主如何消费组件。
 
 ## 快速体验：使用者拿到什么
 
@@ -33,15 +31,15 @@
   <script for="counter" src="counter.js"/>
 
   <template name="counter">
-    <button type="button" @{root} @{attributes} start="#{start or '0'}">
-      {{ children() }}
-      &nbsp;<strong></strong>
+    <button type="button" @{root} @{attributes} start="#{start or '0'}" max="#{max or 0}">
+      {{ local caption = message or "Count" }}
+      <span>#{caption}</span> <strong></strong>
     </button>
   </template>
 </zui>
 ```
 
-ZionJS 用 XML 标签传入的参数调用模板，Lua 执行后生成一个原生按钮。`@{root}` 标记要挂载行为的元素，`@{attributes}` 转发 id、高度等通用属性。`start` 由模板显式输出，`children()` 放入按钮文字，`strong` 留给脚本显示数字。根节点与接收 id 的元素可以不同，选择组件时要选前者。
+ZionJS 用 XML 标签传入的属性调用模板，Lua 执行后生成一个原生按钮。`@{root}` 标记要挂载行为、事件和动态绑定的根元素，`@{attributes}` 转发 id、高度等通用属性。`start` 和 `max` 这两个组件自己的参数由模板显式输出，`message` 经 `#{caption}` 变成按钮标题，`<strong>` 留给脚本显示数字。根节点与接收 id 的元素可以不同，选择组件时要选前者。
 
 `for="counter"` 控制脚本是否随页面加载。`src` 只指定代码来源，组件脚本路径相对 ZUT 文件。两个实例共用一份脚本。内联写法也直接执行脚本，需显式调用 `ZUI.component`。ZUT 直属脚本正文直接写 JS，规则见[模板与 XML](templates.html)。写在窗口 XML 中的业务脚本在初次挂载之后执行。
 
@@ -63,10 +61,17 @@ ZUI.install(function () {
             var $button = $(dom);
             var $output = $button.children("strong");
             var count = number($button.attr("start"));
+            var max = number($button.attr("max"));
+
+            function apply() {
+                $output.text(count);
+                $button.prop("disabled",
+                    !!ZUI.resolve(dom, "disabled", {maxed: max > 0 && count >= max}, false));
+            }
 
             function set(next) {
                 count = number(next);
-                $output.text(count);
+                apply();
             }
 
             function increment() {
@@ -75,12 +80,17 @@ ZUI.install(function () {
                 ZUI.notify(dom, "counted", count);
             }
 
-            set(count);
-            $button.on("click.counter", increment);
             this.set = set;
+            this.setMax = function (next) {
+                max = number(next);
+                apply();
+            };
             this.dispose = function () {
                 $button.off("click.counter", increment);
             };
+
+            set(count);
+            $button.on("click.counter", increment);
 
             return {
                 value: function () { return count; },
@@ -90,6 +100,7 @@ ZUI.install(function () {
 
         update: function (dom, changes) {
             if (changes.start !== undefined) this.set(changes.start);
+            if (changes.max !== undefined) this.setMax(changes.max);
         },
 
         unmount: function (dom) {
@@ -104,18 +115,23 @@ ZUI.install(function () {
 });
 ```
 
-本页只定义一次 `number`。每次调用 `mount` 都产生独立的 `count` 和事件处理函数。三个生命周期方法的 `this` 是同一个实例的私有上下文，所以 `update` 能调用 `this.set`。业务只拿到 `value`、`reset` 和框架提供的只读 `dom` 属性。普通 jQuery 事件回调中的 `this` 指向 DOM 元素，不能当成生命周期上下文。
+本页只定义一次 `number`。每次调用 `mount` 都产生独立的 `count`、`max` 和事件处理函数。三个生命周期方法的 `this` 是同一个实例的私有上下文，所以 `update` 能调用 `this.set` 和 `this.setMax`。业务只拿到 `value`、`reset` 和框架提供的只读 `dom` 属性。普通 jQuery 事件回调中的 `this` 指向 DOM 元素，不能当成生命周期上下文。
+
+`apply` 每次都按当前实例的 `count` 和 `max` 调用 `ZUI.resolve(dom, "disabled", {maxed: ...}, false)`：当实例 XML 上写了 `disabled="eval:data.maxed"` 时，根元素会留下 `disabled-if`，脚本在状态变化时重新求值并设置按钮禁用状态。这就是“动态属性与绑定”在组件里的落点：模板只负责转发属性，何时求值、应用到哪个 DOM 属性由组件决定。
 
 ## 3. 声明两个实例
 
 保存为 `app/app.xml`。标签名选择模板，id 区分实例。把 `app.js` 声明放在窗口里，组件就可以在别的业务页面复用。
 
 ```xml
-<window title="Counters" buttons="close" size="480x320">
+<window title="Counters" buttons="close" size="420x170" min="320x140">
   <script src="app.js"/>
   <vlayout padding="12" spacing="8">
-    <counter id="a" height="32" start="2">A</counter>
-    <counter id="b" height="32" start="10">B</counter>
+    <hlayout spacing="8">
+      <counter id="a" height="32" message="A" start="2" max="3"
+               disabled="eval:data.maxed"/>
+      <counter id="b" height="32" message="B" start="10"/>
+    </hlayout>
     <static id="status">Ready</static>
   </vlayout>
 </window>
@@ -304,13 +320,11 @@ fresh.dom.trigger("click");
 
 `ZionJS.ready(fn)` 在语言表和页面运行时就绪后执行；DOM 与组件监听应注册在这里，不要放在顶层立即执行。回调里按需求选最窄的通道：
 
-| 需求 | 使用 | 时机 | 说明位置 |
-| --- | --- | --- | --- |
-| 组件通知所属页面“发生了某件事” | `ZUI.notify(node, type, detail)` 派发 DOM 事件，或组件自己声明的回调选项 | 立即、同文档 | 示例中的 `counted` 事件；[JavaScript 接口](javascript.html) |
-| 页面模块之间互相通知 | `ZUI.on(name, fn)` / `ZUI.emit(name, ...args)` | 立即、文档级、不经过 DOM | 上文第 4 节 |
-| 页面向 C 宿主查询或请求动作 | `ZionJS.call(method, argsObject)` | 同步，返回宿主 JSON 解析结果 | [C 宿主集成](bridge.html) 与 [C 接口参考](api.html) |
-| C 宿主向页面推送数据或指令 | `zionjsPostToWeb(window, event, json)` → `ZionJS.on(event, fn)` | 异步入队；每个文档同名事件只保留一个监听器 | [C 宿主集成](bridge.html) |
-| 上报或诊断错误 | `ZionJS.log(level, message)` 与 `console.*`（转发到宿主日志接收器） | 同步调用已配置日志回调 | [C 接口参考](api.html) |
+- 组件通知所属页面“发生了某件事”：用 `ZUI.notify(node, type, detail)` 派发冒泡 DOM 事件（示例中的 `counted`），或使用组件自己声明的回调选项；立即、同文档生效。详见 [JavaScript 接口参考](javascript.html)。
+- 页面模块之间互相通知：用 `ZUI.on(name, fn)` / `ZUI.emit(name, ...args)`，立即、文档级、不经过 DOM，见上文第 4 节。
+- 页面向 C 宿主查询或请求动作：用 `ZionJS.call(method, argsObject)`，同步返回宿主 JSON 解析结果；见 [C 宿主集成与测试](bridge.html) 与 [C 接口参考](api.html)。
+- C 宿主向页面推送数据或指令：宿主调用 `zionjsPostToWeb(window, event, json)`，页面用 `ZionJS.on(event, fn)` 接收；异步入队，见 [C 宿主集成与测试](bridge.html)。
+- 上报或诊断错误：用 `ZionJS.log(level, message)` 与 `console.*`，转发到宿主日志接收器；见 [C 接口参考](api.html)。
 
 `ZionJS.on` 会替换同一文档中该事件名的旧处理器；多个视图需要同一事件时用一个分发器，或在页面内部用 `ZUI.on/emit`。`ZionJS.call` 会阻塞页面直到 C 回调返回，所以回调要短并返回 JSON 对象或布尔字符串；宿主回调在返回前投递的事件会在同步调用退栈后才送达。
 
@@ -322,10 +336,27 @@ fresh.dom.trigger("click");
 - **代码改状态走显式钩子。** 修改 DOM 属性不会触发 `update`，应调用 `ZUI.update(root, changes)` 或公开方法。重复挂载仍在使用的节点不会重复绑定；卸载后重挂要重新获取 `$component(...)` 对象。
 - **错误必须可观察。** 组件挂载抛错、绑定求值失败或未处理的宿主调用应通过普通桥接上报（`ZionJS.log`/`console.error`）；运行时保留 `window.__zionjsError` 并通过原生错误通道报告给宿主。
 
-### 6.3 完整 API 范围
+### 6.3 在业务中呼应实例状态与动态绑定
+
+业务脚本不需要另存一份计数。实例状态属于组件实例：页面通过 `$counter("#a")`、`$counter("#b")` 读取各自的值，通过监听 `counted` 等组件事件知道哪次操作发生了变化；A 的 `max="3"` 和 `disabled="eval:data.maxed"` 写在实例 XML 上，由组件自己用 `ZUI.resolve` 求值并设置按钮状态。下面这段放在 `app.js` 的 ready 回调末尾：
+
+```js
+var a = $counter("#a");
+var b = $counter("#b");
+a.reset();
+a.dom.trigger("click");
+a.dom.trigger("click");
+a.dom.trigger("click");
+ZionJS.log([a.value(), a.dom.prop("disabled"),
+            b.value(), b.dom.prop("disabled")].join(" / "));
+```
+
+日志输出 `3 / true / 10 / false`：A 加满三次后自己禁用，B 的计数和按钮状态完全不受影响。业务若要在运行时改变上限，应调用 `ZUI.update($("#a"), {max: 5})` 或公开方法，让组件在 `apply` 中重新求值绑定，而不是直接改 DOM 的 `disabled` 属性。动态绑定的语法和 `attr:`/`call:` 的用法见[编写组件模板](templates.html)与[模板语法参考](template-syntax.html#runtime-bindings)。
+
+### 6.4 完整 API 范围
 
 - 组件作者实现 `mount(dom)`、可选 `update(dom, changes)` 与 `unmount(dom)`，返回普通对象作为公开实例接口；框架自动附加只读 `.dom`（jQuery 对象）。见 [`ZUI.component`](javascript.html#ZUI.component)、[`ZUI.update`](javascript.html#ZUI.update)、[`ZUI.unmount`](javascript.html#ZUI.unmount) 与 [`ZUI.mount`](javascript.html#ZUI.mount)。
-- 使用者通过 `$name("#id")`、`$("#id").name` 或 `$name(dom)` 访问实例；选择集必须恰好匹配一个已挂载根节点。内置组件的实例方法与共享成员见 [JavaScript 与组件 API 参考](javascript.html)；每个组件的 XML 参数、事件、示例与模板源码见[组件参考](window.html)。
-- 宿主应用在 `onWebCall` 中应答 `ZionJS.call`，用 `zionjsPostToWeb` 推送事件；全部 C 声明、缓冲区生命周期和线程规则见 [C 接口参考](api.html) 与逐步教程 [C 宿主集成](bridge.html)。
+- 使用者通过 `$name("#id")`、`$("#id").name` 或 `$name(dom)` 访问实例；选择集必须恰好匹配一个已挂载根节点。内置组件的实例方法与共享成员见 [JavaScript 接口参考](javascript.html)；每个组件的 XML 参数、事件、示例与模板源码见[组件参考](window.html)。
+- 宿主应用在 `onWebCall` 中应答 `ZionJS.call`，用 `zionjsPostToWeb` 推送事件；全部 C 声明、缓冲区生命周期和线程规则见 [C 接口参考](api.html) 与逐步教程 [C 宿主集成与测试](bridge.html)。
 
-继续阅读 [JavaScript 接口](javascript.html)、[动态属性与绑定](bindings.html)、[C 宿主集成](bridge.html) 或 [模板编写](templates.html)。
+继续阅读 [JavaScript 接口参考](javascript.html)、[动态属性与绑定](templates.html)、[C 宿主集成与测试](bridge.html) 或 [编写组件模板](templates.html)。

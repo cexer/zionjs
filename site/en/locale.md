@@ -4,11 +4,9 @@ A translation table maps stable keys to the words shown in one language. The C h
 
 Localization has three owners and one fallback chain:
 
-| Owner | What it owns | API |
-| --- | --- | --- |
-| **C host** | Loads language XML tables, selects the active language, broadcasts changes | `zionjsLoadTranslateTable`, `zionjsSetTranslateLanuage`, `zionjsGetOSLanguage` |
-| **Markup** | References keys for captions, placeholders and tooltips | `label="save"`, `title="key"`, `placeholder="key"`, `tooltip="key"` |
-| **Page runtime** | Applies tables to DOM, caches current dictionary, provides fallbacks to dynamic JS | `ZI18N.get/text/has/table/init/apply`, `ZT(key, fallback)`, `ZUI.translate` |
+- The **C host** loads language XML tables, selects the active language and broadcasts changes: `zionjsLoadTranslateTable`, `zionjsSetTranslateLanuage`, `zionjsGetOSLanguage`.
+- **Markup** references keys for captions, placeholders and tooltips: `label="save"`, `title="key"`, `placeholder="key"`, `tooltip="key"`.
+- The **page runtime** applies tables to the DOM, caches the current dictionary and provides lookups to dynamic JS: `ZI18N.get/text/has/table/init/apply`, `ZT(key, fallback)`, `ZUI.translate`.
 
 Lookup order is: native table selected in C → page supplementary dictionary (`ZI18N.init`) → built-in defaults (`button.ok`/`button.cancel`) → caller fallback → key itself. If a requested language was never loaded, the host falls back to the loaded `en_US` table; if neither exists, switching fails and the previous language remains. Changing the language keeps existing DOM nodes and edit state; build custom strings in a `languageChanged` listener.
 

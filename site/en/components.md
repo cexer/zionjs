@@ -2,17 +2,15 @@ A component combines a structure, a behavior and a public API. The ZUT template 
 
 ## Concept: three layers, two lifetimes
 
-Before the example, separate the three things that look like "the component":
+Separate the three things that all sound like "the component":
 
-| Layer | Declared in | Lifetime | You write | Consumers see |
-| --- | --- | --- | --- | --- |
-| **Template** | `.zut` `<template>` | Compile-time rule; compiled once per document | HTML structure, Lua expressions, `@{attributes}`, `@{root}` | The rendered DOM element |
-| **Component type** | `.zut` script + `ZUI.component(name, definition)` | One registration per document | `mount`, optional `update` and `unmount`; shared functions under `ZUI.<name>` | The public API returned by `mount` |
-| **Instance** | An XML tag such as `<counter id="a">` | Created when mounted, released on unmount | Instance state and private helpers in the mount closure | `$counter("#a")` / `$("#a").counter`, `.dom`, notifying DOM events |
+- A **template** lives in a `.zut` `<template>` as a compile-time rule compiled once per document; it decides which DOM structure a tag produces and may use `#{...}`, `@{attributes}`, `@{root}` and related syntax.
+- A **component type** is registered by a component script with `ZUI.component(name, definition)`, once per document; it writes `mount`, optional `update`/`unmount`, and may put document-wide shared functions on `ZUI.<name>`.
+- An **instance** is one XML tag such as `<counter id="a">`. It is created on mount and released on unmount; state in the `mount` closure and the returned public object belong to that instance alone and are reached through `$counter("#a")`, `$("#a").counter` and `.dom`.
 
-Two lifetimes matter when wiring business code: **module scope** (`ZUI.install` callback and `ZUI.<name>`) lives for the document and is shared by all instances; **instance scope** (`mount` closure and the returned API) lives until `ZUI.unmount`. The page (`app.js`) is the consumer bridge between those objects, the DOM and the C host.
+Two lifetimes matter when wiring business code: **module scope** (`ZUI.install` callback and `ZUI.<name>`) lives for the document and is shared by all instances; **instance scope** (`mount` closure and the returned API) lives until `ZUI.unmount`. The page script (`app.js`) is the consumer bridge between component instances, the DOM and the C host.
 
-The complete guide moves from one instance to the framework, then back to business consumption: build the two-button example, inspect the runtime helpers, then read section 6 for how `ZionJS.ready`, events, `ZionJS.call`, lifecycle cleanup and error handling fit together.
+This guide continues with the counter from [Authoring component templates](templates.html), adds per-instance state and dynamic binding, tours the runtime helpers from a consumer's point of view, and then shows in section 6 how a page and a C host consume components.
 
 ## Quick tour: what the caller sees
 
@@ -33,15 +31,15 @@ Create an `app` directory beside the executable. Save the following file as `app
   <script for="counter" src="counter.js"/>
 
   <template name="counter">
-    <button type="button" @{root} @{attributes} start="#{start or '0'}">
-      {{ children() }}
-      &nbsp;<strong></strong>
+    <button type="button" @{root} @{attributes} start="#{start or '0'}" max="#{max or 0}">
+      {{ local caption = message or "Count" }}
+      <span>#{caption}</span> <strong></strong>
     </button>
   </template>
 </zui>
 ```
 
-ZionJS passes the attributes of the XML tag to the template. Lua renders a native button. `@{root}` identifies the element to mount. `@{attributes}` forwards common attributes such as id and height. The template emits start explicitly, inserts the caption with `children()` and leaves a strong element for the number. When the ID and the component root belong to different elements, select the root to get the instance.
+ZionJS passes the attributes of the XML tag to the template. Lua renders a native button. `@{root}` identifies the element that owns mounting, events and dynamic bindings; `@{attributes}` forwards common attributes such as id and height. The template emits the component-specific parameters `start` and `max` explicitly, turns `message` into the button label through `#{caption}`, and leaves a `<strong>` element for the number. When the ID and the component root belong to different elements, select the root to get the instance.
 
 `for="counter"` includes this script when the page uses the template. `src` gives the source path relative to the declaring ZUT. Both buttons share the same script. Inline scripts also execute as written and register behavior explicitly with `ZUI.component`. Write inline ZUT scripts as raw JavaScript. See [ZUT body rules](templates.html). Application scripts declared in the window run after the initial mount.
 
@@ -63,10 +61,17 @@ ZUI.install(function () {
             var $button = $(dom);
             var $output = $button.children("strong");
             var count = number($button.attr("start"));
+            var max = number($button.attr("max"));
+
+            function apply() {
+                $output.text(count);
+                $button.prop("disabled",
+                    !!ZUI.resolve(dom, "disabled", {maxed: max > 0 && count >= max}, false));
+            }
 
             function set(next) {
                 count = number(next);
-                $output.text(count);
+                apply();
             }
 
             function increment() {
@@ -75,12 +80,17 @@ ZUI.install(function () {
                 ZUI.notify(dom, "counted", count);
             }
 
-            set(count);
-            $button.on("click.counter", increment);
             this.set = set;
+            this.setMax = function (next) {
+                max = number(next);
+                apply();
+            };
             this.dispose = function () {
                 $button.off("click.counter", increment);
             };
+
+            set(count);
+            $button.on("click.counter", increment);
 
             return {
                 value: function () { return count; },
@@ -90,6 +100,7 @@ ZUI.install(function () {
 
         update: function (dom, changes) {
             if (changes.start !== undefined) this.set(changes.start);
+            if (changes.max !== undefined) this.setMax(changes.max);
         },
 
         unmount: function (dom) {
@@ -104,18 +115,23 @@ ZUI.install(function () {
 });
 ```
 
-The page defines `number` once. Each mount creates a separate `count` and click handler. All three lifecycle methods share a private `this` for that instance, so `update` can call `this.set`. The application sees `value`, `reset` and the read-only `dom` property supplied by the framework. In a regular jQuery event handler, `this` points to the DOM element.
+The page defines `number` once. Each mount creates its own `count`, `max` and click handler. All three lifecycle methods share a private `this` for that instance, so `update` can call `this.set` and `this.setMax`. The application sees `value`, `reset` and the read-only `dom` property supplied by the framework. In a regular jQuery event handler, `this` points to the DOM element.
+
+`apply` calls `ZUI.resolve(dom, "disabled", {maxed: ...}, false)` with the current instance's `count` and `max`: when the instance XML carries `disabled="eval:data.maxed"`, the root element has a `disabled-if` binding, and the script re-evaluates it whenever state changes to set the button's disabled property. This is where dynamic attributes and bindings land in a component: the template only forwards the attribute, while the component decides when to resolve it and which DOM property to apply.
 
 ## 3. Declare two instances
 
 Save this as `app/app.xml`. The tag chooses the template. The IDs distinguish instances. Keeping the application script in the window lets other applications reuse the counter.
 
 ```xml
-<window title="Counters" buttons="close" size="480x320">
+<window title="Counters" buttons="close" size="420x170" min="320x140">
   <script src="app.js"/>
   <vlayout padding="12" spacing="8">
-    <counter id="a" height="32" start="2">A</counter>
-    <counter id="b" height="32" start="10">B</counter>
+    <hlayout spacing="8">
+      <counter id="a" height="32" message="A" start="2" max="3"
+               disabled="eval:data.maxed"/>
+      <counter id="b" height="32" message="B" start="10"/>
+    </hlayout>
     <static id="status">Ready</static>
   </vlayout>
 </window>
@@ -304,13 +320,11 @@ A component never owns business data or the native window. Consumption happens i
 
 `ZionJS.ready(fn)` runs after the language table and page runtime are ready; register DOM and component listeners there, not at top level. Inside the callback, choose the narrowest channel that matches the need:
 
-| Need | Use | Timing | Where it is documented |
-| --- | --- | --- | --- |
-| Component tells its page "something happened" | DOM event via `ZUI.notify(node, type, detail)` or a component-authored callback option | Immediate, same document | The example's `counted` event; [JavaScript API](javascript.html) |
-| One page module notifies another | `ZUI.on(name, fn)` / `ZUI.emit(name, ...args)` | Immediate, document-level, no DOM | Section 4 above |
-| Page asks the C host for data or an action | `ZionJS.call(method, argsObject)` | Synchronous; returns the host's parsed JSON | [Host C integration](bridge.html) and [C API reference](api.html) |
-| C host pushes data or commands to the page | `zionjsPostToWeb(window, event, json)` → `ZionJS.on(event, fn)` | Asynchronous queue; one listener per event name per document | [Host C integration](bridge.html) |
-| Report or diagnose a failure | `ZionJS.log(level, message)` and `console.*` (forwarded to the host log sink) | Synchronous into configured log callbacks | [C API reference](api.html) |
+- A component tells its page "something happened" with a bubbling DOM event via `ZUI.notify(node, type, detail)` (the example's `counted`), or with a callback option it declares; immediate, same document. See the [JavaScript API reference](javascript.html).
+- Page modules notify each other with `ZUI.on(name, fn)` / `ZUI.emit(name, ...args)`: immediate, document-level, no DOM; see section 4 above.
+- The page asks the C host for data or an action with `ZionJS.call(method, argsObject)`: synchronous, returns the host's parsed JSON; see [C host integration and testing](bridge.html) and the [C API reference](api.html).
+- The C host pushes data or commands with `zionjsPostToWeb(window, event, json)`, received by `ZionJS.on(event, fn)`: asynchronous queue; see [C host integration and testing](bridge.html).
+- Failures are reported with `ZionJS.log(level, message)` and `console.*`, forwarded to the host log sink; see the [C API reference](api.html).
 
 `ZionJS.on` replaces the previous handler for the same event name in that document; use one dispatcher per event name when multiple views need it, or use `ZUI.on/emit` inside the page. `ZionJS.call` blocks the page until the C callback returns, so keep callbacks short and return a JSON object or boolean string. When a host callback posts a follow-up event before returning, the event arrives after the synchronous call unwinds.
 
@@ -322,10 +336,27 @@ A component never owns business data or the native window. Consumption happens i
 - **Programmatic changes use explicit hooks.** Editing a DOM attribute does not call `update`; call `ZUI.update(root, changes)` or a public method. When mounting an already active node, the framework does not duplicate listeners; when remounting after unmount, fetch the fresh `$component(...)` object.
 - **Errors are observable.** A component throwing during mount, a binding failure, or an unhandled host call should be logged through the ordinary bridge (`ZionJS.log`/`console.error`); the runtime preserves `window.__zionjsError` and reports it to the host through the native error channel.
 
-### 6.3 Complete API surfaces
+### 6.3 Echoing instance state and dynamic bindings in business code
+
+Business scripts do not keep another copy of the count. Instance state belongs to each component instance: the page reads each value with `$counter("#a")` and `$counter("#b")` and listens for component events such as `counted` to know what changed. A's `max="3"` and `disabled="eval:data.maxed"` live on the instance XML, and the component resolves them with `ZUI.resolve` to set the button state. Put this at the end of the ready callback in `app.js`:
+
+```js
+var a = $counter("#a");
+var b = $counter("#b");
+a.reset();
+a.dom.trigger("click");
+a.dom.trigger("click");
+a.dom.trigger("click");
+ZionJS.log([a.value(), a.dom.prop("disabled"),
+            b.value(), b.dom.prop("disabled")].join(" / "));
+```
+
+Expected log: `3 / true / 10 / false`. After three clicks A reaches its limit and disables itself, while B's count and button state stay independent. If business code changes the limit at runtime, call `ZUI.update($("#a"), {max: 5})` or a public method so the component re-evaluates the binding in `apply`, instead of editing the DOM `disabled` property directly. For binding syntax and `attr:`/`call:` see [Authoring component templates](templates.html) and the [Template syntax reference](template-syntax.html#runtime-bindings).
+
+### 6.4 Complete API surfaces
 
 - Component authors implement `mount(dom)`, optional `update(dom, changes)` and `unmount(dom)`; return a plain object as the public instance API. The framework adds a read-only `.dom` jQuery property. See [`ZUI.component`](javascript.html#ZUI.component), [`ZUI.update`](javascript.html#ZUI.update), [`ZUI.unmount`](javascript.html#ZUI.unmount) and [`ZUI.mount`](javascript.html#ZUI.mount).
-- Consumers access one instance with `$name("#id")`, `$("#id").name` or `$name(dom)`; one selection must match exactly one mounted root. Instance methods and shared members for the built-in components are listed in the [JavaScript & component API reference](javascript.html); each component page in the [Component reference](window.html) lists its XML parameters, events, example and template source.
-- Host applications answer `ZionJS.call` in `onWebCall` and push events with `zionjsPostToWeb`; every C declaration, buffer lifetime and thread rule is in the [C API reference](api.html) and the step-by-step [Host C integration](bridge.html) guide.
+- Consumers access one instance with `$name("#id")`, `$("#id").name` or `$name(dom)`; one selection must match exactly one mounted root. Instance methods and shared members for the built-in components are listed in the [JavaScript API reference](javascript.html); each component page in the [Component reference](window.html) lists its XML parameters, events, example and template source.
+- Host applications answer `ZionJS.call` in `onWebCall` and push events with `zionjsPostToWeb`; every C declaration, buffer lifetime and thread rule is in the [C API reference](api.html) and the step-by-step [C host integration and testing](bridge.html) guide.
 
-Continue with the [JavaScript reference](javascript.html), [dynamic conditions](bindings.html), [host integration](bridge.html) or [templates and XML](templates.html).
+Continue with the [JavaScript API reference](javascript.html), [dynamic conditions](templates.html), [host integration](bridge.html) or [templates and XML](templates.html).

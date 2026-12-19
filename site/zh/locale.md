@@ -4,11 +4,9 @@
 
 本地化由三个所有者组成，并有一条明确的回退链：
 
-| 所有者 | 负责 | API |
-| --- | --- | --- |
-| **C 宿主** | 加载语言 XML、选择当前语言、广播切换 | `zionjsLoadTranslateTable`、`zionjsSetTranslateLanuage`、`zionjsGetOSLanguage` |
-| **标记** | 用键声明标题、占位符与提示 | `label="save"`、`title="key"`、`placeholder="key"`、`tooltip="key"` |
-| **页面运行时** | 把译表应用到 DOM、缓存当前词典、为动态 JS 提供查询 | `ZI18N.get/text/has/table/init/apply`、`ZT(key, fallback)`、`ZUI.translate` |
+- **C 宿主**负责加载语言 XML、选择当前语言、广播切换：`zionjsLoadTranslateTable`、`zionjsSetTranslateLanuage`、`zionjsGetOSLanguage`。
+- **标记**用键声明标题、占位符与提示：`label="save"`、`title="key"`、`placeholder="key"`、`tooltip="key"`。
+- **页面运行时**把译表应用到 DOM、缓存当前词典，并为动态 JS 提供查询：`ZI18N.get/text/has/table/init/apply`、`ZT(key, fallback)`、`ZUI.translate`。
 
 查询顺序：C 中选择的原生表 → 页面补充词典（`ZI18N.init`）→ 框架内置默认（`button.ok`/`button.cancel`）→ 调用方备用值 → 键名本身。指定语言未加载时，宿主使用已加载的 `en_US` 表；两者都缺失则切换失败并保留当前语言。切换语言不会重建 DOM，也会保留编辑状态；自行生成的文案应在 `languageChanged` 监听器中刷新。
 

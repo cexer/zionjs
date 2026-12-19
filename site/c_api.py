@@ -14,31 +14,27 @@ def reference(zh, code, md):
 
     text = md(t(
         '# C API reference\n\n'
-        'This is the complete reference for the ZionJS x64 C ABI. Start with [Host C integration](bridge.html) for a guided program; use this page for every type, ownership rule and exported function. All function signatures are extracted from [zionjs.h](include/zionjs.h), and `site/check.py` verifies that the documented function set equals the public exports (24 functions at ABI 1.0).',
+        'This is the complete reference for the ZionJS x64 C ABI. Start with [C host integration and testing](bridge.html) for a guided program; use this page for every type, ownership rule and exported function. All function signatures are extracted from [zionjs.h](include/zionjs.h), and `site/check.py` verifies that the documented function set equals the public exports (24 functions at ABI 1.0).',
         '# C 接口参考\n\n'
-        '本页是 ZionJS x64 C ABI 的完整参考。第一次接入请先读 [C 宿主集成](bridge.html) 的逐步示例；查类型、所有权规则和全部导出函数时使用本页。全部函数原型直接从 [zionjs.h](include/zionjs.h) 提取，`site/check.py` 会校验文档函数集合与公开导出（ABI 1.0 共 24 个函数）完全一致。'))
+        '本页是 ZionJS x64 C ABI 的完整参考。第一次接入请先读 [C 宿主集成与测试](bridge.html) 的逐步示例；查类型、所有权规则和全部导出函数时使用本页。全部函数原型直接从 [zionjs.h](include/zionjs.h) 提取，`site/check.py` 会校验文档函数集合与公开导出（ABI 1.0 共 24 个函数）完全一致。'))
 
     text += md(t(
         '## Quick facts\n\n'
-        '| Topic | Rule |\n'
-        '| --- | --- |\n'
-        '| Platform and ABI | Windows x64, UTF-8 API, `ZIONJS_ABI_VERSION = 0x00010000` (major in high 16 bits, minor in low 16 bits). File version is separate. |\n'
-        '| Threading | One STA UI thread creates/operates all windows and pumps the message loop. Only `zionjsQuitLoop`, `zionjsAlloc` and `zionjsFree` may be called from other threads. |\n'
-        '| Strings | All paths, keys, language codes, JSON and event names are UTF-8. Returned strings are borrowed unless explicitly copied or produced by `zionjsPostToWeb`. |\n'
-        '| Return conventions | Functions returning `int` return `1` for success and `0` for failure, except `zionjsRunWindow`/`zionjsRunLoop` which return `0` on normal exit and `-1` on error. |\n'
-        '| Errors | Failure details are thread-local UTF-8 text from `zionjsGetLastError()`; read and copy immediately on failure. Success need not clear an old error. |\n'
-        '| Memory | `zionjsAlloc` returns caller-owned uninitialized bytes freed once by `zionjsFree`. Never free borrowed strings, handles, callback returns or memory from another allocator; do not cross CRT boundaries. |\n'
-        '| Trust | Only trusted local XML, ZUT, CSS, JS and images may be loaded. WKE is in-process and cannot sandbox untrusted pages. |',
+        '- **Platform and ABI:** Windows x64, UTF-8 API, `ZIONJS_ABI_VERSION = 0x00010000` (major in high 16 bits, minor in low 16 bits). File version is separate.\n'
+        '- **Threading:** one STA UI thread creates and operates all windows and pumps the message loop. Only `zionjsQuitLoop`, `zionjsAlloc` and `zionjsFree` may be called from other threads.\n'
+        '- **Strings:** all paths, keys, language codes, JSON and event names are UTF-8. Returned strings are borrowed unless explicitly copied or produced by `zionjsPostToWeb`.\n'
+        '- **Return conventions:** functions returning `int` return `1` for success and `0` for failure, except `zionjsRunWindow`/`zionjsRunLoop` which return `0` on normal exit and `-1` on error.\n'
+        '- **Errors:** failure details are thread-local UTF-8 text from `zionjsGetLastError()`; read and copy immediately on failure. Success need not clear an old error.\n'
+        '- **Memory:** `zionjsAlloc` returns caller-owned uninitialized bytes freed once by `zionjsFree`. Never free borrowed strings, handles, callback returns or memory from another allocator; do not cross CRT boundaries.\n'
+        '- **Trust:** only trusted local XML, ZUT, CSS, JS and images may be loaded. WKE is in-process and cannot sandbox untrusted pages.',
         '## 关键事实\n\n'
-        '| 项目 | 规则 |\n'
-        '| --- | --- |\n'
-        '| 平台与 ABI | Windows x64、UTF-8 接口，`ZIONJS_ABI_VERSION = 0x00010000`（高 16 位主版本、低 16 位次版本）；文件版本独立管理。 |\n'
-        '| 线程 | 所有窗口在同一 STA UI 线程创建和操作，并由该线程派发消息循环。只有 `zionjsQuitLoop`、`zionjsAlloc`、`zionjsFree` 可在其他线程调用。 |\n'
-        '| 字符串 | 路径、键名、语言代码、JSON 和事件名均为 UTF-8。返回值默认借用，只有显式复制或 `zionjsPostToWeb` 复制的数据可长期保留。 |\n'
-        '| 返回约定 | 返回 `int` 的函数成功为 `1`、失败为 `0`；`zionjsRunWindow`/`zionjsRunLoop` 例外：正常结束返回 `0`，出错返回 `-1`。 |\n'
-        '| 错误 | 失败信息为线程局部 UTF-8 文本，由 `zionjsGetLastError()` 读取，失败后应立即读取并复制；成功调用不保证清空旧错误。 |\n'
-        '| 内存 | `zionjsAlloc` 返回调用方拥有的未初始化字节，用 `zionjsFree` 恰好释放一次；不要释放借用字符串、句柄、回调返回值或其他分配器的内存，也不要跨 CRT 释放。 |\n'
-        '| 信任边界 | 只允许加载可信本地 XML、ZUT、CSS、JS 与图片；WKE 在进程内运行，不能隔离不可信页面。 |'))
+        '- **平台与 ABI：**Windows x64、UTF-8 接口，`ZIONJS_ABI_VERSION = 0x00010000`（高 16 位主版本、低 16 位次版本）；文件版本独立管理。\n'
+        '- **线程：**所有窗口在同一 STA UI 线程创建和操作，并由该线程派发消息循环。只有 `zionjsQuitLoop`、`zionjsAlloc`、`zionjsFree` 可在其他线程调用。\n'
+        '- **字符串：**路径、键名、语言代码、JSON 和事件名均为 UTF-8。返回值默认借用，只有显式复制或 `zionjsPostToWeb` 复制的数据可长期保留。\n'
+        '- **返回约定：**返回 `int` 的函数成功为 `1`、失败为 `0`；`zionjsRunWindow`/`zionjsRunLoop` 例外：正常结束返回 `0`，出错返回 `-1`。\n'
+        '- **错误：**失败信息为线程局部 UTF-8 文本，由 `zionjsGetLastError()` 读取，失败后应立即读取并复制；成功调用不保证清空旧错误。\n'
+        '- **内存：**`zionjsAlloc` 返回调用方拥有的未初始化字节，用 `zionjsFree` 恰好释放一次；不要释放借用字符串、句柄、回调返回值或其他分配器的内存，也不要跨 CRT 释放。\n'
+        '- **信任边界：**只允许加载可信本地 XML、ZUT、CSS、JS 与图片；WKE 在进程内运行，不能隔离不可信页面。'))
 
     text += '<label for="api-filter">'+t('Search functions and types','查找函数和类型')+'</label> <input id="api-filter" type="search" placeholder="zionjsCreateWindow">'
     text += '<p id="api-empty" hidden>'+t('No matching function','没有匹配的函数')+'</p>'
@@ -97,30 +93,26 @@ def reference(zh, code, md):
         ('ZionJSLogOptions.level','`int`','Minimum `ZionJSLogLevel` (0–3). Invalid values make `zionjsSetLogOptions` fail.','最低 `ZionJSLogLevel`（0–3）；非法值会使 `zionjsSetLogOptions` 失败。'),
         ('ZionJSLogOptions.callback','`ZionJSOnLog`','Synchronous process-wide sink.','进程级同步日志接收器。'),
         ('ZionJSLogOptions.opaque','`void*`','Host context pointer owned by the caller.','调用方拥有的宿主上下文指针。')]
-    text+='<div class="spec"><table><thead><tr><th scope="col">'+t('Field / constant','字段或常量')+'</th><th scope="col">'+t('Type / value','类型或值')+'</th><th scope="col">'+t('Meaning','含义')+'</th></tr></thead><tbody>'
+    text+='<ul>'
     for f,ty,en,cn in field_rows:
-        text+='<tr><th scope="row"><code>'+f+'</code></th><td>'+md(ty).strip()[3:-4]+'</td><td>'+md(t(en,cn)).strip()[3:-4]+'</td></tr>'
-    text+='</tbody></table></div>'
+        text+='<li><code>'+f+'</code> ('+md(ty).strip()[3:-4]+'): '+md(t(en,cn)).strip()[3:-4]+'</li>'
+    text+='</ul>'
 
     text += md(t(
         '## Ownership and lifetime\n\n'
-        '| Object | Who owns it | Valid until | Free / release |\n'
-        '| --- | --- | --- | --- |\n'
-        '| `ZionJSWindow*` | Runtime window registry; host uses borrowed handle | `zionjsRunWindow` returns normally, or `zionjsDestroyWindow` is called | Do not free; in shared loop call `zionjsDestroyWindow` once |\n'
-        '| `onWebCall` return string | Host callback storage (bridge borrows it) | Next bridge call | Return a literal or valid buffer; never return allocated memory expecting runtime to free it |\n'
-        '| `zionjsPostToWeb` event/JSON arguments | Runtime copies both strings | Caller may reuse buffers immediately | Nothing to free |\n'
-        '| `zionjsGetLastError`, `zionjsGetTranslateTable/String`, `zionjsGetOSLanguage`, `zionjsParseTemplate*`, `zionjsGetCacheState` | Runtime/thread/parse buffer | Documented next call or window close; copy to retain | Nothing to free |\n'
-        '| `zionjsGetHwnd/GetWebView/GetLuaState` | Window/document | Window lifetime; UI thread only | Never close/destroy viewed objects; no `lua_close` |\n'
-        '| `zionjsAlloc` result | Caller | Caller decides | `zionjsFree` exactly once; `NULL` allowed |',
+        '- **`ZionJSWindow*`**: owned by the runtime window registry; the host uses a borrowed handle. Valid until `zionjsRunWindow` returns normally or `zionjsDestroyWindow` is called; never free it, and in shared-loop mode call `zionjsDestroyWindow` once.\n'
+        '- **`onWebCall` return string**: stored by the host callback and borrowed by the bridge until the next bridge call. Return a literal or a buffer that stays valid; never return allocated memory expecting the runtime to free it.\n'
+        '- **`zionjsPostToWeb` event and JSON arguments**: the runtime copies both strings, so the caller may reuse its buffers immediately; nothing to free.\n'
+        '- **`zionjsGetLastError`, `zionjsGetTranslateTable/String`, `zionjsGetOSLanguage`, `zionjsParseTemplate*`, `zionjsGetCacheState`**: runtime, thread or parse buffers valid until the documented next call or window close; copy to retain, nothing to free.\n'
+        '- **`zionjsGetHwnd/GetWebView/GetLuaState`**: window/document handles, valid for the window lifetime on the UI thread only; never close or destroy borrowed views or states and never call `lua_close`.\n'
+        '- **`zionjsAlloc` result**: owned by the caller, lifetime decided by the caller; free with `zionjsFree` exactly once (`NULL` is allowed).',
         '## 所有权与生命周期\n\n'
-        '| 对象 | 所有者 | 有效期 | 释放方式 |\n'
-        '| --- | --- | --- | --- |\n'
-        '| `ZionJSWindow*` | 运行时窗口注册表，宿主只借用句柄 | `zionjsRunWindow` 正常返回或调用 `zionjsDestroyWindow` | 不要直接释放；共享循环模式调用一次 `zionjsDestroyWindow` |\n'
-        '| `onWebCall` 返回串 | 宿主回调存储，桥只借用 | 下一次桥调用 | 返回字符串字面量或保持有效的缓冲；不要返回等待运行时释放的分配内存 |\n'
-        '| `zionjsPostToWeb` 事件名/JSON 参数 | 运行时复制两份字符串 | 调用后即可复用缓冲 | 无需释放 |\n'
-        '| `zionjsGetLastError`、`zionjsGetTranslateTable/String`、`zionjsGetOSLanguage`、`zionjsParseTemplate*`、`zionjsGetCacheState` | 运行时/线程/解析缓冲 | 下次调用或窗口关闭前，需要时复制 | 无需释放 |\n'
-        '| `zionjsGetHwnd/GetWebView/GetLuaState` | 窗口/文档 | 窗口生命周期；仅 UI 线程 | 不要关闭或销毁视图/Lua 状态，不调用 `lua_close` |\n'
-        '| `zionjsAlloc` 返回内存 | 调用方 | 调用方决定 | `zionjsFree` 恰好一次；允许 `NULL` |'))
+        '- **`ZionJSWindow*`：**由运行时窗口注册表拥有，宿主只借用句柄；有效期到 `zionjsRunWindow` 正常返回或调用 `zionjsDestroyWindow`。不要直接释放，共享循环模式调用一次 `zionjsDestroyWindow`。\n'
+        '- **`onWebCall` 返回串：**由宿主回调存储，桥只借用至下一次桥调用；返回字符串字面量或保持有效的缓冲，不要返回等待运行时释放的分配内存。\n'
+        '- **`zionjsPostToWeb` 事件名与 JSON 参数：**运行时复制两份字符串，调用后即可复用缓冲，无需释放。\n'
+        '- **`zionjsGetLastError`、`zionjsGetTranslateTable/String`、`zionjsGetOSLanguage`、`zionjsParseTemplate*`、`zionjsGetCacheState`：**运行时、线程或解析缓冲，有效期到文档说明的下次调用或窗口关闭；需要保留时复制，无需释放。\n'
+        '- **`zionjsGetHwnd/GetWebView/GetLuaState`：**窗口/文档句柄，仅在窗口生命周期内的 UI 线程有效；不要关闭或销毁借用视图/状态，不调用 `lua_close`。\n'
+        '- **`zionjsAlloc` 返回内存：**归调用方所有、由调用方决定生命周期，用 `zionjsFree` 恰好释放一次（允许 `NULL`）。'))
 
     text += md(t(
         '## Function reference by task\n\n'

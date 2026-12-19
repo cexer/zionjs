@@ -4,11 +4,11 @@
 
 static const char* __cdecl receive(ZionJSWindow* window, const char* method,
                                    const char* args, void* opaque) {
-    if (strcmp(method, "increment")) return NULL;
+    if (strcmp(method, "js-add")) return NULL;
     unsigned* count = (unsigned*)opaque;
     char json[32];
     snprintf(json, sizeof json, "%u", ++*count);
-    return zionjsPostToWeb(window, "count", json) ? "true" : "false";
+    return zionjsPostToWeb(window, "native-count", json) ? "true" : "false";
 }
 
 int main(void) {

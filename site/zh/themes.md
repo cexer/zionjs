@@ -6,13 +6,11 @@
 
 修改任何 CSS 前，先明确每一层负责什么。
 
-| 层 | 文件 | 负责 | 常见修改 |
-| --- | --- | --- | --- |
-| **重置与布局** | [ui.css](bin/zionjs/ui.css) | 盒模型、字体继承、隐藏规则和基础文档 | 很少改，属于框架层 |
-| **组件基础样式** | 例如 [gridbox.css](bin/zionjs/components/gridbox/gridbox.css) | 所有主题共用的结构与交互状态 | 修正几何或通用状态 |
-| **主题公共样式** | `bin/zionjs/themes/win98.css`、`winxp.css`、`modern.css`（或自定义 `name.css`） | 文档配色、字体、滚动条 | 新建主题或调整内置主题基调 |
-| **组件主题覆盖** | 例如 `gridbox.win98.css`、`pushbutton.modern.css` | 某组件在某主题下的皮肤 | 画立体边、页签拼接、按钮皮肤 |
-| **应用样式** | 你自己的 CSS | 业务状态，如 `.managed`、`.primary` | 在不改框架文件的前提下表达业务强调 |
+- **重置与布局：**[ui.css](bin/zionjs/ui.css) 负责盒模型、字体继承、隐藏规则和基础文档；很少改，属于框架层。
+- **组件基础样式：**例如 [gridbox.css](bin/zionjs/components/gridbox/gridbox.css)，定义所有主题共用的结构与交互状态；适合修正几何或通用状态。
+- **主题公共样式：**`bin/zionjs/themes/win98.css`、`winxp.css`、`modern.css`（或自定义 `name.css`），负责文档配色、字体、滚动条；新建主题或调整内置主题基调时修改。
+- **组件主题覆盖：**例如 `gridbox.win98.css`、`pushbutton.modern.css`，负责某组件在某主题下的皮肤；画立体边、页签拼接、按钮皮肤时修改。
+- **应用样式：**你自己的 CSS，表达业务状态（如 `.managed`、`.primary`）；在不改框架文件的前提下增加业务强调。
 
 级联顺序固定：重置 → 组件基础样式 → 当前主题公共样式 → 当前主题的组件覆盖 → 应用样式。同等优先级下后写的规则生效，所以应使用 `.zui-gridcell` 等稳定组件类，不要用裸 `td` 或翻译后的文案定位。某组件没有当前主题的覆盖时自动保留基础样式。
 

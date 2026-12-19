@@ -45,20 +45,20 @@ assert {component_name(r[0]) for r in rows}==set(sources)
 groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版','hlayout vlayout tilelayout autolayout hsplitter vsplitter'),('Forms','表单','label button input check select slider textbox'),('Data','数据','grid column row cell listbox listitem option image'),('Navigation','导航','tabstrip tablayout tab'),('Dialogs and menus','对话框与菜单','confirm menu menuitem menusep'),('Framework parts','内部模板','attributes root titlebar tooltip')]
 
 guides=[
- ('index','Get started','快速开始'),
- ('concepts','Concepts & architecture','概念与架构'),
- ('templates','Template authoring','模板编写'),
- ('components','Components & business integration','组件与业务接入'),
- ('bridge','Host C integration','C 宿主集成'),
- ('bindings','Dynamic attributes & bindings','动态属性与绑定'),
+ ('index','1. Minimal demo','1. 最小演示'),
+ ('concepts','2. Concepts & architecture','2. 概念与架构'),
+ ('templates','Authoring component templates','编写组件模板'),
+ ('components','Integrating components in business code','在业务中接入组件'),
+ ('bridge','C host integration and testing','C 宿主集成与测试'),
  ('themes','Themes & adaptation','主题与适配'),
  ('locale','Languages & localization','多语言'),
  ('release','Build, test & deploy','构建、测试与发布'),
+ ('template-syntax','Template syntax reference','模板语法参考'),
  ('api','C API reference','C 接口参考'),
- ('javascript','JavaScript & component API','JavaScript 与组件 API')]
+ ('javascript','JavaScript API reference','JavaScript 接口参考')]
 start_keys=['index','concepts']
-guide_keys=['templates','components','bridge','bindings','themes','locale','release']
-reference_keys=['api','javascript']
+guide_keys=['templates','components','bridge','themes','locale','release']
+reference_keys=['template-syntax','api','javascript']
 examples={
  '@tabs': """<tabstrip height="auto">
   <tab title="Home" target="home"/>
@@ -109,7 +109,11 @@ def md(s):
                     if row.strip(): html+='<tr>'+''.join('<td>'+inline(c)+'</td>' for c in cells(row))+'</tr>'
                 html+='</tbody></table></div>'
                 continue
-            if p.startswith('## '):html+='<h2>'+inline(p[3:])+'</h2>'
+            if p.startswith('## '):
+                title=p[3:]
+                anchor=re.match(r'^(.*?)\s*\{#([\w-]+)\}$',title)
+                if anchor: html+=f'<h2 id="{anchor[2]}">'+inline(anchor[1])+'</h2>'
+                else: html+='<h2>'+inline(title)+'</h2>'
             elif p.startswith('### '):html+='<h3>'+inline(p[4:])+'</h3>'
             elif re.match(r'^(1\. |- )',p):
                 tag='ul' if p.startswith('- ') else 'ol'
@@ -165,13 +169,13 @@ for zh in (0,1):
             ('parameters','Parameters','参数'),('events','Events','事件'),('example','Example','用法示例'),('template','Source','模板源码')])+'</p>'
         text+=screenshot(zh,key,r[1+zh])
         if key=="menuitem":
-            text+='<p><a href="bindings.html">'+t('Dynamic attributes and bindings guide','动态属性与绑定指南')+'</a></p>'
+            text+='<p><a href="templates.html">'+t('Dynamic attributes and bindings','动态属性与绑定')+'</a></p>'
         if key=="confirm":
             text+=md((base/t("en","zh")/"messagebox.md").read_text("utf8"))
         if key=="window":
             text+=md((base/t("en","zh")/"window.md").read_text("utf8"))
         if key in ("root","attributes"):
-            lesson=(base/("zh" if zh else "en")/"templates.md").read_text("utf8")
+            lesson=(base/("zh" if zh else "en")/"template-syntax.md").read_text("utf8")
             start="## 9." if key=="attributes" else "## 10."
             end="## 10." if key=="attributes" else "### "+("从静态" if zh else "From markup")
             text+='<section class="lesson">'+md(lesson.split(start,1)[1].split(end,1)[0].split("\n",1)[1].strip())+'</section>'
@@ -209,11 +213,10 @@ for zh in (0,1):
             body=md(guide).replace('<p>&lt;!-- COUNTER_SHOT --&gt;</p>',counter_shot(zh))
         else:
             guide=(base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8')
-            if slug=='templates':
+            if slug in ('templates','template-syntax'):
                 guide=guide.replace('<!-- MESSAGEBOX_ZUT -->',sources['messagebox'].read_text('utf8').strip())
             body=md(guide)
-            if slug=="templates":
-                body=body.replace("<h2>9. ", '<section class="lesson"><h2>9. ').replace("<h2>11. ", '</section><h2>11. ')
+            body=body.replace('<p>&lt;!-- COUNTER_SHOT --&gt;</p>',counter_shot(zh))
             if slug=='themes':
                 body=body.replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh,preview_only=True))
         section=sections[0][0] if slug in start_keys else (sections[2][0] if slug in reference_keys else sections[1][0])

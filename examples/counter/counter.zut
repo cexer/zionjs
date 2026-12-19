@@ -2,7 +2,7 @@
 <zui>
   <template name="counter">
     <button type="button" @{attributes}>
-      {{ children() }}
+      #{message}
     </button>
   </template>
 </zui>

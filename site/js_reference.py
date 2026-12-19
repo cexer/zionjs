@@ -92,19 +92,19 @@ def reference(zh, code):
         '**更新** – `ZUI.update(root, changes)` 调用组件 `update` 钩子；结构变化后调用 `ZUI.layout()` 重算布局。',
         '**销毁** – `ZUI.unmount(root)` 从子到父调用各实例 `unmount`，不移除 DOM；窗口关闭时释放整份文档。'
     ]))+'</ol>'
-    body += table(t(['Name','Meaning'],['名称','含义']),[
+    body += '<ul>' + ''.join('<li><code>'+a+'</code> — '+b+'</li>' for a,b in [
         ('ZUI / ZionJS.ui',t('Framework namespace for this document. Control APIs accept one DOM node or a single-element jQuery collection.','当前文档的框架命名空间。控件 API 接受单个 DOM 节点或只含一个元素的 jQuery 选择集。')),
         ('ZI18N / ZionJS.i18n',t('Language namespace. `ZI18N.get` asks the host; `ZI18N.text`/`ZT` reads the local cache.','语言命名空间。`ZI18N.get` 查询宿主，`ZI18N.text`/`ZT` 读取本地缓存。')),
         ('ZionJS',t('Host bridge and page bootstrap: `ready`, `call`, `on`, `log` and aliases `ui`/`i18n`.','宿主桥接与页面启动：`ready`、`call`、`on`、`log`，以及 `ui`/`i18n` 别名。')),
         ('window',t('Current native window controller: `sync`, `icon`, `resize`, `move`, `show`, `hide`, `ontop`.','当前原生窗口控制器：`sync`、`icon`、`resize`、`move`、`show`、`hide`、`ontop`。')),
         ('$',t('Bundled jQuery 3.7.1. Single-element selections expose component names as properties, for example `$("#a").counter`.','随附 jQuery 3.7.1。单元素选择集可用属性访问组件，例如 `$("#a").counter`。')),
         ('$component / component',t('Instance accessors registered by `ZUI.component`: `$name(selectorOrNode)` and `$(selector).name` return the same public API.','`ZUI.component` 注册的实例访问器：`$name(selectorOrNode)` 与 `$(selector).name` 返回同一公开接口。')),
-        ('?',t('An optional argument in signatures. Omit the question mark in code.','签名中的可选参数，实际调用时不写问号。'))])
-    body += table(t(['Convention','Rule'],['约定','规则']),[
-        ('Synchronous vs queued',t('`ZionJS.call` and `ZUI.notify`/`ZUI.on`/`ZUI.emit` complete before returning. `window` move/resize/show requests and `zionjsPostToWeb` events are queued; `true`/`1` means accepted or queued, not completed.','`ZionJS.call` 与 `ZUI.notify`/`ZUI.on`/`ZUI.emit` 在返回前同步完成；`window` 的移动/缩放/显隐请求和 `zionjsPostToWeb` 事件进入队列，`true`/`1` 只表示已接受或已入队。')),
-        ('Events',t('DOM/component events use jQuery `.on()` and receive an Event (`event.originalEvent.detail` for `ZUI.notify`). Host events use `ZionJS.on(name, fn)` and receive already-parsed JSON (one listener per name per document).','DOM/组件事件用 jQuery `.on()` 监听，收到 Event（`ZUI.notify` 的负载在 `event.originalEvent.detail`）。宿主事件用 `ZionJS.on(name, fn)` 监听并接收已解析 JSON（每文档同名一个监听器）。')),
-        ('Errors',t('Invalid arguments, unknown fragments, missing components and binding errors throw `Error`. A binding error includes the control/attribute; `ZUI.resolve` rethrows with name and expression. Page errors are reported to `window.__zionjsError` and the host log.','非法参数、未知片段、未挂载组件和绑定错误会抛出 `Error`；绑定错误包含控件与属性，`ZUI.resolve` 会附带名称和表达式重新抛出。页面错误记录到 `window.__zionjsError` 与宿主日志。')),
-        ('Ownership',t('Component state lives in the mount closure; shared module members live on `ZUI.<name>` for the document lifetime. Call `ZUI.unmount` before removing a subtree and remove your own jQuery listeners.','组件状态在 mount 闭包；共享模块成员属于 `ZUI.<name>`，生命周期到文档关闭。移除子树前调用 `ZUI.unmount`，并自行解绑业务 jQuery 监听器。'))])
+        ('?',t('An optional argument in signatures. Omit the question mark in code.','签名中的可选参数，实际调用时不写问号。'))]) + '</ul>'
+    body += '<ul>' + ''.join('<li><strong>'+a+'：</strong>'+b+'</li>' for a,b in [
+        (t('Synchronous vs queued','同步与排队'),t('`ZionJS.call` and `ZUI.notify`/`ZUI.on`/`ZUI.emit` complete before returning. `window` move/resize/show requests and `zionjsPostToWeb` events are queued; `true`/`1` means accepted or queued, not completed.','`ZionJS.call` 与 `ZUI.notify`/`ZUI.on`/`ZUI.emit` 在返回前同步完成；`window` 的移动/缩放/显隐请求和 `zionjsPostToWeb` 事件进入队列，`true`/`1` 只表示已接受或已入队。')),
+        (t('Events','事件'),t('DOM/component events use jQuery `.on()` and receive an Event (`event.originalEvent.detail` for `ZUI.notify`). Host events use `ZionJS.on(name, fn)` and receive already-parsed JSON (one listener per name per document).','DOM/组件事件用 jQuery `.on()` 监听，收到 Event（`ZUI.notify` 的负载在 `event.originalEvent.detail`）。宿主事件用 `ZionJS.on(name, fn)` 监听并接收已解析 JSON（每文档同名一个监听器）。')),
+        (t('Errors','错误'),t('Invalid arguments, unknown fragments, missing components and binding errors throw `Error`. A binding error includes the control/attribute; `ZUI.resolve` rethrows with name and expression. Page errors are reported to `window.__zionjsError` and the host log.','非法参数、未知片段、未挂载组件和绑定错误会抛出 `Error`；绑定错误包含控件与属性，`ZUI.resolve` 会附带名称和表达式重新抛出。页面错误记录到 `window.__zionjsError` 与宿主日志。')),
+        (t('Ownership','所有权'),t('Component state lives in the mount closure; shared module members live on `ZUI.<name>` for the document lifetime. Call `ZUI.unmount` before removing a subtree and remove your own jQuery listeners.','组件状态在 mount 闭包；共享模块成员属于 `ZUI.<name>`，生命周期到文档关闭。移除子树前调用 `ZUI.unmount`，并自行解绑业务 jQuery 监听器。'))]) + '</ul>'
     body += '<p>'+t('Coverage: this reference lists every runtime method, component instance method, controller method and jQuery plugin. Component XML parameters, events, examples and template/CSS source are on each [Component reference](window.html) page; host C functions are in the [C API reference](api.html).', '覆盖范围：本页列出全部运行时方法、组件实例方法、控制器方法与 jQuery 插件。组件的 XML 参数、事件、示例与模板/CSS 源码在各自[组件参考](window.html)页；宿主 C 函数在 [C 接口参考](api.html)。')+'</p>'
     body = re.sub(r'`([^`]+)`', r'<code>\1</code>', body)
     body = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', body)
@@ -130,7 +130,7 @@ def reference(zh, code):
         body += f'<article id="{name}"><h3><a href="#{name}">{escape(sig)}</a></h3>'
         body += '<p>'+escape(t(en,cn))+'</p><p>'+t('Returns ','返回值 ')+'<code>'+escape(result)+'</code></p>'
         if name in ('gridbox.rows','tabstrip.bind'):
-            body += table(t(['Option','Description'],['选项','说明']),[(k,t(e,c)) for owner,k,e,c in entries('options') if owner==name])
+            body += '<ul>'+''.join('<li><code>'+escape(k)+'</code> — '+escape(t(e,c))+'</li>' for owner,k,e,c in entries('options') if owner==name)+'</ul>'
         if group == 'jquery':
             target = name.replace('jquery.', 'ZUI.')
             body += f'<a href="#{target}">{target} ↗</a>'

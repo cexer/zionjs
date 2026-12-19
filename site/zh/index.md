@@ -1,14 +1,14 @@
-**先从一个最小的窗口开始。** 本页用四个短文件搭出计数器示例：XML 描述窗口，模板把 `+1` 变成按钮，页面脚本把按钮接到 C 宿主，宿主保存计数。
+**先从一个最小的窗口开始。** 本页用四个短文件搭出计数器：XML 描述窗口，模板把 `message` 变成按钮文字，页面脚本把点击传给 C 宿主，宿主保存计数。
 
 ## 1. 先看窗口：app.xml
 
-保存为 `app/app.xml`。它只用内置控件和一个很小的自定义标签 `<counter>`。
+保存为 `app/app.xml`。它只用内置控件和一个小标签 `<counter>`。
 
 ```xml
-<window buttons="min|max|close" title="Counter" size="480x320">
+<window buttons="min|max|close" title="Counter" size="360x130" min="320x120">
   <script src="app.js"/>
-  <vlayout padding="16" spacing="10">
-    <counter id="add" height="32">+1</counter>
+  <vlayout padding="12" spacing="8">
+    <counter id="add" height="32" message="+1"/>
     <static id="total">0</static>
   </vlayout>
 </window>
@@ -16,47 +16,41 @@
 
 <!-- COUNTER_SHOT -->
 
-上面的 XML 会渲染出这个窗口。`<static id="total">0</static>` 显示当前数字；`<counter id="add">+1</counter>` 之所以看起来是按钮，是因为下一个文件里的模板。此时点击按钮还没有反应，后面再加脚本和宿主。
+`<static id="total">0</static>` 显示当前数字。`<counter id="add" message="+1"/>` 里的 `message="+1"` 会写入按钮文字；它为什么是按钮，由下一个模板决定。此时点击还没有反应，后面再加脚本和宿主。
 
 ## 2. 让 `<counter>` 变成按钮：counter.zut
 
-保存为 `app/components/counter/counter.zut`。这是 `<counter>` 背后的完整模板。
+保存为 `app/components/counter/counter.zut`。这是 `<counter>` 的完整模板。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <zui>
   <template name="counter">
     <button type="button" @{attributes}>
-      {{ children() }}
+      #{message}
     </button>
   </template>
 </zui>
 ```
 
-`@{attributes}` 把 `id="add"`、`height="32"` 等通用属性复制到 `<button>` 上；`{{ children() }}` 把标签内的 `+1` 插进去。因此 `<counter id="add" height="32">+1</counter>` 生成 `<button type="button" id="add" height="32">+1</button>`。完整模板语法见[模板编写](templates.html)。
+`<template name="counter">` 告诉 ZionJS：所有 `<counter>` 标签都生成这个 `<button>`。`#{message}` 在编译模板时求值，把 XML 里的 `message="+1"` 填进按钮；`@{attributes}` 转发 `id="add"`、`height="32"` 等通用属性。所以 `<counter id="add" height="32" message="+1"/>` 生成 `<button type="button" id="add" height="32">+1</button>`。更多模板写法见[编写组件模板](templates.html)，完整语法清单见[模板语法参考](template-syntax.html)。
 
 ## 3. 加上页面行为：app.js
 
-保存为 `app/app.js`。它响应点击、请求宿主计数，并在宿主回传新数字时更新界面。
+保存为 `app/app.js`。点击按钮时，页面同步调用宿主的 `js-add` 方法；宿主处理完再把 `native-count` 事件发回页面。
 
 ```js
 ZionJS.ready(function () {
     $("#add").on("click", function () {
-        if (!ZionJS.call("increment", {})) ZionJS.log("error", "Post failed");
+        if (!ZionJS.call("js-add", {})) ZionJS.log("error", "Post failed");
     });
-    ZionJS.on("count", function (value) {
+    ZionJS.on("native-count", function (value) {
         $("#total").text(value);
     });
 });
 ```
 
-这三处调用容易混淆，下表说明各自由谁触发、往哪个方向传递：
-
-| 代码 | 触发者 | 方向 | 作用 |
-| --- | --- | --- | --- |
-| `$("#add").on("click", ...)` | 用户点击 `+1` | 页面内部的 DOM 事件 | 执行点击处理函数 |
-| `ZionJS.call("increment", {})` | 在点击处理函数内调用 | 页面 → C 宿主，同步 | 请求宿主加一，并等待宿主的返回值 |
-| `ZionJS.on("count", ...)` | C 宿主调用 `zionjsPostToWeb(window, "count", ...)` | C 宿主 → 页面，排队投递 | 收到新数字并写入 `#total` |
+`$("#add").on("click", ...)` 是普通按钮点击事件。点击发生后，`ZionJS.call("js-add", {})` 在页面里同步向 C 宿主发出请求并等待返回；宿主随后调用 `zionjsPostToWeb(window, "native-count", json)`，这个排队事件才会触发 `ZionJS.on("native-count", ...)`，把新数字写入 `#total`。
 
 ## 4. 在 C 里保存计数：main.c
 
@@ -69,11 +63,11 @@ ZionJS.ready(function () {
 
 static const char* __cdecl receive(ZionJSWindow* window, const char* method,
                                    const char* args, void* opaque) {
-    if (strcmp(method, "increment")) return NULL;
+    if (strcmp(method, "js-add")) return NULL;
     unsigned* count = (unsigned*)opaque;
     char json[32];
     snprintf(json, sizeof json, "%u", ++*count);
-    return zionjsPostToWeb(window, "count", json) ? "true" : "false";
+    return zionjsPostToWeb(window, "native-count", json) ? "true" : "false";
 }
 
 int main(void) {
@@ -92,7 +86,7 @@ int main(void) {
 }
 ```
 
-点击 `+1` 后，页面调用 `ZionJS.call("increment", {})`；`receive` 让 `count` 加一并调用 `zionjsPostToWeb(window, "count", json)`。这条排队消息触发 `ZionJS.on("count", ...)` 回调，更新 `#total`。`zionjsRunWindow` 显示窗口并处理消息，直到窗口关闭。
+点击 `+1` 后，页面调用 `ZionJS.call("js-add", {})`；`receive` 让 `count` 加一，并调用 `zionjsPostToWeb(window, "native-count", json)`。这条排队消息触发页面上的 `native-count` 回调，更新 `#total`。`zionjsRunWindow` 显示窗口并处理消息，直到窗口关闭。
 
 ## 运行
 
@@ -101,5 +95,6 @@ int main(void) {
 ## 下一步
 
 - 理解整体设计：[概念与架构](concepts.html)
-- 编写模板与可复用控件：[模板编写](templates.html) · [组件与业务接入](components.html)
-- 调整外观、多语言或查完整 API：[主题与适配](themes.html) · [多语言](locale.html) · [C 接口参考](api.html) · [JavaScript 与组件 API](javascript.html)
+- 继续用 counter 学模板和组件：[编写组件模板](templates.html) · [在业务中接入组件](components.html)
+- 把 counter 接到 C 宿主并测试：[C 宿主集成与测试](bridge.html)
+- 查完整语法和 API：[模板语法参考](template-syntax.html) · [JavaScript 接口参考](javascript.html) · [C 接口参考](api.html)

@@ -58,7 +58,7 @@ def counter_shot(lang):
     hint='单击图片查看原图' if lang else 'Select the image for a full-size view'
     alt='Counter 窗口截图' if lang else 'Counter window screenshot'
     return (f'<div class="preview"><a class="shot" href="{url}">'
-            f'<img width="480" height="320" src="{url}" alt="{alt}"></a>'
+            f'<img width="360" height="130" src="{url}" alt="{alt}"></a>'
             f'<small>{hint}</small></div>')
 
 

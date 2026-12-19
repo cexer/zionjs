@@ -18,52 +18,34 @@ for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
             assert (pages/link.split("/zionjs/",1)[1]).exists(), link
         elif not link.startswith("https://"):
             assert (root/link).exists(), link
-def check_tutorial(doc, lang):
-    # Validate the actual text behind each Copy button in teaching order.
+def check_templates(doc, lang):
     blocks = [html.unescape(x) for x in re.findall(r'<button>[^<]+</button><span>(.*?)</span>', doc, re.S)]
-    assert len(blocks) == 15, (lang, len(blocks))
+    assert len(blocks) == 9, (lang, len(blocks))
     with tempfile.TemporaryDirectory(dir=root/"bin") as test:
         folder = Path(test)
-        components = folder/"components"
-        components.mkdir()
+        components = folder/"components"/"counter"
+        components.mkdir(parents=True)
         xml = folder/"app.xml"
 
-        def render(markup, definition=None):
-            if definition is not None:
-                (components/"notice.zut").write_text(definition, "utf8")
+        def render(markup, definition):
+            (components/"counter.zut").write_text(definition, "utf8")
             xml.write_text(markup, "utf8")
             result = dll.zionjsParseTemplateFile((folder.name+"/app.xml").encode())
             assert result, (lang, dll.zionjsGetLastError())
             return result.decode()
 
-        (components/"counter.zut").write_text(blocks[0], "utf8")
-        assert '<button type="button" id="add" height="32">+1</button>' in render(
-            '<window><counter id="add" height="32">+1</counter></window>')
-        assert blocks[3] in render(blocks[2], blocks[1])
-        assert blocks[3] in render(blocks[5], blocks[4])
-
-        def fragment(index, instance):
-            wrapper = '<?xml version="1.0" encoding="UTF-8"?><zui><template name="notice">'+blocks[index]+'</template></zui>'
-            return render('<window>'+instance+'</window>', wrapper)
-
-        assert '<strong title="Local">OK</strong>' in fragment(6, '<notice message="OK" hint="Local"/>')
-        assert '<strong>OK</strong>' in fragment(6, '<notice message="OK"/>')
-        assert '<strong' not in fragment(7, '<notice/>')
-        assert '<strong>OK</strong>' in fragment(7, '<notice message="OK"/>')
-        assert '<strong id="state">OK</strong>' in fragment(8, '<notice message="OK" id="state"/>')
-        assert ('正在保存…' if lang=='zh' else 'Saving…') in fragment(9, '<notice/>')
-        mixed = 'File <strong>Atlas</strong> saved.'
-        assert '<div>'+mixed+'</div>' in fragment(10, '<notice>'+mixed+'</notice>')
-        loop = fragment(11, '<notice count="2" message="OK"/>')
-        assert '<div>1. OK</div>' in loop and '<div>2. OK</div>' in loop
-        assert '<option class="zui-dropitem" value="png">PNG</option>' in render(blocks[12])
-        (components/"select.zut").write_text(blocks[13], "utf8")
-        out = render('<window><select id="a"/><html:select id="b"/></window>')
-        assert '<section><select id="a"></select></section>' in out
-        assert '<select id="b"></select>' in out and out.count('<section>') == 1
-        assert blocks[14].strip()==(root/'bin/zionjs/components/messagebox/messagebox.zut').read_text('utf8').strip()
-    print(lang, len(blocks), 'tutorial blocks verified')
-
+        out = render('<window><counter id="add" height="32" message="+1"/></window>', blocks[0])
+        assert 'id="add"' in out and 'height="32"' in out and '+1' in out
+        out = render(blocks[2], blocks[1])
+        assert 'title="Add one"' in out and 'zui-counter-badge' in out and '>new<' in out
+        out = render(blocks[5], blocks[3])
+        assert 'id="a"' in out and 'id="b"' in out and 'zui-init="counter"' in out
+        assert '>A<' in out and '>B<' in out
+        out = render(blocks[7], blocks[3])
+        assert 'disabled-if="eval:data.maxed"' in out
+        for index in (4, 6, 8):
+            subprocess.run(["node", "--check"], input=blocks[index].encode(), check=True)
+    print(lang, len(blocks), 'template guide blocks verified')
 
 component_pages={line.split('|')[0] for line in (root/'site/components.txt').read_text('utf8').splitlines()}
 examples=0
@@ -104,7 +86,7 @@ for p in files:
         entries=re.findall(r'<article id="(zionjs\w+)">',text)
         assert len(entries)==len(signatures)==24 and set(entries)==set(signatures)
         assert all(getattr(dll, name) for name in entries)
-    if p.stem in ("templates","root","attributes"):
+    if p.stem in ("root","attributes"):
         lesson=re.search(r'<section class="lesson">(.*?)</section>',text,re.S)
         assert lesson,p
         samples=[html.unescape(x) for x in re.findall(r'<button>[^<]+</button><span>(.*?)</span>',lesson[1],re.S)]
@@ -115,7 +97,9 @@ for p in files:
             for item in (samples[0],*samples[2:5]):
                 assert dll.zionjsParseTemplate(("<window><listbox><menubox>"+item+"</menubox></listbox></window>").encode()),p
     if p.stem=="templates":
-        check_tutorial(text.replace(lesson[0],""),"zh" if p.parent!=pages else "en")
+        check_templates(text,"zh" if p.parent!=pages else "en")
+    if p.stem=="template-syntax":
+        assert "<table>" not in text, p
     assert text.count('aria-current="page"')==1
     for link in re.findall(r'href="(.*?)"',text):
         if not link.startswith("https://"):

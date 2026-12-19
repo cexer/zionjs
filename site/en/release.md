@@ -26,12 +26,12 @@ python -B site/check_examples.py
 python -B tools/package.py
 ```
 
-| Check | What it proves |
-| --- | --- |
-| `tests/smoke.py` | Native window creation, bridge, locale and log behavior on a real WKE view |
-| `site/build.py` + `site/check.py` | Bilingual manual generation, links, anchors, component inventory, tutorial/API tables |
-| `site/check_examples.py` | Every copy block in the manual compiles/runs against the local DLL and WKE; theme guide round-trips ink → modern → ink |
-| `tools/package.py` | Versioned SDK ZIP layout and relocated SDK verification |
+What each check proves:
+
+- `tests/smoke.py`: native window creation, bridge, locale and log behavior on a real WKE view.
+- `site/build.py` + `site/check.py`: bilingual manual generation, links, anchors, component inventory, tutorial/API integrity.
+- `site/check_examples.py`: every copy block in the manual compiles/runs against the local DLL and WKE; the theme guide round-trips ink → modern → ink.
+- `tools/package.py`: versioned SDK ZIP layout and relocated SDK verification.
 
 **Desktop isolation:** smoke tests and SDK packaging launch desktop windows, even with `--smoke`. For unattended work use a dedicated test session away from the active desktop; do not move the user's pointer or steal focus. If a test must use the current desktop, get explicit permission for that run and report any unverified interaction separately. Static checks (`site/check.py`) can run without showing windows.
 

@@ -6,13 +6,11 @@
 
 Before editing any CSS, know which layer owns what.
 
-| Layer | Files | Owns | Typical edit |
-| --- | --- | --- | --- |
-| **Reset and layout** | [ui.css](bin/zionjs/ui.css) | Box sizing, inherited fonts, hidden elements, base document rules | Rarely; framework level |
-| **Component base** | e.g. [gridbox.css](bin/zionjs/components/gridbox/gridbox.css) | Structure and interaction states shared by every theme | Fix geometry or a state shared by all themes |
-| **Theme palette** | `bin/zionjs/themes/win98.css`, `winxp.css`, `modern.css` (or custom `name.css`) | Document colors, typography, scrollbars | Define a new theme or tune a built-in |
-| **Component theme override** | e.g. `gridbox.win98.css`, `pushbutton.modern.css` | Skin for one component under one theme | Draw a bevel, tab seam or skinned button |
-| **Application style** | Your own CSS | Business states such as `.managed` or `.primary` | Add app-specific emphasis without touching framework files |
+- **Reset and layout:** [ui.css](bin/zionjs/ui.css) owns box sizing, inherited fonts, hidden elements and base document rules; rarely changed, framework level.
+- **Component base:** for example [gridbox.css](bin/zionjs/components/gridbox/gridbox.css), defining structure and interaction states shared by every theme; edit it to fix geometry or shared states.
+- **Theme palette:** `bin/zionjs/themes/win98.css`, `winxp.css`, `modern.css` (or a custom `name.css`), setting document colors, typography and scrollbars; edit it to add a theme or tune a built-in.
+- **Component theme override:** for example `gridbox.win98.css` or `pushbutton.modern.css`, skinning one component under one theme; edit it for bevels, tab seams or skinned buttons.
+- **Application style:** your own CSS for business states such as `.managed` or `.primary`, adding app-specific emphasis without touching framework files.
 
 The cascade order is fixed: reset → component base → selected theme → selected component overrides → application styles. Later rules of equal specificity win, so target stable component classes such as `.zui-gridcell` instead of bare `td` or translated labels. A component with no override for the active theme simply keeps its base style.
 

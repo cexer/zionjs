@@ -60,7 +60,7 @@ def run(page):
             page.read_text("utf8").split('<section class="lesson">')[1].split('</section>')[0], re.S)]
         assert len(parts) == 7
     else:
-        assert len(parts) == (4 if intro else 16)
+        assert len(parts) == (4 if intro else 17)
         if intro:
             for part, name in zip(parts, ("app.xml", "counter.zut", "app.js", "main.c")):
                 expected = (root / "examples/counter" / name).read_text("utf8").replace("\r\n", "\n").strip()
@@ -69,7 +69,7 @@ def run(page):
 
     @handler
     def receive(window, method, args, opaque):
-        if method == b"increment" and z.zionjsPostToWeb(window, b"count", b"1"):
+        if method == b"js-add" and z.zionjsPostToWeb(window, b"native-count", b"1"):
             return c.addressof(reply)
         return None
 
@@ -111,22 +111,28 @@ def run(page):
                            '$("#menu button i").prop("hidden")===%s' %
                            (index, json.dumps(bool(index)), json.dumps(bool(index))))
             elif intro:
-                verify('$("#add").text()==="+1" && $("#total").text()==="0"')
+                verify('$("#add").text().trim()==="+1" && $("#total").text()==="0"')
                 verify('$("#add").trigger("click"); true')
                 pump()
                 verify('$("#total").text()==="1"')
             else:
                 verify(parts[4] + '\na===$("#a").counter && a.value()===3 && b.value()===10 && $("#status").text()==="a = 3"')
+                verify('$("#a").prop("disabled")===true && $("#b").prop("disabled")===false')
                 expected = ["true","0 / 10","a = 7","px","[3] / [10] / 1","true","true","0","2","A / B"]
-                for snippet, value in zip(parts[5:-1], expected):
+                for snippet, value in zip(parts[5:15], expected):
                     verify('ZUI.update($("#a"),{start:2}); ZUI.update($("#b"),{start:10}); ZUI.counter.clicks=0; true')
                     verify('(function(){var original=ZionJS.log, output=[];'
                            'ZionJS.log=function(s){output.push(s);return original(s);};'
                            'try {\n' + snippet + '\n} finally {ZionJS.log=original;}'
                            'return output.length===1 && output[0]===' + json.dumps(value) + ';})()')
                 print(len(expected), "runtime snippets passed")
-                verify(parts[-1] + '\nfresh!==a && fresh.value()===3 && b.value()===10')
+                verify(parts[15] + '\nfresh!==a && fresh.value()===3 && b.value()===10')
                 verify('ZUI.update($("#a"),{start:8}); fresh.value()===8 && b.value()===10')
+                verify('ZUI.update($("#a"),{start:2}); ZUI.update($("#b"),{start:10}); ZUI.counter.clicks=0; true')
+                verify('(function(){var original=ZionJS.log, output=[];'
+                       'ZionJS.log=function(s){output.push(s);return original(s);};'
+                       'try {\n' + parts[16] + '\n} finally {ZionJS.log=original;}'
+                       'return output.length===1 && output[0]==="3 / true / 10 / false";})()')
         finally:
             assert z.zionjsDestroyWindow(window)
     print(page.relative_to(root), "WKE example passed")
