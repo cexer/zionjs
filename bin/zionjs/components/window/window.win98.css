@@ -14,6 +14,12 @@ body.win98 {
     background: -webkit-linear-gradient(left,#000080,#1084d0);
 }
 
+html[inactive] .win98 .zui-titlebar {
+    background: #808080;
+    background: -webkit-linear-gradient(left,#808080,#b5b5b5);
+    color: #d4d0c8;
+}
+
 .win98 .zui-brand {
     width: 14px;
     height: 14px;

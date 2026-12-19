@@ -42,7 +42,7 @@ if ($LASTEXITCODE -ne 0) { throw 'WKE examples failed' }
 ```
 
 - The generator reads the SDK version from src/version.h. Review the generated English root and zh/ mirror. Run link, image, copy block, API inventory and template checks. New pages or changed example ordering may require corresponding changes to validation. Update the behavioral assertions rather than bypassing them.
-- Check the actual rendered examples with the Release DLL. Smoke-test navigation, language links, copy buttons, search and theme previews in a browser for relevant changes. Browser rendering of the site and WKE rendering of the application are separate checks.
+- Check the actual rendered examples with the Release DLL. Use a headless browser for navigation, language links, copy buttons, search and theme previews for relevant changes. Apply the [background testing rules](../zionjs-test/SKILL.md) to captures and preview tools. Run `tests/gallary.py` only in an isolated session or with specific permission. Browser rendering of the site and WKE rendering of the application are separate checks.
 - Use `site/gallery.py` for viewports and [the test skill](../zionjs-test/SKILL.md) for verified WKE captures. Keep curated bilingual examples for all supported themes. Exclude unrelated desktop content and secrets. Review the generated diff for stale pages because regeneration may leave removed HTML behind.
 
 ## Publish when requested

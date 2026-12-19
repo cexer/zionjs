@@ -46,6 +46,9 @@ ZUI.install(function () {
     // A layout without a layout parent participates in normal document flow.
     // Size it against the containing block, not against unrelated siblings.
     function arrangeRoots(container) {
+        // Fixed rows in normal flow are independent. Write their outer boxes
+        // first, then read all client sizes before positioning any children.
+        var rows = [];
         each.call(container.querySelectorAll("[axis],[layout-engine]"), function (layout) {
             for (var p = layout.parentNode; p !== container; p = p.parentNode) {
                 if (p.hasAttribute("axis") || p.hasAttribute("layout-engine") || p.hasAttribute("hidden")) return;
@@ -55,20 +58,31 @@ ZUI.install(function () {
             style.position = "relative";
             style.width = !w || w === "fill" ? "100%" : w === "auto" || /%$/.test(w) ? w : px(pixels(w,0));
             style.height = !h || h === "fill" ? "100%" : h === "auto" || /%$/.test(h) ? h : px(pixels(h,0));
+            if (attr(layout,"axis") === "horizontal" && /^\d+(?:px)?$/.test(h) &&
+                    !layout.querySelector("[axis],[layout-engine],[width=auto],[intrinsic-width=auto]")) {
+                rows.push(layout);
+                return;
+            }
             if (h === "auto") style.height = px(arrange(layout,true));
             else arrange(layout,false);
         });
+        if (!rows.length) return;
+        var sizes = rows.map(function (row) {
+            return {width:row.clientWidth, height:row.clientHeight};
+        });
+        rows.forEach(function (row,i) { arrange(row,false,sizes[i]); });
     }
-    function arrange(host, intrinsic) {
+    function arrange(host, intrinsic, size) {
         var axis = attr(host,"axis"), engine = attr(host,"layout-engine");
         if (!axis && !engine) {
             arrangeRoots(host);
             announce("measure",host);
-            return host.offsetHeight;
+            return intrinsic ? host.offsetHeight : 0;
         }
         var nodes = participants(host), vertical = axis !== "horizontal";
         var p = edges(attr(host,"padding")), gap = Number(attr(host,"spacing"));
-        var width = host.clientWidth - p[1] - p[3], height = host.clientHeight - p[0] - p[2];
+        var width = (size ? size.width : host.clientWidth) - p[1] - p[3];
+        var height = (size ? size.height : host.clientHeight) - p[0] - p[2];
         var space = (vertical ? height : width) - gap * Math.max(0, nodes.length - 1);
         var maxHeight = 0;
         if (engine) {
@@ -126,7 +140,7 @@ ZUI.install(function () {
             node.style.height = px(maxHeight);
             arrange(node,false);
         });
-        return intrinsic ? (vertical ? at-gap+p[0]+p[2] : maxHeight+p[0]+p[2]) : host.offsetHeight;
+        return intrinsic ? (vertical ? at-gap+p[0]+p[2] : maxHeight+p[0]+p[2]) : 0;
     }
     function overflow(node) {
         var mode = attr(node,"scroll");
@@ -148,25 +162,25 @@ ZUI.install(function () {
             node.style.padding = edges(attr(node,"padding")).map(px).join(" ");
         });
         // Share natural label widths only among sibling rows. Remeasure for language and font changes.
-        var groups = [];
-        each.call(shown(root,"[share]"), function (node) {
+        var groups = [], labels = shown(root,"[share]");
+        labels.forEach(function (node) { node.style.width = ""; });
+        labels.forEach(function (node) {
             var group = node.parentNode.parentNode;
             if (!group._zuiWidths) {
                 groups.push(group);
                 group._zuiWidths = {};
             }
             var key = attr(node,"share");
-            node.style.width = "";
             group._zuiWidths[key] = Math.max(group._zuiWidths[key] || 0, node.offsetWidth);
         });
-        each.call(shown(root,"[share]"), function (node) {
+        labels.forEach(function (node) {
             node.style.width = px(node.parentNode.parentNode._zuiWidths[attr(node,"share")]);
         });
         groups.forEach(function (group) { delete group._zuiWidths; });
-        var fillRows = [];
+        var fillRows = [], measureRows = [];
         each.call(shown(root,"[flow]"), function (node) {
             var gap = Number(attr(node,"spacing"));
-            var gaps = gap * Math.max(0, node.children.length-1), fixed = gaps, fills = [], relative = [];
+            var gaps = gap * Math.max(0, node.children.length-1), fixed = gaps, fills = [], relative = [], fixedItems = [];
             each.call(node.children, function (item, i) {
                 item.style.marginRight = i+1 === node.children.length ? "0" : px(gap);
                 item.style.marginBottom = px(Number(attr(node,"row-gap")));
@@ -174,9 +188,13 @@ ZUI.install(function () {
                 if (size === "fill") { item.style.width = "0px"; fills.push(item); return; }
                 if (/%$/.test(size)) { relative.push(item); return; }
                 if (size !== "auto") item.style.width = px(pixels(size,0));
-                fixed += item.offsetWidth;
+                fixedItems.push(item);
             });
-            if (fills.length || relative.length) fillRows.push(function () {
+            if (!fills.length && !relative.length) return;
+            measureRows.push(function () {
+                fixedItems.forEach(function (item) { fixed += item.offsetWidth; });
+            });
+            fillRows.push(function () {
                 relative.forEach(function (item) {
                     item.style.width = px(pixels(attr(item,"width"),node.clientWidth-gaps));
                     fixed += item.offsetWidth;
@@ -186,6 +204,7 @@ ZUI.install(function () {
                 fills.forEach(function (item) { item.style.width = px(width); });
             });
         });
+        measureRows.forEach(function (measure) { measure(); });
         each.call(shown(root,"[spacing]:not([axis]):not([flow]):not([layout-engine])"), function(node) {
             each.call(participants(node), function(c,i) { c.style.marginTop = i ? px(Number(attr(node,"spacing"))) : "0"; });
         });

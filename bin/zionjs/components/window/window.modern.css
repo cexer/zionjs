@@ -9,6 +9,15 @@ body.modern {
     font-size: 13px;
 }
 
+html[inactive] body.modern {
+    border-color: #9ca6b3;
+}
+
+html[inactive] .modern .zui-titlebar {
+    background: #727d8d;
+    color: #f1f3f6;
+}
+
 .zui-controls .zui-system {
     color: #eef0f6;
     background: transparent;
@@ -22,6 +31,10 @@ body.modern {
 
 .zui-controls .zui-system:active {
     background: #20252d;
+}
+
+html[inactive] .modern .restore .zui-maximize-icon {
+    box-shadow: 2px -2px 0 -1px #727d8d,2px -2px 0 0 currentColor;
 }
 
 .restore .zui-maximize-icon {

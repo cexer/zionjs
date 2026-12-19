@@ -16,6 +16,10 @@ Read the linked SKILL.md when the task matches. The links work from a checkout w
 
 For a new control, start with the template skill, run the relevant tests and update the reference. A parser change also needs the build skill. For a release, read the repo skill before changing public state.
 
+## Background testing
+
+Keep the user's desktop undisturbed. Follow [the test skill](docs/skills/zionjs-test/SKILL.md) before launching any host, smoke test, capture or SDK packaging job. Use static or offscreen checks first. Never activate windows, move the pointer, take keyboard focus or switch desktops on the user's session without explicit permission for that test. Build and release requests alone do not grant permission. Report any unverified interaction separately.
+
 ## Project decisions
 
 - Work from the repository root. Check the branch, index and working tree first. Preserve unrelated edits. Default to x64 Release for verification.

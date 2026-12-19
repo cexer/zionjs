@@ -35,6 +35,8 @@ Get-FileHash -Algorithm SHA256 bin/zionjs.dll, bin/tests.exe
 
 ## Only for an SDK packaging request
 
-Run `python -B tools/package.py` once and check its exit code. It takes a lock, reserves a new version in `src/version.h`, rebuilds Release and tests the extracted archive. Even a resource-only SDK update advances the DLL version. A failed attempt may have reserved a number. Inspect the log, header, file version and existing archives before retrying. Never use packaging just to check compilation.
+The packager launches interactive smoke tests. Apply the [background testing rules](../zionjs-test/SKILL.md) before starting it. If no isolated session is available, verify the build and inputs without reserving a package version. Do not skip the archive tests or claim a verified package.
+
+In an isolated session, run `python -B tools/package.py` once and check its exit code. It takes a lock, reserves a new version in `src/version.h`, rebuilds Release and tests the extracted archive. Even a resource-only SDK update advances the DLL version. A failed attempt may have reserved a number. Inspect the log, header, file version and existing archives before retrying. Never use packaging just to check compilation.
 
 Expect `dist/ZionJS-<DLL file version>-x64.zip`. Check the archive includes bin/tests.exe, demo assets, complete runtime, headers, import libraries, examples, primary license and third-party notices. Exclude test automation, logs, caches and user data. Compare DLL bytes with the tested build. Record the archive SHA-256. Follow the [repository skill](../zionjs-repo/SKILL.md) only for authorized publication.

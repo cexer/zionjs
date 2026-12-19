@@ -36,6 +36,28 @@ body.winxp[has-titlebar]:before {
     border-radius: 5px 5px 0 0;
 }
 
+html[inactive] body.winxp:before {
+    -webkit-box-shadow: inset 1px 0 #5679bc,inset -1px -1px #425e9e,
+        inset 2px 0 #a6c5f0,inset -2px -2px #6488cf,
+        inset 3px 0 #799be0,inset -3px -3px #799be0;
+}
+
+html[inactive] body.winxp[has-titlebar]:before {
+    background: -webkit-linear-gradient(top, #799be0 8px, #ece9d8 8px);
+}
+
+html[inactive] .winxp .zui-titlebar {
+    background: #799be0;
+    background: -webkit-linear-gradient(top,#abc7f7,#789ce2 16%,#7597db 45%,#81a8ea 86%,#567bc5);
+    border-top-color: #5679bc;
+    color: #e1eafa;
+    text-shadow: none;
+}
+
+html[inactive] .winxp .zui-controls {
+    opacity: .65;
+}
+
 .winxp .zui-brand {
     margin-right: 5px;
     position: relative;

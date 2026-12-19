@@ -7,3 +7,8 @@
     border: 1px solid #8798aa;
     -webkit-box-shadow: 1px 2px 6px rgba(0,0,0,.3);
 }
+
+/* Leave room for the font descent in WKE to avoid a one-pixel overflow. */
+.zui-messagebox-text {
+    line-height: 1.5;
+}

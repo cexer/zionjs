@@ -41,6 +41,8 @@ git grep --cached -I -i -l -E '(password|api[_-]?key|access[_-]?token|authorizat
 
 ## Publish a requested release
 
+Follow the [background testing rules](../zionjs-test/SKILL.md) even for release verification. Archive inventory, SHA-256 comparisons and GitHub checks need no visible window.
+
 Use [the build workflow](../zionjs-build/SKILL.md) to prepare and test an archive. Match its version to the fixed DLL resource and the source commit. Verify the tag is unused locally and remotely. Use a versioned tag such as `v<file-version>`. Point it at the verified commit. Follow the requested release-note policy. Never replace an existing tag or asset just to clear an upload error.
 
 After upload, verify the release is public, no longer a draft and marked latest if requested. Check the tag target, asset name, byte count and SHA-256 against the local ZIP. If no remote digest is available, download the asset to a separate temporary location and hash the bytes. Return the actual release or download URL. On timeout check the remote state before retrying. Avoid duplicate releases or partial uploads. Verify [Pages](../zionjs-website/SKILL.md) separately when documentation was changed.

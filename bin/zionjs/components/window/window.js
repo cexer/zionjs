@@ -34,6 +34,12 @@ ZUI.install(function () {
     $titlebar.on("click","#minimize,#maximize,#close",function () {
         ZionJS.call("window." + (this.id==="maximize" ? "toggleMaximize" : this.id));
     });
+    // WKE can report document.hasFocus() as true during window blur.
+    $(window).on("focus blur",function (event) {
+        if (event.target !== window) return;
+        if (event.type === "blur") $("html").attr("inactive", "");
+        else $("html").removeAttr("inactive");
+    });
     $(window).on("resize",function () {
         syncWindow();
         ZUI.layout();

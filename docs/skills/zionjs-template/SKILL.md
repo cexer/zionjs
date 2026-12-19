@@ -17,7 +17,7 @@ Start at the repository root. Identify the XML caller, template, emitted HTML an
 
 ## Implement the behavior
 
-1. Try the [two-counter example](assets/app.xml). Drag that file onto an open `bin/tests.exe` window with `app.js` and `components/` beside it. Click A, B, A. The status should read `a = 4 / 3`. A is 4, B is 11 and the shared click count is 3.
+1. Follow the [background testing rules](../zionjs-test/SKILL.md). In an isolated interactive session, try the [two-counter example](assets/app.xml). Drag that file onto an open `bin/tests.exe` window with `app.js` and `components/` beside it. Click A, B, A. The status should read `a = 4 / 3`. A is 4, B is 11 and the shared click count is 3.
 2. Register `ZUI.component(name, definition)` before mounting. `mount(dom)` returns the public API. Optional `update(dom, changes)` and `unmount(dom)` share the same private `this` as mount. Keep listeners, drag state, timers and values in the instance. Release them on unmount.
 3. After registration put shared helpers and state under the component name. Compare `ZUI.gridbox.cancelDrag()` with `$gridbox("#files").widths()`. `ZUI.install(fn)` invokes fn immediately with the document's ZUI. Loading a module and mounting an instance have different lifetimes.
 4. `$gridbox("#files")` and `$("#files").gridbox` return the same mounted instance. The latter is a property. Access its jQuery root via `.dom` and native element via `.dom[0]`. Require one matching root. Keep window operations on `window`, for example `window.ontop(true)`.

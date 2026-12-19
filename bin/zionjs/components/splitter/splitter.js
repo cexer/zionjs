@@ -18,16 +18,28 @@ ZUI.install(function () {
             pane.setAttribute("intrinsic-"+axis, size);
             handle.setAttribute("aria-valuenow", size);
             if (layout && handle.offsetWidth && handle.offsetHeight) ZUI.layout();
-
         }
         var release = null;
         handle.onmousedown = function (event) {
             if (event.button !== 0 || shared.dragOwner) return;
             event.preventDefault();
             var start = event[coordinate], original = size;
+            // Commit the first move immediately. Coalesce a burst of pointer
+            // messages and flush the last position before firing change.
+            var lastLayout = 0, timer = null;
+            function paintSize() {
+                timer = null;
+                lastLayout = Date.now();
+                ZUI.layout();
+            }
             function move(e) {
                 var next = Math.min(high, Math.max(low, original + e[coordinate] - start));
-                if (next !== size) apply(next,true);
+                if (next === size) return;
+                apply(next,false);
+                if (timer !== null) return;
+                var delay = 16 - (Date.now() - lastLayout);
+                if (delay > 0) timer = setTimeout(paintSize,delay);
+                else paintSize();
             }
             function finish() {
                 document.removeEventListener("mousemove", move, true);
@@ -36,6 +48,10 @@ ZUI.install(function () {
                 shared.dragOwner = null;
                 release = null;
                 handle._finishDrag = null;
+                if (timer !== null) {
+                    clearTimeout(timer);
+                    paintSize();
+                }
                 ZUI.emit("dragend",handle);
                 if (size !== original) {
                     if (save) save(size);
