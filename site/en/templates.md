@@ -1,5 +1,19 @@
 **A component template defines how a component becomes HTML.** XML declares each component with a tag and passes its parameters as attributes and child nodes. ZionJS calls the corresponding component template and passes it these parameters. The Lua code in the template uses them to generate HTML for that instance. WKE then renders the resulting document in a window.
 
+## How this guide is organized
+
+This is the complete authoring path for templates, in the same order the compiler processes them: **concept → smallest instance → composition → runtime decisions → inspection**.
+
+| Part | Sections | Question answered |
+| --- | --- | --- |
+| Foundations | 1–2 | What is a template, what is a ZUT file and how does one XML tag become HTML? |
+| Data and logic | 3–6 | How do values, conditional attributes/elements, fragments and Lua loops shape one instance? |
+| Composition | 7–9 | How do native HTML, nested components, tag overrides and forwarded attributes work together? |
+| Runtime decisions | 10 | What is `@{root}` and when should a condition wait until runtime (`eval:`, `attr:`, `call:`)? |
+| Verification | 11 and defaults | How do I inspect generated HTML, cache behavior and default instances? |
+
+Rules that recur in every section: ZUT bodies under `<zui>` are raw text; Lua expressions run at compile time; template-generated output is never compiled again; XML callers are plain XML; only trusted templates belong in an application. The summary table at the end collects the syntax and boundaries in one place.
+
 ## 1. How the window reaches the screen
 
 **Declare a window in XML.** The root element is `window`. The tags inside it specify which components to use, their order and how they nest. Attributes can set titles or dimensions. Child nodes can contain text, native HTML or other components.
@@ -377,3 +391,23 @@ XML children, independent prototypes and entries rendered through `children()` r
 ## Appendix: Another spelling for Lua blocks
 
 You may also write `{% code %}`. It executes exactly the same Lua statements as `{{ code }}`. For example, the loop above can use `{% for i = 1, tonumber(count) or 1 do %}` and `{% end %}`. Keep each delimiter pair intact.
+
+## Complete template rule summary
+
+| Syntax or concept | Stage | Meaning | Boundary |
+| --- | --- | --- | --- |
+| `<template name="x">` / `<script for="x" src="x.js"/>` | File structure | Declares the HTML rule for tag `x` and its behavior module; plain `<script>` under `<zui>` runs inline as raw JS | Private templates use `private="true"`; one main template matches the `.zut` stem |
+| `#{expr}` | Compile (Lua) | Evaluates a Lua expression and emits HTML-escaped text | Values are strings from XML unless converted; not recompiled |
+| `?{expr}` | Compile (Lua) | Inside an attribute value: omits the attribute for `false`/`nil` | Must occupy the entire attribute value; `0`/empty string are kept |
+| `if="?{expr}"` | Compile (Lua) | Includes or skips the whole element and subtree | Condition is consumed; use XML escaping for operators |
+| `@{name}` | Compile (Lua) | Inserts another template's output | Cycles are errors; built-in names omit `zui-` |
+| `{{ code }}` / `{% code %}` | Compile (Lua) | Executes Lua statements without emitting their return value | Own lines avoid whitespace surprises; delimiters stay paired |
+| `children()` / `text()` | Compile (Lua) | Emits child nodes in order / direct text only | Children are raw strings from the calling XML; not recompiled |
+| `@{attributes}` | Compile → root | Forwards the common attribute fragment to an element | Keep a space before it in the opening tag; placed where id/size belong |
+| `@{root}` | Compile → runtime | Marks the element owning instance state, events and dynamic bindings | Usually paired with `@{attributes}` on the same element |
+| `eval:` / `attr:` / `call:` | Runtime (component) | Deferred decision resolved by `ZUI.resolve(dom, name, data, fallback)` | Component decides when to resolve and which property to apply; expressions are trusted code |
+| `override="true"` / `<html:tag>` | Compile | Replaces a native tag globally for windows loading that directory / bypasses the override | Template output is never compiled again |
+| `children="item:menuitem …"` | Compile | Maps local child tags to child templates | Child tags are scoped to the direct parent component |
+| `includedBy` | Compile (Lua) | Name of the template that directly included the current template | XML children and default instances see `nil` |
+
+For runtime binding details and examples, continue with [Dynamic attributes & bindings](bindings.html); for behavior, state and public APIs after the template emits HTML, continue with [Components & business integration](components.html).

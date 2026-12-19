@@ -1,4 +1,18 @@
-**C 宿主负责窗口和业务状态。** XML 声明要显示哪些控件，JavaScript 处理用户输入并调用宿主。下面先用 C 打开一个窗口，再让页面和宿主双向通信。查函数原型、参数和返回值可直接打开 [C 函数参考](api.html)。
+**C 宿主负责窗口和业务状态。** XML 声明要显示哪些控件，JavaScript 处理用户输入并调用宿主。下面先用 C 打开一个窗口，再让页面和宿主双向通信。查函数原型、参数和返回值可直接打开 [C 接口参考](api.html)。
+
+## 概念：一个所有者、两个通道
+
+ZionJS 刻意让宿主保持小而明确。写代码前先划定责任边界：
+
+| 关注点 | 所有者 | 规则 |
+| --- | --- | --- |
+| 窗口创建、显隐、消息循环 | C 宿主 | 调用 `zionjsCreateWindow`；用 `zionjsRunWindow` 或 `zionjsShowWindow` + `zionjsRunLoop` 显示/运行；不要阻塞 UI 线程 |
+| 业务数据与命令 | C 宿主 | 在 `onWebCall(window, method, args_json, opaque)` 中同步返回 JSON 或 `NULL`；返回串只借用至下次调用 |
+| 页面行为与接线 | 页面 JavaScript | 写在 `ZionJS.ready` 内；命令/查询用 `ZionJS.call(method, args)`，接收宿主推送用 `ZionJS.on(event, fn)` |
+| 宿主 → 页面推送 | C 宿主 | `zionjsPostToWeb(window, event, json)` 复制字符串并排队；返回 1 表示已入队，不是已送达 |
+| 生命周期与清理 | C 宿主 | 用 `zionjsCloseWindow` 请求关闭或 `zionjsDestroyWindow` 释放；`zionjsRunWindow` 正常返回时已释放该窗口，不要再次销毁 |
+
+下面五步按这个顺序搭出完整程序：打开窗口、JS 调用 C、C 推送事件、多窗口与日志，最后用参考页查其余全部函数。
 
 ## 1. 用 C 打开窗口
 
@@ -130,4 +144,14 @@ ZionJSLogOptions logs = { ZIONJS_LOG_INFO, logLine, stderr };
 if (!zionjsSetLogOptions(&logs)) return 1;
 ```
 
-释放日志上下文前调用 `zionjsSetLogOptions(NULL)`。全部函数的原型和返回值见 [C 函数参考](api.html)。
+释放日志上下文前调用 `zionjsSetLogOptions(NULL)`。全部函数的原型和返回值见 [C 接口参考](api.html)。
+
+## 6. 宿主接入检查表与完整参考
+
+运行宿主前核对以下约束：
+
+- **线程：** 所有窗口在同一 STA UI 线程创建和操作；该线程负责派发全部消息（包括隐藏计时器窗口）。只有 `zionjsQuitLoop`、`zionjsAlloc`、`zionjsFree` 可在其他线程调用。
+- **字符串与缓冲：** 字符串统一 UTF-8；未特别说明均为借用。`zionjsPostToWeb` 会复制事件名与 JSON；`onWebCall` 返回串只在下一次回调/调用前有效；日志消息须在回调内复制。
+- **错误处理：** 检查 `NULL`/`0`/`-1` 返回值并立即调用 `zionjsGetLastError()`（线程局部）。页面内用 `ZionJS.log(level, message)` 或 `console.*` 记录，再通过 `ZionJSLogOptions`/`onConsole` 接收。
+- **生命周期：** `zionjsRunWindow` 正常关闭时释放窗口；`zionjsShowWindow` + 共享 `zionjsRunLoop` 模式用 `zionjsDestroyWindow` 释放并安排 `zionjsQuitLoop` 停止循环。句柄释放后不得再用。
+- **参考范围：**[C 接口参考](api.html) 列出全部导出函数（窗口生命周期、事件/诊断、模板/缓存解析、宿主句柄、语言、内存）、所有结构体/回调字段及所有权表；页面侧接口见 [JavaScript 与组件 API](javascript.html)；构建与分发见[构建、测试与发布](release.html)。

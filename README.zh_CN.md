@@ -2,208 +2,77 @@
 
 [English](README.md) · [中文文档](https://cexer.github.io/zionjs/zh/) · [计数器示例](examples/counter/)
 
-ZionJS 用一个 C 接口的动态库，把 XML 声明、组件模板和 JavaScript 变成 Windows x64 桌面窗口。宿主保留业务数据、消息循环和窗口生命周期的控制权，界面通过 JSON 与宿主通信。
+ZionJS 用一个 C 宿主、一个 XML 视图和少量 LuaJIT 组件模板构建 Windows x64 桌面界面。宿主拥有窗口、消息循环和业务数据；ZionJS 把视图编译为 HTML，嵌入 WKE/WebKit 渲染，并在页面与 C 之间传递 JSON。
 
-[下载 x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [JavaScript API](https://cexer.github.io/zionjs/zh/javascript.html) · [模板语法](https://cexer.github.io/zionjs/zh/templates.html) · [C 接口与事件](https://cexer.github.io/zionjs/zh/bridge.html) · [C 函数参考](https://cexer.github.io/zionjs/zh/api.html) · [多语言](https://cexer.github.io/zionjs/zh/locale.html) · [主题](https://cexer.github.io/zionjs/zh/themes.html)
+[下载 x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [中文文档](https://cexer.github.io/zionjs/zh/) · [C 接口参考](https://cexer.github.io/zionjs/zh/api.html) · [JavaScript 与组件 API](https://cexer.github.io/zionjs/zh/javascript.html)
 
-同一份 [gallary.xml](bin/tests/gallary.xml) 支持 **Win98**、**Windows XP（Luna 蓝色）** 和 **现代主题**。默认打开 Win98，点一次「切换界面风格」即可预览 XP。在 `window` 上写 `theme="winxp"` 或在运行时调用 `ZUI.theme("winxp")`。现代主题用 `theme="modern"`。
+## 框架分层
 
-[主题与组件样式](https://cexer.github.io/zionjs/zh/themes.html) 分开管理。页面配色和字体放在 `themes/modern.css` 等公共主题文件。组件把基础样式及主题覆盖放在自己的目录里，通过 ZUT 的 `<style for="gridbox" theme="modern" src="gridbox.modern.css"/>` 显式加载。
+| 层 | 你编写 | ZionJS 提供 |
+| --- | --- | --- |
+| C 宿主 | 入口、回调、状态、消息循环 | 窗口生命周期、单一 STA 循环、C ABI、JSON 桥 |
+| XML 视图 | 含控件、布局与数据绑定的 `app.xml` | 解析器、组件解析、HTML 缓存 |
+| 模板与组件 | `.zut` 模板、组件脚本、公开接口 | LuaJIT 编译器、挂载、实例访问器、事件 |
+| 页面运行时 | `ZionJS.ready` 接线与界面规则 | `ZionJS`、`ZUI`、`ZI18N`、随附 jQuery、布局 |
+| 外观与语言 | CSS 样式/主题和译表 | 级联、按组件的主题覆盖、运行时切换 |
+| 分发 | 构建、打包与宿主适配 | SDK 目录布局、诊断、缓存键 |
 
-左侧每个组件一个页签，中间可直接操作。右侧事件框跨页保留最近 200 条记录，支持复制和清空。运行 `bin\tests.exe overview.xml` 可打开组件参考页使用的紧凑示例。
+先看概念：[概念与架构](https://cexer.github.io/zionjs/zh/concepts.html) 说明分层、从加载到关闭的完整生命周期、数据流、所有权和可信本地内容边界。下面的指南都遵循“先具体实例，再规则，最后边界情况”的顺序。
 
-[![ZionJS · Win98](https://cexer.github.io/zionjs/gallery/zh_CN/win98-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/win98-gallery.png)
+## 快速开始
 
-| Windows XP · Luna | 现代主题 |
-| --- | --- |
-| [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png) | [![ZionJS · 现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/modern-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/modern-gallery.png) |
+1. 克隆仓库并直接运行仓库内的 Release 程序。`bin\tests.exe` 打开组件画廊，`bin\tests.exe hello.xml` 打开最小 XML 窗口；把任意可信本地 XML 文件拖入 `tests.exe` 窗口可在内存中预览。
+2. 在仓库根目录打开 **VS 2022 x64 本机工具命令提示符**，运行 `examples\counter\build.cmd`，再运行 `build\counter\counter.exe`。SDK 包含 `include/` 和 `lib/`；接入自己的项目时，把六个运行库 DLL 和完整的 `bin/zionjs/` 目录放到 EXE 旁，业务 XML 和 JS 放到 `app/`，入口路径相对 `zionjs.dll`。
+3. 阅读宿主指南，然后对照 [C 宿主集成](https://cexer.github.io/zionjs/zh/bridge.html) 与 [C 接口参考](https://cexer.github.io/zionjs/zh/api.html) 运行第一个窗口。
+
+画廊 XML 支持 **Win98**（默认）、**Windows XP（Luna 蓝色）** 和**现代主题**：在 `window` 上设置 `theme="winxp"`/`theme="modern"`，或运行时调用 `ZUI.theme("winxp")`。组件基础样式与主题覆盖放在各自 `.zut` 旁，公共主题文件在 `bin/zionjs/themes/`。
+
+| Win98 | Windows XP · Luna | 现代主题 |
+| --- | --- | --- |
+| [![ZionJS · Win98](https://cexer.github.io/zionjs/gallery/zh_CN/win98-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/win98-gallery.png) | [![ZionJS · Windows XP](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/winxp-gallery.png) | [![ZionJS · 现代主题](https://cexer.github.io/zionjs/gallery/zh_CN/modern-gallery.png)](https://cexer.github.io/zionjs/gallery/zh_CN/modern-gallery.png) |
 
 ```bat
 bin\tests.exe gallary.xml --lang=zh_CN
 bin\tests.exe gallary.xml --lang=zh_CN --alternate
 ```
 
-## 为什么这样设计
+仓库中有完整 [gallary.xml](bin/tests/gallary.xml) 和 [计数器示例](examples/counter/)。画廊中每个组件一个页签，右侧事件框保留最近 200 条记录。运行 `bin\tests.exe overview.xml` 可打开组件参考页使用的紧凑概览。
 
-- **单进程。** [WKE](https://github.com/cexer/wke) 将 WKE / WebKit 嵌入宿主，打开设置窗口无需另起浏览器进程。
-- **快速启动。** [pugixml](https://pugixml.org/) 读取 XML，[LuaJIT](https://luajit.org/) 编译 ZUT 模板，生成的 HTML 缓存在 XML 旁边。再次启动命中缓存即可跳过模板展开。[cJSON](https://github.com/DaveGamble/cJSON) 处理桥接数据。
-- **模板复用。** 同一份组件可以在多个窗口声明。普通表单使用横排和竖排，需要跨控件约束时用 [AutoLayout](https://github.com/lume/autolayout) 与 Kiwi，只有使用 VFL 的页面才加载求解器。
+## 核心机制与指南
 
-只加载可信的本地资源，脚本使用 ES5。老版 WebKit 与宿主共用进程，无法隔离不可信网页，渲染器崩溃也会影响宿主。
+第一次学习按此顺序阅读；已了解框架时按正在修改的层跳转：
 
-## 三步运行
+| 主题 | 指南 | 回答什么 |
+| --- | --- | --- |
+| 框架模型 | [概念与架构](https://cexer.github.io/zionjs/zh/concepts.html) | 各层职责、窗口/页面生命周期、宿主桥、所有权、线程与信任边界 |
+| 模板编写 | [模板编写](https://cexer.github.io/zionjs/zh/templates.html) · [动态属性与绑定](https://cexer.github.io/zionjs/zh/bindings.html) | 从一个 `.zut` 模板到 Lua 表达式、片段、原生标签覆盖、`@{attributes}`、`@{root}`，以及运行时 `eval:`/`attr:`/`call:` 决策 |
+| 组件与业务接入 | [组件与业务接入](https://cexer.github.io/zionjs/zh/components.html) | 模板/组件类型/实例的区别、计数器和公开接口、共享与实例状态、DOM/组件/宿主事件、生命周期清理、页面与 C 宿主如何使用组件 |
+| 外观主题 | [主题与适配](https://cexer.github.io/zionjs/zh/themes.html) | 三层样式模型、资源声明、自定义主题步骤、运行时 `ZUI.theme` 切换与 WKE 验证 |
+| 多语言 | [多语言](https://cexer.github.io/zionjs/zh/locale.html) | 译表、查询回退链、XML 标签、`ZI18N`/`ZT` 与实时语言切换 |
+| 宿主桥接 | [C 宿主集成](https://cexer.github.io/zionjs/zh/bridge.html) | 最小 C 窗口、同步请求、排队事件、多窗口、诊断与退出 |
+| 构建与发布 | [构建、测试与发布](https://cexer.github.io/zionjs/zh/release.html) | 构建、静态/WKE 测试、SDK 打包、运行目录布局与网站发布 |
 
-1. 克隆仓库，运行 `bin\tests.exe` 默认打开画廊的「全部控件」。运行 `bin\tests.exe hello.xml` 看问候示例，或运行 `bin\tests.exe controls.xml` 查看带行操作的表格。仓库含 Release 文件，无需构建前端。
-2. 在仓库根目录打开 **VS 2022 x64 本机工具命令提示符**，执行 `examples\counter\build.cmd`，再运行 `build\counter\counter.exe`。点击 **+1**，原生计数值会更新。
-3. 自己接入时包含 [zionjs.h](include/zionjs.h)，链接 `lib/zionjs.lib`，将 bin 的六个 DLL 和完整的 `zionjs/` 目录放到 EXE 旁边，业务 XML 和 JS 放到同级的 `app/`。入口路径相对 DLL 解析。
+两个最常见的闭环：
 
-完整项目见 [ZTrayIt](https://github.com/cexer/ztrayit)。从[宿主适配器](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)到[窗口声明](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)，可以看到托盘程序如何保留自己的消息循环并在关闭窗口时隐藏界面。
+- **页面 → 宿主 → 页面：** `ZionJS.call("increment", {})` 同步调用 `onWebCall`；宿主返回 JSON，也可稍后用 `zionjsPostToWeb(window, "count", json)` 推送结果，由 `ZionJS.on("count", fn)` 接收。完整示例见[快速开始](https://cexer.github.io/zionjs/zh/index.html)。
+- **组件 → 页面：** `ZUI.notify(node, "counted", value)` 派发冒泡 DOM 事件；`ZUI.on/emit` 是文档级模块钩子。选择最窄的通道，只有 C 命令与查询才走宿主调用。
 
-**拖放预览。** 把可信的本地 XML 文件拖到任意 tests.exe 窗口。根节点为 `<window>` 的文档会在独立窗口打开，脚本、样式和图标相对 XML 所在目录解析。预览只在内存生成，不改写同名 HTML。错误记录在 bin/log 下。脚本可以调用原生桥，只打开可信文件。
+## 完整 API 参考
 
-## XML 与 ZUT
+- **[C 接口参考](https://cexer.github.io/zionjs/zh/api.html)** — 全部 24 个导出函数（窗口生命周期、事件/诊断、模板/缓存解析、宿主句柄、语言、内存）、所有结构体/回调字段、`ZionJSLogLevel` 常量、ABI/线程/错误规则与所有权表。函数原型从 [zionjs.h](include/zionjs.h) 提取，并由检查脚本与 DLL 导出集比对。
+- **[JavaScript 与组件 API](https://cexer.github.io/zionjs/zh/javascript.html)** — 完整运行时生命周期、`ZionJS` 桥、`window` 控制器、`ZI18N`/`ZT`、`ZUI` 框架、组件共享成员、实例方法、页签/消息框控制器和 jQuery 插件，每条附可运行示例。
+- **[组件参考](https://cexer.github.io/zionjs/zh/window.html)** — 站点侧栏列出全部控件、布局、对话框与框架内部模板：XML 参数与默认值、事件/回调、用法示例、实际 `.zut` 模板/CSS/JS 源码，以及对应实例 API 链接。
 
-业务 XML 以 `window` 为根，原生 HTML 和框架组件可以混写。`button` 是原生按钮，`pushbutton` 是 ZionJS 按钮。
-
-[窗口](https://cexer.github.io/zionjs/zh/window.html)的内容区是无边框面板。多个控件要纵向排列时，像下面这样用 `vlayout` 包起来。横排用 `hlayout`。要给一组控件加上与标签页相同的边框，可在布局外包一层 `<panel border="true">`。
-
-```xml
-<window title="导出" buttons="close">
-  <vlayout padding="12" spacing="8">
-    <div>输入<strong>项目名</strong>并选择格式。</div>
-    <editbox id="name" height="28"/>
-    <dropbox height="28"><item value="png">PNG</item></dropbox>
-    <pushbutton height="30">保存</pushbutton>
-  </vlayout>
-</window>
-```
-
-在 `.zut` 中，`#{expr}` 转义输出，`?{expr}` 令属性可选，`if="?{expr}"` 控制整个元素，`@{name}` 引用模板。`{{ code }}` 与 `{% code %}` 等价，都执行 Lua 语句，不自动输出返回值。
-
-## 一次点击如何走完整个流程
-
-**定义组件**。在可执行文件旁创建 `app/components/counter.zut`。窗口 XML 传入按钮文字和尺寸，Lua 按模板生成 HTML。`@{root}` 指定挂载行为的按钮，`@{attributes}` 转发 ID 和高度。组件把点击转换成 `increment` 事件，业务决定如何处理它。
-
-在 `.zut` 中，`<zui>` 直属的 `<template>` 与 `<script>` 正文按原文读取，直接写 HTML、Lua 和 JS，无需 CDATA。外层属性、默认实例与 `app.xml` 仍遵循 XML 规则。见 [ZUT 正文规则](https://cexer.github.io/zionjs/zh/templates.html)。
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<zui>
-  <template name="counter">
-    <button type="button" @{root} @{attributes}>
-      {{ children() }}
-    </button>
-  </template>
-
-  <script for="counter">
-    ZUI.install(function () {
-      ZUI.component("counter", {
-        mount: function (dom) {
-          $(dom).on("click.counter", function () {
-            ZUI.notify(dom, "increment", 1);
-          });
-          return {
-            enable: function (yes) { $(dom).prop("disabled", !yes); }
-          };
-        },
-        unmount: function (dom) {
-          $(dom).off(".counter");
-        }
-      });
-    });
-  </script>
-</zui>
-```
-
-在 `app/app.xml` **声明实例**。窗口生成整份 HTML 和标题栏，标签占用剩余高度。
-
-```xml
-<window buttons="min|max|close" title="Counter" size="480x320">
-  <script src="app.js"/>
-  <vlayout padding="16" spacing="10">
-    <counter id="add" height="32">+1</counter>
-    <static id="total">0</static>
-  </vlayout>
-</window>
-```
-
-在 `app/app.js` **绑定事件**。调用同步返回 JSON 布尔值，计数值由另一条排队事件送达。
-
-```js
-ZionJS.ready(function () {
-    var button = $counter("#add");
-    button.dom.on("increment", function () {
-        button.enable(false);
-        if (!ZionJS.call("increment", {})) {
-            button.enable(true);
-            ZionJS.log("error", "Post failed");
-        }
-    });
-    ZionJS.on("count", function (value) {
-        $("#total").text(value);
-        $("#add").counter.enable(true);
-    });
-});
-```
-
-`ZUI.install` 立即执行模块函数，参数就是本页的 `ZUI`。`ZUI.component` 登记行为，`mount` 为每个实例返回独立的公开接口。`$counter("#add")` 和 `$("#add").counter` 取到同一个对象。`button.dom` 是根节点的 jQuery 对象，可用来监听事件。上例在等待宿主回传新计数时禁用按钮。
-
-注册后，组件类型共享的函数和状态放在 `ZUI.组件名` 下。例如 `ZUI.gridbox.cancelDrag()` 取消本页正在进行的列宽拖动，`$gridbox("#files").widths()` 只读取指定表格的列宽。
-
-阅读[定义组件与运行时](https://cexer.github.io/zionjs/zh/components.html)，用两个实例练习共享模块、更新与清理。查阅 [JavaScript 接口](https://cexer.github.io/zionjs/zh/javascript.html) 了解框架和组件各自的方法。
-
-用 C **加载窗口**。回调收到原样传入的指针。投递事件时框架复制 JSON 字节，局部缓冲区可以安全离开作用域。窗口关闭后循环结束。
-
-```c
-#include <zionjs.h>
-#include <stdio.h>
-#include <string.h>
-
-static const char* __cdecl receive(ZionJSWindow* window, const char* method,
-                                   const char* args, void* opaque) {
-    if (strcmp(method, "increment")) return NULL;
-    unsigned* count = (unsigned*)opaque;
-    char json[32];
-    snprintf(json, sizeof json, "%u", ++*count);
-    return zionjsPostToWeb(window, "count", json) ? "true" : "false";
-}
-
-int main(void) {
-    unsigned count = 0;
-    ZionJSWindowOptions opts = {0};
-    opts.size = sizeof opts;
-    opts.entry = "app/app.xml";
-    opts.onWebCall = receive;
-    opts.opaque = &count;
-    ZionJSWindow* window = zionjsCreateWindow(&opts);
-    if (!window || zionjsRunWindow(window) != 0) {
-        fprintf(stderr, "%s\n", zionjsGetLastError());
-        return 1;
-    }
-    return 0;
-}
-```
+构建与测试见[构建、测试与发布](https://cexer.github.io/zionjs/zh/release.html)。`build.bat r` 构建 x64 Release DLL；`python -B tests/smoke.py` 运行 WKE 冒烟；`python -B site/build.py`、`python -B site/check.py`、`python -B site/check_examples.py` 生成并校验本手册和全部可复制示例；`python -B tools/package.py` 打带版本号的 SDK 并验证换目录解压。冒烟测试和打包都会启动桌面窗口，`--smoke` 也会显示窗口：无人值守时请在独立测试会话运行，避免抢占当前桌面焦点。失败时读 `zionjsGetLastError()`；示例日志按天追加到 `bin/log/tests-YYYY-MM-DD.log`。
 
 ## 多语言与部署
 
-用 `zionjsLoadTranslateTable` 加载多份[语言表](bin/tests/zh_CN.xml)，再用 `zionjsSetTranslateLanuage`（现有 ABI 拼写）选择语言。`zionjsGetOSLanguage()` 返回 Windows 显示语言。示例在中文系统选 zh_CN，其余选 en_US。XML 写 `label="hello.greet"`。实时查宿主用 `ZI18N.get(key, fallback)`，读 JS 缓存用 `ZI18N.text(key)`，动态文案可监听 `ZionJS.on("languageChanged", fn)`。
+用 `zionjsLoadTranslateTable` 加载[语言表](bin/tests/zh_CN.xml)，再用 `zionjsSetTranslateLanuage`（现有 ABI 拼写）选择语言。`zionjsGetOSLanguage()` 返回 Windows 显示语言；示例在中文系统选 `zh_CN`，其余选 `en_US`。XML 写 `label="hello.greet"`；实时查宿主用 `ZI18N.get(key, fallback)`，读本地缓存用 `ZI18N.text(key)`/`ZT(key)`，动态文案用 `ZionJS.on("languageChanged", fn)` 刷新。产品分发时，在 EXE 旁放置六个运行库 DLL、`bin/zionjs/`、自己的 `app/` 目录和许可说明；生成的 HTML、日志与个人设置不要打进包。
 
-直接打开 [zionjs-vs2022.sln](zionjs-vs2022.sln)，选择 `dll-release | x64` 即可编译。需要重新生成工程时，安装 VS 2022 并把 zmake 加入 PATH，执行 `build.bat r` 构建，`python -B tests/smoke.py` 验证，`python -B tools/package.py` 打带版本号的 SDK。失败时读 `zionjsGetLastError()`。示例日志追加到 `bin/log/tests-YYYY-MM-DD.log`。
+完整宿主适配示例见 [ZTrayIt](https://github.com/cexer/ztrayit) 的[宿主适配器](https://github.com/cexer/ztrayit/blob/master/src/ui/zion_host.cpp)与[窗口声明](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)。
 
-自有代码使用 [0BSD](LICENSE)。[第三方许可](licenses/)包含 [WKE](licenses/wke/NOTICE.txt)。分发应用前请核对 LGPL 对应源码及再分发要求和微软运行库条款。
+## 信任边界、许可与仓库
 
-[WKE 文件头](licenses/wke/wke.LICENSE.txt) 声明 LGPL，未指定版本。[SwinX](https://gitee.com/setoutsoft/swinx/blob/3b4d72c3358f253e90bac79339b4889a928e4d23/license_CN.txt) 非商用免费，商用需联系作者付费。当前 Windows 构建未启用 SwinX。
+只加载可信本地资源并使用 ES5。WKE 嵌入宿主进程且版本较老，无法隔离不可信网页，渲染器崩溃也可能结束进程；XML、ZUT、CSS、JS 与图片都按可信输入对待。
 
-## 动态属性
-
-右键菜单可以按记录动态显示操作。`visible="eval:data.hasProfile"` 读取当前行，`attr:invoke` 读取当前 DOM 的属性，`call:canOpen` 调用标签的内嵌函数或窗口全局函数。只执行可信模板中的代码。参见[菜单项和作用域](https://cexer.github.io/zionjs/zh/menuitem.html)。
-
-## 组件索引
-
-**窗口**
-
-[window](https://cexer.github.io/zionjs/zh/window.html) · [panel](https://cexer.github.io/zionjs/zh/panel.html) · [groupbox](https://cexer.github.io/zionjs/zh/groupbox.html) · [statusbar](https://cexer.github.io/zionjs/zh/statusbar.html)
-
-**排版**
-
-[hlayout](https://cexer.github.io/zionjs/zh/hlayout.html) · [vlayout](https://cexer.github.io/zionjs/zh/vlayout.html) · [tilelayout](https://cexer.github.io/zionjs/zh/tilelayout.html) · [autolayout](https://cexer.github.io/zionjs/zh/autolayout.html) · [hsplitter](https://cexer.github.io/zionjs/zh/hsplitter.html) · [vsplitter](https://cexer.github.io/zionjs/zh/vsplitter.html)
-
-**表单**
-
-[static](https://cexer.github.io/zionjs/zh/label.html) · [pushbutton](https://cexer.github.io/zionjs/zh/button.html) · [editbox](https://cexer.github.io/zionjs/zh/input.html) · [checkbox](https://cexer.github.io/zionjs/zh/check.html) · [dropbox](https://cexer.github.io/zionjs/zh/select.html) · [dropbox / item](https://cexer.github.io/zionjs/zh/option.html) · [slider](https://cexer.github.io/zionjs/zh/slider.html) · [imagebox](https://cexer.github.io/zionjs/zh/image.html) · [editbox（多行）](https://cexer.github.io/zionjs/zh/textbox.html)
-
-**数据**
-
-[gridbox](https://cexer.github.io/zionjs/zh/grid.html) · [column](https://cexer.github.io/zionjs/zh/column.html) · [row](https://cexer.github.io/zionjs/zh/row.html) · [cell](https://cexer.github.io/zionjs/zh/cell.html) · [listbox](https://cexer.github.io/zionjs/zh/listbox.html) · [listbox / item](https://cexer.github.io/zionjs/zh/listitem.html)
-
-**导航**
-
-[tabstrip](https://cexer.github.io/zionjs/zh/tabstrip.html) · [tablayout](https://cexer.github.io/zionjs/zh/tablayout.html) · [tab](https://cexer.github.io/zionjs/zh/tab.html)
-
-**对话框与菜单**
-
-[messagebox](https://cexer.github.io/zionjs/zh/confirm.html) · [menubox](https://cexer.github.io/zionjs/zh/menu.html) · [menubox / item](https://cexer.github.io/zionjs/zh/menuitem.html) · [separator](https://cexer.github.io/zionjs/zh/menusep.html)
-
-**内部模板**
-
-[attributes](https://cexer.github.io/zionjs/zh/attributes.html) · [root](https://cexer.github.io/zionjs/zh/root.html) · [titlebar](https://cexer.github.io/zionjs/zh/titlebar.html) · [tooltip](https://cexer.github.io/zionjs/zh/tooltip.html)
+自有代码使用 [0BSD](LICENSE)。分发前请核对[第三方许可](licenses/)、[WKE 许可](licenses/wke/NOTICE.txt)与微软运行库条款；Windows 构建未启用 SwinX。贡献与构建说明见 [AGENTS.md](AGENTS.md)。手册源文件在 `site/`，生成页面位于 `build/pages` 的 `gh-pages` worktree。

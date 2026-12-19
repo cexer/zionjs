@@ -9,7 +9,7 @@ import tempfile
 root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
-assert len(files)==90
+assert len(files)==94
 for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
     readme=(root/file).read_text("utf8")
     assert "(https://cexer.github.io/zionjs/"+lang+")" in readme.splitlines()[2]

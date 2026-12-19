@@ -1,6 +1,20 @@
 A component combines a structure, a behavior and a public API. The ZUT template describes the HTML. JavaScript handles interaction. Window XML places each instance and supplies its parameters. A component that only displays fixed content can stop at the template.
 
-## Start with the caller
+## Concept: three layers, two lifetimes
+
+Before the example, separate the three things that look like "the component":
+
+| Layer | Declared in | Lifetime | You write | Consumers see |
+| --- | --- | --- | --- | --- |
+| **Template** | `.zut` `<template>` | Compile-time rule; compiled once per document | HTML structure, Lua expressions, `@{attributes}`, `@{root}` | The rendered DOM element |
+| **Component type** | `.zut` script + `ZUI.component(name, definition)` | One registration per document | `mount`, optional `update` and `unmount`; shared functions under `ZUI.<name>` | The public API returned by `mount` |
+| **Instance** | An XML tag such as `<counter id="a">` | Created when mounted, released on unmount | Instance state and private helpers in the mount closure | `$counter("#a")` / `$("#a").counter`, `.dom`, notifying DOM events |
+
+Two lifetimes matter when wiring business code: **module scope** (`ZUI.install` callback and `ZUI.<name>`) lives for the document and is shared by all instances; **instance scope** (`mount` closure and the returned API) lives until `ZUI.unmount`. The page (`app.js`) is the consumer bridge between those objects, the DOM and the C host.
+
+The complete guide moves from one instance to the framework, then back to business consumption: build the two-button example, inspect the runtime helpers, then read section 6 for how `ZionJS.ready`, events, `ZionJS.call`, lifecycle cleanup and error handling fit together.
+
+## Quick tour: what the caller sees
 
 Build two counting buttons. A starts at 2 and B starts at 10. Clicking A once displays A 3 on the button and `a = 3` in the status line. B still reads 10. The button owns the count and its display. The application listens for `counted`.
 
@@ -282,4 +296,36 @@ fresh.dom.trigger("click");
 
 The update sets A to 8. Remounting reads the original start value of 2, so the click produces 3. Fetch the new public object after remounting. Mounting an already active node again does not duplicate its listeners. Registration checks for name collisions with global functions and jQuery properties. Window operations use `window.ontop(true)` and other window methods directly.
 
-Continue with the [JavaScript reference](javascript.html), [dynamic conditions](menu.html) or [templates and XML](templates.html).
+## 6. Business integration: consuming components in a page and host
+
+A component never owns business data or the native window. Consumption happens in three explicit places: the page script (`app.js`), the host C callback, and the component author's public surface.
+
+### 6.1 The page script is the wiring layer
+
+`ZionJS.ready(fn)` runs after the language table and page runtime are ready; register DOM and component listeners there, not at top level. Inside the callback, choose the narrowest channel that matches the need:
+
+| Need | Use | Timing | Where it is documented |
+| --- | --- | --- | --- |
+| Component tells its page "something happened" | DOM event via `ZUI.notify(node, type, detail)` or a component-authored callback option | Immediate, same document | The example's `counted` event; [JavaScript API](javascript.html) |
+| One page module notifies another | `ZUI.on(name, fn)` / `ZUI.emit(name, ...args)` | Immediate, document-level, no DOM | Section 4 above |
+| Page asks the C host for data or an action | `ZionJS.call(method, argsObject)` | Synchronous; returns the host's parsed JSON | [Host C integration](bridge.html) and [C API reference](api.html) |
+| C host pushes data or commands to the page | `zionjsPostToWeb(window, event, json)` → `ZionJS.on(event, fn)` | Asynchronous queue; one listener per event name per document | [Host C integration](bridge.html) |
+| Report or diagnose a failure | `ZionJS.log(level, message)` and `console.*` (forwarded to the host log sink) | Synchronous into configured log callbacks | [C API reference](api.html) |
+
+`ZionJS.on` replaces the previous handler for the same event name in that document; use one dispatcher per event name when multiple views need it, or use `ZUI.on/emit` inside the page. `ZionJS.call` blocks the page until the C callback returns, so keep callbacks short and return a JSON object or boolean string. When a host callback posts a follow-up event before returning, the event arrives after the synchronous call unwinds.
+
+### 6.2 Ownership rules for state and cleanup
+
+- **Instance state stays in the mount closure.** Counters, open popovers, drag state and timers belong to one mounted root; return only the operations or reads the business needs. Never store per-instance values in `ZUI.<name>`.
+- **Shared helpers stay on the component type.** Formatting functions, caches or counters shared by all instances belong in the `ZUI.install` callback as `ZUI.<name>.<member>`. They live until the document closes.
+- **The consumer owns its listeners.** Bound jQuery handlers should use a namespace (for example `.counter`) and be removed in `unmount`; page-level listeners on `#a` belong to the page. Before removing a subtree, call `ZUI.unmount(root)`; it calls each instance's `unmount` from child to parent without removing the DOM.
+- **Programmatic changes use explicit hooks.** Editing a DOM attribute does not call `update`; call `ZUI.update(root, changes)` or a public method. When mounting an already active node, the framework does not duplicate listeners; when remounting after unmount, fetch the fresh `$component(...)` object.
+- **Errors are observable.** A component throwing during mount, a binding failure, or an unhandled host call should be logged through the ordinary bridge (`ZionJS.log`/`console.error`); the runtime preserves `window.__zionjsError` and reports it to the host through the native error channel.
+
+### 6.3 Complete API surfaces
+
+- Component authors implement `mount(dom)`, optional `update(dom, changes)` and `unmount(dom)`; return a plain object as the public instance API. The framework adds a read-only `.dom` jQuery property. See [`ZUI.component`](javascript.html#ZUI.component), [`ZUI.update`](javascript.html#ZUI.update), [`ZUI.unmount`](javascript.html#ZUI.unmount) and [`ZUI.mount`](javascript.html#ZUI.mount).
+- Consumers access one instance with `$name("#id")`, `$("#id").name` or `$name(dom)`; one selection must match exactly one mounted root. Instance methods and shared members for the built-in components are listed in the [JavaScript & component API reference](javascript.html); each component page in the [Component reference](window.html) lists its XML parameters, events, example and template source.
+- Host applications answer `ZionJS.call` in `onWebCall` and push events with `zionjsPostToWeb`; every C declaration, buffer lifetime and thread rule is in the [C API reference](api.html) and the step-by-step [Host C integration](bridge.html) guide.
+
+Continue with the [JavaScript reference](javascript.html), [dynamic conditions](bindings.html), [host integration](bridge.html) or [templates and XML](templates.html).

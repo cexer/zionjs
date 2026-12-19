@@ -46,14 +46,19 @@ groups=[('Window','窗口','window panel groupbox statusbar'),('Layout','排版'
 
 guides=[
  ('index','Get started','快速开始'),
- ('templates','Templates & XML','模板与 XML'),
- ('components','Build a component','定义组件与运行时'),
- ('bridge','C API & events','C 接口与事件'),
- ('api','C function reference','C 函数参考'),
- ('javascript','JavaScript API','JavaScript 接口'),
- ('locale','Languages','多语言'),
- ('themes','Themes','主题'),
- ('release','Build & deploy','构建与发布')]
+ ('concepts','Concepts & architecture','概念与架构'),
+ ('templates','Template authoring','模板编写'),
+ ('components','Components & business integration','组件与业务接入'),
+ ('bridge','Host C integration','C 宿主集成'),
+ ('bindings','Dynamic attributes & bindings','动态属性与绑定'),
+ ('themes','Themes & adaptation','主题与适配'),
+ ('locale','Languages & localization','多语言'),
+ ('release','Build, test & deploy','构建、测试与发布'),
+ ('api','C API reference','C 接口参考'),
+ ('javascript','JavaScript & component API','JavaScript 与组件 API')]
+start_keys=['index','concepts']
+guide_keys=['templates','components','bridge','bindings','themes','locale','release']
+reference_keys=['api','javascript']
 examples={
  '@tabs': """<tabstrip height="auto">
   <tab title="Home" target="home"/>
@@ -86,7 +91,7 @@ def md(s):
         def link(m):
             a,url=m.groups()
             if url.startswith('https://cexer.github.io/zionjs/'): url=url.rsplit('/',1)[-1]
-            if not url.startswith('https://') and not url.endswith('.html'): url=source+url
+            if not url.startswith('https://') and '.html' not in url: url=source+url
             return f'<a href="{url}">{a}</a>'
         return re.sub(r'\[(.+?)\]\((.+?)\)',link,v)
     html=''
@@ -95,6 +100,15 @@ def md(s):
             html+=code(block.partition('\n')[2])
             continue
         for p in block.strip().split('\n\n'):
+            lines=[x.rstrip() for x in p.splitlines()]
+            if len(lines)>=2 and lines[0].strip().startswith('|') and re.match(r'^\|?[\s:|-]+\|?$', lines[1].strip()):
+                def cells(line): return [c.strip() for c in line.strip().strip('|').split('|')]
+                head=cells(lines[0])
+                html+='<div class="spec"><table><thead><tr>'+''.join('<th scope="col">'+inline(c)+'</th>' for c in head)+'</tr></thead><tbody>'
+                for row in lines[2:]:
+                    if row.strip(): html+='<tr>'+''.join('<td>'+inline(c)+'</td>' for c in cells(row))+'</tr>'
+                html+='</tbody></table></div>'
+                continue
             if p.startswith('## '):html+='<h2>'+inline(p[3:])+'</h2>'
             elif p.startswith('### '):html+='<h3>'+inline(p[4:])+'</h3>'
             elif re.match(r'^(1\. |- )',p):
@@ -134,20 +148,15 @@ controls_order = [row[0] for row in rows]
 for zh in (0,1):
     def t(en,cn):return cn if zh else en
     labels={r[0]:r[1+zh] for r in guides+rows}
-    for key in controls_order:
-        tag=xml_names.get(key,key)
-        labels[key]=tag+' · '+labels[key] if zh else tag
-    order=list(labels)
-    sections=[(t('Guides','指南'),[(k,labels[k]) for k,_,_ in guides])]
+    for r in rows:
+        key=r[0]
+        labels[key]=r[1+zh]+' · '+xml_names.get(key,key)
+    order=[k for k,_,_ in guides]+controls_order
+    sections=[(t('Start here','从这里开始'),[(k,labels[k]) for k in start_keys]),
+              (t('Guides','指南'),[(k,labels[k]) for k in guide_keys]),
+              (t('Reference','参考'),[(k,labels[k]) for k in reference_keys])]
     for en,cn,keys in groups:
         sections.append((t(en,cn),[(k,labels[k]) for k in keys.split()]))
-    readme=(root/t('README.md','README.zh_CN.md')).read_text('utf8')
-    intro=readme.split('\n\n',2)[2].split(t('## Component index','## 组件索引'))[0]
-    first,rest=intro.split('\n\n',1)
-    rest="## "+rest.split("## ",1)[1]
-    demo='<div class="demo"><div class="win"><strong>Counter</strong><button>+1</button><output>0</output></div></div>'
-    page('index',t('Your first desktop window','创建第一个桌面窗口'),'<p class="lead">'+esc(first)+'</p>'+md(t('[Download the x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [Template syntax](templates.html) · [Build a component](components.html) · [JavaScript API](javascript.html)','[下载 x64 SDK](https://github.com/cexer/zionjs/releases/latest) · [模板语法](templates.html) · [定义组件](components.html) · [JavaScript API](javascript.html)'))+overview(zh)+demo+
-         '<small>'+t('Interactive browser illustration. Run the C example below to exercise the native bridge.','网页交互示意。运行下面的 C 示例可验证真实原生桥。')+'</small>'+md(rest),sections[0][0])
     for r in rows:
         key=r[0]
         group=next(n for n,links in sections if (key,labels[key]) in links)
@@ -156,7 +165,7 @@ for zh in (0,1):
             ('parameters','Parameters','参数'),('events','Events','事件'),('example','Example','用法示例'),('template','Source','模板源码')])+'</p>'
         text+=screenshot(zh,key,r[1+zh])
         if key=="menuitem":
-            text+=md((base/t("en","zh")/"bindings.md").read_text("utf8"))
+            text+='<p><a href="bindings.html">'+t('Dynamic attributes and bindings guide','动态属性与绑定指南')+'</a></p>'
         if key=="confirm":
             text+=md((base/t("en","zh")/"messagebox.md").read_text("utf8"))
         if key=="window":
@@ -190,11 +199,14 @@ for zh in (0,1):
             text+='<details><summary>'+css.name+'</summary>'+code(css.read_text('utf8'))+'<a href="'+source+css.relative_to(root).as_posix()+'">GitHub ↗</a></details>'
         page(key,xml_names.get(key,key),text,group+' / '+labels[key])
 
-    for slug,en,cn in guides[1:]:
+    for slug,en,cn in guides:
         if slug=='javascript':
             body=js_reference.reference(zh,code)
         elif slug=='api':
             body=reference(zh,code,md)
+        elif slug=='index':
+            guide=(base/('zh' if zh else 'en')/'index.md').read_text('utf8')
+            body=md(guide).replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh))
         else:
             guide=(base/('zh' if zh else 'en')/(slug+'.md')).read_text('utf8')
             if slug=='templates':
@@ -204,5 +216,6 @@ for zh in (0,1):
                 body=body.replace("<h2>9. ", '<section class="lesson"><h2>9. ').replace("<h2>11. ", '</section><h2>11. ')
             if slug=='themes':
                 body=body.replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh,preview_only=True))
-        page(slug,t(en,cn),body,sections[0][0])
+        section=sections[0][0] if slug in start_keys else (sections[2][0] if slug in reference_keys else sections[1][0])
+        page(slug,t(en,cn),body,section)
     print(len(order),'pages',t('English','Chinese'))

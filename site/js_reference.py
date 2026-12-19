@@ -1,6 +1,7 @@
 """Bilingual reference tables shared by the component and JavaScript pages."""
 from html import escape
 from pathlib import Path
+import re
 
 base = Path(__file__).parent
 
@@ -76,12 +77,37 @@ def reference(zh, code):
     sections.append(('#jquery','jQuery plugins','jQuery 插件'))
     sections.extend([('$(selector).'+sig, result, en, cn, sample) for sig, result, en, cn, sample in plugins])
     body = '<p class="lead">'+t('Run view code inside ZionJS.ready. Each window has its own document and JavaScript objects.', '把界面初始化写在 ZionJS.ready 回调中。每个窗口都有自己的文档和 JavaScript 对象。')+'</p>'
+    body += '<h2 id="runtime-model">'+t('Runtime model and lifecycle','运行时模型与生命周期')+'</h2>'
+    body += '<p>'+t('Every window loads `ui.js`, the bundled jQuery and your application scripts. The page runtime installs the language pack, runs ready callbacks, mounts controls in document order, translates declared labels and performs the first layout. After that, all APIs below operate on that one document; opening another window creates fresh definitions, shared members and instances.', '每个窗口加载 `ui.js`、随附 jQuery 和业务脚本。页面运行时依次安装语言包、执行 ready 回调、按文档顺序挂载控件、翻译声明式标签并完成首次排版。之后所有 API 都操作当前这一份文档；新窗口会得到全新的定义、共享成员与实例。')+'</p>'
+    body += '<ol>'+''.join('<li>'+x+'</li>' for x in t([
+        '**Load** – `native.js`, jQuery, `i18n.js`, `ui.js`, layout and component scripts register globals and install modules.',
+        '**DOMContentLoaded** – language table is installed; `ZionJS.ready(fn)` callbacks (queued or immediate) run before initial layout; `ZUI.mount(document, true)` mounts controls; `ZUI.translate` and `ZUI.layout` finish the first screen.',
+        '**Interaction** – DOM events call component handlers; `ZUI.notify` bubbles a DOM event; `ZUI.on/emit` runs document hooks; `ZionJS.call` is synchronous to C; `ZionJS.on` receives queued host events.',
+        '**Updates** – `ZUI.update(root, changes)` runs a component `update` hook; `ZUI.layout()` recomputes layout after structural changes.',
+        '**Teardown** – `ZUI.unmount(root)` calls each instance `unmount` from child to parent without removing DOM; window close releases the whole document.'
+    ], [
+        '**加载** – `native.js`、jQuery、`i18n.js`、`ui.js`、布局与组件脚本注册全局对象并安装模块。',
+        '**DOMContentLoaded** – 安装语言表；`ZionJS.ready(fn)` 回调（排队或立即）在首次排版前执行；`ZUI.mount(document, true)` 挂载控件；`ZUI.translate` 与 `ZUI.layout` 完成首屏。',
+        '**交互** – DOM 事件调用组件处理器；`ZUI.notify` 派发冒泡 DOM 事件；`ZUI.on/emit` 运行文档级钩子；`ZionJS.call` 同步调用 C；`ZionJS.on` 接收宿主排队事件。',
+        '**更新** – `ZUI.update(root, changes)` 调用组件 `update` 钩子；结构变化后调用 `ZUI.layout()` 重算布局。',
+        '**销毁** – `ZUI.unmount(root)` 从子到父调用各实例 `unmount`，不移除 DOM；窗口关闭时释放整份文档。'
+    ]))+'</ol>'
     body += table(t(['Name','Meaning'],['名称','含义']),[
-        ('ZUI',t('Alias of ZionJS.ui. Accepts one DOM node or a jQuery collection of one.','指向 ZionJS.ui。控件参数接受单个 DOM 节点或只匹配一个元素的 jQuery 对象。')),
-        ('ZI18N',t('Alias of ZionJS.i18n. Use ZT for local text.','指向 ZionJS.i18n。用 ZT 快速读取本地译文。')),
-        ('$',t('Bundled jQuery 3.7.1. Use component properties on single selections.','随附 jQuery 3.7.1。单个根节点的选择集可访问组件属性。')),
-        ('?',t('An optional argument in signatures. Omit the question mark in code.','签名中表示可选参数，实际调用时不写问号。'))])
-    body += '<p>'+t('Inside a window, use jQuery on for DOM events such as click. Register host messages with ZionJS.on. A component callback such as command receives the record that triggered the action.', '窗口内的 click 等 DOM 事件用 jQuery 的 .on() 监听。宿主投递的消息用 ZionJS.on() 接收。组件回调由使用组件时传入，例如 command 会收到触发操作的记录。')+'</p>'
+        ('ZUI / ZionJS.ui',t('Framework namespace for this document. Control APIs accept one DOM node or a single-element jQuery collection.','当前文档的框架命名空间。控件 API 接受单个 DOM 节点或只含一个元素的 jQuery 选择集。')),
+        ('ZI18N / ZionJS.i18n',t('Language namespace. `ZI18N.get` asks the host; `ZI18N.text`/`ZT` reads the local cache.','语言命名空间。`ZI18N.get` 查询宿主，`ZI18N.text`/`ZT` 读取本地缓存。')),
+        ('ZionJS',t('Host bridge and page bootstrap: `ready`, `call`, `on`, `log` and aliases `ui`/`i18n`.','宿主桥接与页面启动：`ready`、`call`、`on`、`log`，以及 `ui`/`i18n` 别名。')),
+        ('window',t('Current native window controller: `sync`, `icon`, `resize`, `move`, `show`, `hide`, `ontop`.','当前原生窗口控制器：`sync`、`icon`、`resize`、`move`、`show`、`hide`、`ontop`。')),
+        ('$',t('Bundled jQuery 3.7.1. Single-element selections expose component names as properties, for example `$("#a").counter`.','随附 jQuery 3.7.1。单元素选择集可用属性访问组件，例如 `$("#a").counter`。')),
+        ('$component / component',t('Instance accessors registered by `ZUI.component`: `$name(selectorOrNode)` and `$(selector).name` return the same public API.','`ZUI.component` 注册的实例访问器：`$name(selectorOrNode)` 与 `$(selector).name` 返回同一公开接口。')),
+        ('?',t('An optional argument in signatures. Omit the question mark in code.','签名中的可选参数，实际调用时不写问号。'))])
+    body += table(t(['Convention','Rule'],['约定','规则']),[
+        ('Synchronous vs queued',t('`ZionJS.call` and `ZUI.notify`/`ZUI.on`/`ZUI.emit` complete before returning. `window` move/resize/show requests and `zionjsPostToWeb` events are queued; `true`/`1` means accepted or queued, not completed.','`ZionJS.call` 与 `ZUI.notify`/`ZUI.on`/`ZUI.emit` 在返回前同步完成；`window` 的移动/缩放/显隐请求和 `zionjsPostToWeb` 事件进入队列，`true`/`1` 只表示已接受或已入队。')),
+        ('Events',t('DOM/component events use jQuery `.on()` and receive an Event (`event.originalEvent.detail` for `ZUI.notify`). Host events use `ZionJS.on(name, fn)` and receive already-parsed JSON (one listener per name per document).','DOM/组件事件用 jQuery `.on()` 监听，收到 Event（`ZUI.notify` 的负载在 `event.originalEvent.detail`）。宿主事件用 `ZionJS.on(name, fn)` 监听并接收已解析 JSON（每文档同名一个监听器）。')),
+        ('Errors',t('Invalid arguments, unknown fragments, missing components and binding errors throw `Error`. A binding error includes the control/attribute; `ZUI.resolve` rethrows with name and expression. Page errors are reported to `window.__zionjsError` and the host log.','非法参数、未知片段、未挂载组件和绑定错误会抛出 `Error`；绑定错误包含控件与属性，`ZUI.resolve` 会附带名称和表达式重新抛出。页面错误记录到 `window.__zionjsError` 与宿主日志。')),
+        ('Ownership',t('Component state lives in the mount closure; shared module members live on `ZUI.<name>` for the document lifetime. Call `ZUI.unmount` before removing a subtree and remove your own jQuery listeners.','组件状态在 mount 闭包；共享模块成员属于 `ZUI.<name>`，生命周期到文档关闭。移除子树前调用 `ZUI.unmount`，并自行解绑业务 jQuery 监听器。'))])
+    body += '<p>'+t('Coverage: this reference lists every runtime method, component instance method, controller method and jQuery plugin. Component XML parameters, events, examples and template/CSS source are on each [Component reference](window.html) page; host C functions are in the [C API reference](api.html).', '覆盖范围：本页列出全部运行时方法、组件实例方法、控制器方法与 jQuery 插件。组件的 XML 参数、事件、示例与模板/CSS 源码在各自[组件参考](window.html)页；宿主 C 函数在 [C 接口参考](api.html)。')+'</p>'
+    body = re.sub(r'`([^`]+)`', r'<code>\1</code>', body)
+    body = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', body)
     body += '<p class="jump">'+''.join('<a href="#group-'+r[0][1:]+'">'+r[1+zh]+'</a>' for r in sections if r[0].startswith('#'))+'</p>'
     body += '<input type="search" id="api-filter" placeholder="'+t('Search functions, parameters or examples','查找方法、参数或示例')+'"><p id="api-empty" hidden>'+t('No results','没有匹配项')+'</p>'
     for row in sections:

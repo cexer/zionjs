@@ -1,6 +1,20 @@
-一个组件回答三个问题。它长什么样？每个实例怎样响应操作？业务能调用哪些方法？ZUT 定义 HTML 结构，JavaScript 定义行为和公开接口，窗口 XML 指定使用位置与参数。只展示固定内容的组件写一个模板就够了。
+一个组件把结构、行为和公开接口合在一起。ZUT 模板描述 HTML，JavaScript 处理交互，窗口 XML 决定使用位置和参数。只展示固定内容的组件写模板就够了。
 
-## 先看使用者拿到什么
+## 概念：三层结构与两种生命周期
+
+先区分三个听起来都像“组件”的东西：
+
+| 层 | 声明位置 | 生命周期 | 你编写 | 使用者看到 |
+| --- | --- | --- | --- | --- |
+| **模板** | `.zut` 的 `<template>` | 编译期规则，每份文档编译一次 | HTML 结构、Lua 表达式、`@{attributes}`、`@{root}` | 渲染出的 DOM 元素 |
+| **组件类型** | `.zut` 脚本中的 `ZUI.component(name, definition)` | 每份文档注册一次 | `mount`、可选 `update`/`unmount`；`ZUI.<name>` 上的共享函数 | `mount` 返回的公开接口对象 |
+| **实例** | XML 标签，例如 `<counter id="a">` | 挂载时创建，卸载时释放 | mount 闭包中的实例状态与私有辅助函数 | `$counter("#a")` / `$("#a").counter`、`.dom` 与通知 DOM 事件 |
+
+接入业务时有两种生命周期需要分清：**模块作用域**（`ZUI.install` 回调和 `ZUI.<name>`）属于整份文档，被所有实例共享；**实例作用域**（`mount` 闭包和返回的公开对象）属于单个根节点，直到 `ZUI.unmount` 才释放。页面脚本 `app.js` 是这些对象、DOM 与 C 宿主之间的消费桥。
+
+本指南按“从单个实例到框架，再回到业务消费”的顺序展开：先构建双按钮示例，再看运行时辅助接口，最后第 6 节说明 `ZionJS.ready`、事件、`ZionJS.call`、清理与错误处理如何串成完整业务闭环。
+
+## 快速体验：使用者拿到什么
 
 本例做两个计数按钮。A 从 2 开始，B 从 10 开始。点一下 A，按钮显示 A 3，状态文字显示 `a = 3`，B 仍然是 10。计数和绘制由按钮负责，业务只监听 `counted` 事件。
 
@@ -282,4 +296,36 @@ fresh.dom.trigger("click");
 
 更新后 A 显示 8。重新挂载时它再次读取原始属性 2，点击后变为 3。此时要重新获取公开对象。重复挂载仍在使用的节点不会重复绑定。`ZUI.component` 会检查注册名，避免覆盖已有的全局函数或 jQuery 属性。窗口操作直接调用 `window.ontop(true)` 等方法。
 
-继续阅读 [JavaScript 接口](javascript.html)、[动态条件](menu.html) 和 [模板与 XML](templates.html)。
+## 6. 业务接入：页面与宿主如何消费组件
+
+组件本身不持有业务数据或原生窗口。业务接入发生在三个明确位置：页面脚本（`app.js`）、宿主 C 回调、组件作者提供的公开接口。
+
+### 6.1 页面脚本是接线层
+
+`ZionJS.ready(fn)` 在语言表和页面运行时就绪后执行；DOM 与组件监听应注册在这里，不要放在顶层立即执行。回调里按需求选最窄的通道：
+
+| 需求 | 使用 | 时机 | 说明位置 |
+| --- | --- | --- | --- |
+| 组件通知所属页面“发生了某件事” | `ZUI.notify(node, type, detail)` 派发 DOM 事件，或组件自己声明的回调选项 | 立即、同文档 | 示例中的 `counted` 事件；[JavaScript 接口](javascript.html) |
+| 页面模块之间互相通知 | `ZUI.on(name, fn)` / `ZUI.emit(name, ...args)` | 立即、文档级、不经过 DOM | 上文第 4 节 |
+| 页面向 C 宿主查询或请求动作 | `ZionJS.call(method, argsObject)` | 同步，返回宿主 JSON 解析结果 | [C 宿主集成](bridge.html) 与 [C 接口参考](api.html) |
+| C 宿主向页面推送数据或指令 | `zionjsPostToWeb(window, event, json)` → `ZionJS.on(event, fn)` | 异步入队；每个文档同名事件只保留一个监听器 | [C 宿主集成](bridge.html) |
+| 上报或诊断错误 | `ZionJS.log(level, message)` 与 `console.*`（转发到宿主日志接收器） | 同步调用已配置日志回调 | [C 接口参考](api.html) |
+
+`ZionJS.on` 会替换同一文档中该事件名的旧处理器；多个视图需要同一事件时用一个分发器，或在页面内部用 `ZUI.on/emit`。`ZionJS.call` 会阻塞页面直到 C 回调返回，所以回调要短并返回 JSON 对象或布尔字符串；宿主回调在返回前投递的事件会在同步调用退栈后才送达。
+
+### 6.2 状态归属与清理规则
+
+- **实例状态放在 mount 闭包。** 计数、弹出层开关、拖动状态和定时器属于单个根节点；只返回业务需要的读取或操作方法。不要把每实例数据放进 `ZUI.<name>`。
+- **共享辅助函数放在组件类型上。** 多实例共享的格式化、缓存或计数器放在 `ZUI.install` 回调中的 `ZUI.<name>.<成员>`，生命周期到文档关闭为止。
+- **消费者拥有自己的监听器。** jQuery 绑定用命名空间（如 `.counter`）并在 `unmount` 中解绑；页面级监听属于页面。移除子树前调用 `ZUI.unmount(root)`，它会从子到父调用各实例的 `unmount` 且不移除 DOM。
+- **代码改状态走显式钩子。** 修改 DOM 属性不会触发 `update`，应调用 `ZUI.update(root, changes)` 或公开方法。重复挂载仍在使用的节点不会重复绑定；卸载后重挂要重新获取 `$component(...)` 对象。
+- **错误必须可观察。** 组件挂载抛错、绑定求值失败或未处理的宿主调用应通过普通桥接上报（`ZionJS.log`/`console.error`）；运行时保留 `window.__zionjsError` 并通过原生错误通道报告给宿主。
+
+### 6.3 完整 API 范围
+
+- 组件作者实现 `mount(dom)`、可选 `update(dom, changes)` 与 `unmount(dom)`，返回普通对象作为公开实例接口；框架自动附加只读 `.dom`（jQuery 对象）。见 [`ZUI.component`](javascript.html#ZUI.component)、[`ZUI.update`](javascript.html#ZUI.update)、[`ZUI.unmount`](javascript.html#ZUI.unmount) 与 [`ZUI.mount`](javascript.html#ZUI.mount)。
+- 使用者通过 `$name("#id")`、`$("#id").name` 或 `$name(dom)` 访问实例；选择集必须恰好匹配一个已挂载根节点。内置组件的实例方法与共享成员见 [JavaScript 与组件 API 参考](javascript.html)；每个组件的 XML 参数、事件、示例与模板源码见[组件参考](window.html)。
+- 宿主应用在 `onWebCall` 中应答 `ZionJS.call`，用 `zionjsPostToWeb` 推送事件；全部 C 声明、缓冲区生命周期和线程规则见 [C 接口参考](api.html) 与逐步教程 [C 宿主集成](bridge.html)。
+
+继续阅读 [JavaScript 接口](javascript.html)、[动态属性与绑定](bindings.html)、[C 宿主集成](bridge.html) 或 [模板编写](templates.html)。

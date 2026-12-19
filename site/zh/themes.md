@@ -1,18 +1,26 @@
-主题负责文档的公共外观，组件负责自己的结构和各主题下的特殊画法。省略 `theme` 使用 Win98。XP 用 `theme="winxp"`，现代主题用 `theme="modern"`。
+**主题是数据驱动的 CSS，而不是模板里的条件分支。** 同一份文档标记只需切换主题名，就能以 Win98、Windows XP（Luna 蓝色）或现代主题渲染。每个组件在 `.zut` 旁维护自己的基础结构样式和各主题覆盖；公共主题文件负责文档配色、字体和滚动条。
 
 <!-- GALLERY_PREVIEW -->
 
-## 1. 样式按什么顺序生效
+## 1. 概念：三层样式模型
 
-1. [ui.css](bin/zionjs/ui.css) 提供页面尺寸、盒模型、字体继承和隐藏规则。
-2. 组件基础样式，例如 [gridbox.css](bin/zionjs/components/gridbox/gridbox.css)，负责结构和基本交互状态。
-3. 主题公共样式提供文档配色、字体和滚动条。内置主题在 `bin/zionjs/themes/` 下，分别是 `win98.css`、`winxp.css` 和 `modern.css`。
-4. 组件主题样式，例如 [gridbox.win98.css](bin/zionjs/components/gridbox/gridbox.win98.css)，负责该主题下的特殊外观。
-5. 应用样式表达业务状态。同等优先级下，后面的规则覆盖前面的规则。
+修改任何 CSS 前，先明确每一层负责什么。
 
-## 2. 在组件里声明依赖
+| 层 | 文件 | 负责 | 常见修改 |
+| --- | --- | --- | --- |
+| **重置与布局** | [ui.css](bin/zionjs/ui.css) | 盒模型、字体继承、隐藏规则和基础文档 | 很少改，属于框架层 |
+| **组件基础样式** | 例如 [gridbox.css](bin/zionjs/components/gridbox/gridbox.css) | 所有主题共用的结构与交互状态 | 修正几何或通用状态 |
+| **主题公共样式** | `bin/zionjs/themes/win98.css`、`winxp.css`、`modern.css`（或自定义 `name.css`） | 文档配色、字体、滚动条 | 新建主题或调整内置主题基调 |
+| **组件主题覆盖** | 例如 `gridbox.win98.css`、`pushbutton.modern.css` | 某组件在某主题下的皮肤 | 画立体边、页签拼接、按钮皮肤 |
+| **应用样式** | 你自己的 CSS | 业务状态，如 `.managed`、`.primary` | 在不改框架文件的前提下表达业务强调 |
 
-样式声明放在 ZUT 根下、模板前。以下内容摘自 [gridbox.zut](bin/zionjs/components/gridbox/gridbox.zut)。
+级联顺序固定：重置 → 组件基础样式 → 当前主题公共样式 → 当前主题的组件覆盖 → 应用样式。同等优先级下后写的规则生效，所以应使用 `.zui-gridcell` 等稳定组件类，不要用裸 `td` 或翻译后的文案定位。某组件没有当前主题的覆盖时自动保留基础样式。
+
+内置主题名：省略 `theme`（或写 `theme="win98"`）是 **Win98**；`theme="winxp"` 是 **Windows XP（Luna 蓝色）**；`theme="modern"` 是**现代主题**。主题名只能包含字母、数字、连字符和下划线，并对应 `bin/zionjs/themes/<name>.css`。把 CSS 放进 themes 目录并重启后即可选择；但组件覆盖仍要在组件旁显式声明才会加载。
+
+## 2. 机制：在组件里声明资源
+
+组件不会自动猜测样式文件。它的 `.zut` 要在根节点、模板之前显式声明全部依赖。以下摘自 [gridbox.zut](bin/zionjs/components/gridbox/gridbox.zut)：
 
 ```xml
 <style for="gridbox" src="gridbox.css"/>
@@ -21,21 +29,18 @@
 <style for="gridbox" theme="modern" src="gridbox.modern.css"/>
 ```
 
-`for` 指定所属模板，省略 `theme` 表示所有主题均生效。组件只支持外部 CSS。只加载显式声明的依赖，框架不推导文件名，也不自动改写选择器。窗口 XML 仍可使用内联样式。
+规则：
 
-组件资源路径相对当前 ZUT。例如 `../rows.js` 引用上一级共享文件，路径不能越出 components。布局组件共用 `components/layout/`，两个分栏共用 `components/splitter/`。公共的 root.zut、attributes.zut 和 rows.js 直接放在 components 根目录。
+- `for` 指定所属模板；省略 `theme` 表示所有主题都加载，写了 `theme` 只在该主题激活时加载。
+- 组件样式必须使用外部文件；编译器只加载显式声明，不推导路径，也不改写选择器。窗口 XML 仍可使用内联样式。
+- 路径相对声明它的 ZUT 解析，且不能越出 `components/`。公共布局文件放在 `components/layout/`，分隔条在 `components/splitter/`；`root.zut`、`attributes.zut` 和 `rows.js` 留在 components 根目录。
+- 编译器收集实际用到的模板依赖（包含默认实例和懒准备的页签面板）；同一路径和主题的多个实例只保留一份，送入 WKE 前合并相邻基础样式。
+- 按影响范围选文件：共享几何改组件基础文件；Win98 立体边改 `gridbox.win98.css`；业务高亮放应用 CSS。
+- 现代主题的页签衔接可参考 [tabstrip.modern.css](bin/zionjs/components/tabstrip/tabstrip.modern.css) 与 [panel.modern.css](bin/zionjs/components/panel/panel.modern.css)：横排区域高 31 px，选中页签高 32 px，向上覆盖面板顶边 1 px，同时让选区外的边框保持可见。
 
-编译器收集实际使用的模板依赖，包括默认实例和懒加载页。多个实例按路径和主题去重。宿主在送入 WKE 前合并相邻的组件基础样式表。使用 `.zui-gridcell` 等组件类，不用裸 td 或翻译文案来定位控件。
+## 3. 从零创建自定义主题
 
-### 怎么选文件
-
-- 修改所有表格的表头尺寸，用 `components/gridbox/gridbox.css`。只改 Win98 的立体边缘，用 `gridbox.win98.css`。
-- 为现代主题调整选中页签，查看 [tabstrip.modern.css](bin/zionjs/components/tabstrip/tabstrip.modern.css) 和 [panel.modern.css](bin/zionjs/components/panel/panel.modern.css)。横排页签区域高 31 px，选中页签高 32 px，用白底覆盖面板顶边的 1 px。未选区域仍能看到边框。
-- 应用只为业务状态上色。例如托管行可以用 `.managed`，不要把删除按钮的位置写进框架。用 `hlayout` 声明按钮所在的行。
-
-## 3. 新建主题
-
-创建 `bin/zionjs/themes/ink.css`，定义页面公共外观。
+创建 `bin/zionjs/themes/ink.css`，定义文档公共外观：
 
 ```css
 body.ink {
@@ -45,13 +50,13 @@ body.ink {
 }
 ```
 
-需要单独定制主按钮时，在 `components/pushbutton/pushbutton.zut` 内加一条声明。
+需要单独定制主按钮时，在 `components/pushbutton/pushbutton.zut` 中声明一行：
 
 ```xml
 <style for="pushbutton" theme="ink" src="pushbutton.ink.css"/>
 ```
 
-在同目录保存 `pushbutton.ink.css`。
+在同目录保存覆盖文件 `pushbutton.ink.css`（`.primary` 类来自下方窗口标记）：
 
 ```css
 .zui-pushbutton.primary {
@@ -64,11 +69,11 @@ body.ink {
 }
 ```
 
-保存组件 CSS 后，还需把对应文件随 ZUT 一起交付。只把 `ink.css` 放进 themes 目录，主按钮不会自动加载额外样式。
+保存后还要把组件 CSS 随 ZUT 一起交付。只把 `ink.css` 放进 themes 目录，主按钮不会自动加载额外样式。
 
-## 4. 实际预览
+## 4. 预览、切换与验证
 
-将以下 XML 文件拖进已打开的 tests.exe 窗口。
+将以下 XML 拖入已打开的 `tests.exe` 窗口：
 
 ```xml
 <window title="Ink" theme="ink" size="480x320" buttons="close">
@@ -79,6 +84,13 @@ body.ink {
 </window>
 ```
 
-用 `ZUI.theme()` 读当前名称，用 `ZUI.theme("modern")` 切换主题。宿主一次读齐主题公共样式及对应组件样式后再整体替换，随后重新布局。未声明对应样式的组件保留基础外观。已声明但文件加载失败时，切换报错并保留原主题。
+用 `ZUI.theme()` 读取当前名称，或运行时调用 `ZUI.theme("modern")` 切换。宿主一次加载完整的样式集合（公共主题文件及匹配的组件覆盖），整体替换后再重新布局；没有对应覆盖的组件保留基础样式。如果声明的文件缺失或加载失败，切换会抛错并保留原主题。详见 [`ZUI.theme` 参考](javascript.html#ZUI.theme)。
 
-命中 HTML 缓存时，重新打开窗口仍会读取外部 CSS。用 WKE 检查悬停、键盘焦点、长文本、缩放与标签选中效果。现代主题选中页签顶部为蓝色，下方直接连接内容区。
+重新打开窗口时即使命中 HTML 缓存，也会重新读取外部 CSS，因此修改 CSS 不需要清缓存。真实 WKE 中的验证清单：
+
+- 用鼠标和键盘检查 hover、focus-visible、disabled 状态。
+- 检查长标签、缩放到最小窗口和可滚动区域。
+- 逐一选择页签，确认页签与面板的衔接、边框和底色正确。
+- 切离自定义主题再切回：组件覆盖应被移除并恢复，控件节点不重建。
+
+现代主题选中页签顶部为蓝色，下方直接连接内容区。如果某条规则在 WKE 中不生效，先检查级联层和选择器优先级，不要急着加 `!important`。

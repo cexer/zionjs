@@ -1,4 +1,18 @@
-**The C host owns the window and the application state.** The XML declares the controls. JavaScript handles user input and calls the host. Start by opening one window, then add communication in each direction. For signatures and return values, see the [C function reference](api.html).
+**The C host owns the window and the application state.** The XML declares the controls. JavaScript handles user input and calls the host. Start by opening one window, then add communication in each direction. For signatures and return values, see the [C API reference](api.html).
+
+## Concept: one owner, two channels
+
+ZionJS deliberately keeps the host small and explicit. Before writing code, map your responsibility boundary:
+
+| Concern | Owner | Rule |
+| --- | --- | --- |
+| Window creation, show/hide, message loop | C host | Call `zionjsCreateWindow`; display with `zionjsRunWindow` or `zionjsShowWindow` + `zionjsRunLoop`. Never block the UI thread. |
+| Business data and commands | C host | Answer `onWebCall(window, method, args_json, opaque)` synchronously with JSON or `NULL`. Keep strings borrowed until the next call. |
+| Page behavior and wiring | Page JavaScript | Run inside `ZionJS.ready`; call `ZionJS.call(method, args)` for commands/queries and register `ZionJS.on(event, fn)` for host pushes. |
+| Host-to-page push | C host | `zionjsPostToWeb(window, event, json)` copies strings and enqueues; return value 1 means queued, not delivered. |
+| Lifetime and cleanup | C host | Close with `zionjsCloseWindow` or destroy with `zionjsDestroyWindow`; a normal `zionjsRunWindow` return releases that window—do not destroy it again. |
+
+The five numbered steps below build one complete program in that order: open a window, call C from JS, push an event back, handle multiple windows and logs, then use the reference for every remaining function.
 
 ## 1. Open a window from C
 
@@ -131,3 +145,13 @@ if (!zionjsSetLogOptions(&logs)) return 1;
 ```
 
 Call `zionjsSetLogOptions(NULL)` before releasing the log context. See the [C reference](api.html) for the full list of functions.
+
+## 6. Host integration checklist and complete reference
+
+Before running a host, check these invariants:
+
+- **Threading:** create and operate every window on one STA UI thread; pump all messages on that thread, including the hidden timer window. Only `zionjsQuitLoop`, `zionjsAlloc` and `zionjsFree` may run on another thread.
+- **Strings and buffers:** all strings are UTF-8 and borrowed unless copied. `zionjsPostToWeb` copies its event name and JSON; the `onWebCall` return string is only valid until the next callback/call; copy log messages inside their callback.
+- **Error handling:** check `NULL`/`0`/`-1` return values and read `zionjsGetLastError()` immediately (thread-local). In the page, use `ZionJS.log(level, message)` or `console.*` and receive messages through `ZionJSLogOptions`/`onConsole`.
+- **Lifecycle:** `zionjsRunWindow` releases a normally closed window; with `zionjsShowWindow` + shared `zionjsRunLoop`, call `zionjsDestroyWindow` when done and arrange `zionjsQuitLoop` to stop the loop. Never use a handle after release.
+- **Reference coverage:** the [C API reference](api.html) lists every exported function (window lifetime, events/diagnostics, template/cache parsing, host handles, languages, memory), every struct/callback field and the ownership table. For page-side calls, see the [JavaScript & component API](javascript.html); for build and distribution see [Build, test & deploy](release.html).

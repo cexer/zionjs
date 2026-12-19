@@ -1,5 +1,19 @@
 A translation table maps stable keys to the words shown in one language. The C host loads tables and chooses a language. XML identifies which keys a control uses, and JavaScript looks up text for dynamic content.
 
+## Concept and transfer chain
+
+Localization has three owners and one fallback chain:
+
+| Owner | What it owns | API |
+| --- | --- | --- |
+| **C host** | Loads language XML tables, selects the active language, broadcasts changes | `zionjsLoadTranslateTable`, `zionjsSetTranslateLanuage`, `zionjsGetOSLanguage` |
+| **Markup** | References keys for captions, placeholders and tooltips | `label="save"`, `title="key"`, `placeholder="key"`, `tooltip="key"` |
+| **Page runtime** | Applies tables to DOM, caches current dictionary, provides fallbacks to dynamic JS | `ZI18N.get/text/has/table/init/apply`, `ZT(key, fallback)`, `ZUI.translate` |
+
+Lookup order is: native table selected in C → page supplementary dictionary (`ZI18N.init`) → built-in defaults (`button.ok`/`button.cancel`) → caller fallback → key itself. If a requested language was never loaded, the host falls back to the loaded `en_US` table; if neither exists, switching fails and the previous language remains. Changing the language keeps existing DOM nodes and edit state; build custom strings in a `languageChanged` listener.
+
+The four steps below move from a pair of tables to runtime lookups and language switching. Complete signatures are in the [C API reference](api.html) and [`ZI18N`/`ZionJS.on`](javascript.html#group-ZI18N).
+
 ## 1. Define a key in both languages
 
 Save the following files in UTF-8. Start with `bin/app/en_US.xml`.
