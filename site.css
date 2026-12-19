@@ -46,6 +46,8 @@ output{display:block;margin:5px 5% 20px}
 @media(max-width:620px){.themes button{padding:6px 8px}.preview{padding:10px}}
 .cover img{display:block;width:100%;height:auto;margin:16px auto 10px;cursor:zoom-in}
 .cover.preview{padding:12px}
+.shot{display:block;max-width:480px;margin:6px auto 10px;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto;box-shadow:0 2px 8px #2536471a}
 
 #api-filter{display:block;width:100%;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;font:inherit}
 .api-group article{scroll-margin-top:90px;border-top:1px solid var(--line);padding-bottom:8px}
