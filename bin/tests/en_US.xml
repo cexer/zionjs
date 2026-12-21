@@ -59,7 +59,7 @@
     <S key="g.done">Completed</S>
     <S key="g.duplicate">Duplicate</S>
     <S key="g.remove">Remove</S>
-    <S key="g.notes">Right-click a file for more actions.</S>
+    <S key="g.notes">Double-click a file or folder name to rename it. Enter or blur saves, Esc cancels. Right-click a file for actions.</S>
     <S key="g.source">Source</S>
     <S key="g.type">Edit the text to update the preview.</S>
     <S key="g.preview">Preview</S>
@@ -96,7 +96,7 @@
     <S key="gallery.messagebox">Confirmation</S>
     <S key="hint.messagebox">Try OK, Cancel and Escape.</S>
     <S key="gallery.gridbox">Grid</S>
-    <S key="hint.gridbox">Select a row, drag a column edge or right-click.</S>
+    <S key="hint.gridbox">Double-click a filename to rename it, drag a column edge or right-click.</S>
     <S key="gallery.gridcol">Column</S>
     <S key="hint.gridcol">Drag the boundary between two column headers.</S>
     <S key="gallery.gridrow">Row</S>
@@ -112,7 +112,7 @@
     <S key="gallery.menusep">Menu separator</S>
     <S key="hint.menusep">Right-click to see how the separator groups actions.</S>
     <S key="gallery.listbox">List box</S>
-    <S key="hint.listbox">Select a folder to preview its name.</S>
+    <S key="hint.listbox">Click a folder to preview its name. Double-click to rename it.</S>
     <S key="gallery.listitem">List item</S>
     <S key="hint.listitem">Click a folder to see its command and index.</S>
     <S key="gallery.hsplitter">Horizontal splitter</S>

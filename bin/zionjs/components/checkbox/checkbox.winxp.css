@@ -14,8 +14,9 @@
 
 .winxp .zui-checkbox > input[type=checkbox] {
     -webkit-appearance: none;
-    width: 13px;
-    height: 13px;
+    width: 15px;
+    height: 15px;
+    margin-top: -7px;
     border: 1px solid #1c5180;
     background: -webkit-linear-gradient(-45deg,#dcdcd5,white 68%);
 }
@@ -23,12 +24,15 @@
 .winxp .zui-checkbox > input[type=checkbox]:checked:after {
     content: "";
     display: block;
-    width: 6px;
+    /* Keep the XP check on integer pixels so both tips and the notch stay sharp. */
+    width: 1px;
     height: 3px;
-    margin: 2px 1px;
-    border: solid #21a121;
-    border-width: 0 0 3px 3px;
-    -webkit-transform: rotate(-45deg);
+    margin: 5px 0 0 3px;
+    color: #168021;
+    background: currentColor;
+    -webkit-box-shadow: 1px 1px currentColor, 2px 2px currentColor,
+        3px 1px currentColor, 4px 0 currentColor,
+        5px -1px currentColor, 6px -2px currentColor;
 }
 
 .winxp .zui-checkbox:hover > input[type=checkbox] {
@@ -41,5 +45,5 @@
 }
 
 .winxp .zui-checkbox > input[type=checkbox]:disabled:after {
-    border-color: #999;
+    color: #999;
 }

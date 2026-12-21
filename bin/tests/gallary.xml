@@ -381,6 +381,9 @@
         <editbox multiline="true" readonly="true" id="events"/>
       </vlayout>
     </hlayout>
+    <panel hidden="true">
+      <editbox id="row-editor"/>
+    </panel>
     <messagebox id="ask">
       <pushbutton command="accept" label="g.ok"/>
       <pushbutton command="cancel" label="g.cancel"/>

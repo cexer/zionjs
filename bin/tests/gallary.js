@@ -44,6 +44,14 @@ ZionJS.ready(function () {
             record(type,detail);
         },true);
     });
+    var folderNames=[];
+    function renamed(item,key,previous) {
+        if (key==="name") {
+            folderNames[item.index]=item.name;
+            $("#preview").text(item.name);
+        }
+        record("edit",previous+" -> "+item[key],key==="name" ? "listbox" : "gridbox");
+    }
     function grid() {
         if (el("actions")) el("actions").disabled=!jobs.length;
         jobs.forEach(function (item) {
@@ -66,6 +74,7 @@ ZionJS.ready(function () {
             grid();
         }
         $gridbox("#jobs").rows(jobs,{
+            editor:"#row-editor",editable:"file",onEdit:renamed,
             selectable:true,command:command,choose:command,
             onColumnResize:function (_,widths) {record("resize",widths);},
             decorate:function (row,item) {
@@ -79,8 +88,8 @@ ZionJS.ready(function () {
         });
     }
     function folders() {
-        var rows=[0,1,2,3,4].map(function (i) {return {index:i,name:t("g.folder"+i)};});
-        $listbox("#folders").rows(rows,{selectable:true,command:function (cmd,item) {
+        var rows=[0,1,2,3,4].map(function (i) {return {index:i,name:folderNames[i] || t("g.folder"+i)};});
+        $listbox("#folders").rows(rows,{editor:"#row-editor",editable:"name",onEdit:renamed,selectable:true,command:function (cmd,item) {
             $("#preview").text(item.name);
             record(cmd,item.index+" "+item.name);
         }});

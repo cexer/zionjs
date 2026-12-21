@@ -4,6 +4,8 @@ gridbox.rows|selectable|true marks the clicked row with class selected.|true 为
 gridbox.rows|selected(record)|Return true to preselect a record and scroll it into view.|返回 true 预选该记录并滚到可见位置。
 gridbox.rows|decorate(row, record)|Called with the inserted DOM row. Set classes or other presentation state here.|插入 DOM 后回调，可设置行样式或其它显示状态。
 gridbox.rows|widths|CSV pixel widths. One integer from 60 to 4000 per column. Invalid lists use declared widths.|逗号分隔的像素列宽。每列一个 60–4000 的整数，无效时使用声明值。
+gridbox.rows|editor / editable|For gridbox and listbox, pass a single-line editbox selector and a text field name. Double-click to edit, Enter or blur to save, Esc to cancel.|gridbox 和 listbox 共用。传入单行 editbox 选择器和文本字段名。双击编辑，回车或失焦保存，Esc 取消。
+gridbox.rows|onEdit(record, field, previous)|Called after a changed, nonblank value is saved in record[field].|提交非空白的新值后触发，record[field] 为更新后的值。
 gridbox.rows|onColumnResize(key, widths)|With resizable="true", receives the preferences key and the new CSV widths on drag completion.|启用 resizable="true" 后拖动结束时收到 preferences 键和新列宽串。
 tabstrip.bind|onPrepare(name, panel)|Called once per new panel, even during background preparation. Measure after activation.|创建面板时调用一次，包括后台准备。激活后再量尺寸。
 tabstrip.bind|isolated|By default pages remain mounted but hidden. Set true to detach inactive pages and retain the nodes for reuse.|默认隐藏页保留在文档中。设为 true 时移出不活动页并保留其节点供复用。

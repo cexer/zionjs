@@ -59,7 +59,7 @@
     <S key="g.done">标为完成</S>
     <S key="g.duplicate">创建副本</S>
     <S key="g.remove">移除</S>
-    <S key="g.notes">右键点击文件可查看更多操作。拖动表头分隔线可调整列宽。</S>
+    <S key="g.notes">双击文件名或文件夹改名。回车或失焦保存，Esc 取消。右键点击文件可查看更多操作。</S>
     <S key="g.source">源文本</S>
     <S key="g.type">修改文字，右侧预览会同步更新。</S>
     <S key="g.preview">实时预览</S>
@@ -96,7 +96,7 @@
     <S key="gallery.messagebox">确认框</S>
     <S key="hint.messagebox">打开对话框，试用确定、取消和 Esc。</S>
     <S key="gallery.gridbox">表格</S>
-    <S key="hint.gridbox">选中一行、拖动列边界或右键打开菜单。</S>
+    <S key="hint.gridbox">双击文件名改名，拖动列边界或右键打开菜单。</S>
     <S key="gallery.gridcol">列</S>
     <S key="hint.gridcol">拖动表头之间的分界线调整列宽。</S>
     <S key="gallery.gridrow">行</S>
@@ -112,7 +112,7 @@
     <S key="gallery.menusep">菜单分隔线</S>
     <S key="hint.menusep">右键打开菜单，查看分隔线如何分组。</S>
     <S key="gallery.listbox">列表框</S>
-    <S key="hint.listbox">选择文件夹，查看选中项。</S>
+    <S key="hint.listbox">单击预览文件夹名称，双击改名。</S>
     <S key="gallery.listitem">列表项</S>
     <S key="hint.listitem">点击文件夹查看命令和序号。</S>
     <S key="gallery.hsplitter">水平分隔条</S>

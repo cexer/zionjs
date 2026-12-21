@@ -24,6 +24,31 @@ ZUI.install(function () {
             bindRow(node,body,row,undefined,{});
         });
     }
+    function editField(row, field, options) {
+        var key=field.getAttribute("field"), item=row._zuiRecord;
+        if (!item || options.editable!==key) return;
+        var cell=field;
+        if (field.tagName==="BUTTON") {
+            if (field.parentNode.children.length!==1) return;
+            cell=field.parentNode;
+        }
+        var input=$(options.editor), api=input.editbox, previous=item[key];
+        if (input.hasClass("zui-inline-editor")) input.blur();
+        function finish(event) {
+            var value=input.val();
+            input.off(".zionrowedit");
+            delete row._zuiEndEdit;
+            api.finish();
+            if (!event || event.type==="cancel" || !value.trim() || value===previous) return;
+            item[key]=value;
+            (field.querySelector("span") || field).textContent=value;
+            field.title=value;
+            if (options.onEdit) options.onEdit(item,key,previous);
+        }
+        row._zuiEndEdit=finish;
+        input.on("accept.zionrowedit cancel.zionrowedit editblur.zionrowedit",finish);
+        api.inline(cell,previous);
+    }
     function bindRow(owner,body,row,record,options) {
         row._zuiRecord=record;
         var selectable=options.selectable!==false;
@@ -42,6 +67,10 @@ ZUI.install(function () {
             command(detail.action,row._zuiRecord,detail.checked);
         });
         if (selectable) $(row).on("click.zionrows",select);
+        if (options.editor && options.editable) $(row).on("dblclick.zionrows","[field]",function (event) {
+            if ($(event.target).closest("input,textarea,select,a,[contenteditable]").length) return;
+            editField(row,this,options);
+        });
         if (owner._zuiParts && owner._zuiParts.menu) row.oncontextmenu=function (event) {
             if (selectable) select();
             ZUI.emit("popup",{owner:owner,event:event,record:row._zuiRecord,choose:options.choose || command});
@@ -71,7 +100,10 @@ ZUI.install(function () {
         if (append && !records.length) return;
         if (!append) {
             ZUI.emit("beforeRows",owner);
-            $(body).children().each(function () { ZUI.unmount(this); });
+            $(body).children().each(function () {
+                if (this._zuiEndEdit) this._zuiEndEdit();
+                ZUI.unmount(this);
+            });
             $(body).empty();
         }
         records.forEach(function (record) {
@@ -85,6 +117,7 @@ ZUI.install(function () {
         if (append && options.limit>0) {
             while (body.children.length>options.limit) {
                 var oldest=body.firstElementChild;
+                if (oldest._zuiEndEdit) oldest._zuiEndEdit();
                 ZUI.unmount(oldest);
                 $(oldest).remove();
             }
@@ -96,17 +129,29 @@ ZUI.install(function () {
     }
     function attach(owner, body, key) {
         mountCollection(owner,body,key);
+        // WKE can extend a double-click on nonselectable cells into adjacent text.
+        $(body).on("mousedown.zionrows selectstart.zionrows",function (event) {
+            if (event.which>1 || $(event.target).closest("input,textarea,select,button,a,pre,[contenteditable]").length) return;
+            if (getComputedStyle(event.target).webkitUserSelect==="text") return;
+            event.preventDefault();
+            if (event.type==="mousedown" && $(document.activeElement).hasClass("zui-inline-editor"))
+                document.activeElement.blur();
+        });
         return {
             rows:function (records,options) { render(owner,body,key,records,options || {}); },
             append:function (records,options) { render(owner,body,key,records,options || {},true); },
             update:function (index,record,decorate) {
                 var row=body.children[index];
                 if (!row) throw Error("Missing row at "+index);
+                if (row._zuiEndEdit) row._zuiEndEdit();
                 row._zuiRecord=record;
                 fill(row,record);
                 if (decorate) decorate(row,record);
             },
             dispose:function () {
+                $(body).off(".zionrows").children().each(function () {
+                    if (this._zuiEndEdit) this._zuiEndEdit();
+                });
                 $(owner).off(".zionrows");
                 $(body).children().off(".zionrows").each(function () { this.oncontextmenu=null; });
             }

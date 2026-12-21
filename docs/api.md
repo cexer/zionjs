@@ -207,6 +207,22 @@ ZI18N.get 的第三个参数也可指定语言。实时查询和整表查询都�
 
 `ZUI.install(fn)` 立即调用 fn 并传入本页的 ZUI。`ZUI.component(name, definition)` 登记组件行为。每个根节点首次挂载时调用 `mount(dom)`，返回公开接口。同类组件共享的数据和方法放在 `ZUI.组件名` 下，例如 `ZUI.gridbox.dragOwner` 和 `ZUI.gridbox.cancelDrag()`。单个实例的状态放进挂载闭包或实例的 `this`。`ZUI.update` 按需传入变更，`ZUI.unmount` 在移除节点前释放订阅。模板、事件及模块的分工见[组件开发章节](../site/zh/components.md)。
 
+### 列表和表格就地编辑
+
+在隐藏的 `<panel hidden="true">` 中放一个 `<editbox id="rename"/>`。多个列表和表格可以共用这个单行编辑框。列表项用 `<item><pushbutton field="name" command="select"/></item>`，表格则在列上声明 `field="name"`。
+
+```js
+$listbox("#folders").rows([{name:"Work"}], {
+    editor:"#rename",
+    editable:"name",
+    onEdit:function (record, field, previous) {
+        ZionJS.log(previous + " -> " + record[field]);
+    }
+});
+```
+
+双击指定字段进入编辑。回车或失焦会更新记录和显示文字，然后调用 `onEdit`。Esc、空白输入或内容未变时保留原值。示例只更新内存中的数据，持久化由应用处理。参见 `bin/tests/gallary.js`。
+
 ## 页面与宿主
 
 在 window 下直接声明 `<style src="first.css"/>` 和 `<script src="first.js"/>`，也可在节点内写文本或 CDATA。窗口直属的 src 样式进入 head，直属的 src 脚本在框架脚本之后执行。内联正文在原位置输出。应用脚本和样式相对 XML 文件，框架资源使用保留的 zionjs/ 前缀。使用简单本地文件名，不要使用远程地址或上级路径。
