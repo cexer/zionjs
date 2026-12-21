@@ -52,12 +52,13 @@ guides=[
  ('bridge','C host integration and testing','C 宿主集成与测试'),
  ('themes','Themes & adaptation','主题与适配'),
  ('locale','Languages & localization','多语言'),
+ ('zdevtools','zdevtools · Inspect a window','zdevtools · 窗口调试'),
  ('release','Build, test & deploy','构建、测试与发布'),
  ('template-syntax','Template syntax reference','模板语法参考'),
  ('api','C API reference','C 接口参考'),
  ('javascript','JavaScript API reference','JavaScript 接口参考')]
 start_keys=['index','concepts']
-guide_keys=['templates','components','bridge','themes','locale','release']
+guide_keys=['templates','components','bridge','themes','locale','zdevtools','release']
 reference_keys=['template-syntax','api','javascript']
 examples={
  '@tabs': """<tabstrip height="auto">
@@ -217,6 +218,14 @@ for zh in (0,1):
                 guide=guide.replace('<!-- MESSAGEBOX_ZUT -->',sources['messagebox'].read_text('utf8').strip())
             body=md(guide)
             body=body.replace('<p>&lt;!-- COUNTER_SHOT --&gt;</p>',counter_shot(zh))
+            if slug=='zdevtools':
+                image='zdevtools-'+t('en_US','zh_CN')+'.png'
+                (out/'images').mkdir(exist_ok=True)
+                shutil.copyfile(root/'docs/images'/image,out/'images'/image)
+                src=('../' if zh else '')+'images/'+image
+                alt=t('Gallery search box with its XML, box model and console result','画廊搜索框的 XML、盒模型和控制台结果')
+                body=body.replace('<p>&lt;!-- INSPECTOR --&gt;</p>',
+                    f'<div class="cover"><a href="{src}"><img src="{src}" alt="{alt}"></a></div>')
             if slug=='themes':
                 body=body.replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh,preview_only=True))
         section=sections[0][0] if slug in start_keys else (sections[2][0] if slug in reference_keys else sections[1][0])

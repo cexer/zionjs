@@ -1,5 +1,5 @@
 window|window.title size min max resizable draggable buttons theme icon|ready resize language
-panel|border scroll padding|scroll
+panel|border scroll padding hidden|scroll
 groupbox|label axis spacing padding distribute|container
 statusbar|padding|display
 hlayout|spacing padding distribute flow justify|layout
@@ -8,9 +8,9 @@ tilelayout|columns column-width column-gap row-gap|layout
 autolayout|layout padding|layout
 hsplitter|min-width max-width initial-width|drag
 vsplitter|min-height max-height initial-height|vdrag
-label|label for share|label
+label|label for share field|label
 button|label disabled command field|click command
-input|kind value placeholder multiline readonly disabled field|input change focus edit
+input|kind value placeholder multiline readonly disabled field|input change focus edit inline
 check|title checked disabled full command field|check command
 select||select focus
 slider|slider.min slider.max step value output field|range change

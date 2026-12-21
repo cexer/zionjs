@@ -1,0 +1,205 @@
+#workbench {
+    position: relative;
+    height: 100%;
+    background: #c0c0c0;
+    color: #111;
+    font: 12px/18px Tahoma,"Microsoft YaHei UI",sans-serif;
+}
+.winxp #workbench { background: #ece9d8; }
+.modern #workbench { background: #eef2f6; color: #203044; }
+#workbench .bar {
+    height: 40px;
+    line-height: 40px;
+    padding: 0 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#workbench .bar > *, #workbench .controls > * { vertical-align: middle; }
+#workbench .bar input[type=text], #workbench .bar select, #workbench .bar button {
+    position: relative;
+    top: -2px;
+    height: 24px;
+    line-height: 18px;
+    margin: 0 2px;
+    padding: 1px 7px;
+    font-size: 12px;
+    vertical-align: middle;
+}
+#workbench .bar select { width: 96px; padding: 1px 2px; }
+#workbench .controls { position: absolute; right: 6px; top: 0; }
+#workbench .controls .zui-static { margin: 0 3px 0 10px; }
+#workbench #watch { vertical-align: middle; }
+#workbench #status {
+    display: block;
+    height: 23px;
+    line-height: 21px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    margin: 0 10px;
+}
+#workbench .viewport, #prompt { position: absolute; }
+#workspace { position: absolute; left: 6px; right: 6px; top: 65px; bottom: 6px; }
+#workbench .pane { background: white; border: 1px solid #abb9c8; }
+.win98 #workbench .pane { border: 2px inset #ddd; }
+.winxp #workbench .pane { border-color: #7f9db9; }
+#workbench .head { background: #eee; font-weight: bold; border-bottom: 1px solid #c3c7cb; }
+.win98 #workbench .head { background: #d4d0c8; }
+.winxp #workbench .head { background: #f5f4e9; }
+.modern #workbench .head { background: #e2eaf5; }
+#workbench .bar #find { width: 72%; margin-left: 5px; }
+#workbench .bar #filter { width: 185px; margin: 0 8px; }
+#workbench .viewport { top: 40px; bottom: 0; left: 0; right: 0; overflow: auto; }
+#workbench .selectable, #workbench .selectable * { -webkit-user-select: text; }
+#workbench .zui-listbox {
+    font: 12px/20px Consolas,"Microsoft YaHei UI",monospace;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+}
+#workbench .zui-listitem + .zui-listitem { border-top: 0; }
+#scroll { padding: 8px 10px; }
+#bounds, #target, #path { display: block; }
+#bounds { color: #145496; font-weight: bold; }
+#path, #console .zui-listitem { white-space: pre-wrap; word-wrap: break-word; }
+#path, #count { color: #506579; font-weight: normal; }
+#workbench #scroll .zui-editbox {
+    font: 12px/20px Consolas,"Microsoft YaHei UI",monospace;
+    margin: 2px 0;
+    border: 0;
+    -webkit-box-shadow: none;
+    background: transparent;
+    padding: 0;
+    color: #193e64;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+#workbench .sourceLink {
+    display: block;
+    height: auto;
+    width: 100%;
+    text-align: left;
+    word-wrap: break-word;
+    white-space: normal;
+    font: bold 12px/18px "Segoe UI","Microsoft YaHei UI",sans-serif;
+    color: #005a9b;
+    cursor: pointer;
+    text-decoration: underline;
+}
+#scroll .sourceLink { margin: 10px 0 3px; }
+#workbench .sourceLink.missing { cursor: default; text-decoration: none; color: #627486; }
+#workbench .propertyTable { font: 12px/18px Tahoma,"Microsoft YaHei UI",sans-serif; }
+#values .zui-listitem { display: table; table-layout: fixed; width: 100%; }
+#values .zui-static {
+    display: table-cell; width: 24%; vertical-align: top;
+    padding: 4px 5px; word-break: break-all;
+    border-right: 1px solid #e2e6eb; border-bottom: 1px solid #e2e6eb;
+}
+#values .zui-static[field=name] { width: 26%; }
+#values .zui-static[field=declared] { width: 21%; }
+#values .zui-static[field=rule] { width: 29%; }
+#values .zui-static[field=current] { color: #005f54; }
+#values .columnNames { background: #f3f5f7; font-weight: bold; }
+#values .changed { font-weight: bold; background: #f1f7ff; }
+#workbench #propertyTabs { padding-left: 3px; }
+#workbench #propertyTabs .zui-tab { padding-left: 7px; padding-right: 7px; }
+#workbench #styleFilter, #workbench #computedFilter { width: 97%; }
+#workbench .styleRows .zui-static {
+    display: block;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    padding: 0 6px;
+}
+.styleRows .selector { color: #885614; font-weight: bold; }
+.styleRows .sourceLink { margin-top: 6px; border-top: 1px solid #b8c9d7; }
+#tree .zui-listitem, #events .zui-listitem, #console .zui-listitem { padding: 1px 7px; }
+#tree .zui-listitem, #events .zui-listitem { white-space: nowrap; }
+#tree .zui-static, #events .zui-static { cursor: default; }
+#workbench #tree .selected, #workbench .bar button.active {
+    color: white; background: #225ca0; -webkit-box-shadow: none;
+}
+.win98 #workbench #tree .selected, .win98 #workbench .bar button.active { background: navy; }
+#model { margin: 9px auto; max-width: 448px; font: 12px/18px Consolas,"Microsoft YaHei UI",monospace; }
+#model .layer { position: relative; padding: 20px 30px; border: 1px solid rgba(26,46,66,.34); }
+#model .margin { background: #ffe1b9; border-style: dashed; }
+#model .border { background: #fff2b5; }
+#model .padding { background: #d8edbc; }
+#model .zui-static.content { display: block; position: static; background: #b6ddfa; text-align: center; padding: 5px 0; white-space: nowrap; }
+#model .zui-static { position: absolute; text-align: center; }
+#model .legend { top: 0; left: 4px; }
+#model .top, #model .bottom { left: 40%; width: 20%; }
+#model .top { top: 0; }
+#model .bottom { bottom: 0; }
+#model .left, #model .right { top: 50%; margin-top: -9px; width: 30px; }
+#model .left { left: 0; }
+#model .right { right: 0; }
+#model .legend { color: #494333; }
+#events [field=time] { display: inline-block; width: 102px; color: #596b80; font-weight: normal; }
+#events [field=category] { font-weight: bold; display: inline-block; min-width: 94px; }
+#events .pointer { color: #1f589c; }
+#events .keyboard { color: #7c3299; }
+#events .control { color: #006951; }
+#events .framework { color: #814c03; }
+#events .host, #console .warn { color: #95460e; }
+#events .inspect, #console .input { color: #104bc5; }
+#events .focus { color: #77558b; }
+#events .bridge { color: #a23960; }
+#events .jquery { color: #00778c; }
+#events .click { color: #4338aa; }
+#console .error { background: #ffeded; color: #ae1a22; }
+#console .result { color: #006343; }
+#console .debug { color: #607286; }
+#console .info { color: #235b93; }
+#workbench #console { bottom: 44px; }
+#prompt { bottom: 0; left: 0; right: 0; height: 44px; background: #edf2f7; border-top: 1px solid #b5c1cc; }
+#command { font: 12px/20px Consolas,"Microsoft YaHei UI","SimSun",monospace; position: absolute; left: 5px; top: 4px; width: 89%; height: 35px; padding: 3px 6px; resize: none; }
+#prompt #run { position: absolute; right: 5px; width: 9%; top: 7px; height: 28px; }
+
+#workbench .tabContent {
+    position: absolute; top: 33px; left: 0; right: 0; bottom: 0; padding: 3px;
+}
+#workbench .zui-tabstrip { position: relative; }
+#workbench #logFilters { height: 33px; line-height: 33px; }
+#workbench #logFilters input[type=text], #workbench #logFilters button { height: 23px; }
+.modern #workbench .zui-tabstrip, .winxp #workbench .zui-tabstrip { top: 2px; }
+#workbench .zui-tablayout { background: white; }
+#workbench #properties .tabContent { bottom: 40px; }
+#workbench #properties.editing .tabContent { bottom: 80px; }
+#workbench .propertyTable, #workbench #events, #workbench #console { top: 0; }
+#logFilters { position: absolute; top: 0; right: 1px; z-index: 2; }
+#editHint, #editing { position: absolute; bottom: 0; left: 0; right: 0; }
+#editHint, #editing .bar { padding: 0 1px; }
+#editHint span { margin-left: 6px; }
+#editing .bar #editName { width: 35%; }
+#editing .bar #editValue { width: 59%; }
+#editing.invalid #editValue { background: #ffe5de; }
+#workbench .styleRows .declaration { display: table; table-layout: fixed; width: 100%; }
+#workbench .styleRows .declaration .zui-static {
+    display: table-cell;
+    width: 50%;
+    vertical-align: top;
+    word-break: break-all;
+    cursor: default;
+    -webkit-user-select: none;
+}
+#workbench .styleRows .declaration [field=display] { color: #005f54; }
+#workbench .editable:hover { background: #e2f0ff; }
+
+#workbench .propertyTable, #workbench .propertyTable * {
+    cursor: default;
+    -webkit-user-select: none;
+}
+#workbench #values .zui-inline-cell, #workbench .styleRows .declaration .zui-inline-cell { padding: 0; vertical-align: middle; }
+#workbench #properties .zui-inline-cell #editValue {
+    width: 100%;
+    height: 25px;
+    padding: 1px 4px;
+    cursor: text;
+    -webkit-user-select: text;
+    outline: none;
+    border: 1px solid #1663b9;
+}
+#workbench #properties .zui-inline-cell.invalid #editValue { background: #ffe5de; border-color: #b52424; }
+#workbench #properties.inlineEdit .tabContent { bottom: 40px; }
+#properties.inlineEdit #editing .bar:first-child { display: none; }

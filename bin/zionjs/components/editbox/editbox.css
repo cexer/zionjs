@@ -22,3 +22,13 @@ pre.zui-editbox[mode="lines"] {
     white-space: pre;
     padding: 7px;
 }
+
+.zui-inline-cell {
+    padding: 0;
+    vertical-align: middle;
+}
+.zui-inline-cell input.zui-editbox.zui-inline-editor {
+    width: 100%;
+    cursor: text;
+    -webkit-user-select: text;
+}

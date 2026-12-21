@@ -173,6 +173,10 @@ int arguments(lua_State* state)
         for (auto part : item.children()) source += pugi::as_utf8(part.value());
         lua_pushlstring(state, source.data(), source.size());
         lua_setfield(state, -2, "source");
+        if (auto file=item.attribute(L"sourceFile")) {
+            lua_pushstring(state,pugi::as_utf8(file.value()).c_str());
+            lua_setfield(state,-2,"sourceFile");
+        }
         lua_pushboolean(state, item.attribute(L"override").as_bool());
         lua_setfield(state, -2, "override");
         for (auto key : {L"private", L"framework", L"document"}) {
@@ -256,6 +260,10 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
                         hasText = true;
                 }
                 if (!hasText) throw ZionJSError(name + ": empty template");
+                if (debug_) {
+                    auto relative=path.lexically_relative(directory).generic_wstring();
+                    item.append_attribute(L"sourceFile")=((framework ? L"zionjs/components/" : L"components/")+relative).c_str();
+                }
                 if (framework) item.append_attribute(L"framework") = true;
             }
             // Component src is relative to the declaring file. Normalized output
@@ -295,8 +303,8 @@ void ZionJSTemplate::loadLocalComponents(const std::filesystem::path& windowDire
     loadComponents(directory);
 }
 
-ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory)
-    : state_(luaL_newstate(),lua_close), catalog_(std::make_unique<pugi::xml_document>()),
+ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory, bool debug)
+    : debug_(debug), state_(luaL_newstate(),lua_close), catalog_(std::make_unique<pugi::xml_document>()),
       engine_(ZResources::read(directory/L"compiler.lua")) {
     auto state = state_.get();
     if (!state) throw ZionJSError("LuaJIT state allocation failed");
@@ -337,7 +345,8 @@ std::string ZionJSTemplate::render(const std::string& layout)
         result = lua_pcall(state, 2, 3, 0);
     }
     if (result == LUA_OK) {
-        result = lua_pcall(state, 3, 1, 0);
+        if (debug_) lua_pushboolean(state, 1);
+        result = lua_pcall(state, debug_ ? 4 : 3, 1, 0);
     }
     if (result != LUA_OK || lua_type(state, -1) != LUA_TSTRING) {
         const char* detail = lua_tostring(state, -1);

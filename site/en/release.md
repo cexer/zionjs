@@ -37,7 +37,7 @@ What each check proves:
 
 ## Package and deploy an application
 
-Packaging increments the DLL file version and verifies a relocated extraction. The SDK contains `include/`, `lib/`, `bin/tests.exe` and demo resources. To ship your own product, place beside your EXE:
+Packaging increments the DLL file version and verifies a relocated extraction. The SDK includes `include/`, `lib/`, `bin/tests.exe`, demo resources, [zdevtools](zdevtools.html) and its offline guide. Keep `bin/zdevtools.exe` and `bin/zdevtools/` together in the SDK. Applications can omit these two development tools paths. To ship your own product, place beside your EXE:
 
 - the six runtime DLLs from the SDK `bin/` (including `zionjs.dll` and WKE/LuaJIT dependencies),
 - the complete `bin/zionjs/` resource tree (templates, component scripts/CSS, themes, jQuery, `ui.js`, compiler),

@@ -34,6 +34,14 @@ bin\tests.exe gallary.xml --lang=en_US --alternate
 
 The compact [gallary.xml](bin/tests/gallary.xml) and [counter example](examples/counter/) are in the repository. Each component has its own tab in the gallery; the shared event log keeps the latest 200 entries. Run `bin\tests.exe overview.xml` for the compact overview used in the component reference.
 
+## Inspect a live window with zdevtools
+
+Extract the [x64 SDK](https://github.com/cexer/zionjs/releases/latest) and launch `bin/zdevtools.exe`. Choose **Pick** and click the gallery search box. The inspector connects its XML declaration to the live HTML, box model and layout rules. In **Console**, run `$0.id` to check which element you selected.
+
+Drop your own trusted XML onto either window. Double-click a property or CSS value to try a change. Save the source to reload the preview. See the [zdevtools guide](https://cexer.github.io/zionjs/zdevtools.html) or the [offline manual](docs/zdevtools.md).
+
+![The gallery search box in zdevtools with its XML, measured width and console result](docs/images/zdevtools-en_US.png)
+
 ## Core mechanisms and guides
 
 Read in this order when learning the system, or jump directly to the layer you are changing:

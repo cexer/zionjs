@@ -98,3 +98,4 @@ In a source checkout, run `examples\counter\build.cmd` in a VS 2022 x64 command 
 - Continue with counter in templates and components: [Authoring component templates](templates.html) · [Integrating components in business code](components.html)
 - Connect counter to a C host and test it: [C host integration and testing](bridge.html)
 - Look up syntax and APIs: [Template syntax reference](template-syntax.html) · [JavaScript API reference](javascript.html) · [C API reference](api.html)
+- Inspect a control and try live edits with [zdevtools](zdevtools.html)

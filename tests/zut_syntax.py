@@ -40,8 +40,8 @@ def verify(z, home):
         parse(bad)
     print("Binding root, escaping, static attributes, native HTML and invalid embed checks passed")
     parse('<imagebox src="logo.png" alt="Logo"/>','<img class="zui-imagebox" src="logo.png" alt="Logo">')
-    parse('<editbox readonly="true"/>','type="text" class="zui-editbox" readonly')
-    parse('<editbox multiline="true">A &amp; B</editbox>','<textarea class="zui-editbox">A &amp; B</textarea>')
+    parse('<editbox readonly="true"/>','type="text" zui-init="editbox" class="zui-editbox" readonly')
+    parse('<editbox multiline="true">A &amp; B</editbox>','<textarea zui-init="editbox" class="zui-editbox">A &amp; B</textarea>')
     parse('<editbox multiline="true" readonly="true">Log</editbox>','aria-readonly="true"', '>Log</pre>')
     for bad in ('<item/>','<tab/>','<titlebar/>','<cell/>','<row/>','<separator/>',
                 '<gridbox><cell/></gridbox>', '<listbox><column/></listbox>',

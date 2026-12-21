@@ -25,6 +25,7 @@ ZUI.install(function () {
         });
     }
     function bindRow(owner,body,row,record,options) {
+        row._zuiRecord=record;
         var selectable=options.selectable!==false;
         function select() {
             $(body.children).removeClass("selected");
@@ -38,43 +39,58 @@ ZUI.install(function () {
         $(row).on("command.zionrows",function (event,detail) {
             if (!detail) return;
             event.stopPropagation();
-            command(detail.action,record,detail.checked);
+            command(detail.action,row._zuiRecord,detail.checked);
         });
         if (selectable) $(row).on("click.zionrows",select);
         if (owner._zuiParts && owner._zuiParts.menu) row.oncontextmenu=function (event) {
             if (selectable) select();
-            ZUI.emit("popup",{owner:owner,event:event,record:record,choose:options.choose || command});
+            ZUI.emit("popup",{owner:owner,event:event,record:row._zuiRecord,choose:options.choose || command});
         };
         if (options.selected && options.selected(record)) select();
     }
-    function render(owner, body, key, records, options) {
-        ZUI.emit("beforeRows",owner);
-        $(body).children().each(function () { ZUI.unmount(this); });
-        $(body).empty();
+    function fill(row,record) {
+        var fields = row.querySelectorAll("[field]");
+        Array.prototype.forEach.call(fields,function (node) {
+            if (node._zuiFieldLocked) return;
+            var value = record[node.getAttribute("field")];
+            var checkbox = node.querySelector("input[type=checkbox]");
+            if (checkbox) checkbox.checked = !!value;
+            else {
+                var text = value == null ? "" : String(value);
+                (node.querySelector("span") || node).textContent = text;
+                node.title = text;
+            }
+        });
+        Array.prototype.forEach.call(row.querySelectorAll("[image]"),function (img) {
+            var src = record[img.getAttribute("image")];
+            if (/^data:image\//.test(src)) { img.src = src; img.removeAttribute("hidden"); }
+            else { img.removeAttribute("src"); img.setAttribute("hidden",""); }
+        });
+    }
+    function render(owner, body, key, records, options, append) {
+        if (append && !records.length) return;
+        if (!append) {
+            ZUI.emit("beforeRows",owner);
+            $(body).children().each(function () { ZUI.unmount(this); });
+            $(body).empty();
+        }
         records.forEach(function (record) {
             var row = ZUI.clone(owner,key);
-            var fields = row.querySelectorAll("[field]");
-            Array.prototype.forEach.call(fields,function (node) {
-                var value = record[node.getAttribute("field")];
-                var checkbox = node.querySelector("input[type=checkbox]");
-                if (checkbox) checkbox.checked = !!value;
-                else {
-                    var text = value == null ? "" : String(value);
-                    (node.querySelector("span") || node).textContent = text;
-                    node.title = text;
-                }
-            });
-            Array.prototype.forEach.call(row.querySelectorAll("[image]"),function (img) {
-                var src = record[img.getAttribute("image")];
-                if (/^data:image\//.test(src)) { img.src = src; img.removeAttribute("hidden"); }
-            });
+            fill(row,record);
             ZUI.mount(row);
             bindRow(owner,body,row,record,options);
             body.appendChild(row);
             if (options.decorate) options.decorate(row, record);
         });
-        if (body.querySelector("[axis],[layout-engine]")) ZUI.emit("requestLayout");
-        $(body).children(".selected").each(function () {
+        if (append && options.limit>0) {
+            while (body.children.length>options.limit) {
+                var oldest=body.firstElementChild;
+                ZUI.unmount(oldest);
+                $(oldest).remove();
+            }
+        }
+        if ((append ? owner._zuiParts[key] : body).querySelector("[axis],[layout-engine]")) ZUI.emit("requestLayout");
+        if (!append) $(body).children(".selected").each(function () {
             this.scrollIntoView(false);
         });
     }
@@ -82,6 +98,14 @@ ZUI.install(function () {
         mountCollection(owner,body,key);
         return {
             rows:function (records,options) { render(owner,body,key,records,options || {}); },
+            append:function (records,options) { render(owner,body,key,records,options || {},true); },
+            update:function (index,record,decorate) {
+                var row=body.children[index];
+                if (!row) throw Error("Missing row at "+index);
+                row._zuiRecord=record;
+                fill(row,record);
+                if (decorate) decorate(row,record);
+            },
             dispose:function () {
                 $(owner).off(".zionrows");
                 $(body).children().off(".zionrows").each(function () { this.oncontextmenu=null; });

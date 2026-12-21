@@ -130,6 +130,8 @@ if (payload) {
 
 | 接口 | 行为 |
 | --- | --- |
+| zionjsEnableDevTools | 在 UI 线程设置新窗口的调试模式，默认关闭。启用时采集源码标记和控件事件，绕过 HTML 缓存。已有窗口不变。 |
+| zionjsIsDevToolsEnabled | 返回新窗口的默认调试状态，0 为关闭，1 为开启。 |
 | zionjsGetVersion | 返回 ZIONJS_ABI_VERSION（0x00010000），高 16 位为主版本，低 16 位为次版本 |
 | zionjsCreateWindow | 创建隐藏窗口。失败返回 NULL |
 | zionjsShowWindow | 请求显示指定窗口，首次在页面就绪后显示，不启动循环 |

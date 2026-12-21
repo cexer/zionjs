@@ -1,4 +1,6 @@
 /build/*
+!/build/zdevtools-vs2022.vcxproj
+!/build/zdevtools-vs2022.vcxproj.filters
 !/build/tests-vs2022.vcxproj
 !/build/tests-vs2022.vcxproj.filters
 !/build/zionjs-vs2022.vcxproj

@@ -9,7 +9,7 @@ import tempfile
 root=Path(__file__).resolve().parents[1]
 pages=root/'build/pages'
 files=list(pages.rglob("*.html"))
-assert len(files)==94
+assert len(files)==96
 for file,lang in [("README.md",""),("README.zh_CN.md","zh/")]:
     readme=(root/file).read_text("utf8")
     assert "(https://cexer.github.io/zionjs/"+lang+")" in readme.splitlines()[2]
@@ -72,7 +72,7 @@ for p in files:
                 "ZUI.hsplitter":"dragOwner","ZUI.vsplitter":"dragOwner","ZUI.messagebox":"active",
                 "ZUI.tooltip":"dragging","ZUI.tabstrip":"page","ZUI.collection":"attach",
                 "ZUI.gridbox":"dragOwner cancelDrag","ZUI.autolayout":"solve builds passes totalMs",
-                "gridbox":"rows fit widths","listbox":"rows","menubox":"close","tabstrip":"bind",
+                "gridbox":"rows fit widths","listbox":"rows append update","editbox":"inline finish","menubox":"close","tabstrip":"bind",
                 "dropbox":"options","slider":"value","checkbox":"checked","pushbutton":"click",
                 "hsplitter":"bind value","vsplitter":"bind value"}
         expected={k+"."+f for k,names in groups.items() for f in names.split()} | {"ZT","$messagebox"}
@@ -84,7 +84,7 @@ for p in files:
     if p.stem=="api":
         from c_api import signatures
         entries=re.findall(r'<article id="(zionjs\w+)">',text)
-        assert len(entries)==len(signatures)==24 and set(entries)==set(signatures)
+        assert len(entries)==len(signatures)==26 and set(entries)==set(signatures)
         assert all(getattr(dll, name) for name in entries)
     if p.stem in ("root","attributes"):
         lesson=re.search(r'<section class="lesson">(.*?)</section>',text,re.S)
@@ -107,6 +107,11 @@ for p in files:
             dest=p.parent/path if path else p
             assert dest.is_file(),(p,link)
             if anchor: assert f'id="{anchor}"' in dest.read_text('utf8'), (p,link)
+    if p.stem == "zdevtools":
+        lang="en_US" if p.parent==pages else "zh_CN"
+        assert "zdevtools.exe" in text and "mock.json" in text and "$0.id" in text
+        assert 'id="console"' in text and 'id="inspect"' in text
+        assert "zdevtools-"+lang+".png" in text and "INSPECTOR" not in text
     if p.stem == "index":
         images=re.findall(r'<img [^>]*src="([^"]+)"',text)
         lang="en_US" if p.parent==pages else "zh_CN"

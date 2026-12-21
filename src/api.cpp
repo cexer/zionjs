@@ -8,6 +8,7 @@
 #include "base/resources.h"
 
 namespace {
+bool devToolsEnabled = false;
 // Single exception boundary for the C ABI. No C++ exceptions cross the DLL.
 template<class T, class Action>
 T invoke(T failure, Action action) noexcept {
@@ -47,6 +48,9 @@ const char* zionjsGetOSLanguage(void) {
     for (char* p = name; *p; ++p) if (*p == '-') *p = '_';
     return name;
 }
+
+void zionjsEnableDevTools(int enabled) { devToolsEnabled = enabled != 0; }
+int zionjsIsDevToolsEnabled(void) { return devToolsEnabled; }
 
 uint32_t zionjsGetVersion(void) { return ZIONJS_ABI_VERSION; }
 const char* zionjsGetLastError(void) { return ZionJSRuntime::lastError(); }

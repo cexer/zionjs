@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window title="ZionJS DevTools" size="1080x770" min="890x620" buttons="min|max|close">
+  <style src="inspector.css"/>
+  <script src="inspector.js"/>
+  <panel id="workbench">
+    <panel id="toolbar" class="bar">
+      <pushbutton id="open">Open XML…</pushbutton>
+      <pushbutton id="reload">Reload</pushbutton>
+      <pushbutton id="pick">Pick</pushbutton>
+      <checkbox id="watch" checked="true" title="auto"/>
+      <panel class="controls">
+        <static id="toolLabel"/>
+        <dropbox id="toolLang"/>
+        <dropbox id="toolTheme"/>
+        <static id="previewLabel"/>
+        <dropbox id="previewLang"/>
+        <dropbox id="previewTheme"/>
+      </panel>
+    </panel>
+    <static id="status"/>
+    <panel id="workspace">
+      <vlayout>
+        <hlayout id="panes">
+          <hlayout id="inspection">
+            <panel id="outline" class="pane">
+              <panel class="bar head"><static>XML</static> <editbox id="find"/></panel>
+              <listbox class="viewport" id="tree">
+                <item><static field="text"/></item>
+              </listbox>
+            </panel>
+            <hsplitter class="grip" id="treeSplit" width="8" min-width="188" max-width="8192" initial-width="274"/>
+            <panel id="details" minimum="280" class="pane selectable">
+              <static class="bar head" id="target"/>
+              <panel class="viewport" id="scroll">
+                <static id="bounds"/>
+                <static id="path"/>
+                <panel id="model" hidden="true">
+                  <panel class="layer margin">
+                    <static class="legend"/>
+                    <static class="top"/>
+                    <static class="right"/>
+                    <static class="bottom"/>
+                    <static class="left"/>
+                    <panel class="layer border">
+                      <static class="legend"/>
+                      <static class="top"/>
+                      <static class="right"/>
+                      <static class="bottom"/>
+                      <static class="left"/>
+                      <panel class="layer padding">
+                        <static class="legend"/>
+                        <static class="top"/>
+                        <static class="right"/>
+                        <static class="bottom"/>
+                        <static class="left"/>
+                          <static class="content"/>
+                      </panel>
+                    </panel>
+                  </panel>
+                </panel>
+                <pushbutton id="location" class="link sourceLink"/>
+                <editbox id="xml" multiline="true" readonly="true" mode="lines"/>
+                <pushbutton id="template" class="link sourceLink"/>
+                <editbox id="html" multiline="true" readonly="true" mode="lines"/>
+              </panel>
+            </panel>
+          </hlayout>
+          <hsplitter class="grip" id="propertySplit" width="8" min-width="476" max-width="8192" initial-width="734"/>
+          <panel id="properties" minimum="264">
+            <tabstrip id="propertyTabs">
+              <tab id="propertyLabel" title="propertyLabel" target="propertyView"/>
+              <tab id="rulesTab" title="rulesTab" target="rulesView"/>
+              <tab id="computedTab" title="computedTab" target="computedView"/>
+            </tabstrip>
+            <panel class="tabContent" border="true">
+              <tablayout id="propertyPages">
+                <panel id="propertyView">
+                  <listbox id="values" class="viewport propertyTable">
+                    <item>
+                      <static field="name"/>
+                      <static field="declared"/>
+                      <static field="rule"/>
+                      <static field="current"/>
+                    </item>
+                  </listbox>
+                </panel>
+                <panel id="rulesView">
+                  <panel class="bar"><editbox id="styleFilter"/></panel>
+                  <listbox class="viewport styleRows selectable" id="styleRows">
+                    <item>
+                      <static field="text"/>
+                      <static field="display"/>
+                    </item>
+                  </listbox>
+                </panel>
+                <panel id="computedView">
+                  <panel class="bar"><editbox id="computedFilter"/></panel>
+                  <listbox class="viewport styleRows selectable" id="computedRows">
+                    <item>
+                      <static field="text"/>
+                      <static field="display"/>
+                    </item>
+                  </listbox>
+                </panel>
+              </tablayout>
+            </panel>
+            <panel id="editHint" class="bar">
+              <pushbutton id="addField">Add</pushbutton><static id="editTip"/>
+            </panel>
+            <panel id="editing" hidden="true">
+              <panel class="bar"><editbox id="editName"/><editbox id="editValue"/></panel>
+              <panel class="bar">
+                <pushbutton id="commitEdit">Apply</pushbutton>
+                <pushbutton id="cancelEdit">Cancel</pushbutton>
+                <pushbutton id="deleteEdit">Remove</pushbutton>
+              </panel>
+            </panel>
+          </panel>
+        </hlayout>
+        <vsplitter class="grip" id="streamSplit" height="8" min-height="275" max-height="8192" initial-height="448"/>
+        <panel id="stream" minimum="155">
+          <tabstrip id="logTabs">
+            <tab id="eventTab" title="eventTab" target="eventPage"/>
+            <tab id="consoleTab" title="consoleTab" target="consolePage"/>
+          </tabstrip>
+          <panel class="bar" id="logFilters">
+            <editbox id="filter"/>
+            <pushbutton id="pause">Pause</pushbutton>
+            <pushbutton id="clear">Clear</pushbutton>
+            <static id="count"/>
+          </panel>
+          <panel class="tabContent" border="true">
+            <tablayout id="logPages">
+              <panel id="eventPage">
+                <listbox id="events" class="viewport selectable">
+                  <item>
+                    <static field="time"/>
+                    <static field="category"/>
+                    <static field="text"/>
+                  </item>
+                </listbox>
+              </panel>
+              <panel id="consolePage">
+                <listbox id="console" class="viewport selectable">
+                  <item><static field="text"/></item>
+                </listbox>
+                <panel id="prompt">
+                  <editbox id="command" multiline="true"/>
+                  <pushbutton id="run">Run</pushbutton>
+                </panel>
+              </panel>
+            </tablayout>
+          </panel>
+        </panel>
+      </vlayout>
+    </panel>
+  </panel>
+</window>

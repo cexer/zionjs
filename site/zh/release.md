@@ -37,7 +37,7 @@ python -B tools/package.py
 
 ## 打包与部署应用
 
-打包会递增 DLL 文件版本，并解压到新位置验证 SDK。SDK 包含 `include/`、`lib/`、`bin/tests.exe` 和示例资源。发布自己的产品时，在 EXE 旁放置：
+打包会递增 DLL 文件版本，并解压到新位置验证 SDK。SDK 包含 `include/`、`lib/`、`bin/tests.exe`、示例资源、[zdevtools](zdevtools.html) 和离线手册。使用工具时保留 `bin/zdevtools.exe` 和 `bin/zdevtools/`，分发自己的应用时可省去这两项。发布自己的产品时，在 EXE 旁放置：
 
 - SDK `bin/` 中的六个运行库 DLL（包括 `zionjs.dll` 及 WKE/LuaJIT 依赖），
 - 完整的 `bin/zionjs/` 资源树（模板、组件脚本/CSS、主题、jQuery、`ui.js`、编译器），

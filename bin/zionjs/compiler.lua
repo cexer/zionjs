@@ -1,6 +1,16 @@
 -- One invocation per document. Source is trusted local UI code, never application data.
 assert(jit.status(), "LuaJIT engine unavailable")
-local definitions, instances, root = ...
+local definitions, instances, root, debugDocument = ...
+-- Number the original XML elements before resources, slots and aliases move them.
+if debugDocument then
+    local sequence=0
+    local function visit(node)
+        sequence=sequence+1
+        node.origin=sequence
+        for _,child in ipairs(node.children) do visit(child) end
+    end
+    visit(root)
+end
 local compiled, slots, seen, used = {}, {}, {}, {}
 local entities = {["&"]="&amp;", ["<"]="&lt;", [">"]="&gt;", ['"']="&quot;", ["'"]="&#39;"}
 local function escape(value)
@@ -694,6 +704,38 @@ render=function(node, name, includedBy)
     assert(not current,"unfinished component in "..name)
     depth = depth-1
 end
+-- Decorate emitted elements only in developer documents. An included attribute
+-- fragment shares its caller. Clones retain the declaration, never the instance.
+if debugDocument then
+    local normalRender=render
+    render=function(node,name,caller)
+        if caller then return normalRender(node,name,caller) end
+        local start=#out+1
+        normalRender(node,name,caller)
+        local def=definitions[name]
+        if not node.origin or rawText[name] then return end
+        for i=start,#out do
+            local part=out[i]
+            if type(part)=="string" then
+                local tag=part:match("^%s*<([%a][%w:_.%-]*)")
+                if def and def.document then
+                    if part:find("<body",1,true) then
+                        out[i]=part:gsub("<body",function() return '<body data-z-source="1" data-z-template="'..escape(def.sourceFile)..'"' end,1)
+                        break
+                    end
+                elseif tag and tag~="script" and tag~="style" and tag~="link" then
+                    local marker=' data-z-source="'..node.origin..'"'
+                    if def then marker=marker..' data-z-template="'..escape(def.sourceFile)..'"' end
+                    if not part:find(" data-z-source=",1,true) then
+                        out[i]=part:gsub("^(%s*<[%a][%w:_.%-]*)",function(head) return head..marker end,1)
+                    end
+                    break
+                end
+            end
+        end
+    end
+end
+
 -- Default instances use the same normalized nodes as application XML.
 local document=definitions[root.tag] and definitions[root.tag].document
 if document then

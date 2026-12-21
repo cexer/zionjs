@@ -98,3 +98,4 @@ int main(void) {
 - 继续用 counter 学模板和组件：[编写组件模板](templates.html) · [在业务中接入组件](components.html)
 - 把 counter 接到 C 宿主并测试：[C 宿主集成与测试](bridge.html)
 - 查完整语法和 API：[模板语法参考](template-syntax.html) · [JavaScript 接口参考](javascript.html) · [C 接口参考](api.html)
+- 用 [zdevtools](zdevtools.html) 拾取控件、试改属性和样式

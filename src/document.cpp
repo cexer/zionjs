@@ -1,6 +1,7 @@
 #include "base/error.h"
 #include "base/log.h"
 #include "document.h"
+#include "zionjs.h"
 #include "base/resources.h"
 #include "pugixml.hpp"
 #include <algorithm>
@@ -16,6 +17,18 @@ std::string ZionJSDocument::readStyle(const std::string& src) const {
     for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
     if (lower.find("</style")!=std::string::npos) throw ZionJSError("Unsafe stylesheet: "+src);
     if (css.compare(0,3,"\xEF\xBB\xBF")==0) css.erase(0,3);
+    if (debug_) {
+        // WKE merges component sheets. An empty end marker keeps the original
+        // rule order and still works when a theme is replaced at runtime.
+        constexpr char hex[]="0123456789ABCDEF";
+        css+="\nhtml[data-z-sheet=\"";
+        for (unsigned char b:src) {
+            css+='%';
+            css+=hex[b>>4];
+            css+=hex[b&15];
+        }
+        css+="\"]{}\n";
+    }
     return css;
 }
 
@@ -64,6 +77,8 @@ std::string ZionJSDocument::inlineAssets(const std::string& html) {
         std::string bytes;
         if (script) {
             bytes=read(localFile(name.rfind("zionjs/",0)==0 ? bin_ : app_,name,".js"));
+            if (debug_ && name=="zionjs/ui.js")
+                bytes+="\n;"+read(localFile(bin_,"zionjs/devtools.js",".js"));
             auto lower=bytes;
             for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
             if (lower.find("</script")!=std::string::npos) throw ZionJSError("Unsafe script: "+name);
@@ -189,7 +204,7 @@ std::string ZionJSDocument::themeCss(const std::string& name) const {
 }
 
 ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
-    : bin_(moduleDir()), renderer_(bin_/L"zionjs") {
+    : debug_(zionjsIsDevToolsEnabled()!=0), bin_(moduleDir()), renderer_(bin_/L"zionjs",debug_) {
     fs::path path;
     if (preview) {
         auto input=fs::u8path(entry);
@@ -216,7 +231,7 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
     auto cache = path;
     cache.replace_extension(L".html");
     app_ = path.parent_path();
-    html_ = inlineAssets(preview ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
+    html_ = inlineAssets((preview || debug_) ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
     loadIcon(config_,path.parent_path(),pugi::as_utf8(window.attribute(L"icon").value()),html_);
     ZIONJS_DEBUG("Document %s size=%dx%d bytes=%zu elapsed=%llums",entry.c_str(),
                  config_.width,config_.height,html_.size(),GetTickCount64()-start);

@@ -14,10 +14,13 @@ dist.mkdir(exist_ok=True)
 dlls = ("zionjs.dll", "lua51.dll", "wke.dll", "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
 files = [root/"bin"/name for name in dlls]
 files.extend(root/name for name in ("README.md", "README.zh_CN.md", "lib/zionjs.lib", "lib/lua51.lib", "lib/wke.lib",
-                                    "LICENSE", "bin/tests.exe"))
+                                    "LICENSE", "bin/tests.exe", "bin/zdevtools.exe", "docs/zdevtools.md"))
 licenses = [root/"licenses"/(name+".LICENSE.txt")
             for name in ("jquery", "autolayout", "kiwi", "luajit", "cjson", "pugixml")]
 files.extend(licenses)
+files.extend(root/"docs/images"/("zdevtools-"+lang+".png") for lang in ("en_US","zh_CN"))
+files.extend(root/"bin/zdevtools"/name for name in
+             ("inspector.xml","inspector.css","inspector.js"))
 files.extend(root/"docs"/name for name in ("api.md","architecture.md","dependencies.md"))
 files.extend((root/"licenses/wke").glob("*.txt"))
 # Keep release inputs explicit. Never walk bin/log or include a local HTML cache.
@@ -50,8 +53,12 @@ with (root/"build/package.lock").open("a+b") as lock:
             location = Path(tmp)/"extracted"
             z.extractall(location)
         home = location/"bin"
-        if {f.name for f in home.iterdir()} != set(dlls) | {"zionjs","tests","tests.exe"}:
+        if {f.name for f in home.iterdir()} != set(dlls) | {"zionjs","tests","tests.exe","zdevtools","zdevtools.exe"}:
             raise ValueError("Unexpected bin files")
+        for relative in ("zdevtools.exe", "zdevtools/inspector.xml", "zdevtools/inspector.css",
+                         "zdevtools/inspector.js", "zionjs/devtools.js"):
+            if not (home/relative).is_file() or not (home/relative).stat().st_size:
+                raise ValueError("Missing inspector asset: "+relative)
         if (location/"tests").exists() or any(location.rglob("*.py")):
             raise ValueError("Test sources or automation scripts in SDK")
         # Run the repository harness against the extracted binaries and resources.

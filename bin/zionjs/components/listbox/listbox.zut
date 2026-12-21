@@ -36,7 +36,7 @@
         mount: function (dom) {
           var list = attachRows(dom, dom, "item");
           this.dispose = list.dispose;
-          return {rows: list.rows};
+          return {rows: list.rows, append: list.append, update: list.update};
         },
         unmount: function () { this.dispose(); }
       });

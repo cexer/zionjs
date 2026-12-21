@@ -16,6 +16,7 @@ public:
     static std::string parseTemplate(const char* input, bool file);
 
 private:
+    const bool debug_;
     const std::filesystem::path bin_;
     std::filesystem::path app_;
     std::map<std::string, std::vector<std::string>> themeFiles_;

@@ -1,3 +1,6 @@
+#Developer tools|开发工具
+EnableDevTools|Pass a nonzero value on the UI thread to instrument newly created windows. Disabled by default. Debug windows bypass the HTML cache. Existing windows keep their mode.|在 UI 线程传入非零值，让后续创建的窗口加载调试脚本并绕过 HTML 缓存。默认关闭，已有窗口保持原模式。
+IsDevToolsEnabled|Return the process default for new windows as 0 or 1. Restore the saved value after creating a preview.|返回新窗口当前使用的进程默认值 0 或 1。可在创建预览前保存，创建后恢复。
 #Window lifetime|窗口生命周期
 CreateWindow|Zero-initialize options and set size and entry. Returns a window handle or NULL. Loading begins immediately. Call zionjsShowWindow or zionjsRunWindow to display it.|先清零配置，再填写 size 和 entry。成功返回窗口句柄并开始加载，失败返回 NULL。调用 zionjsShowWindow 或 zionjsRunWindow 显示窗口。
 ShowWindow|Request display and return immediately. A loading window waits for readiness. The caller must arrange message dispatch.|请求显示后立即返回。加载中的窗口会等页面就绪再显示。调用方还需要安排消息循环。

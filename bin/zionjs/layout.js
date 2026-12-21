@@ -2,8 +2,15 @@
 ZUI.install(function () {
     "use strict";
     var each = Array.prototype.forEach;
-    function attr(node, key) {
-        return node.getAttribute(key) || "";
+    function attr(node, key, fallback, override) {
+        return override || node.getAttribute(key) || fallback || "";
+    }
+    // Choose the observer once when installing the module. Only an instrumented
+    // window stores the values actually resolved by this layout pass.
+    if (window.ZionDevTools && window.ZionDevTools.traceLayout) {
+        attr = window.ZionDevTools.traceLayout(attr);
+        box = window.ZionDevTools.traceBox(box);
+        refresh = window.ZionDevTools.tracePass(refresh);
     }
     // Keep the declaration intact across resize. Only a trailing % is relative.
     function pixels(value, available) {
@@ -18,7 +25,7 @@ ZUI.install(function () {
     }
     function px(n) { return Math.round(n) + "px"; }
     function box(node, x, y, w, h) {
-        var inset = edges(attr(node,"inset")), s = node.style;
+        var inset = edges(attr(node,"inset","0")), s = node.style;
         s.position = "absolute";
         s.left = px(x + inset[3]);
         s.top = px(y + inset[0]);
@@ -54,7 +61,7 @@ ZUI.install(function () {
                 if (p.hasAttribute("axis") || p.hasAttribute("layout-engine") || p.hasAttribute("hidden")) return;
             }
             if (layout.hasAttribute("hidden")) return;
-            var style = layout.style, w = attr(layout,"width"), h = attr(layout,"height");
+            var style = layout.style, w = attr(layout,"width","fill"), h = attr(layout,"height","fill");
             style.position = "relative";
             style.width = !w || w === "fill" ? "100%" : w === "auto" || /%$/.test(w) ? w : px(pixels(w,0));
             style.height = !h || h === "fill" ? "100%" : h === "auto" || /%$/.test(h) ? h : px(pixels(h,0));
@@ -80,7 +87,7 @@ ZUI.install(function () {
             return intrinsic ? host.offsetHeight : 0;
         }
         var nodes = participants(host), vertical = axis !== "horizontal";
-        var p = edges(attr(host,"padding")), gap = Number(attr(host,"spacing"));
+        var p = edges(attr(host,"padding","0")), gap = Number(attr(host,"spacing","0"));
         var width = (size ? size.width : host.clientWidth) - p[1] - p[3];
         var height = (size ? size.height : host.clientHeight) - p[0] - p[2];
         var space = (vertical ? height : width) - gap * Math.max(0, nodes.length - 1);
@@ -104,7 +111,8 @@ ZUI.install(function () {
         // Measure natural tracks at the allocated width before sharing the remainder.
         var remaining = space, fills = 0;
         var tracks = nodes.map(function (node) {
-            var value = node.getAttribute(vertical ? "intrinsic-height" : "intrinsic-width") || attr(node,vertical ? "height" : "width") || "fill";
+            var value = attr(node,vertical ? "height" : "width","fill",
+                node.getAttribute(vertical ? "intrinsic-height" : "intrinsic-width"));
             var n;
             if (value === "auto") {
                 box(node,0,0,vertical && !attr(node,"align") ? width : null,null);
@@ -123,7 +131,7 @@ ZUI.install(function () {
         nodes.forEach(function (node, i) {
             var n = tracks[i], align = attr(node,"align");
             if (n === null) {
-                n = Math.max(Number(attr(node,"minimum")), Math.round(remaining / fills--));
+                n = Math.max(Number(attr(node,"minimum","0")), Math.round(remaining / fills--));
                 remaining -= n;
             }
             if (vertical) {
@@ -159,7 +167,7 @@ ZUI.install(function () {
         var root = document.querySelector("[layout-root]");
         // Ordinary containers use the CSS content box. Managed tracks handle their own padding.
         each.call(shown(root,"[padding]:not([axis]):not([layout-engine])"), function (node) {
-            node.style.padding = edges(attr(node,"padding")).map(px).join(" ");
+            node.style.padding = edges(attr(node,"padding","0")).map(px).join(" ");
         });
         // Share natural label widths only among sibling rows. Remeasure for language and font changes.
         var groups = [], labels = shown(root,"[share]");
@@ -179,12 +187,12 @@ ZUI.install(function () {
         groups.forEach(function (group) { delete group._zuiWidths; });
         var fillRows = [], measureRows = [];
         each.call(shown(root,"[flow]"), function (node) {
-            var gap = Number(attr(node,"spacing"));
+            var gap = Number(attr(node,"spacing","0"));
             var gaps = gap * Math.max(0, node.children.length-1), fixed = gaps, fills = [], relative = [], fixedItems = [];
             each.call(node.children, function (item, i) {
                 item.style.marginRight = i+1 === node.children.length ? "0" : px(gap);
-                item.style.marginBottom = px(Number(attr(node,"row-gap")));
-                var size = attr(item,"width") || "fill";
+                item.style.marginBottom = px(Number(attr(node,"row-gap","0")));
+                var size = attr(item,"width","fill");
                 if (size === "fill") { item.style.width = "0px"; fills.push(item); return; }
                 if (/%$/.test(size)) { relative.push(item); return; }
                 if (size !== "auto") item.style.width = px(pixels(size,0));
@@ -206,7 +214,7 @@ ZUI.install(function () {
         });
         measureRows.forEach(function (measure) { measure(); });
         each.call(shown(root,"[spacing]:not([axis]):not([flow]):not([layout-engine])"), function(node) {
-            each.call(participants(node), function(c,i) { c.style.marginTop = i ? px(Number(attr(node,"spacing"))) : "0"; });
+            each.call(participants(node), function(c,i) { c.style.marginTop = i ? px(Number(attr(node,"spacing","0"))) : "0"; });
         });
         // Ignore obsolete scrollbars during measurement, then restore requested overflow.
         var scroll = shown(root,"[scroll]");

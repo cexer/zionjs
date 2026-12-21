@@ -42,6 +42,11 @@ typedef struct ZionJSWindowOptions {
 #define ZIONJS_ABI_VERSION 0x00010000u
 ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
 
+/* UI thread. The process default is off and is sampled once per new window.
+   Enabled windows use an in-memory render and load the developer probe. */
+ZIONJS_API void __cdecl zionjsEnableDevTools(int enabled);
+ZIONJS_API int __cdecl zionjsIsDevToolsEnabled(void);
+
 /* Process-wide minimum level. Called synchronously on the emitting thread.
    source and message are borrowed UTF-8 strings, valid only during the call. */
 typedef enum ZionJSLogLevel {

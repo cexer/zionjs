@@ -34,3 +34,4 @@ image|load / error|Bind on the image before setting a dynamic src. A cached imag
 option|change|Listen on the parent dropbox. Read its value to determine the selected item.|在父 dropbox 上监听 change，读取其 value 判断选中了哪一项。
 vdrag|change|Release after a vertical drag to commit the height. Read this.value in pixels.|上下拖动结束时提交一次高度，this.value 为像素值。
 pageselect|pageselect|Read event.detail for the newly selected page ID.|event.detail 为新选中页面的 ID。
+inline|accept / cancel / editblur|Enter emits accept and Escape emits cancel. Call finish after validation. On blur, editblur receives the current text before the editor returns to its original location.|回车触发 accept，Esc 触发 cancel，校验后调用 finish。失焦时先通过 editblur 传递当前文本，再自动退出就地编辑。

@@ -7,6 +7,7 @@
 
   <!-- Native input and textarea elements use the same editor commands. -->
   <script for="window" src="editbox.js"/>
+  <script for="editbox" src="inline.js"/>
 
   <template name="editbox">
     <input if="?{multiline ~= 'true'}" type="#{kind or 'text'}" @{root} @{attributes}

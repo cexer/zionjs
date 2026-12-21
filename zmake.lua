@@ -33,6 +33,17 @@ solution("zionjs", function()
         implibdir("lib")
         postbuildcmds {} -- already emitted directly to bin
     end)
+    project("zdevtools", function()
+        windows("WindowedApp", "zdevtools", "zdevtools")
+        cppdialect("C++17")
+        files {"3rdparty/pugixml/pugixml.cpp","3rdparty/cJSON/cJSON.c"}
+        includedirs {"3rdparty/pugixml","3rdparty/cJSON"}
+        defines {"PUGIXML_WCHAR_MODE","CJSON_HIDE_SYMBOLS"}
+        filter "system:windows"
+            entrypoint "wWinMainCRTStartup"
+        filter {}
+        links {"zionjs","wke","Shell32","User32","Comctl32","Comdlg32"}
+    end)
     project("tests", function()
         windows("WindowedApp", "tests", "tests")
         filter "system:windows"

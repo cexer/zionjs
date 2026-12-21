@@ -13,6 +13,29 @@ ZUI.install(function () {
         if (handle._releaseSplit) handle._releaseSplit();
         handle.setAttribute("aria-valuemin", low);
         handle.setAttribute("aria-valuemax", high);
+        // A trailing fill pane can reserve space with its normal minimum.
+        // Recompute the drag range after its parent receives a new size.
+        var peer = handle.nextElementSibling, parent = handle.parentNode;
+        var horizontal = axis === "width", declaredMax = high;
+        if (peer && peer.hasAttribute("minimum") && !peer.nextElementSibling &&
+                pane === handle.previousElementSibling &&
+                parent.getAttribute("axis") === (horizontal ? "horizontal" : "vertical")) {
+            handle._fitSplit = function () {
+                var extent = horizontal ? parent.clientWidth : parent.clientHeight;
+                if (!extent) return false;
+                var edge = horizontal ? peer.offsetLeft : peer.offsetTop;
+                var reserve = Number(peer.getAttribute("minimum"));
+                if (!isFinite(reserve) || reserve < 0) return false;
+                var limit = Math.max(low,Math.min(declaredMax,size + extent - edge - reserve));
+                if (limit !== high) {
+                    high = limit;
+                    handle.setAttribute("aria-valuemax",high);
+                }
+                if (size <= high) return false;
+                apply(high,false);
+                return true;
+            };
+        }
         function apply(value, layout) {
             size = Math.min(high, Math.max(low, value));
             pane.setAttribute("intrinsic-"+axis, size);
@@ -41,7 +64,10 @@ ZUI.install(function () {
                 if (delay > 0) timer = setTimeout(paintSize,delay);
                 else paintSize();
             }
-            function finish() {
+            function finish(event) {
+                // Capture can deliver a final synthetic move between the last
+                // drag sample and release. Commit the actual release position.
+                if (event && event.type==="mouseup") move(event);
                 document.removeEventListener("mousemove", move, true);
                 document.removeEventListener("mouseup", finish, true);
                 window.removeEventListener("blur", finish, true);
@@ -67,7 +93,7 @@ ZUI.install(function () {
         };
         function dispose() {
             if (handle._releaseSplit !== dispose) return;
-            handle.onmousedown = handle._releaseSplit = null;
+            handle.onmousedown = handle._releaseSplit = handle._fitSplit = null;
             if (release) release();
         }
         Object.defineProperty(handle,"value",{
@@ -103,6 +129,13 @@ ZUI.install(function () {
         });
         ZUI[name].dragOwner = null;
     }
+    ZUI.on("layout",function (root, shown) {
+        var changed = false;
+        shown(".zui-hsplitter,.zui-vsplitter").forEach(function (handle) {
+            if (handle._fitSplit && handle._fitSplit()) changed = true;
+        });
+        if (changed) ZUI.layout();
+    });
     register("hsplitter","width","clientX");
     register("vsplitter","height","clientY");
 });
