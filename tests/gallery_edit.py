@@ -13,9 +13,9 @@ def check(win, theme):
     def js(expr):
         return evaluate(win, expr)
 
-    def click(selector, double=True):
+    def click(selector, double=True, offset=35):
         box = json.loads(js("JSON.stringify($('" + selector + "')[0].getBoundingClientRect())"))
-        x, y = round(box["left"] + 35), round(box["top"] + box["height"] / 2)
+        x, y = round(box["left"] + offset), round(box["top"] + box["height"] / 2)
         events = [(512, 0), (513, 1), (514, 0)]
         if double:
             events.extend([(515, 1), (514, 0)])
@@ -32,6 +32,19 @@ def check(win, theme):
         js("ZionDevTools.theme('" + theme + "')")
         pump()
         assert js("$('body').hasClass('" + theme + "')") == "true"
+    # WKE can select a word in the next read-only editor when the label is hit.
+    click("#folders button", False)
+    for selector in ("#notify + span", "#notify"):
+        before = js("$('#notify').prop('checked')")
+        click(selector, False, 5)
+        assert js("$('#notify').prop('checked')") != before
+        assert js("getSelection().isCollapsed") == "true"
+        click(selector, True, 5)
+        assert js("$('#notify').prop('checked')") != before
+        assert js("getSelection().isCollapsed") == "true"
+    click("#preview", True, 12)
+    assert js("$('#preview')[0].contains(getSelection().anchorNode) && !!String(getSelection())") == "true"
+    js("getSelection().removeAllRanges()")
     state = "#jobs tbody [field=state]"
     name = "#jobs tbody [field=file]"
     click(state)

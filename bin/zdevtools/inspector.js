@@ -145,13 +145,6 @@
     $("#editing").on("mousedown","button",function (event) {
         if (editing && editing.cell) event.preventDefault();
     });
-    // Old WebKit can extend a double-click selection beyond a non-selectable
-    // cell into the next selectable panel. Keep real editor selection intact.
-    $("#values,#styleRows,#computedRows").on("selectstart mousedown",function (event) {
-        if (event.target.tagName==="INPUT" || event.button>0) return;
-        event.preventDefault();
-        if (event.type==="mousedown" && editing && editing.cell) $("#editValue").blur();
-    });
     $("#properties").on("dblclick",".editable",function (e) {
         if (e.target.tagName==="INPUT") return;
         beginEdit($(this).data("edit"),this);

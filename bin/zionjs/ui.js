@@ -1,6 +1,15 @@
 // WKE's legacy WebKit has no HTMLTemplateElement. Detach before any id lookup.
 (function (bank, ui, $) {
     "use strict";
+    // WKE may move the selection from a user-select:none hit into the next
+    // selectable text. Cancel only selection, leaving focus and clicks intact.
+    document.addEventListener("selectstart",function (event) {
+        var node=event.target;
+        if (node.nodeType===3) node=node.parentNode;
+        if (node && node.nodeType===1 && !node.isContentEditable &&
+                getComputedStyle(node).webkitUserSelect==="none") event.preventDefault();
+    },true);
+
     var hooks = Object.create(null);
     // Keep the original direct children indexed even if a default moves into the page.
     var templates = $(bank).detach().children().get();

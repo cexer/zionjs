@@ -129,14 +129,6 @@ ZUI.install(function () {
     }
     function attach(owner, body, key) {
         mountCollection(owner,body,key);
-        // WKE can extend a double-click on nonselectable cells into adjacent text.
-        $(body).on("mousedown.zionrows selectstart.zionrows",function (event) {
-            if (event.which>1 || $(event.target).closest("input,textarea,select,button,a,pre,[contenteditable]").length) return;
-            if (getComputedStyle(event.target).webkitUserSelect==="text") return;
-            event.preventDefault();
-            if (event.type==="mousedown" && $(document.activeElement).hasClass("zui-inline-editor"))
-                document.activeElement.blur();
-        });
         return {
             rows:function (records,options) { render(owner,body,key,records,options || {}); },
             append:function (records,options) { render(owner,body,key,records,options || {},true); },
@@ -149,7 +141,7 @@ ZUI.install(function () {
                 if (decorate) decorate(row,record);
             },
             dispose:function () {
-                $(body).off(".zionrows").children().each(function () {
+                $(body).children().each(function () {
                     if (this._zuiEndEdit) this._zuiEndEdit();
                 });
                 $(owner).off(".zionrows");
