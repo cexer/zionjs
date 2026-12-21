@@ -52,7 +52,7 @@ guides=[
  ('bridge','C host integration and testing','C 宿主集成与测试'),
  ('themes','Themes & adaptation','主题与适配'),
  ('locale','Languages & localization','多语言'),
- ('zdevtools','zdevtools · Inspect a window','zdevtools · 窗口调试'),
+ ('zdevtools','Debug & Inspect','zdevtools · 窗口调试'),
  ('release','Build, test & deploy','构建、测试与发布'),
  ('template-syntax','Template syntax reference','模板语法参考'),
  ('api','C API reference','C 接口参考'),
