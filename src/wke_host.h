@@ -19,6 +19,8 @@ public:
     bool create(const ZionJSHostConfig&, std::string html, Dispatch dispatch);
     HWND hwnd() const;
     void* webView() const;
+    class ZionJSWindow* debugTarget = nullptr;
+    std::string evaluate(const std::string& code);
     void show();
     void push(const char* name, const std::string& json);
     bool failed() const;

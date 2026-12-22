@@ -7,9 +7,63 @@
 #include <deque>
 #include <stdexcept>
 
-namespace {
+#ifdef ZIONJS_BUILD
+#include "window.h"
+#include "base/resources.h"
+#endif
+
 using Json=std::unique_ptr<cJSON,decltype(&cJSON_Delete)>;
-struct Tool {
+struct ZionJSInspector {
+    bool attached=false, pendingTarget=false, closePending=false;
+    static constexpr UINT_PTR timerId=0x5a44;
+    fs::path ini;
+    ZionJSInspector() {
+        wchar_t path[32768]{};
+        GetModuleFileNameW(nullptr,path,32768);
+        ini=fs::path(path).parent_path()/L"zdevtools.ini";
+    }
+    int setting(const wchar_t* name,int fallback=0) const {
+        return static_cast<int>(GetPrivateProfileIntW(L"Inspector",name,fallback,ini.c_str()));
+    }
+    void save(const wchar_t* key,int value) const {
+        WritePrivateProfileStringW(L"Inspector",key,std::to_wstring(value).c_str(),ini.c_str());
+    }
+    void remember(HWND h) const {
+        WINDOWPLACEMENT wp{sizeof(wp)};
+        if (!GetWindowPlacement(h,&wp)) return;
+        auto r=wp.rcNormalPosition;
+        save(L"left",r.left);
+        save(L"top",r.top);
+        save(L"width",r.right-r.left);
+        save(L"height",r.bottom-r.top);
+    }
+    void restore(HWND h) const {
+        WINDOWPLACEMENT wp{sizeof(wp)};
+        if (!GetWindowPlacement(h,&wp)) return;
+        auto& r=wp.rcNormalPosition;
+        int width=setting(L"width"), height=setting(L"height");
+        if (width<100 || height<100 || width>32768 || height>32768) return;
+        int x=std::clamp(setting(L"left"),-100000,100000);
+        int y=std::clamp(setting(L"top"),-100000,100000);
+        r={x,y,x+width,y+height};
+        MONITORINFO info{sizeof(info)};
+        if (!GetMonitorInfoW(MonitorFromRect(&r,MONITOR_DEFAULTTONEAREST),&info)) return;
+        auto area=info.rcWork;
+        OffsetRect(&area,info.rcMonitor.left-area.left,info.rcMonitor.top-area.top);
+        LONG w=std::min<LONG>(width,area.right-area.left);
+        LONG ht=std::min<LONG>(height,area.bottom-area.top);
+        r.left=std::clamp(r.left,area.left,area.right-w);
+        r.top=std::clamp(r.top,area.top,area.bottom-ht);
+        r.right=r.left+w;
+        r.bottom=r.top+ht;
+        wp.showCmd=SW_HIDE;
+        SetWindowPlacement(h,&wp);
+    }
+    void showPanel();
+    void pump();
+    void publish() {
+        post("document","{\"file\":"+quote(live->file.u8string())+",\"nodes\":"+live->tree+"}");
+    }
     fs::path bin,entry,mock;
     Preview panel;
     std::unique_ptr<Preview> live,loading;
@@ -34,7 +88,11 @@ struct Tool {
             if (themes.size()>1) themes+=",";
             themes+=quote(item.path().stem().u8string());
         }
-        return "{\"os\":"+quote(languages())+",\"themes\":"+themes+"]}";
+        return "{\"os\":"+quote(languages())+",\"themes\":"+themes+
+            "],\"attached\":"+(attached?"true":"false")+
+            ",\"treeSplit\":"+std::to_string(setting(L"treeSplit"))+
+            ",\"propertySplit\":"+std::to_string(setting(L"propertySplit"))+
+            ",\"streamSplit\":"+std::to_string(setting(L"streamSplit"))+"}";
     }
     void result(const std::string& kind,const std::string& text) {
         if (output.size()>=250) output.pop_front();
@@ -64,7 +122,6 @@ struct Tool {
         watch.clear();
         watch.add(entry.parent_path());
         watch.add(bin/L"zionjs");
-        watch.add(bin/L"zdevtools");
         auto languages=entry.parent_path().parent_path()/L"lang";
         if (fs::is_directory(languages)) watch.add(languages);
         if (!mock.empty()) watch.add(mock.parent_path());
@@ -96,23 +153,49 @@ struct Tool {
         int w=previewRect.right-previewRect.left;
         int left=std::max(area.left,area.right-w);
         UINT flags=SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE;
-        SetWindowPos(panel.hwnd,nullptr,area.left,area.top,0,0,flags);
         SetWindowPos(next,nullptr,left,area.top,0,0,flags);
     }
     void tick();
     void load();
-} tool;
+};
+
+namespace {
 
 LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR context) {
     auto& doc=*reinterpret_cast<Preview*>(context);
+    auto& tool=*doc.inspector;
+    if (&doc==&tool.panel) {
+        // A host with its own GetMessage loop has no ZionJS loop to reap WM_CLOSE.
+        if (tool.attached && msg==WM_CLOSE) {
+            if (tool.busy) tool.closePending=true;
+            else zionjsDestroyWindow(doc.window);
+            return 0;
+        }
+        if (msg==WM_TIMER && wp==ZionJSInspector::timerId) { tool.pump(); return 0; }
+        if (msg==WM_DESTROY) {
+            KillTimer(h,ZionJSInspector::timerId);
+            tool.remember(h);
+        }
+    } else if (msg==WM_KEYDOWN && wp==VK_F12) {
+        if (IsIconic(tool.panel.hwnd)) ShowWindow(tool.panel.hwnd,SW_RESTORE);
+        SetForegroundWindow(tool.panel.hwnd);
+        return 0;
+    }
     if (msg==WM_NCDESTROY) {
         RemoveWindowSubclass(h,proc,id);
         doc.hwnd=nullptr;
-        if (&doc==&tool.panel) zionjsQuitLoop();
+        if (&doc==&tool.panel) {
+            if (!tool.attached) zionjsQuitLoop();
+#ifdef ZIONJS_BUILD
+            else if (tool.live && !tool.live->window->closing()) {
+                try { tool.live->evaluate("ZionDevTools.detach()"); } catch (...) {}
+            }
+#endif
+        }
     } else if (msg==WM_DROPFILES) {
         auto drop=reinterpret_cast<HDROP>(wp);
         wchar_t file[32768]{};
-        if (DragQueryFileW(drop,0,file,32768)) {
+        if (!tool.attached && DragQueryFileW(drop,0,file,32768)) {
             try { tool.request(file); } catch (...) { tool.log("Invalid file"); }
         }
         DragFinish(drop);
@@ -125,6 +208,7 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR 
 
 const char* webCall(ZionJSWindow*,const char* method,const char* args,void* context) {
     auto& doc=*static_cast<Preview*>(context);
+    auto& tool=*doc.inspector;
     try {
         std::string key(method);
         if (&doc==&tool.panel) {
@@ -137,6 +221,9 @@ const char* webCall(ZionJSWindow*,const char* method,const char* args,void* cont
                 tool.reply=tool.settings();
                 return tool.reply.c_str();
             }
+            if (key=="split" && n>0 && n<=8192 &&
+                    (text=="treeSplit" || text=="propertySplit" || text=="streamSplit"))
+                tool.save(fs::u8path(text).c_str(),n);
             if (key=="styles") {
                 tool.styleMode=(text=="rules" || text=="computed") ? text : "";
                 tool.lastStyles.clear();
@@ -167,8 +254,8 @@ const char* webCall(ZionJSWindow*,const char* method,const char* args,void* cont
                 tool.reply=attrs+"}";
                 return tool.reply.c_str();
             }
-            if (key=="open") tool.open=true;
-            if (key=="reload" && !tool.entry.empty()) tool.reloadAt=GetTickCount64();
+            if (!tool.attached && key=="open") tool.open=true;
+            if (!tool.attached && key=="reload" && !tool.entry.empty()) tool.reloadAt=GetTickCount64();
             if (key=="pick") tool.pick=true;
             if (key=="inspect") {
                 auto id=cJSON_GetObjectItemCaseSensitive(data.get(),"instance");
@@ -206,14 +293,19 @@ const char* webCall(ZionJSWindow*,const char* method,const char* args,void* cont
 }
 
 void console(ZionJSWindow*,int,const char* source,int,const char* message,void* context) {
+    auto& tool=*static_cast<Preview*>(context)->inspector;
     if (context==&tool.panel) tool.log(std::string("DevTools · ")+source+" "+message);
     else if (context==tool.live.get() || context==tool.loading.get()) tool.result(source,message);
 }
-void framework(int level,const char* source,int line,const char* text,void*) {
+#ifndef ZIONJS_BUILD
+void framework(int level,const char* source,int line,const char* text,void* context) {
+    auto& tool=*static_cast<ZionJSInspector*>(context);
     if (level>=ZIONJS_LOG_WARNING)
         tool.log(std::string(source)+"("+std::to_string(line)+") "+text);
 }
-void create(Preview& doc,bool debug) {
+#endif
+void create(ZionJSInspector& tool,Preview& doc,bool debug) {
+    doc.inspector=&tool;
     auto entry=doc.file.u8string();
     ZionJSWindowOptions opts{};
     opts.size=sizeof(opts);
@@ -233,10 +325,21 @@ void create(Preview& doc,bool debug) {
         doc.hwnd=nullptr;
         throw std::runtime_error("Cannot attach to window");
     }
-    DragAcceptFiles(doc.hwnd,TRUE);
+    if (!tool.attached) DragAcceptFiles(doc.hwnd,TRUE);
+}
 }
 
-void Tool::load() {
+void ZionJSInspector::showPanel() {
+    panel.file=bin/L"zionjs/devtools/inspector.xml";
+    create(*this,panel,false);
+    restore(panel.hwnd);
+    if (!SetTimer(panel.hwnd,timerId,32,nullptr) || !zionjsShowWindow(panel.window)) {
+        zionjsDestroyWindow(panel.window);
+        throw std::runtime_error("Cannot show inspector");
+    }
+}
+
+void ZionJSInspector::load() {
     reloadAt=0;
     started=GetTickCount64();
     loading=std::make_unique<Preview>();
@@ -269,12 +372,12 @@ void Tool::load() {
         std::unique_ptr<char,decltype(&cJSON_free)> result(cJSON_PrintUnformatted(data.get()),cJSON_free);
         if (result) loading->replies=result.get();
     }
-    create(*loading,true);
+    create(*this,*loading,true);
 }
 
 // Only the inspector can request this operation. Resolve the current XML
 // or a template or stylesheet under this preview's resource roots, never a command.
-void Tool::openSource() {
+void ZionJSInspector::openSource() {
     std::string name;
     name.swap(openFile);
     if (!live) return;
@@ -307,7 +410,7 @@ void Tool::openSource() {
     }
 }
 
-void Tool::targetCommands() {
+void ZionJSInspector::targetCommands() {
     if (hover>=0) {
         live->evaluate("ZionDevTools.hover("+std::to_string(hover)+")");
         hover=-1;
@@ -348,12 +451,12 @@ void Tool::targetCommands() {
     }
 }
 
-void Tool::tick() {
+void ZionJSInspector::tick() {
     if (!panel.hwnd) return;
     retired.erase(std::remove_if(retired.begin(),retired.end(),[](const auto& x){return !x->hwnd;}),retired.end());
     if (open) { open=false; choose(); }
     if (!openFile.empty()) openSource();
-    if (watch.changed() && watching) reloadAt=GetTickCount64()+220;
+    if (!attached && watch.changed() && watching) reloadAt=GetTickCount64()+220;
     if (live && !live->hwnd) {
         edits.clear();
         scripts.clear();
@@ -390,12 +493,18 @@ void Tool::tick() {
             nextStyles=0;
             changeTheme=!targetTheme.empty();
             hover=-1;
-            post("document","{\"file\":"+quote(live->file.u8string())+",\"nodes\":"+live->tree+"}");
+            publish();
             status("Loaded · "+std::to_string(GetTickCount64()-started)+" ms · "+live->file.u8string());
         } else if (GetTickCount64()-started>10000) throw std::runtime_error("Preview timed out");
     }
-    if (!loading && reloadAt && GetTickCount64()>=reloadAt) load();
+    if (!attached && !loading && reloadAt && GetTickCount64()>=reloadAt) load();
     if (live && live->hwnd) {
+        if (pendingTarget) {
+            if (live->evaluate("typeof window.ZionDevTools")!="object") return;
+            pendingTarget=false;
+            publish();
+            post("status",quote(live->file.u8string()));
+        }
         targetCommands();
         if (pick) live->evaluate("ZionDevTools.pick(!ZionDevTools.picking())");
         if (inspect && live->evaluate("ZionDevTools.inspect("+std::to_string(inspect)+","+std::to_string(instance)+")")!="true")
@@ -432,16 +541,45 @@ void Tool::tick() {
     }
 }
 
-void CALLBACK tick(HWND,UINT,UINT_PTR,DWORD) {
-    if (tool.busy) return;
-    tool.busy=true;
-    try { tool.tick(); }
-    catch (const std::exception& e) { tool.dispose(tool.loading); tool.status(e.what()); }
-    tool.busy=false;
-}
+void ZionJSInspector::pump() {
+    if (busy) return;
+    busy=true;
+    try { tick(); }
+    catch (const std::exception& e) { dispose(loading); status(e.what()); }
+    busy=false;
+    if (closePending && panel.hwnd) PostMessageW(panel.hwnd,WM_CLOSE,0,0);
 }
 
+#ifdef ZIONJS_BUILD
+void ZionJSWindow::openDevTools() {
+    if (!document_.debug()) throw std::runtime_error("Enable DevTools before creating the window");
+    if (auto existing=inspectorWindow()) {
+        if (IsIconic(existing->hwnd())) ShowWindow(existing->hwnd(),SW_RESTORE);
+        SetForegroundWindow(existing->hwnd());
+        return;
+    }
+    inspector_=std::make_shared<ZionJSInspector>();
+    auto& tool=*inspector_;
+    tool.bin=ZResources::moduleDir();
+    tool.attached=tool.pendingTarget=true;
+    tool.live=std::make_unique<Preview>();
+    tool.live->file=document_.debugPath();
+    tool.live->parse(document_.debugXml());
+    tool.live->window=this;
+    tool.live->hwnd=hwnd();
+    tool.showPanel();
+}
+
+ZionJSWindow* ZionJSWindow::inspectorWindow() const {
+    return inspector_ && inspector_->panel.hwnd ? inspector_->panel.window : nullptr;
+}
+
+void ZionJSWindow::forwardConsole(const char* source,const char* text) {
+    if (inspectorWindow()) inspector_->result(source,text);
+}
+#else
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
+    ZionJSInspector tool;
     try {
         wchar_t path[32768]{};
         GetModuleFileNameW(nullptr,path,32768);
@@ -455,22 +593,16 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
             else file=fs::absolute(arg);
         }
         LocalFree(argv);
-        if (file.empty()) file=tool.bin/L"tests/gallary.xml";
-        ZionJSLogOptions log{ZIONJS_LOG_WARNING,framework,nullptr};
+        ZionJSLogOptions log{ZIONJS_LOG_WARNING,framework,&tool};
         zionjsSetLogOptions(&log);
-        tool.panel.file=tool.bin/L"zdevtools/inspector.xml";
-        create(tool.panel,false);
-        zionjsShowWindow(tool.panel.window);
-        tool.request(file);
-        auto timer=SetTimer(nullptr,0,32,tick);
-        if(!timer) throw std::runtime_error("Cannot start monitor");
+        tool.showPanel();
+        if (!file.empty()) tool.request(file);
         while (tool.panel.hwnd) {
             int result=zionjsRunLoop();
             if (result==0) break;
             if (!tool.panel.hwnd) throw std::runtime_error(zionjsGetLastError());
             tool.status(zionjsGetLastError());
         }
-        KillTimer(nullptr,timer);
         if(tool.live && tool.live->hwnd) zionjsDestroyWindow(tool.live->window);
         if(tool.loading && tool.loading->hwnd) zionjsDestroyWindow(tool.loading->window);
         zionjsSetLogOptions(nullptr);
@@ -480,3 +612,4 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
         return 1;
     }
 }
+#endif

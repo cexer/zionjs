@@ -84,7 +84,7 @@ for p in files:
     if p.stem=="api":
         from c_api import signatures
         entries=re.findall(r'<article id="(zionjs\w+)">',text)
-        assert len(entries)==len(signatures)==26 and set(entries)==set(signatures)
+        assert len(entries)==len(signatures)==27 and set(entries)==set(signatures)
         assert all(getattr(dll, name) for name in entries)
     if p.stem in ("root","attributes"):
         lesson=re.search(r'<section class="lesson">(.*?)</section>',text,re.S)
@@ -110,6 +110,7 @@ for p in files:
     if p.stem == "zdevtools":
         lang="en_US" if p.parent==pages else "zh_CN"
         assert "zdevtools.exe" in text and "mock.json" in text and "$0.id" in text
+        assert 'id="f12"' in text and "zionjsOpenDevTools" in text and "zdevtools.ini" in text
         assert 'id="console"' in text and 'id="inspect"' in text
         assert "zdevtools-"+lang+".png" in text and "INSPECTOR" not in text
     if p.stem == "index":

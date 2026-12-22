@@ -14,9 +14,9 @@ def reference(zh, code, md):
 
     text = md(t(
         '# C API reference\n\n'
-        'This is the complete reference for the ZionJS x64 C ABI. Start with [C host integration and testing](bridge.html) for a guided program; use this page for every type, ownership rule and exported function. All function signatures are extracted from [zionjs.h](include/zionjs.h), and `site/check.py` verifies that the documented function set equals the public exports (26 functions at ABI 1.0).',
+        'This is the complete reference for the ZionJS x64 C ABI. Start with [C host integration and testing](bridge.html) for a guided program; use this page for every type, ownership rule and exported function. All function signatures are extracted from [zionjs.h](include/zionjs.h), and `site/check.py` verifies that the documented function set equals the public exports (ABI 1.0).',
         '# C 接口参考\n\n'
-        '本页是 ZionJS x64 C ABI 的完整参考。第一次接入请先读 [C 宿主集成与测试](bridge.html) 的逐步示例；查类型、所有权规则和全部导出函数时使用本页。全部函数原型直接从 [zionjs.h](include/zionjs.h) 提取，`site/check.py` 会校验文档函数集合与公开导出（ABI 1.0 共 26 个函数）完全一致。'))
+        '本页是 ZionJS x64 C ABI 的完整参考。第一次接入请先读 [C 宿主集成与测试](bridge.html) 的逐步示例；查类型、所有权规则和全部导出函数时使用本页。全部函数原型直接从 [zionjs.h](include/zionjs.h) 提取，`site/check.py` 会校验文档函数集合与公开导出（ABI 1.0）完全一致。'))
 
     text += md(t(
         '## Quick facts\n\n'

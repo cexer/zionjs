@@ -16,6 +16,7 @@
 /bin/tests/*.html
 /bin/zionjs/*.html
 /bin/log/
+/bin/zdevtools.ini
 /bin/tests/*.tmp
 /bin/*.pdb
 /bin/*.ilk

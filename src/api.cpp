@@ -50,6 +50,9 @@ const char* zionjsGetOSLanguage(void) {
 }
 
 void zionjsEnableDevTools(int enabled) { devToolsEnabled = enabled != 0; }
+int zionjsOpenDevTools(ZionJSWindow* w) {
+    return execute([&]{ runtime().window(w).openDevTools(); });
+}
 int zionjsIsDevToolsEnabled(void) { return devToolsEnabled; }
 
 uint32_t zionjsGetVersion(void) { return ZIONJS_ABI_VERSION; }

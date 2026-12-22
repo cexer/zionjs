@@ -189,6 +189,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE prev,PWSTR tail,int show) {
     /* The callback lends this buffer to ZionJS. The host still owns it. */
     host.reply=zionjsAlloc(REPLY_BYTES);
     if (!host.reply) { lua_close(host.lua); return 6; }
+    /* Interactive samples can be inspected in place. Smoke runs test production mode. */
+    if (!host.smoke && !multi) zionjsEnableDevTools(1);
     ZionJSWindow* window=zionjsCreateWindow(&opts);
     int code=1;
     if (window && multi) code=runPair(window,opts,&host);

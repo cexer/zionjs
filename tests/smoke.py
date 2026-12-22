@@ -622,8 +622,8 @@ def run(root):
     with tempfile.TemporaryDirectory(prefix="ZionJS 移动测试 ") as directory:
         test = Path(directory)
         home = test / "bin"
-        shutil.copytree(root / "bin",home,ignore=shutil.ignore_patterns("log","*.html","*.pdb","*-d.*"))
-        assert all(f.suffix.lower()==".dll" or f.name in ("zionjs","tests","tests.exe","zdevtools","zdevtools.exe") for f in home.iterdir())
+        shutil.copytree(root / "bin",home,ignore=shutil.ignore_patterns("log","zdevtools.ini","*.html","*.pdb","*-d.*"))
+        assert all(f.suffix.lower()==".dll" or f.name in ("zionjs","tests","tests.exe","zdevtools.exe") for f in home.iterdir())
         ui=home/"tests"
         def demo(name,extra=(),ok=True):
             from datetime import date

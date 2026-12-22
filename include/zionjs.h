@@ -46,6 +46,8 @@ ZIONJS_API uint32_t __cdecl zionjsGetVersion(void);
    Enabled windows use an in-memory render and load the developer probe. */
 ZIONJS_API void __cdecl zionjsEnableDevTools(int enabled);
 ZIONJS_API int __cdecl zionjsIsDevToolsEnabled(void);
+/* UI thread. Open or focus the inspector of a debug-enabled window. */
+ZIONJS_API int __cdecl zionjsOpenDevTools(ZionJSWindow* window);
 
 /* Process-wide minimum level. Called synchronously on the emitting thread.
    source and message are borrowed UTF-8 strings, valid only during the call. */

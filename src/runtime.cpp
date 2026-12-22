@@ -102,6 +102,8 @@ ZionJSWindow& ZionJSRuntime::window(ZionJSWindow* w) const {
     return *w;
 }
 void ZionJSRuntime::release(ZionJSWindow* w) {
+    // Inspector callbacks borrow the target's session until the panel is gone.
+    if (auto panel=w->inspectorWindow()) release(panel);
     auto it = std::find_if(windows_.begin(),windows_.end(),[w](const auto& p){return p.get()==w;});
     auto owned = std::move(*it);
     windows_.erase(it);

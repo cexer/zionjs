@@ -29,6 +29,7 @@ for lib, name, result, args in [
     (z, "zionjsGetCacheState", string, [ptr]),
     (z, "zionjsEnableDevTools", None, [c.c_int]),
     (z, "zionjsIsDevToolsEnabled", c.c_int, []),
+    (z, "zionjsOpenDevTools", c.c_int, [ptr]),
     (z, "zionjsGetLastError", string, []),
     (z, "zionjsLoadTranslateTable", c.c_int, [string]),
     (w, "wkeRunJS", c.c_longlong, [ptr, string]),
@@ -89,7 +90,10 @@ def test_gate():
         assert snapshot == cache.read_bytes() and b"data-z-source" not in snapshot
         assert z.zionjsGetCacheState(debug) == b"memory"
         assert z.zionjsGetCacheState(again) == b"hit"
+        assert not z.zionjsOpenDevTools(None)
         for win in [normal, again]:
+            assert not z.zionjsOpenDevTools(win)
+            assert b"Enable DevTools" in z.zionjsGetLastError()
             assert evaluate(win, "typeof window.ZionDevTools") == "undefined"
             assert evaluate(win, "$('[data-z-source]').length===0") == "true"
             assert evaluate(win, "$('style').text().indexOf('data-z-sheet')===-1") == "true"
@@ -180,7 +184,7 @@ def check_dividers(panel, js):
 
 def test_inspector():
     import xml.etree.ElementTree as ET
-    ui = home/"zdevtools"
+    ui = home/"zionjs/devtools"
     supported = {"window","style","script","panel","static","checkbox","dropbox","editbox",
                  "tabstrip","tab","tablayout","hlayout","vlayout","hsplitter","vsplitter",
                  "pushbutton","listbox","item"}
@@ -190,7 +194,7 @@ def test_inspector():
     replies[b"settings"] = c.create_string_buffer(b'{"os":"zh_CN","themes":["modern","win98","winxp"]}')
     replies[b"source"] = c.create_string_buffer(b'"<example height=\\"auto\\"/>"')
     replies[b"attributes"] = c.create_string_buffer(b'{"height":"auto","width":"50%"}')
-    panel = create(home/"zdevtools/inspector.xml")
+    panel = create(home/"zionjs/devtools/inspector.xml")
     pump()
     def js(code):
         return evaluate(panel,code)

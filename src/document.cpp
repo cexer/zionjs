@@ -232,6 +232,7 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
     cache.replace_extension(L".html");
     app_ = path.parent_path();
     html_ = inlineAssets((preview || debug_) ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
+    if (debug_) { debugPath_=path; debugXml_=std::move(xml); }
     loadIcon(config_,path.parent_path(),pugi::as_utf8(window.attribute(L"icon").value()),html_);
     ZIONJS_DEBUG("Document %s size=%dx%d bytes=%zu elapsed=%llums",entry.c_str(),
                  config_.width,config_.height,html_.size(),GetTickCount64()-start);

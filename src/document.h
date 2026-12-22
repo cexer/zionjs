@@ -8,6 +8,9 @@
 class ZionJSDocument final {
 public:
     explicit ZionJSDocument(const std::string& entry, bool preview);
+    bool debug() const { return debug_; }
+    const auto& debugPath() const { return debugPath_; }
+    const auto& debugXml() const { return debugXml_; }
     const ZionJSHostConfig& config() const { return config_; }
     std::string takeHtml() { return std::move(html_); }
     const char* cacheState() const { return renderer_.cacheState(); }
@@ -17,6 +20,8 @@ public:
 
 private:
     const bool debug_;
+    std::filesystem::path debugPath_;
+    std::string debugXml_;
     const std::filesystem::path bin_;
     std::filesystem::path app_;
     std::map<std::string, std::vector<std::string>> themeFiles_;

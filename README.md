@@ -36,7 +36,7 @@ The compact [gallary.xml](bin/tests/gallary.xml) and [counter example](examples/
 
 ## Inspect a live window with zdevtools
 
-Extract the [x64 SDK](https://github.com/cexer/zionjs/releases/latest) and launch `bin/zdevtools.exe`. Choose **Pick** and click the gallery search box. The inspector connects its XML declaration to the live HTML, box model and layout rules. In **Console**, run `$0.id` to check which element you selected.
+Extract the [x64 SDK](https://github.com/cexer/zionjs/releases/latest) and press **F12** in `bin/tests.exe`. Alternatively, start `bin/zdevtools.exe` and open `bin/tests/gallary.xml`. Choose **Pick** and click the gallery search box. The inspector connects its XML declaration to the live HTML, box model and layout rules. In **Console**, run `$0.id` to check which element you selected.
 
 Drop your own trusted XML onto either window. Double-click a property or CSS value to try a change. Save the source to reload the preview. See the [zdevtools guide](https://cexer.github.io/zionjs/zdevtools.html) or the [offline manual](docs/zdevtools.md).
 

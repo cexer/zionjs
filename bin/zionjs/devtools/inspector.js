@@ -33,6 +33,12 @@
         noReady:["No ready preview","预览尚未就绪"], themeError:["Theme unavailable","主题不可用"],
         dropped:["events dropped","条事件已丢弃"], themeModern:["Modern","现代"]
     };
+    if (settings.attached) {
+        labels.previewLabel=["Target","目标"];
+        labels.temporary=["Live window only · Source unchanged","只修改当前窗口，源文件不变"];
+        labels.command=["Run JavaScript in the live window · Enter to run · $0 selected element",
+                        "在目标窗口执行 JavaScript · 回车运行 · $0 为选中元素"];
+    }
     function t(key) { return labels[key][lang==="zh_CN"?1:0]; }
     function local(text) {
         return String(text).replace("Preview closed · Reload to reopen",t("closed"))
@@ -328,6 +334,9 @@
         field.val("").focus();
     }
     function translate() {
+        var dictionary={};
+        Object.keys(labels).forEach(function (key) { dictionary[key]=t(key); });
+        ZI18N.init(dictionary);
         ["editTip","addField","commitEdit","cancelEdit","deleteEdit","open","pick","reload","toolLabel","previewLabel","propertyLabel",
             "rulesTab","computedTab","eventTab","consoleTab","clear","run"].forEach(function (k) {
             $("#"+k).text(t(k));
@@ -366,6 +375,18 @@
         mode(name==="eventPage" ? "events" : "console");
     });
     function configure() {
+        if (settings.attached) {
+            $("#open,#reload").hide();
+            $("#watch").closest("label").hide();
+        }
+        // Restore the outer limits before sizing their nested panes.
+        ["streamSplit","propertySplit","treeSplit"].forEach(function (id) {
+            var split=$("#"+id);
+            if (settings[id]>0) split[0].value=settings[id];
+            split.on("change",function () {
+                api.call("split",{value:id,index:Math.round(this.value)});
+            });
+        });
         var languages=[{name:"zh_CN",displayName:"简体中文"},{name:"en_US",displayName:"English"}];
         var themes=settings.themes.map(function (key) {
             return {name:key,displayName:{win98:"Win98",winxp:"Windows XP",modern:t("themeModern")}[key] || key};

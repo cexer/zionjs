@@ -1,6 +1,6 @@
 # zdevtools
 
-Use the x64 inspector with trusted local ZionJS windows. Build the solution with `build.bat r` and open `bin/zdevtools.exe`. It starts with the component gallery. Drag an XML file onto either window, use **Open XML**, or pass the path on the command line. The XML root must be `window`. Existing XML and ZUT files need no annotations.
+Use the x64 inspector with trusted local ZionJS windows. Build the solution with `build.bat r` and open `bin/zdevtools.exe`. It starts empty. To follow the gallery example, open `bin/tests/gallary.xml`. Drag an XML file onto either window, use **Open XML**, or pass the path on the command line. The XML root must be `window`. Existing XML and ZUT files need no annotations.
 
 ## Try ZTrayIt
 
@@ -67,7 +67,27 @@ A new preview compiles in memory and replaces the previous window after startup 
 
 The host reads a UTF-8 JSON object mapping native method names to fixed JSON replies. Place `mock.json` in the directory containing the entry XML. An explicit `--mock path.json` takes precedence. Keep application fixtures in the application repository. An unhandled application method returns `{"ok":false}`. This preview does not run the application's native code, update real tray icons or save the application's settings.
 
+## Inspect a running window with F12
+
+Open `bin/tests.exe`, change a field and press **F12**. The inspector reads the existing window, including its current values, XML tree and event stream. Console expressions run in that page and can call the real host. Enable this only for trusted development sessions. Closing the inspector leaves the application running. Closing the target closes its inspector.
+
+Both modes use `bin/zionjs/devtools/`. The DLL loads the inspector on demand without starting another EXE. Use the standalone tool to open other XML files, supply mock replies and hot-reload a preview. The attached inspector leaves window creation and reloading to the application.
+
+The inspector saves its normal position, size and three divider positions in `zdevtools.ini` beside the running EXE. The directory must be writable to retain changes. Starting the standalone tool does not reopen a previous file.
+
+### Inspect the running ZTrayIt application
+
+Exit an existing ZTrayIt instance from its tray menu, then run this command from the extracted application directory.
+
+```powershell
+.\ztrayit.exe --enable-devtools
+```
+
+The inspector opens at startup. Choose **Pick**, click a control and enter `$0.id` in Console. The window uses its actual settings and native callbacks. No `mock.json` is loaded. Close the inspector and press **F12** in the app to reopen it. The switch applies to this ZionJS session only and is off by default.
+
 ## Debug window creation
+
+Call `zionjsEnableDevTools(1)` before creating the target. Restore the previous setting afterwards to limit instrumentation to that window. Press F12 or call `int zionjsOpenDevTools(ZionJSWindow* window)` from a menu on the owning UI thread. The function opens or focuses that window’s inspector. It returns 1 on success, or 0 for an invalid or uninstrumented window or missing resources. Read `zionjsGetLastError()` for the reason.
 
 The process default is off. Set it on the UI thread before creating a window. The inspector enables the probe only for its preview windows.
 
@@ -76,6 +96,9 @@ int previous = zionjsIsDevToolsEnabled();
 zionjsEnableDevTools(1);
 ZionJSWindow *preview = zionjsCreateWindow(&options);
 zionjsEnableDevTools(previous);
+/* Optional menu action on the UI thread. Returns 1 on success, 0 on failure. */
+if (preview && !zionjsOpenDevTools(preview))
+    fprintf(stderr, "%s\n", zionjsGetLastError());
 ```
 
 With debugging enabled the document bypasses the HTML cache, marks emitted nodes and loads `bin/zionjs/devtools.js`. Ordinary windows keep the standard compiler output. The switch alone does not start the inspector or attach to another process. The independent `options.preview` flag accepts absolute local XML paths and disables disk caching.

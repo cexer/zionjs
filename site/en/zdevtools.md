@@ -1,6 +1,6 @@
 ## Find out why a control has its current size {#inspect}
 
-Open `bin/zdevtools.exe` in the extracted [Windows x64 SDK](https://github.com/cexer/zionjs/releases/latest). The gallery and the inspector open in separate windows. The gallery renders your UI in WKE. The inspector connects each visible instance to its XML declaration, component template and live DOM.
+Open `bin/zdevtools.exe` in the extracted [Windows x64 SDK](https://github.com/cexer/zionjs/releases/latest). The inspector starts empty. Open `bin/tests/gallary.xml` to launch the gallery in a separate window. The gallery renders your UI in WKE. The inspector connects each visible instance to its XML declaration, component template and live DOM.
 
 1. Click **Pick** or press **Ctrl+Shift+C**. Move over the search field at the top of the gallery and click it. The blue outline stays on the field. Escape cancels picking.
 2. Read the selected line in [gallary.xml](bin/tests/gallary.xml). The editbox has an ID and a placeholder, but no width.
@@ -68,7 +68,27 @@ The inspector supplies JSON replies to application methods. Put a UTF-8 `mock.js
 
 An explicit `--mock path.json` overrides the sibling file. For a complete example, download [ZTrayIt](https://github.com/cexer/ztrayit) and keep its [app.xml](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml), [mock.json](https://github.com/cexer/ztrayit/blob/master/bin/ui/mock.json), scripts and language files together. Open the XML and select **Profiles**. Pick the delete button on the fifth row. Its declaration is shared with the first row, but its instance number and rectangle differ. The inspector uses simulated records and does not launch the ZTrayIt tray process.
 
+## Inspect a running window with F12 {#f12}
+
+Open `bin/tests.exe`, change a field and press **F12**. The inspector reads the existing window, including its current values, XML tree and event stream. Console expressions run in that page and can call the real host. Enable this only for trusted development sessions. Closing the inspector leaves the application running. Closing the target closes its inspector.
+
+Both modes use `bin/zionjs/devtools/`. The DLL loads the inspector on demand without starting another EXE. Use the standalone tool to open other XML files, supply mock replies and hot-reload a preview. The attached inspector leaves window creation and reloading to the application.
+
+The inspector saves its normal position, size and three divider positions in `zdevtools.ini` beside the running EXE. The directory must be writable to retain changes. Starting the standalone tool does not reopen a previous file.
+
+### Inspect the running ZTrayIt application
+
+Exit an existing ZTrayIt instance from its tray menu, then run this command from the extracted application directory.
+
+```powershell
+.\ztrayit.exe --enable-devtools
+```
+
+The inspector opens at startup. Choose **Pick**, click a control and enter `$0.id` in Console. The window uses its actual settings and native callbacks. No `mock.json` is loaded. Close the inspector and press **F12** in the app to reopen it. The switch applies to this ZionJS session only and is off by default.
+
 ## Enable instrumentation from C {#host}
+
+Call `zionjsEnableDevTools(1)` before creating the target. Restore the previous setting afterwards to limit instrumentation to that window. Press F12 or call `int zionjsOpenDevTools(ZionJSWindow* window)` from a menu on the owning UI thread. The function opens or focuses that window’s inspector. It returns 1 on success, or 0 for an invalid or uninstrumented window or missing resources. Read `zionjsGetLastError()` for the reason.
 
 For a custom host, set the default on the UI thread before creating the window. Start with initialized [window options](bridge.html).
 
@@ -81,6 +101,9 @@ if (!window) {
     fprintf(stderr, "%s\n", zionjsGetLastError());
     return 1;
 }
+/* Optional menu action on the UI thread. Returns 1 on success, 0 on failure. */
+if (window && !zionjsOpenDevTools(window))
+    fprintf(stderr, "%s\n", zionjsGetLastError());
 ```
 
 The default is off. Each window samples it once. Enabling instrumentation adds source markers and the probe and bypasses the HTML cache. It does not launch the inspector or attach to an existing process. Independently, `options.preview = 1` accepts an absolute local XML path and disables disk caching. See the [C API](api.html) and [deployment guide](release.html).

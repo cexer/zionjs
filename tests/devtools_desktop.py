@@ -57,7 +57,7 @@ def run():
             return '<window buttons="close" title="'+name+'"><style src="test.css"/><div>Preview</div></window>'
         css.write_text("body{color:red}")
         replace(document("First"))
-        app = subprocess.Popen([str(root/"bin/zdevtools.exe"), str(file)], cwd=root/"bin")
+        app = subprocess.Popen([str(root/"bin/zdevtools.exe")], cwd=root/"bin")
         def windows():
             items = {}
             def visit(h, unused):
@@ -94,7 +94,13 @@ def run():
             raise AssertionError((title, windows()))
         try:
             panel = wait("ZionJS DevTools")
+            time.sleep(.6)
+            assert list(windows()) == ["ZionJS DevTools"], windows()
+            position = gui.GetWindowRect(panel)
+            drop(panel, file)
             first = wait("First")
+            assert gui.GetWindowRect(panel) == position
+            print("Empty start and stable inspector placement passed")
             replace("<window>")
             time.sleep(.75)
             assert windows().get("First") == first
@@ -118,6 +124,25 @@ def run():
             gui.PostMessage(panel, 16, 0, 0)
             assert app.wait(4) == 0
             print("XML atomic save, CSS watch, invalid XML and JS recovery, close passed")
+            app = subprocess.Popen([str(root/"bin/tests.exe")], cwd=root/"bin")
+            target = wait("ZionJS")
+            def f12():
+                gui.SendMessage(target, 0x100, 0x7b, 1)
+                gui.SendMessage(target, 0x101, 0x7b, 1)
+                return wait("ZionJS DevTools")
+            panel = f12()
+            assert gui.GetWindowRect(panel) == position
+            assert f12() == panel and windows().get("ZionJS") == target
+            gui.PostMessage(panel, 16, 0, 0)
+            for _ in range(60):
+                if not gui.IsWindow(panel):
+                    break
+                time.sleep(.05)
+            assert not gui.IsWindow(panel) and windows() == {"ZionJS": target}
+            panel = f12()
+            gui.PostMessage(target, 16, 0, 0)
+            assert app.wait(4) == 0 and not gui.IsWindow(panel)
+            print("F12 reuse, placement, independent close and target shutdown passed")
         finally:
             if app.poll() is None:
                 app.terminate()

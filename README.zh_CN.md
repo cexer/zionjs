@@ -36,7 +36,7 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 ## 用 zdevtools 调试窗口
 
-解压 [x64 SDK](https://github.com/cexer/zionjs/releases/latest)，运行 `bin/zdevtools.exe`。点击「拾取」，再点组件画廊的搜索框，就能对照 XML 声明、实际 HTML、盒模型和布局规则。在「控制台」输入 `$0.id`，回车即可确认选中的元素。
+解压 [x64 SDK](https://github.com/cexer/zionjs/releases/latest)，运行 `bin/tests.exe` 并按 **F12**。也可以启动 `bin/zdevtools.exe`，打开 `bin/tests/gallary.xml`。点击「拾取」，再点组件画廊的搜索框，就能对照 XML 声明、实际 HTML、盒模型和布局规则。在「控制台」输入 `$0.id`，回车即可确认选中的元素。
 
 将自己的可信 XML 拖进任一窗口，双击属性值或 CSS 声明即可试改。保存源文件后预览自动刷新。详见 [zdevtools 使用教程](https://cexer.github.io/zionjs/zh/zdevtools.html) 或 [离线手册](docs/zdevtools.md)。
 

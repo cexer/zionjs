@@ -470,6 +470,12 @@
         },
         tabState:tabState,
         restore:restore,
+        detach:function () {
+            pick(false);
+            selected=global.$0=selection=lastRect=null;
+            draw(null,box);
+            this.lastLanguage=this.lastTheme=null;
+        },
         pick:pick,
         picking:function () { return picking; },
         inspect:function (index, instance) {

@@ -21,6 +21,7 @@ void ZionJSWindow::create() {
     if (phase_ != Phase::Created) throw ZionJSError("Window already created");
     phase_ = Phase::Loading;
     started_ = GetTickCount64();
+    if (document_.debug()) host_.debugTarget=this;
     if (!host_.create(document_.config(), document_.takeHtml(),
                       [this](const auto& method,const auto& args) { return dispatch(method,args); }))
         throw ZionJSError("WKE initialization failed");
@@ -48,14 +49,15 @@ void ZionJSWindow::post(const char* event, const char* json) {
 std::string ZionJSWindow::dispatch(const std::string& method, const std::string& args) {
     if (closing()) return "{}";
     if (method == "zionjs.console") {
-        if (!console_) return "false";
+        if (!console_ && !inspector_) return "false";
         auto data = ZJsonOwned::parse(args);
         auto level = data.intValue("level",-1);
         auto source = data.stringValue("source");
         auto message = data.stringValue("message");
         if (level < ZIONJS_LOG_DEBUG || level > ZIONJS_LOG_ERROR || !source || !message ||
             std::strpbrk(source,"\r\n")) return "false";
-        console_(this,level,source,0,message,opaque_);
+        if (inspector_) forwardConsole(source,message);
+        if (console_) console_(this,level,source,0,message,opaque_);
         return "true";
     }
     if (method == "zionjs.log") return ZionJSLogger::writeWeb(args) ? "true" : "false";

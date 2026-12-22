@@ -9,7 +9,9 @@
 
 namespace fs = std::filesystem;
 
+struct ZionJSInspector;
 struct Preview {
+    ZionJSInspector* inspector = nullptr;
     fs::path file;
     ZionJSWindow* window = nullptr;
     HWND hwnd = nullptr;
@@ -17,6 +19,7 @@ struct Preview {
     pugi::xml_document xml;
     std::vector<pugi::xml_node> nodes;
     bool picking = false;
+    void parse(const std::string& data);
     void load(const fs::path& entry, const fs::path& mock);
     std::string source(int index) const;
     std::string evaluate(const std::string& code) const;

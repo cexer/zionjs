@@ -14,6 +14,9 @@ public:
 
     void create();
     void show();
+    void openDevTools();
+    ZionJSWindow* inspectorWindow() const;
+    std::string evaluate(const std::string& code) { return host_.evaluate(code); }
     void requestClose();
     void requestDestroy();
     void post(const char* event, const char* json);
@@ -37,6 +40,8 @@ private:
     Phase phase_ = Phase::Created;
     ULONGLONG started_ = 0;
     std::string pageError_;
+    std::shared_ptr<struct ZionJSInspector> inspector_;
+    void forwardConsole(const char* source, const char* text);
     ZionJSDocument document_;
     ZionJSWkeHost host_; // Destroy the WebView before Lua and the apartment.
 };

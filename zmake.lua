@@ -26,10 +26,10 @@ solution("zionjs", function()
     project("zionjs", function()
         windows("SharedLib", "src", "zionjs")
         cppdialect("C++17")
-        files {"src/version.rc","include/zionjs.h", "include/wke.h", "3rdparty/pugixml/pugixml.cpp","3rdparty/cJSON/cJSON.c"}
+        files {"zdevtools/inspector.cpp","zdevtools/preview.cpp","src/version.rc","include/zionjs.h", "include/wke.h", "3rdparty/pugixml/pugixml.cpp","3rdparty/cJSON/cJSON.c"}
         includedirs {"src","3rdparty","3rdparty/pugixml","3rdparty/cJSON"}
         defines {"PUGIXML_WCHAR_MODE","CJSON_HIDE_SYMBOLS"}
-        links {"lua51","Ole32","User32","Gdi32","Advapi32","Crypt32","Gdiplus"}
+        links {"lua51","Ole32","User32","Gdi32","Advapi32","Crypt32","Gdiplus","Comctl32","Comdlg32","Shell32"}
         implibdir("lib")
         postbuildcmds {} -- already emitted directly to bin
     end)

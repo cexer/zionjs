@@ -4,6 +4,7 @@
 #include "base/log.h"
 #include "wke_host.h"
 #include "wke.h"
+#include "zionjs.h"
 #include <windowsx.h>
 #include <wincrypt.h>
 #include <objbase.h>
@@ -64,7 +65,9 @@ struct ZionJSWkeHost::State
     Api api;
     HWND window = nullptr;
     wkeWebView* view = nullptr;
+    ZionJSWindow* debugTarget = nullptr;
     Dispatch dispatch;
+    decltype(&wkeRunJS) runScript=nullptr;
     ZionJSHostConfig config;
     std::string token;
     bool closed = false, requested = false, registered = false;
@@ -537,9 +540,14 @@ struct ZionJSWkeHost::State
             if (GetCapture() == h) ReleaseCapture();
             break;
         case WM_KEYDOWN: case WM_SYSKEYDOWN:
+            if (self->debugTarget && wp==VK_F12) {
+                if (!(lp & (1L<<30))) zionjsOpenDevTools(self->debugTarget);
+                return 0;
+            }
             if (wp != VK_F4 && a.wkeFireKeyDownEvent(v, UINT(wp), HIWORD(lp), msg == WM_SYSKEYDOWN)) return 0;
             break;
         case WM_KEYUP: case WM_SYSKEYUP:
+            if (self->debugTarget && wp==VK_F12) return 0;
             if (a.wkeFireKeyUpEvent(v, UINT(wp), HIWORD(lp), msg == WM_SYSKEYUP)) return 0;
             break;
         case WM_CHAR: case WM_SYSCHAR:
@@ -589,6 +597,7 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
         "window.open=function(){return null;};"
         "var tag=document.getElementsByTagName('script')[0];tag.parentNode.removeChild(tag);"
         "})(window.__zionjsDispatch,'" + s->token + "');</script>");
+    s->debugTarget = debugTarget;
     s->dispatch = std::move(dispatch);
     s->config = config;
     auto instance = GetModuleHandleW(nullptr);
@@ -649,6 +658,16 @@ HWND ZionJSWkeHost::hwnd() const { return s->window; }
 bool ZionJSWkeHost::ready() const { return s->ready; }
 bool ZionJSWkeHost::closed() const { return s->closed; }
 bool ZionJSWkeHost::failed() const { return s->blocked; }
+std::string ZionJSWkeHost::evaluate(const std::string& code) {
+    if (!s->trusted || s->closed || !s->ready || s->inCall) return {};
+    auto& api=s->api;
+    if (!s->runScript)
+        s->runScript=reinterpret_cast<decltype(&wkeRunJS)>(GetProcAddress(api.dll,"wkeRunJS"));
+    if (!s->runScript) throw ZionJSError("Missing wkeRunJS");
+    auto value=s->runScript(s->view,code.c_str());
+    auto text=api.wkeJSToTempString(api.wkeGlobalExec(s->view),value);
+    return text ? text : "";
+}
 void* ZionJSWkeHost::webView() const { return s->view; }
 void ZionJSWkeHost::show()
 {

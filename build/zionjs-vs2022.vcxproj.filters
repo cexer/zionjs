@@ -16,6 +16,9 @@
     <Filter Include="..\include">
       <UniqueIdentifier>{D4687DD8-C020-BF25-2928-988115FF5916}</UniqueIdentifier>
     </Filter>
+    <Filter Include="..\zdevtools">
+      <UniqueIdentifier>{7A566820-66B9-F7C4-0F3F-307BFB80C347}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{2DAB880B-99B4-887C-2230-9F7C8E38947C}</UniqueIdentifier>
     </Filter>
@@ -106,6 +109,12 @@
     </ClCompile>
     <ClCompile Include="..\src\wke_host.cpp">
       <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\zdevtools\inspector.cpp">
+      <Filter>..\zdevtools</Filter>
+    </ClCompile>
+    <ClCompile Include="..\zdevtools\preview.cpp">
+      <Filter>..\zdevtools</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

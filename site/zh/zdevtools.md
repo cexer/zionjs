@@ -1,6 +1,6 @@
 ## 先查清搜索框为什么是这个宽度 {#inspect}
 
-解压 [Windows x64 SDK](https://github.com/cexer/zionjs/releases/latest)，运行 `bin/zdevtools.exe`。工具会打开两个窗口。组件画廊是由 WKE 渲染的预览窗口，检查器把画面上的控件和对应的 XML 声明、组件模板、运行时 DOM 关联起来。
+解压 [Windows x64 SDK](https://github.com/cexer/zionjs/releases/latest)，运行 `bin/zdevtools.exe`。启动时只显示空检查器。打开 `bin/tests/gallary.xml` 后，画廊会在单独的窗口中显示。组件画廊是由 WKE 渲染的预览窗口，检查器把画面上的控件和对应的 XML 声明、组件模板、运行时 DOM 关联起来。
 
 1. 点击「拾取」或按 Ctrl+Shift+C。移到画廊顶部的搜索框上，单击锁定。蓝框会保留在选中的控件上。按 Esc 可以取消拾取。
 2. 查看左侧选中的 [gallary.xml](bin/tests/gallary.xml) 第 10 行。这个编辑框声明了 ID 和占位提示，却没有写宽度。
@@ -68,7 +68,27 @@
 
 命令行的 `--mock path.json` 优先于同目录文件。完整案例可下载 [ZTrayIt](https://github.com/cexer/ztrayit)，保留 [app.xml](https://github.com/cexer/ztrayit/blob/master/bin/ui/app.xml)、[mock.json](https://github.com/cexer/ztrayit/blob/master/bin/ui/mock.json)、脚本和语言文件的相对位置。打开 XML，进入「窗口配置」，拾取第 5 行的删除按钮。它与第 1 行共用同一份声明，但实例编号和位置不同。预览使用模拟记录，不会启动 ZTrayIt 托盘进程。
 
+## 用 F12 检查正在运行的窗口 {#f12}
+
+运行 `bin/tests.exe`，修改一个输入框的内容，按 **F12**。检查器直接读取当前窗口的值、XML 树和事件流。控制台中的表达式在目标页面执行，可以调用真实宿主。仅在可信的开发环境中启用。关闭检查器不会退出应用，关闭目标窗口时对应的检查器也会关闭。
+
+两种模式共用 `bin/zionjs/devtools/`。应用内由 DLL 按需打开检查器，无须启动另一个 EXE。要打开其他 XML、使用模拟数据或热刷新预览，请使用独立工具。应用内的窗口创建和重新加载仍由宿主管理。
+
+检查器把常规窗口位置、大小和三处分栏位置保存在当前 EXE 同目录的 `zdevtools.ini`，需要目录可写。独立工具再次启动时不会自动打开上次的文件。
+
+### 检查 ZTrayIt 的真实窗口
+
+先从托盘退出已运行的 ZTrayIt，在解压目录执行以下命令。
+
+```powershell
+.\ztrayit.exe --enable-devtools
+```
+
+启动后检查器自动打开。选择「拾取」并单击窗口中的控件，在控制台输入 `$0.id`。这里使用当前进程的配置和真实宿主回调，不读取 `mock.json`。关闭检查器后，回到应用按 **F12** 即可重开。开关仅对本次 ZionJS 启动生效，默认关闭。
+
 ## 在 C 宿主中启用调试 {#host}
+
+在创建目标窗口前调用 `zionjsEnableDevTools(1)`。创建后可以恢复先前的开关值，窗口会保留创建时的调试模式。按 F12 或从菜单调用 `int zionjsOpenDevTools(ZionJSWindow* window)`，已有检查器会被激活。请在窗口所属的 UI 线程调用。成功返回 1，窗口无效、未启用调试或资源缺失时返回 0，用 `zionjsGetLastError()` 获取原因。
 
 如果你正在编写自己的宿主，先按 [C 宿主接入指南](bridge.html) 初始化窗口参数，再在 UI 线程创建窗口前打开开关。
 
@@ -81,6 +101,9 @@ if (!window) {
     fprintf(stderr, "%s\n", zionjsGetLastError());
     return 1;
 }
+/* 也可从菜单调用。在 UI 线程执行，成功返回 1，失败返回 0。 */
+if (window && !zionjsOpenDevTools(window))
+    fprintf(stderr, "%s\n", zionjsGetLastError());
 ```
 
 开关默认关闭，每个窗口只在创建时读取一次。开启后会增加源码标记、加载调试探针并绕过 HTML 缓存。它不会自动启动工具，也不会附加到已有进程。`options.preview = 1` 是独立的路径和缓存选项，允许使用绝对本地 XML 路径并关闭磁盘缓存。另见 [C API](api.html) 和 [构建与部署](release.html)。

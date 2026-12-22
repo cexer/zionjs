@@ -112,7 +112,7 @@
   <ItemGroup>
     <ClCompile Include="..\3rdparty\cJSON\cJSON.c" />
     <ClCompile Include="..\3rdparty\pugixml\pugixml.cpp" />
-    <ClCompile Include="..\zdevtools\main.cpp" />
+    <ClCompile Include="..\zdevtools\inspector.cpp" />
     <ClCompile Include="..\zdevtools\preview.cpp" />
   </ItemGroup>
   <ItemGroup>

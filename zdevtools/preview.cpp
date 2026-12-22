@@ -1,4 +1,7 @@
 #include "preview.h"
+#ifdef ZIONJS_BUILD
+#include "window.h"
+#endif
 #include "wke.h"
 #include "cJSON.h"
 #include <fstream>
@@ -22,7 +25,11 @@ std::string readText(const fs::path& file) {
 }
 void Preview::load(const fs::path& entry,const fs::path& mock) {
     file=entry;
-    const auto text=pugi::as_wide(readText(file));
+    parse(readText(file));
+    if (!mock.empty()) replies=readText(mock);
+}
+void Preview::parse(const std::string& data) {
+    const auto text=pugi::as_wide(data);
     auto parsed=xml.load_buffer(text.data(),text.size()*sizeof(wchar_t),pugi::parse_default,pugi::encoding_wchar);
     if (!parsed) throw std::runtime_error(std::string(parsed.description())+" at offset "+std::to_string(parsed.offset));
     if (std::wstring_view(xml.document_element().name())!=L"window") throw std::runtime_error("Expected <window>");
@@ -41,7 +48,7 @@ void Preview::load(const fs::path& entry,const fs::path& mock) {
     };
     visit(visit,xml.document_element(),0);
     tree+="]";
-    if (!mock.empty()) replies=readText(mock);
+
 }
 std::string Preview::source(int index) const {
     if (index<1 || size_t(index)>nodes.size()) return {};
@@ -58,11 +65,15 @@ std::string Preview::source(int index) const {
 }
 std::string Preview::evaluate(const std::string& code) const {
     if (!hwnd) return {};
+#ifdef ZIONJS_BUILD
+    return window->evaluate(code);
+#else
     auto view=zionjsGetWebView(window);
     if (!view) return {};
     auto result=wkeRunJS(view,code.c_str());
     const char* s=wkeJSToTempString(wkeGlobalExec(view),result);
     return s?s:"";
+#endif
 }
 
 void Watch::clear() {
