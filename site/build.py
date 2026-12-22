@@ -247,6 +247,7 @@ for zh in (0,1):
                     ('INSPECTOR','zdevtools','Gallery XML, box model and console','画廊 XML、盒模型和控制台'),
                     ('JS_SHOT','sources','JavaScript breakpoint, value tip and expanded item.details','JS 断点、变量提示和展开的 item.details'),
                     ('LUA_SHOT','lua','Lua replay at line 6 with count and this.start','Lua 重放在第 6 行暂停，显示 count 和 this.start'),
+                    ('TRAY_INSPECT','ztrayit-inspect','ZTrayIt checkbox in Elements with box model and console','在元素中检查 ZTrayIt 复选框的盒模型和控制台结果'),
                     ('TRAY_SHOT','ztrayit','ZTrayIt at view.js line 24 with the checkbox tooltip key','ZTrayIt 在 view.js 第 24 行查看复选框提示键')]
                 for marker,stem,en,cn in shots:
                     image=stem+'-'+t('en_US','zh_CN')+'.png'

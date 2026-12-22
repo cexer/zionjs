@@ -116,7 +116,7 @@ for p in files:
         assert 'id="sources"' in text and "debugcounter.zut" in text and "debug/debug.xml" in text
         assert 'id="f12"' in text and "zionjsOpenDevTools" in text and "zdevtools.ini" in text
         assert 'id="console"' in text and 'id="inspect"' in text
-        for stem in ("zdevtools","sources","lua","ztrayit"):
+        for stem in ("zdevtools","sources","lua","ztrayit-inspect","ztrayit"):
             image=stem+"-"+lang+".png"
             assert image in text and (pages/"images"/image).read_bytes()==(root/"docs/images"/image).read_bytes()
         assert "INSPECTOR" not in text and "_SHOT" not in text

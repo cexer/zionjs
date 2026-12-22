@@ -119,7 +119,11 @@ Exit an existing ZTrayIt instance from its tray menu, then run this command from
 .\ztrayit.exe --enable-devtools
 ```
 
-The inspector opens at startup. Choose **Pick**, click a control and enter `$0.id` in Console. The window uses its actual settings and native callbacks. No `mock.json` is loaded. Close the inspector and press **F12** in the app to reopen it. The switch applies to this ZionJS session only and is off by default.
+The inspector opens at startup. The window uses its actual settings and native callbacks. No `mock.json` is loaded. Close the inspector and press **F12** in the app to reopen it. The switch applies to this ZionJS session only and is off by default.
+
+In **Elements**, choose **Pick** and click the square beside **Single-click tray icon to activate**. The XML tree selects line 25 of `app.xml`. Run `$0.name` in **Console** to see `singleClickActivate`. In this capture the square is 13 pixels wide, while the full control including its label is 185 pixels wide.
+
+<!-- TRAY_INSPECT -->
 
 In **Sources**, find `view.js`, click line 24 and press **Ctrl+R**. ZTrayIt pauses while binding checkbox tooltips. Compare `key` and `token` in **Locals**. The option `singleClickActivate` becomes `single-click-activate`, which the highlighted line uses to look up `tip.single-click-activate`. This loop runs for each option. Remove the breakpoint and press **F5** to continue.
 
