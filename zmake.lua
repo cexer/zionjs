@@ -26,7 +26,7 @@ solution("zionjs", function()
     project("zionjs", function()
         windows("SharedLib", "src", "zionjs")
         cppdialect("C++17")
-        files {"zdevtools/inspector.cpp","zdevtools/preview.cpp","src/version.rc","include/zionjs.h", "include/wke.h", "3rdparty/pugixml/pugixml.cpp","3rdparty/cJSON/cJSON.c"}
+        files {"zdevtools/sources.cpp","zdevtools/inspector.cpp","zdevtools/preview.cpp","src/version.rc","include/zionjs.h", "include/wke.h", "3rdparty/pugixml/pugixml.cpp","3rdparty/cJSON/cJSON.c"}
         includedirs {"src","3rdparty","3rdparty/pugixml","3rdparty/cJSON"}
         defines {"PUGIXML_WCHAR_MODE","CJSON_HIDE_SYMBOLS"}
         links {"lua51","Ole32","User32","Gdi32","Advapi32","Crypt32","Gdiplus","Comctl32","Comdlg32","Shell32"}
@@ -42,7 +42,7 @@ solution("zionjs", function()
         filter "system:windows"
             entrypoint "wWinMainCRTStartup"
         filter {}
-        links {"zionjs","wke","Shell32","User32","Comctl32","Comdlg32"}
+        links {"zionjs","lua51","wke","Shell32","User32","Comctl32","Comdlg32"}
     end)
     project("tests", function()
         windows("WindowedApp", "tests", "tests")

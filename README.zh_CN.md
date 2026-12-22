@@ -42,6 +42,10 @@ bin\tests.exe gallary.xml --lang=zh_CN --alternate
 
 ![在 zdevtools 中查看画廊搜索框的 XML、实际宽度和控制台输出](docs/images/zdevtools-zh_CN.png)
 
+在 `bin/zdevtools.exe` 中打开 `bin/tests/debug/debug.xml`，切到「源码」。在 `debug.js` 第 4 行点击行号，再点示例窗口的「External JS」。黄色行是下一条将执行的语句。图中 `value` 仍是 40，按 **F10** 后变为 42。右侧展开 `item` 可查看字段和方法，悬停变量后点铅笔即可修改值。
+
+![在 debug.js 第 4 行暂停，浮窗显示 value 为 40，右侧展开了 item.details](docs/images/sources-zh_CN.png)
+
 ## 核心机制与指南
 
 第一次学习按此顺序阅读；已了解框架时按正在修改的层跳转：

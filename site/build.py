@@ -242,13 +242,19 @@ for zh in (0,1):
             body=md(guide)
             body=body.replace('<p>&lt;!-- COUNTER_SHOT --&gt;</p>',counter_shot(zh))
             if slug=='zdevtools':
-                image='zdevtools-'+t('en_US','zh_CN')+'.png'
                 (out/'images').mkdir(exist_ok=True)
-                shutil.copyfile(root/'docs/images'/image,out/'images'/image)
-                src=('../' if zh else '')+'images/'+image
-                alt=t('Gallery search box with its XML, box model and console result','画廊搜索框的 XML、盒模型和控制台结果')
-                body=body.replace('<p>&lt;!-- INSPECTOR --&gt;</p>',
-                    f'<div class="cover"><a href="{src}"><img src="{src}" alt="{alt}"></a></div>')
+                shots=[
+                    ('INSPECTOR','zdevtools','Gallery XML, box model and console','画廊 XML、盒模型和控制台'),
+                    ('JS_SHOT','sources','JavaScript breakpoint, value tip and expanded item.details','JS 断点、变量提示和展开的 item.details'),
+                    ('LUA_SHOT','lua','Lua replay at line 6 with count and this.start','Lua 重放在第 6 行暂停，显示 count 和 this.start'),
+                    ('TRAY_SHOT','ztrayit','ZTrayIt at view.js line 24 with the checkbox tooltip key','ZTrayIt 在 view.js 第 24 行查看复选框提示键')]
+                for marker,stem,en,cn in shots:
+                    image=stem+'-'+t('en_US','zh_CN')+'.png'
+                    shutil.copyfile(root/'docs/images'/image,out/'images'/image)
+                    src=('../' if zh else '')+'images/'+image
+                    alt=t(en,cn)
+                    body=body.replace(f'<p>&lt;!-- {marker} --&gt;</p>',
+                        f'<div class="cover"><a href="{src}"><img src="{src}" alt="{alt}"></a></div>')
             if slug=='themes':
                 body=body.replace('<p>&lt;!-- GALLERY_PREVIEW --&gt;</p>',overview(zh,preview_only=True))
         section=sections[0][0] if slug in start_keys else (sections[2][0] if slug in reference_keys else sections[1][0])

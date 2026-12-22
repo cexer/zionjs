@@ -1,4 +1,5 @@
 #include "base/error.h"
+#include "../zdevtools/debug_load.h"
 #include "base/log.h"
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -116,13 +117,30 @@ bool parse(pugi::xml_document& doc, const std::string& source, const char* file,
     return false;
 }
 
-void pushNode(lua_State* state, pugi::xml_node node, unsigned depth)
+// pugi reports offsets in its internal (wide) buffer, not UTF-8 byte offsets.
+struct SourceLines {
+    std::vector<size_t> starts{0};
+    explicit SourceLines(const std::string& text) {
+        auto wide=pugi::as_wide(text);
+        for (size_t i=0;i<wide.size();++i) if (wide[i]==L'\n') starts.push_back(i+1);
+    }
+    int line(pugi::xml_node node) const {
+        auto offset=node.offset_debug();
+        return offset<0 ? 1 : int(std::upper_bound(starts.begin(),starts.end(),size_t(offset))-starts.begin());
+    }
+};
+
+void pushNode(lua_State* state, pugi::xml_node node, unsigned depth, const SourceLines* lines=nullptr)
 {
     luaL_checkstack(state, 10, "window XML nesting");
     if (depth > 64) luaL_error(state, "window XML nesting exceeds 64");
     lua_newtable(state);
     lua_pushstring(state, pugi::as_utf8(node.name()).c_str());
     lua_setfield(state, -2, "tag");
+    if (lines && std::wstring_view(node.name())==L"script") {
+        lua_pushinteger(state,lines->line(node.first_child()));
+        lua_setfield(state,-2,"sourceLine");
+    }
     lua_pushstring(state, pugi::as_utf8(node.child_value()).c_str());
     lua_setfield(state, -2, "text");
     lua_newtable(state);
@@ -138,7 +156,7 @@ void pushNode(lua_State* state, pugi::xml_node node, unsigned depth)
     int elements = 0, parts = 0;
     for (auto child : node.children()) {
         if (child.type() == pugi::node_element) {
-            pushNode(state, child, depth + 1);
+            pushNode(state, child, depth + 1, lines);
             lua_pushvalue(state, -1);
             lua_rawseti(state, -4, ++elements);
         } else if (child.type() == pugi::node_pcdata || child.type() == pugi::node_cdata) {
@@ -161,6 +179,15 @@ int arguments(lua_State* state)
     for (auto item : definitions->document_element().children()) {
         if (std::wstring_view(item.name()) != L"template") {
             pushNode(state, item, 1);
+            if (auto file=item.attribute(L"sourceFile")) {
+                lua_pushstring(state,pugi::as_utf8(file.value()).c_str());
+                lua_setfield(state,-2,"sourceFile");
+                lua_pushinteger(state,item.attribute(L"sourceLine").as_int());
+                lua_setfield(state,-2,"sourceLine");
+                lua_getfield(state,-1,"attrs");
+                for (auto key:{"sourceFile","sourceLine"}) { lua_pushnil(state); lua_setfield(state,-2,key); }
+                lua_pop(state,1);
+            }
             lua_rawseti(state, -2, ++instances);
             continue;
         }
@@ -176,6 +203,8 @@ int arguments(lua_State* state)
         if (auto file=item.attribute(L"sourceFile")) {
             lua_pushstring(state,pugi::as_utf8(file.value()).c_str());
             lua_setfield(state,-2,"sourceFile");
+            lua_pushinteger(state,item.attribute(L"sourceLine").as_int());
+            lua_setfield(state,-2,"sourceLine");
         }
         lua_pushboolean(state, item.attribute(L"override").as_bool());
         lua_setfield(state, -2, "override");
@@ -189,7 +218,7 @@ int arguments(lua_State* state)
         }
         lua_setfield(state, -3, name.c_str());
     }
-    pushNode(state, layout->document_element(), 1);
+    pushNode(state, layout->document_element(), 1, static_cast<SourceLines*>(lua_touserdata(state,3)));
     return 3;
 }
 }
@@ -229,7 +258,19 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             throw ZionJSError(error);
         }
         pugi::xml_document doc;
-        if (!parse(doc,protectZutBodies(source,name),name.c_str(),error)) throw ZionJSError(error);
+        auto protectedText=protectZutBodies(source,name);
+        if (!parse(doc,protectedText,name.c_str(),error)) throw ZionJSError(error);
+        std::unique_ptr<SourceLines> locations;
+        auto sourceName=path.lexically_relative(directory).generic_u8string();
+        if (debug_) {
+            locations=std::make_unique<SourceLines>(protectedText);
+            sourceName=(framework ? "zionjs/components/" : "components/")+sourceName;
+            auto L=state_.get();
+            lua_getfield(L,LUA_REGISTRYINDEX,"zion.files");
+            lua_pushlstring(L,source.data(),source.size());
+            lua_setfield(L,-2,sourceName.c_str());
+            lua_pop(L,1);
+        }
         auto root = doc.document_element();
         if (std::wstring_view(root.name()) != L"zui" || root.first_attribute())
             throw ZionJSError(name + ": expected <zui> root");
@@ -261,8 +302,8 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
                 }
                 if (!hasText) throw ZionJSError(name + ": empty template");
                 if (debug_) {
-                    auto relative=path.lexically_relative(directory).generic_wstring();
-                    item.append_attribute(L"sourceFile")=((framework ? L"zionjs/components/" : L"components/")+relative).c_str();
+                    item.append_attribute(L"sourceFile")=pugi::as_wide(sourceName).c_str();
+                    item.append_attribute(L"sourceLine")=locations->line(item.first_child());
                 }
                 if (framework) item.append_attribute(L"framework") = true;
             }
@@ -280,6 +321,10 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
                     auto resource=(framework ? "zionjs/components/" : "components/") + rel.generic_u8string();
                     if (!src.set_value(pugi::as_wide(resource).c_str())) throw ZionJSError("Cannot set component path");
                 }
+            }
+            if (debug_ && tagName==L"script" && !item.attribute(L"src")) {
+                item.append_attribute(L"sourceFile")=pugi::as_wide(sourceName).c_str();
+                item.append_attribute(L"sourceLine")=locations->line(item.first_child());
             }
             if (!catalog.append_copy(item)) throw ZionJSError("Cannot store ZUT declaration");
         }
@@ -303,13 +348,18 @@ void ZionJSTemplate::loadLocalComponents(const std::filesystem::path& windowDire
     loadComponents(directory);
 }
 
-ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory, bool debug)
-    : debug_(debug), state_(luaL_newstate(),lua_close), catalog_(std::make_unique<pugi::xml_document>()),
+ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory, bool debug, const ZionJSTemplate* previous)
+    : debug_(debug), state_(previous ? previous->state_ : std::shared_ptr<lua_State>(luaL_newstate(),lua_close)), catalog_(std::make_unique<pugi::xml_document>()),
       engine_(ZResources::read(directory/L"compiler.lua")) {
     auto state = state_.get();
     if (!state) throw ZionJSError("LuaJIT state allocation failed");
+    if (debug_) {
+        lua_newtable(state);
+        lua_setfield(state,LUA_REGISTRYINDEX,"zion.files");
+    }
     catalog_->append_child(L"zui");
     loadComponents(directory/L"components");
+    if (previous) return; // The application owns any custom bindings in this VM.
     for (lua_CFunction open : {luaopen_base, luaopen_string, luaopen_table, luaopen_jit}) {
         lua_pushcfunction(state, open);
         if (lua_pcall(state, 0, 0, 0) != 0) throw ZionJSError("LuaJIT initialization failed");
@@ -334,7 +384,28 @@ std::string ZionJSTemplate::render(const std::string& layout)
         int top;
         ~Restore() { lua_sethook(L,nullptr,0,0); lua_settop(L,top); }
     } restore{state,lua_gettop(state)};
-    lua_sethook(state, [](lua_State* L, lua_Debug*) {
+    std::unique_ptr<SourceLines> locations;
+    if (debug_) {
+        locations=std::make_unique<SourceLines>(layout);
+        if (debugLayout_.empty()) {
+            debugLayout_=layout;
+            // Recompile a fresh instance tree against the original catalogue.
+            // No DOM updates or application JS are run during a Lua replay.
+            lua_pushlightuserdata(state,this);
+            lua_pushcclosure(state,[](lua_State* L)->int {
+                auto self=static_cast<ZionJSTemplate*>(lua_touserdata(L,lua_upvalueindex(1)));
+                try { self->render(self->debugLayout_); return 0; }
+                catch (const std::exception& e) { lua_pushstring(L,e.what()); }
+                return lua_error(L);
+            },1);
+            lua_setfield(state,LUA_REGISTRYINDEX,"zion.replay");
+        }
+    }
+    // A replay installs the line hook together with the same instruction limit.
+    auto load=debug_ ? ZionJSLoadScope::current : nullptr;
+    if (load && load->line)
+        lua_sethook(state,load->line,LUA_MASKLINE|LUA_MASKCOUNT,2000000);
+    else if (&layout!=&debugLayout_ || !lua_gethook(state)) lua_sethook(state, [](lua_State* L, lua_Debug*) {
         luaL_error(L, "template instruction budget exceeded");
     }, LUA_MASKCOUNT, 2000000);
     int result = luaL_loadbufferx(state, engine_.data(), engine_.size(), "@compiler.lua", "t");
@@ -342,10 +413,15 @@ std::string ZionJSTemplate::render(const std::string& layout)
         lua_pushcfunction(state, arguments);
         lua_pushlightuserdata(state, catalog_.get());
         lua_pushlightuserdata(state, &tree);
-        result = lua_pcall(state, 2, 3, 0);
+        lua_pushlightuserdata(state,locations.get());
+        result = lua_pcall(state, 3, 3, 0);
     }
     if (result == LUA_OK) {
-        if (debug_) lua_pushboolean(state, 1);
+        if (debug_) {
+            lua_newtable(state);
+            lua_pushvalue(state,-1);
+            lua_setfield(state,LUA_REGISTRYINDEX,"zion.lines");
+        }
         result = lua_pcall(state, debug_ ? 4 : 3, 1, 0);
     }
     if (result != LUA_OK || lua_type(state, -1) != LUA_TSTRING) {

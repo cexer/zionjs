@@ -1,4 +1,5 @@
 #include "base/error.h"
+#include "../zdevtools/debug_load.h"
 #include "zionjs.h"
 #include "runtime.h"
 #include "base/log.h"
@@ -75,9 +76,11 @@ const char* zionjsParseTemplate(const char* xml) { return parseOnly(xml,false); 
 const char* zionjsParseTemplateFile(const char* entry) { return parseOnly(entry,true); }
 ZionJSWindow* zionjsCreateWindow(const ZionJSWindowOptions* opt) {
     return invoke<ZionJSWindow*>(nullptr,[&] {
-        if (!opt || opt->size != sizeof(*opt) || !opt->entry)
+        const bool inspecting=opt && opt->size==sizeof(ZionJSPreviewOptions) && opt->preview==1 && devToolsEnabled;
+        if (!opt || (!inspecting && opt->size != sizeof(*opt)) || !opt->entry)
             throw ZionJSError("Invalid ZionJSWindowOptions");
         if (opt->preview!=0 && opt->preview!=1) throw ZionJSError("Invalid preview flag");
+        ZionJSLoadScope scope(inspecting ? &reinterpret_cast<const ZionJSPreviewOptions*>(opt)->load : nullptr);
         return runtime().create(*opt);
     });
 }

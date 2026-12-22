@@ -148,7 +148,8 @@
     // Only trusted declarations supply code. Runtime data is always an argument.
     var expressions = Object.create(null), scopes = Object.create(null);
     var own = Object.prototype.hasOwnProperty;
-    function localFunctions(dom) {
+    var factories = Object.create(null);
+    function localFunctions(dom, prepare) {
         var id = dom.getAttribute("zui-scope");
         if (!id) return null;
         if (own.call(scopes,id)) return scopes[id];
@@ -162,12 +163,20 @@
         // Function declarations in this scope replace the corresponding parameters.
         var body = '"use strict";\n' + dom.getAttribute("zui-embed") +
                    '\n;return [' + names.join(",") + '];';
-        var values = Function.apply(null,names.concat(body))();
+        var factory = factories[id] || Function.apply(null,names.concat(body));
+        if (prepare) { factories[id]=factory; return; }
+        delete factories[id];
+        var values = factory();
         for (var n=0; n<names.length; ++n) {
             if (values[n] !== undefined) methods[names[n]] = values[n];
         }
         scopes[id] = methods;
         return methods;
+    }
+    if (document.body.hasAttribute("data-z-source")) {
+        $(document).on("zion-prepare-scripts",function () {
+            $("[zui-embed]").each(function () { localFunctions(this,true); });
+        });
     }
     function resolve(dom, name, data, fallback) {
         dom = element(dom);

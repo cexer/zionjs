@@ -39,6 +39,41 @@ The first value should be `"filter"`. The other two depend on the preview size. 
 
 Only open trusted projects and execute commands you understand. Reloading runs the project's scripts again. Use synthetic data when sharing screenshots or logs.
 
+## Debug JavaScript and template Lua {#sources}
+
+Run `bin/tests.exe debug/debug.xml` and press **F12**, or open `bin/tests/debug/debug.xml` in `zdevtools.exe`. Choose **Sources**. The file list shows the source snapshots used by the current window. Click a dark line number to toggle a breakpoint. Plain XML or HTML tags have no script location. A tag with a Lua expression can have a breakpoint. Click a stack frame to see its source and locals.
+
+1. Select `debug.js`, click line 4, and click **External JS** in the target. In the paused frame, enter `value + 5` and press Enter to see 45. **Step over** changes the local from 40 to 42. Choose **Resume**.
+2. Select `debug.xml`. Line 21 belongs to **XML script**. Line 12 belongs to the embedded `canRun` function called by **Embedded function**. Set each breakpoint and trigger the matching button.
+3. Open `components/debugcounter.zut`. Set a breakpoint on line 17 and click **ZUT 21**. This is the JavaScript registered by the component.
+4. In the same file, click line 6 and choose **Replay Lua**. The local `count` starts at 5. Step over to line 7 to see 7. The replay renders the original XML and component catalogue again, discarding the resulting HTML. It leaves the live DOM and application JavaScript untouched.
+
+To debug startup, set a Lua breakpoint on line 6 of `debugcounter.zut` and a JS breakpoint on line 2 of `debug.js`. Press **Ctrl+R**. The real render stops in Lua first. Resume with F5 to enter the JS ready callback. Both F12 and the standalone preview prepare the breakpoints before loading the new page. An event handler still needs its event.
+
+JS stops use WKE 1.3.1.5. A filled JS entry indicates a registered script location, not proof that a statement will execute. A hollow entry has no matching script yet. Lua stops use the template compiler's line map and apply during both reload and replay. JS frame expressions can run real application code. Close the inspector to release the process's single WKE debugging session. A standalone preview rebinds breakpoints by filename and line on reload. Set them again if edits move the code.
+
+<!-- LUA_SHOT -->
+
+### Inspect and change a variable
+
+While paused, hover over a local variable or a field such as `item.tag` in the selected frame. The tip shows the name, type and value. The tip opens in read-only mode. Click the pencil to edit, then press Enter or choose **Apply**. Escape cancels. Numbers, booleans and single-line strings keep their original type. Enter strings without surrounding quotes. Expand objects and Lua tables only in **Locals**. Click an arrow to load fields and methods. Click a field marked with a pencil to change its value. Methods and accessors are read-only. Hovering over a variable does not execute the surrounding expression.
+
+For example, pause at line 4 of JS and expand the local object item. Change its extra field from 0 to 8, then resume. The object's add method returns 50 instead of 42.
+
+In the example, pause on line 4 of `debug.js`, change `value` from 40 to 70 and resume. The page displays 72. During Lua replay, change `count` on line 6 from 5 to 18 and step over to see 20. Changes affect the current execution only. A replay does not replace the page or edit files.
+
+<!-- JS_SHOT -->
+
+### Debugging shortcuts
+
+Elements and Sources share one DevTools window. Press **F12** in a debug-enabled target to open or focus DevTools. In DevTools, click **Sources** or press **F12** to switch views. Resume execution before returning to Elements.
+
+- **F9** toggles a breakpoint on the selected line. Click its code first, or click a line number directly. **Ctrl+Shift+F9** clears all breakpoints.
+- **Ctrl+R** reloads the target from Elements or Sources. With F12 open, the target window also accepts the shortcut. Resume execution before reloading.
+- **F5** continues execution in Sources. In the standalone Elements view, F5 reloads the preview.
+- **F10**, **F11** and **Shift+F11** step over, into and out.
+- **Ctrl+Alt+Break** requests a pause at the next JS statement. **Shift+F5** ends debugging and returns to Elements without closing the application.
+
 ## Open a project and reload edits {#reload}
 
 Drop a local XML file onto either window or choose **Open XML**. To open the SDK's smaller sample directly, run this command from the extracted SDK root.
@@ -72,9 +107,9 @@ An explicit `--mock path.json` overrides the sibling file. For a complete exampl
 
 Open `bin/tests.exe`, change a field and press **F12**. The inspector reads the existing window, including its current values, XML tree and event stream. Console expressions run in that page and can call the real host. Enable this only for trusted development sessions. Closing the inspector leaves the application running. Closing the target closes its inspector.
 
-Both modes use `bin/zionjs/devtools/`. The DLL loads the inspector on demand without starting another EXE. Use the standalone tool to open other XML files, supply mock replies and hot-reload a preview. The attached inspector leaves window creation and reloading to the application.
+Both modes use `bin/zionjs/devtools/`. The DLL loads the inspector on demand without starting another EXE. Use the standalone tool to open other XML files, supply mock replies and hot-reload a preview. In attached mode, a manual reload rereads XML, templates and scripts in the same window. Page scripts run again and unsaved page state can be lost. Drag the dividers between files, code and the side panel, or resize Call stack, Locals and Breakpoints vertically.
 
-The inspector saves its normal position, size and three divider positions in `zdevtools.ini` beside the running EXE. The directory must be writable to retain changes. Starting the standalone tool does not reopen a previous file.
+The inspector saves its normal position, size and the divider positions for both views in `zdevtools.ini` beside the running EXE. The directory must be writable to retain changes. Starting the standalone tool does not reopen a previous file.
 
 ### Inspect the running ZTrayIt application
 
@@ -85,6 +120,10 @@ Exit an existing ZTrayIt instance from its tray menu, then run this command from
 ```
 
 The inspector opens at startup. Choose **Pick**, click a control and enter `$0.id` in Console. The window uses its actual settings and native callbacks. No `mock.json` is loaded. Close the inspector and press **F12** in the app to reopen it. The switch applies to this ZionJS session only and is off by default.
+
+In **Sources**, find `view.js`, click line 24 and press **Ctrl+R**. ZTrayIt pauses while binding checkbox tooltips. Compare `key` and `token` in **Locals**. The option `singleClickActivate` becomes `single-click-activate`, which the highlighted line uses to look up `tip.single-click-activate`. This loop runs for each option. Remove the breakpoint and press **F5** to continue.
+
+<!-- TRAY_SHOT -->
 
 ## Enable instrumentation from C {#host}
 

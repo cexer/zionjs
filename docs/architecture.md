@@ -28,7 +28,7 @@
 
 ## 绘制调度
 
-WKE 1.2.1.5 首次标脏时用 wkeOnRepaintRequested 通知窗口。此回调仅调用 InvalidateRect，交给 Windows 合并重绘。WM_PAINT 中先调用 wkeRepaintIfNeeded，普通窗口从 WKE 持有的 DC 用 BitBlt 复制无效区域。XP 圆角窗口用 UpdateLayeredWindow 提交整张带 Alpha 的位图。绘制开始时清走本帧已取出的区域，绘制过程中产生的下一帧失效仍保留。宿主不要替换此回调。
+WKE 1.3.1.5 首次标脏时用 wkeOnRepaintRequested 通知窗口。此回调仅调用 InvalidateRect，交给 Windows 合并重绘。WM_PAINT 中先调用 wkeRepaintIfNeeded，普通窗口从 WKE 持有的 DC 用 BitBlt 复制无效区域。XP 圆角窗口用 UpdateLayeredWindow 提交整张带 Alpha 的位图。绘制开始时清走本帧已取出的区域，绘制过程中产生的下一帧失效仍保留。宿主不要替换此回调。
 
 原生事件入队后按窗口合并唤醒，在同步调用退出后派发。启动期间由 16 ms 计时器检测就绪，之后改为 250 ms 的状态和异常检查。WebKit 的短定时器唤醒 UI 线程处理脚本，后台回调不直接进入 JS 或绘制。宿主可继续使用自己的 Win32 消息循环，仍需派发整条线程上的消息，包括隐藏计时器窗口。
 

@@ -23,14 +23,14 @@ def desktop():
     return buf.value
 
 
-def isolated():
+def isolated(script=__file__):
     name = "ZionDevTest" + str(os.getpid())
     handle = user.CreateDesktopW(name, None, None, 0, 0x1ff, None)
     assert handle and desktop() != name
     try:
         info = wp.STARTUPINFO()
         info.lpDesktop = "WinSta0\\" + name
-        args = [sys.executable, "-B", str(Path(__file__).resolve()), "--child", name]
+        args = [sys.executable, "-B", str(Path(script).resolve()), "--child", name]
         if len(sys.argv)>1:
             args.append(str(Path(sys.argv[1]).resolve()))
         proc, thread, pid, tid = wp.CreateProcess(None, subprocess.list2cmdline(args), None, None,

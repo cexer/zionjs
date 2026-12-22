@@ -42,6 +42,10 @@ Drop your own trusted XML onto either window. Double-click a property or CSS val
 
 ![The gallery search box in zdevtools with its XML, measured width and console result](docs/images/zdevtools-en_US.png)
 
+Open `bin/tests/debug/debug.xml` in `bin/zdevtools.exe` and choose **Sources**. Click line 4 of `debug.js`, then click **External JS** in the sample. The yellow line is about to run. The tip shows `value` at 40. Press **F10** to see it change to 42. Expand `item` in **Locals** to inspect fields and methods, or use the pencil in the tip to edit a value.
+
+![Paused at debug.js line 4 with value at 40 and item.details expanded in Locals](docs/images/sources-en_US.png)
+
 ## Core mechanisms and guides
 
 Read in this order when learning the system, or jump directly to the layer you are changing:

@@ -18,14 +18,15 @@ files.extend(root/name for name in ("README.md", "README.zh_CN.md", "lib/zionjs.
 licenses = [root/"licenses"/(name+".LICENSE.txt")
             for name in ("jquery", "autolayout", "kiwi", "luajit", "cjson", "pugixml")]
 files.extend(licenses)
-files.extend(root/"docs/images"/("zdevtools-"+lang+".png") for lang in ("en_US","zh_CN"))
+files.extend(root/"docs/images"/(stem+"-"+lang+".png")
+             for stem in ("zdevtools","sources","lua","ztrayit") for lang in ("en_US","zh_CN"))
 files.append(root/"bin/zionjs/devtools/inspector.xml")
 files.extend(root/"docs"/name for name in ("api.md","architecture.md","dependencies.md"))
 files.extend((root/"licenses/wke").glob("*.txt"))
 # Keep release inputs explicit. Never walk bin/log or include a local HTML cache.
 folders = {
     "bin/zionjs": {".css", ".js", ".lua", ".zut"},
-    "bin/tests": {".css", ".js", ".xml", ".png", ".ico"},
+    "bin/tests": {".css", ".js", ".xml", ".zut", ".png", ".ico"},
     "examples/counter": {".cmd", ".js", ".zut", ".xml", ".c"},
 
     "include": {".h", ".hpp"},
@@ -55,7 +56,7 @@ with (root/"build/package.lock").open("a+b") as lock:
         if {f.name for f in home.iterdir()} != set(dlls) | {"zionjs","tests","tests.exe","zdevtools.exe"}:
             raise ValueError("Unexpected bin files")
         for relative in ("zdevtools.exe", "zionjs/devtools/inspector.xml", "zionjs/devtools/inspector.css",
-                         "zionjs/devtools/inspector.js", "zionjs/devtools.js"):
+                         "zionjs/devtools/inspector.js", "zionjs/devtools/sources.js", "zionjs/devtools.js"):
             if not (home/relative).is_file() or not (home/relative).stat().st_size:
                 raise ValueError("Missing inspector asset: "+relative)
         if (location/"tests").exists() or any(location.rglob("*.py")):

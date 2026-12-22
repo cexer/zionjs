@@ -15,6 +15,8 @@ public:
     void create();
     void show();
     void openDevTools();
+    bool requestDevReload();
+    const std::string& reloadDocument();
     ZionJSWindow* inspectorWindow() const;
     std::string evaluate(const std::string& code) { return host_.evaluate(code); }
     void requestClose();
@@ -25,7 +27,7 @@ public:
     const char* cacheState() const;
     HWND hwnd() const { return host_.hwnd(); }
     ZionJSWebView webView() const { return static_cast<ZionJSWebView>(host_.webView()); }
-    ZionJSLuaState* luaState() const { return document_.luaState(); }
+    ZionJSLuaState* luaState() const { return document_->luaState(); }
 
 private:
     std::string dispatch(const std::string& method, const std::string& args);
@@ -42,6 +44,6 @@ private:
     std::string pageError_;
     std::shared_ptr<struct ZionJSInspector> inspector_;
     void forwardConsole(const char* source, const char* text);
-    ZionJSDocument document_;
+    std::unique_ptr<ZionJSDocument> document_;
     ZionJSWkeHost host_; // Destroy the WebView before Lua and the apartment.
 };

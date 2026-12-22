@@ -8,6 +8,16 @@
 #include <charconv>
 #include <fstream>
 #include <wincrypt.h>
+extern "C" {
+#include "lua.h"
+}
+
+static void rememberScript(lua_State* L,const std::string& name,const std::string& bytes) {
+    lua_getfield(L,LUA_REGISTRYINDEX,"zion.files");
+    lua_pushlstring(L,bytes.data(),bytes.size());
+    lua_setfield(L,-2,name.c_str());
+    lua_pop(L,1);
+}
 
 namespace fs = std::filesystem;
 using namespace ZResources;
@@ -77,8 +87,15 @@ std::string ZionJSDocument::inlineAssets(const std::string& html) {
         std::string bytes;
         if (script) {
             bytes=read(localFile(name.rfind("zionjs/",0)==0 ? bin_ : app_,name,".js"));
-            if (debug_ && name=="zionjs/ui.js")
-                bytes+="\n;"+read(localFile(bin_,"zionjs/devtools.js",".js"));
+            if (debug_) {
+                rememberScript(renderer_.luaState(),name,bytes);
+                bytes="/*@zion:1:"+name+"*/"+bytes;
+                if (name=="zionjs/ui.js") {
+                    auto probe=read(localFile(bin_,"zionjs/devtools.js",".js"));
+                    rememberScript(renderer_.luaState(),"zionjs/devtools.js",probe);
+                    bytes+="\n;/*@zion:1:zionjs/devtools.js*/"+probe;
+                }
+            }
             auto lower=bytes;
             for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
             if (lower.find("</script")!=std::string::npos) throw ZionJSError("Unsafe script: "+name);
@@ -203,8 +220,9 @@ std::string ZionJSDocument::themeCss(const std::string& name) const {
     return css;
 }
 
-ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
-    : debug_(zionjsIsDevToolsEnabled()!=0), bin_(moduleDir()), renderer_(bin_/L"zionjs",debug_) {
+ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview, const ZionJSDocument* previous)
+    : debug_(previous ? previous->debug() : zionjsIsDevToolsEnabled()!=0), bin_(moduleDir()),
+      renderer_(bin_/L"zionjs",debug_,previous ? &previous->renderer_ : nullptr) {
     fs::path path;
     if (preview) {
         auto input=fs::u8path(entry);
@@ -232,7 +250,7 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview)
     cache.replace_extension(L".html");
     app_ = path.parent_path();
     html_ = inlineAssets((preview || debug_) ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
-    if (debug_) { debugPath_=path; debugXml_=std::move(xml); }
+    if (debug_) { rememberScript(renderer_.luaState(),"$xml",xml); debugPath_=path; debugXml_=std::move(xml); }
     loadIcon(config_,path.parent_path(),pugi::as_utf8(window.attribute(L"icon").value()),html_);
     ZIONJS_DEBUG("Document %s size=%dx%d bytes=%zu elapsed=%llums",entry.c_str(),
                  config_.width,config_.height,html_.size(),GetTickCount64()-start);

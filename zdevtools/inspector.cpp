@@ -1,4 +1,5 @@
 #include "preview.h"
+#include "sources.h"
 #include "cJSON.h"
 #include <commctrl.h>
 #include <commdlg.h>
@@ -14,6 +15,8 @@
 
 using Json=std::unique_ptr<cJSON,decltype(&cJSON_Delete)>;
 struct ZionJSInspector {
+    ZionJSSources sources;
+    bool debugRequested=false, refreshAttached=false;
     bool attached=false, pendingTarget=false, closePending=false;
     static constexpr UINT_PTR timerId=0x5a44;
     fs::path ini;
@@ -81,6 +84,9 @@ struct ZionJSInspector {
     std::string languages() const {
         return std::string(zionjsGetOSLanguage()).find("zh")==0?"zh_CN":"en_US";
     }
+    static constexpr const char* dividers[] = {
+        "treeSplit","propertySplit","streamSplit","fileSplit","infoSplit","stackSplit","stopsSplit"
+    };
     std::string settings() const {
         std::string themes="[";
         for (const auto& item:fs::directory_iterator(bin/L"zionjs/themes")) {
@@ -88,11 +94,11 @@ struct ZionJSInspector {
             if (themes.size()>1) themes+=",";
             themes+=quote(item.path().stem().u8string());
         }
-        return "{\"os\":"+quote(languages())+",\"themes\":"+themes+
-            "],\"attached\":"+(attached?"true":"false")+
-            ",\"treeSplit\":"+std::to_string(setting(L"treeSplit"))+
-            ",\"propertySplit\":"+std::to_string(setting(L"propertySplit"))+
-            ",\"streamSplit\":"+std::to_string(setting(L"streamSplit"))+"}";
+        std::string json="{\"os\":"+quote(languages())+",\"themes\":"+themes+
+            "],\"attached\":"+(attached?"true":"false");
+        for (auto key:dividers)
+            json+=","+quote(key)+":"+std::to_string(setting(pugi::as_wide(key).c_str()));
+        return json+"}";
     }
     void result(const std::string& kind,const std::string& text) {
         if (output.size()>=250) output.pop_front();
@@ -166,6 +172,11 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR 
     auto& tool=*doc.inspector;
     if (&doc==&tool.panel) {
         // A host with its own GetMessage loop has no ZionJS loop to reap WM_CLOSE.
+        if (msg==WM_CLOSE && tool.sources.paused()) {
+            tool.sources.resume();
+            tool.closePending=true;
+            return 0;
+        }
         if (tool.attached && msg==WM_CLOSE) {
             if (tool.busy) tool.closePending=true;
             else zionjsDestroyWindow(doc.window);
@@ -173,9 +184,14 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR 
         }
         if (msg==WM_TIMER && wp==ZionJSInspector::timerId) { tool.pump(); return 0; }
         if (msg==WM_DESTROY) {
+            tool.sources.disconnect(false);
             KillTimer(h,ZionJSInspector::timerId);
             tool.remember(h);
         }
+    } else if (msg==WM_KEYDOWN && wp=='R' && (GetKeyState(VK_CONTROL)&0x8000) &&
+               !(GetKeyState(VK_SHIFT)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)) {
+        if (!(lp & (1L<<30)) && !tool.sources.paused()) tool.reloadAt=GetTickCount64();
+        return 0;
     } else if (msg==WM_KEYDOWN && wp==VK_F12) {
         if (IsIconic(tool.panel.hwnd)) ShowWindow(tool.panel.hwnd,SW_RESTORE);
         SetForegroundWindow(tool.panel.hwnd);
@@ -217,12 +233,26 @@ const char* webCall(ZionJSWindow*,const char* method,const char* args,void* cont
             int n=cJSON_IsNumber(index)?index->valueint:0;
             auto value=cJSON_GetObjectItemCaseSensitive(data.get(),"value");
             std::string text=cJSON_IsString(value)?value->valuestring:"";
+            if (key=="debug.stop") {
+                tool.debugRequested=false;
+                if (tool.sources.paused()) tool.sources.resume();
+                if (!tool.busy) tool.sources.disconnect();
+                return "true";
+            }
+            if (key=="debug.start") {
+                tool.debugRequested=true;
+                return "true";
+            }
+            if (key.rfind("debug.",0)==0) {
+                tool.reply=tool.sources.command(key,data.get());
+                return tool.reply.c_str();
+            }
             if (key=="settings") {
                 tool.reply=tool.settings();
                 return tool.reply.c_str();
             }
             if (key=="split" && n>0 && n<=8192 &&
-                    (text=="treeSplit" || text=="propertySplit" || text=="streamSplit"))
+                    std::find(std::begin(tool.dividers),std::end(tool.dividers),text)!=std::end(tool.dividers))
                 tool.save(fs::u8path(text).c_str(),n);
             if (key=="styles") {
                 tool.styleMode=(text=="rules" || text=="computed") ? text : "";
@@ -255,7 +285,10 @@ const char* webCall(ZionJSWindow*,const char* method,const char* args,void* cont
                 return tool.reply.c_str();
             }
             if (!tool.attached && key=="open") tool.open=true;
-            if (!tool.attached && key=="reload" && !tool.entry.empty()) tool.reloadAt=GetTickCount64();
+            if (key=="reload" && !tool.sources.paused()) {
+                if (tool.attached) tool.refreshAttached=true;
+                else if (!tool.entry.empty()) tool.reloadAt=GetTickCount64();
+            }
             if (key=="pick") tool.pick=true;
             if (key=="inspect") {
                 auto id=cJSON_GetObjectItemCaseSensitive(data.get(),"instance");
@@ -307,7 +340,8 @@ void framework(int level,const char* source,int line,const char* text,void* cont
 void create(ZionJSInspector& tool,Preview& doc,bool debug) {
     doc.inspector=&tool;
     auto entry=doc.file.u8string();
-    ZionJSWindowOptions opts{};
+    ZionJSPreviewOptions preview{};
+    auto& opts=preview.options;
     opts.size=sizeof(opts);
     opts.entry=entry.c_str();
     opts.preview=1;
@@ -316,7 +350,15 @@ void create(ZionJSInspector& tool,Preview& doc,bool debug) {
     opts.opaque=&doc;
     int previous=zionjsIsDevToolsEnabled();
     zionjsEnableDevTools(debug);
-    doc.window=zionjsCreateWindow(&opts);
+    if (debug && tool.live && tool.live->file==doc.file && tool.sources.enabled()) {
+        ZionJSSources::Reload reload(tool.sources,doc);
+        if (reload.load.context) {
+            preview.load=reload.load;
+            opts.size=sizeof(preview);
+        }
+        doc.window=zionjsCreateWindow(&opts);
+        if (!doc.window) doc.hwnd=nullptr;
+    } else doc.window=zionjsCreateWindow(&opts);
     zionjsEnableDevTools(previous);
     if (!doc.window) throw std::runtime_error(zionjsGetLastError());
     doc.hwnd=static_cast<HWND>(zionjsGetHwnd(doc.window));
@@ -373,6 +415,7 @@ void ZionJSInspector::load() {
         if (result) loading->replies=result.get();
     }
     create(*this,*loading,true);
+    started=GetTickCount64(); // Template debugging may have paused during creation.
 }
 
 // Only the inspector can request this operation. Resolve the current XML
@@ -453,6 +496,12 @@ void ZionJSInspector::targetCommands() {
 
 void ZionJSInspector::tick() {
     if (!panel.hwnd) return;
+    if (sources.paused()) {
+        if (loading) started=GetTickCount64();
+        return;
+    }
+    if (!debugRequested && sources.enabled()) sources.disconnect();
+    if (sources.replayRequested) { sources.replay(); return; }
     retired.erase(std::remove_if(retired.begin(),retired.end(),[](const auto& x){return !x->hwnd;}),retired.end());
     if (open) { open=false; choose(); }
     if (!openFile.empty()) openSource();
@@ -485,6 +534,8 @@ void ZionJSInspector::tick() {
                 SetWindowPos(loading->hwnd,live->hwnd,0,0,0,0,
                     SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE|SWP_SHOWWINDOW);
             } else ShowWindow(loading->hwnd,SW_SHOWNOACTIVATE);
+            if (!sources.targets(*loading)) sources.disconnect();
+            else loading->evaluate("$(document).triggerHandler('zion-prepare-scripts')");
             dispose(live);
             edits.clear();
             scripts.clear();
@@ -498,13 +549,42 @@ void ZionJSInspector::tick() {
         } else if (GetTickCount64()-started>10000) throw std::runtime_error("Preview timed out");
     }
     if (!attached && !loading && reloadAt && GetTickCount64()>=reloadAt) load();
+    if (loading && sources.targets(*loading)) return;
     if (live && live->hwnd) {
+#ifdef ZIONJS_BUILD
+        if (refreshAttached && !pendingTarget) {
+            refreshAttached=false;
+            ZionJSSources::Reload reload(sources,*live);
+            ZionJSLoadScope scope(reload.load.context ? &reload.load : nullptr);
+            if (!reload.load.context) sources.disconnect();
+            const auto& xml=live->window->reloadDocument();
+            live->nodes.clear();
+            live->tree.clear();
+            live->parse(xml);
+            scripts.clear();
+            edits.clear();
+            lastStyles.clear();
+            pendingTarget=true;
+        }
+#endif
         if (pendingTarget) {
             if (live->evaluate("typeof window.ZionDevTools")!="object") return;
             pendingTarget=false;
+            if (sources.enabled()) live->evaluate("$(document).triggerHandler('zion-prepare-scripts')");
             publish();
             post("status",quote(live->file.u8string()));
         }
+        if (debugRequested && !sources.enabled() && !loading) {
+            try {
+                sources.connect(panel,*live);
+                live->evaluate("$(document).triggerHandler('zion-prepare-scripts')");
+            }
+            catch (const std::exception& e) {
+                debugRequested=false;
+                post("debug.end",quote(e.what()));
+            }
+        }
+        if (sources.waitingForStatement()) return;
         targetCommands();
         if (pick) live->evaluate("ZionDevTools.pick(!ZionDevTools.picking())");
         if (inspect && live->evaluate("ZionDevTools.inspect("+std::to_string(inspect)+","+std::to_string(instance)+")")!="true")
@@ -547,12 +627,21 @@ void ZionJSInspector::pump() {
     try { tick(); }
     catch (const std::exception& e) { dispose(loading); status(e.what()); }
     busy=false;
-    if (closePending && panel.hwnd) PostMessageW(panel.hwnd,WM_CLOSE,0,0);
+    if (closePending && panel.hwnd && !sources.paused()) {
+        closePending=false;
+        PostMessageW(panel.hwnd,WM_CLOSE,0,0);
+    }
 }
 
 #ifdef ZIONJS_BUILD
+bool ZionJSWindow::requestDevReload() {
+    if (!inspectorWindow()) return false;
+    if (!inspector_->sources.paused()) inspector_->refreshAttached=true;
+    return true;
+}
+
 void ZionJSWindow::openDevTools() {
-    if (!document_.debug()) throw std::runtime_error("Enable DevTools before creating the window");
+    if (!document_->debug()) throw std::runtime_error("Enable DevTools before creating the window");
     if (auto existing=inspectorWindow()) {
         if (IsIconic(existing->hwnd())) ShowWindow(existing->hwnd(),SW_RESTORE);
         SetForegroundWindow(existing->hwnd());
@@ -563,8 +652,8 @@ void ZionJSWindow::openDevTools() {
     tool.bin=ZResources::moduleDir();
     tool.attached=tool.pendingTarget=true;
     tool.live=std::make_unique<Preview>();
-    tool.live->file=document_.debugPath();
-    tool.live->parse(document_.debugXml());
+    tool.live->file=document_->debugPath();
+    tool.live->parse(document_->debugXml());
     tool.live->window=this;
     tool.live->hwnd=hwnd();
     tool.showPanel();

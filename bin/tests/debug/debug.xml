@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window title="Script laboratory" size="620x320">
+  <script src="debug.js"/>
+  <vlayout spacing="8">
+    <pushbutton id="outside">External JS</pushbutton>
+    <pushbutton id="inside">XML script</pushbutton>
+    <debugcounter id="counter" start="5"/>
+    <pushbutton id="embedded" enabled="call:canRun">Embedded function
+      <script embed="true"><![CDATA[
+        function canRun(dom, data) {
+            var value = data.value;
+            return value + 4;
+        }
+      ]]></script>
+    </pushbutton>
+    <static id="result">0</static>
+  </vlayout>
+  <script><![CDATA[
+    $("#inside").on("click", function inside() {
+        var value = 10;
+        value += 2;
+        $("#result").text(value);
+    });
+    $("#embedded").on("click", function () {
+        $("#result").text(ZUI.resolve(this, "enabled", {value:30}));
+    });
+  ]]></script>
+</window>

@@ -144,6 +144,7 @@
     <ClCompile Include="..\src\wke_host.cpp" />
     <ClCompile Include="..\zdevtools\inspector.cpp" />
     <ClCompile Include="..\zdevtools\preview.cpp" />
+    <ClCompile Include="..\zdevtools\sources.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\src\version.rc" />

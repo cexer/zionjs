@@ -173,12 +173,47 @@ def check_dividers(panel, js):
     pump()
     small=sizes()
     assert all(a>=b for a,b in zip(small,[188,280,264,275,155])),small
-    assert sum(small[:3])+16==int(js("$('#workspace')[0].clientWidth")),small
-    assert sum(small[3:])+8==int(js("$('#workspace')[0].clientHeight")),small
+    assert sum(small[:3])+8==int(js("$('#workspace')[0].clientWidth")),small
+    assert sum(small[3:])+4==int(js("$('#workspace')[0].clientHeight")),small
     for key in ["treeSplit","propertySplit","streamSplit"]:
         drag(key,-1200,-1200)
     assert sizes()[0:2]==[188,280] and sizes()[3]==275,sizes()
     print("Three dividers, both axes, tab retention, minimum window and limits passed",small)
+
+    def panes():
+        return json.loads(js("""JSON.stringify(['debugFiles','debugCode','debugInfo',
+            'stackPane','localsPane','stopsPane'].map(function(id,i){
+                var r=$('#'+id)[0].getBoundingClientRect();
+                return i<3?r.width:r.height;}))"""))
+    w.wkeResize(view,1080,770)
+    js("$('#sources').click()")
+    pump()
+    for theme in ("win98","winxp","modern"):
+        js("$('#toolTheme').val('%s')[0].onchange()" % theme)
+        pump()
+        for key, dx, dy, expected in [
+            ("fileSplit",8,0,[8,-8,0,0,0,0]),
+            ("infoSplit",-9,0,[0,-9,9,0,0,0]),
+            ("stackSplit",0,10,[0,0,0,10,-10,0]),
+            ("stopsSplit",0,-9,[0,0,0,0,-9,9])
+        ]:
+            before=panes()
+            drag(key,dx,dy)
+            assert [a-b for a,b in zip(panes(),before)]==expected,(key,before,panes())
+        saved=panes()
+        js("$('#elements').click();$('#sources').click()")
+        pump()
+        assert panes()==saved
+    w.wkeResize(view,890,620)
+    pump()
+    for key in ("infoSplit","fileSplit","stopsSplit","stackSplit"):
+        drag(key,1200,1200)
+    compact=panes()
+    assert all(a>=b for a,b in zip(compact,[140,300,212,76,144,90])),compact
+    assert sum(compact[:3])+8==int(js("$('#sourceWorkspace')[0].clientWidth")),compact
+    assert sum(compact[3:])+8==int(js("$('#sourceWorkspace')[0].clientHeight")),compact
+    js("$('#elements').click()")
+    print("Four Sources dividers, view switching and limits passed",compact)
 
 
 
@@ -293,6 +328,85 @@ def test_inspector():
     assert '3' in js("$('#console').text()")
     assert js("typeof window.__zionjsError")=="undefined",js('window.__zionjsError')
     check_dividers(panel,js)
+    for lang in ("en_US","zh_CN"):
+        js("$('#toolLang').val('%s')[0].onchange()" % lang)
+        for theme in ("win98","winxp","modern"):
+            js("$('#toolTheme').val('%s')[0].onchange()" % theme)
+            pump()
+            gaps=json.loads(js("""JSON.stringify((function(){
+                function rect(s){return $(s)[0].getBoundingClientRect();}
+                return [rect('#watch').left-rect('#reload').right,
+                        rect('.zui-checkbox').right-rect('.controls').left];
+            })())"""))
+            print(lang,theme,"toolbar",gaps)
+            assert gaps[0]>=8 and gaps[1]<0,gaps
+    js("""window.hot=function(code,shift,ctrl,alt){
+        var e=document.createEvent('Events');
+        e.initEvent('keydown',true,true);
+        e.keyCode=code;e.shiftKey=shift;e.ctrlKey=ctrl;e.altKey=alt;
+        document.dispatchEvent(e);
+    }""")
+    before=calls.count(b"reload")
+    js("hot(82,false,true,false);hot(82,true,true,false);hot(82,false,false,false)")
+    assert calls.count(b"reload")==before+1
+    js("hot(123)")
+    assert calls[-1]==b"debug.start", calls[-5:]
+    assert js("$('#debugCode')[0].offsetLeft-$('#debugFiles')[0].offsetWidth") in ("4","5","3")
+    replies[b"debug.file"]=c.create_string_buffer(b'"sample"')
+    js("""sendTest("debug.files",{files:["$xml"],xml:"demo.xml",path:"demo.xml",lua:{}});
+        hot(82,false,true,false);
+        window.pressed=[];
+        $("#debugActions button").on("click",function(){pressed.push(this.id);});
+        hot(19,false,true,true); hot(120,true,true);
+        sendTest("debug.lua",[{name:"f",file:"$xml",line:1,level:0,locals:[{key:"sample",info:{type:"number",text:"5",editable:true}}]},
+                              {name:"caller",file:"$xml",line:1,level:2,locals:[]}]);""")
+    replies[b"debug.variable"]=c.create_string_buffer(b'{"text":"5","type":"number","editable":true}')
+    def hover_variable():
+        x,y=json.loads(js("""var r=$('#sourceLines [field=code]')[0].getBoundingClientRect();
+            JSON.stringify([Math.round(r.left+9),Math.round(r.top+8)])"""))
+        for pos in (x+6,x):
+            w.wkeFireMouseEvent(z.zionjsGetWebView(panel),512,pos,y,0)
+        for _ in range(3):
+            pump()  # Allow the normal 450ms tooltip timer to fire as well.
+        assert js("$('#variableTip:visible').length")=="1"
+        assert js("$('#variableName').text()+$('#variablePreview').text()")=="sample= 5"
+        assert js("$('#variableValue:visible,#variableApply:visible,[role=tooltip]:visible').length")=="0"
+        assert js("$('#variableEdit:visible').length")=="1"
+    hover_variable()
+    reads=calls.count(b"debug.variable")
+    js("$('#variableEdit').click()")
+    assert js("$('#variableValue:visible').val()")=="5"
+    js("$('#variableValue').val('bad');$('#variableApply').click()")
+    assert js("$('#variableTip').hasClass('invalid')")=="true"
+    js("$('#variableValue').trigger($.Event('keydown',{which:27}))")
+    assert js("$('#variableTip').is('[hidden]')")=="true"
+    assert calls.count(b"debug.variable")==reads
+    hover_variable()
+    js("$('#debugStack .zui-listitem').last().click()")
+    assert js("$('#variableTip').is('[hidden]')")=="true"
+    print("Exclusive read-only tip, pencil, invalid number, Escape and frame change passed")
+    replies[b"debug.variable"]=c.create_string_buffer(json.dumps([
+        {"key":"add","info":{"type":"function","text":"function","editable":False}},
+        {"key":"extra","info":{"type":"number","text":"8","editable":True}}
+    ]).encode())
+    js("""sendTest("debug.lua",[{name:"f",file:"$xml",line:1,level:0,
+            locals:[{key:"item",info:{type:"table",text:"table",editable:false}}]}]);
+        $('#debugLocals .expandable').first().click()""")
+    assert js("$('#debugLocals .method').text()")=="fn add()"
+    assert js("$('#debugLocals .editable').text()")=="extra = 8"
+    js("$('#debugLocals .method').click()")
+    assert js("$('#variableTip').is('[hidden]')")=="true"
+    js("$('#debugLocals .editable').click()")
+    assert js("$('#variableValue:visible').val()")=="8"
+    js("hot(27);$('#debugLocals .expanded').first().click()")
+    assert js("$('#debugLocals .zui-listitem').length")=="1"
+    print("Lazy field and method expansion, editor and collapse passed")
+    js("hot(82,false,true,false);hot(122,true);hot(116,true);")
+    assert calls.count(b"reload")==before+2
+    print("Ctrl+R in Elements and Sources, paused guard and modifier checks passed")
+    assert js("pressed.join(',')")=="debugPause,debugClear,stepOut,debugStop",js("pressed.join(',')")
+    assert calls[-1]==b"debug.stop"
+    print("Compact gaps, Ctrl+Alt+Break, Ctrl+Shift+F9, Shift+F11 and Shift+F5 passed")
     assert z.zionjsDestroyWindow(panel)
     print("Inspector controls, hover, links, box, declared and current values, console passed")
 

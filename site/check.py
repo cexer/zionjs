@@ -113,9 +113,13 @@ for p in files:
     if p.stem == "zdevtools":
         lang="en_US" if p.parent==pages else "zh_CN"
         assert "zdevtools.exe" in text and "mock.json" in text and "$0.id" in text
+        assert 'id="sources"' in text and "debugcounter.zut" in text and "debug/debug.xml" in text
         assert 'id="f12"' in text and "zionjsOpenDevTools" in text and "zdevtools.ini" in text
         assert 'id="console"' in text and 'id="inspect"' in text
-        assert "zdevtools-"+lang+".png" in text and "INSPECTOR" not in text
+        for stem in ("zdevtools","sources","lua","ztrayit"):
+            image=stem+"-"+lang+".png"
+            assert image in text and (pages/"images"/image).read_bytes()==(root/"docs/images"/image).read_bytes()
+        assert "INSPECTOR" not in text and "_SHOT" not in text
     if p.stem == "index":
         images=re.findall(r'<img [^>]*src="([^"]+)"',text)
         lang="en_US" if p.parent==pages else "zh_CN"

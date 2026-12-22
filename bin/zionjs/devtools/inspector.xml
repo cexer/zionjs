@@ -2,11 +2,14 @@
 <window title="ZionJS DevTools" size="1080x770" min="890x620" buttons="min|max|close">
   <style src="inspector.css"/>
   <script src="inspector.js"/>
+  <script src="sources.js"/>
   <panel id="workbench">
     <panel id="toolbar" class="bar">
+      <pushbutton id="elements">Elements</pushbutton>
+      <pushbutton id="sources">Sources</pushbutton>
+      <pushbutton id="pick">Pick</pushbutton>
       <pushbutton id="open">Open XML…</pushbutton>
       <pushbutton id="reload">Reload</pushbutton>
-      <pushbutton id="pick">Pick</pushbutton>
       <checkbox id="watch" checked="true" title="auto"/>
       <panel class="controls">
         <static id="toolLabel"/>
@@ -28,7 +31,7 @@
                 <item><static field="text"/></item>
               </listbox>
             </panel>
-            <hsplitter class="grip" id="treeSplit" width="8" min-width="188" max-width="8192" initial-width="274"/>
+            <hsplitter class="grip" id="treeSplit" width="4" min-width="188" max-width="8192" initial-width="274"/>
             <panel id="details" minimum="280" class="pane selectable">
               <static class="bar head" id="target"/>
               <panel class="viewport" id="scroll">
@@ -65,7 +68,7 @@
               </panel>
             </panel>
           </hlayout>
-          <hsplitter class="grip" id="propertySplit" width="8" min-width="476" max-width="8192" initial-width="734"/>
+          <hsplitter class="grip" id="propertySplit" width="4" min-width="472" max-width="8192" initial-width="734"/>
           <panel id="properties" minimum="264">
             <tabstrip id="propertyTabs">
               <tab id="propertyLabel" title="propertyLabel" target="propertyView"/>
@@ -117,7 +120,7 @@
             </panel>
           </panel>
         </hlayout>
-        <vsplitter class="grip" id="streamSplit" height="8" min-height="275" max-height="8192" initial-height="448"/>
+        <vsplitter class="grip" id="streamSplit" height="4" min-height="275" max-height="8192" initial-height="448"/>
         <panel id="stream" minimum="155">
           <tabstrip id="logTabs">
             <tab id="eventTab" title="eventTab" target="eventPage"/>
@@ -153,6 +156,74 @@
           </panel>
         </panel>
       </vlayout>
+    </panel>
+    <panel id="debugger" hidden="true">
+      <panel class="bar" id="debugActions">
+        <pushbutton id="debugPause">Pause JS</pushbutton>
+        <pushbutton id="debugReplay">Replay Lua</pushbutton>
+        <pushbutton id="debugRun">Resume</pushbutton>
+        <pushbutton id="debugStop">Stop</pushbutton>
+        <pushbutton id="stepOver">Over</pushbutton>
+        <pushbutton id="stepInto">Into</pushbutton>
+        <pushbutton id="stepOut">Out</pushbutton>
+        <pushbutton id="debugClear">Clear stops</pushbutton>
+        <static id="debugState"/>
+      </panel>
+      <panel id="sourceWorkspace">
+        <hlayout>
+          <hlayout id="editorArea">
+            <panel id="debugFiles">
+              <editbox id="debugFind"/>
+              <listbox id="fileList">
+                <item><static field="name"/></item>
+              </listbox>
+            </panel>
+            <hsplitter class="grip" id="fileSplit" width="4" min-width="140" max-width="8192" initial-width="212"/>
+            <panel id="debugCode" minimum="300">
+              <static id="sourceName"/>
+              <listbox id="sourceLines">
+                <item><static field="number"/><static field="code"/></item>
+              </listbox>
+            </panel>
+          </hlayout>
+          <hsplitter class="grip" id="infoSplit" width="4" min-width="444" max-width="8192" initial-width="790"/>
+          <vlayout id="debugInfo" minimum="212">
+            <vlayout id="frameArea">
+              <panel id="stackPane">
+                <static id="stackTitle"/>
+                <listbox id="debugStack">
+                  <item><static field="name"/></item>
+                </listbox>
+              </panel>
+              <vsplitter class="grip" id="stackSplit" height="4" min-height="76" max-height="8192" initial-height="162"/>
+              <panel id="localsPane" minimum="144">
+                <static id="localTitle"/>
+                <listbox id="debugLocals">
+                  <item><static field="text"/></item>
+                </listbox>
+                <editbox id="debugExpression"/>
+                <static id="debugResult"/>
+              </panel>
+            </vlayout>
+            <vsplitter class="grip" id="stopsSplit" height="4" min-height="224" max-height="8192" initial-height="490"/>
+            <panel id="stopsPane" minimum="90">
+              <static id="stopTitle"/>
+              <listbox id="debugStops">
+                <item><static field="name"/></item>
+              </listbox>
+            </panel>
+          </vlayout>
+        </hlayout>
+      </panel>
+      <panel id="variableTip" hidden="true">
+        <static id="variableName"/>
+        <static id="variablePreview"/>
+        <pushbutton id="variableEdit"/>
+        <static id="variableType"/>
+        <editbox id="variableValue"/>
+        <pushbutton id="variableApply">Apply</pushbutton>
+        <static id="variableNote"/>
+      </panel>
     </panel>
   </panel>
 </window>

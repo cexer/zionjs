@@ -350,9 +350,10 @@
         renderStyles();
         $("#command").attr("placeholder",t("command"));
         filter.attr("placeholder",t(current==="console"?"consoleFilter":"filter"));
-        $("#pick").attr("title","Ctrl+Shift+C");
+        $("#pick").attr("title",t("pick")+" (Ctrl+Shift+C)");
+        $("#open").attr("title",t("open"));
         $("#command").attr("title",t("command"));
-        $("#reload").attr("title","F5");
+        $("#reload").attr("title",t("reload")+" (Ctrl+R)");
         $("#toolTheme,#previewTheme").find("option[value=modern]").text(t("themeModern"));
         status(statusText);
         window.sync(lang);
@@ -376,11 +377,12 @@
     });
     function configure() {
         if (settings.attached) {
-            $("#open,#reload").hide();
+            $("#open").hide();
             $("#watch").closest("label").hide();
         }
         // Restore the outer limits before sizing their nested panes.
-        ["streamSplit","propertySplit","treeSplit"].forEach(function (id) {
+        ["streamSplit","propertySplit","treeSplit",
+         "infoSplit","fileSplit","stopsSplit","stackSplit"].forEach(function (id) {
             var split=$("#"+id);
             if (settings[id]>0) split[0].value=settings[id];
             split.on("change",function () {
@@ -477,8 +479,14 @@
         var index=Number($(this).attr("data-index"));
         if (nodes[index-1]) inspect(index,Number($(this).attr("data-instance")));
     });
+    document.addEventListener("keydown",function (e) {
+        if (!e.ctrlKey || e.shiftKey || e.altKey || e.keyCode!==82) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) $("#reload:enabled").trigger("click");
+    },true);
     $(document).on("keydown",function (e) {
-        if (e.which===116) call("reload");
+        if (e.which===116 && !e.shiftKey && $("#debugger").is("[hidden]") && !settings.attached) call("reload");
         if (e.ctrlKey && e.shiftKey && e.which===67) call("pick");
     });
     // These views are read-only. Reuse the editor menu with the clicked block as its scope.

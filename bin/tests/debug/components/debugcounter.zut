@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <template name="debugcounter">
+    {{
+      local count = tonumber(this.start)
+      count = count + 2
+      count = count * 3
+    }}
+    <button @{root} @{attributes}>ZUT #{count}</button>
+  </template>
+
+  <script for="debugcounter">
+    ZUI.component("debugcounter", {
+        mount:function (dom) {
+            $(dom).on("click", function componentClick() {
+                var value = 20;
+                value += 3;
+                $("#result").text(value);
+            });
+        }
+    });
+  </script>
+</zui>

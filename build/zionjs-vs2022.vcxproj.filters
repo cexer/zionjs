@@ -116,6 +116,9 @@
     <ClCompile Include="..\zdevtools\preview.cpp">
       <Filter>..\zdevtools</Filter>
     </ClCompile>
+    <ClCompile Include="..\zdevtools\sources.cpp">
+      <Filter>..\zdevtools</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="..\src\version.rc">

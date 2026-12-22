@@ -1,8 +1,9 @@
 #include "base/error.h"
+#include "../zdevtools/debug_load.h"
 #include "base/json.h"
 #include <climits>
 #include "base/log.h"
-#include "wke_host.h"
+#include "window.h"
 #include "wke.h"
 #include "zionjs.h"
 #include <windowsx.h>
@@ -70,6 +71,7 @@ struct ZionJSWkeHost::State
     decltype(&wkeRunJS) runScript=nullptr;
     ZionJSHostConfig config;
     std::string token;
+    std::string reloadHtml;
     bool closed = false, requested = false, registered = false;
     bool trusted = false, blocked = false, ready = false;
     int initialShow = SW_SHOW;
@@ -540,6 +542,9 @@ struct ZionJSWkeHost::State
             if (GetCapture() == h) ReleaseCapture();
             break;
         case WM_KEYDOWN: case WM_SYSKEYDOWN:
+            if (self->debugTarget && wp=='R' && (GetKeyState(VK_CONTROL)&0x8000) &&
+                !(GetKeyState(VK_SHIFT)&0x8000) && !(GetKeyState(VK_MENU)&0x8000) &&
+                !(lp & (1L<<30)) && self->debugTarget->requestDevReload()) return 0;
             if (self->debugTarget && wp==VK_F12) {
                 if (!(lp & (1L<<30))) zionjsOpenDevTools(self->debugTarget);
                 return 0;
@@ -577,7 +582,7 @@ std::vector<ZionJSWkeHost::State*> ZionJSWkeHost::State::windows;
 ZionJSWkeHost::ZionJSWkeHost() : s(new State) {}
 ZionJSWkeHost::~ZionJSWkeHost() = default;
 
-bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dispatch dispatch)
+static bool prepareHtml(std::string& html,std::string& token)
 {
     // wkeJSBindFunction is process-wide. Only this main document receives the
     // per-load capability. A new frame/global cannot invoke the dispatcher.
@@ -586,8 +591,7 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     auto head = html.find("<head>");
     if (head == std::string::npos || FAILED(CoCreateGuid(&id))
         || !StringFromGUID2(id, guid, _countof(guid))) return false;
-    s->api.load(config.dll);
-    for (auto c = guid; *c; ++c) s->token.push_back(static_cast<char>(*c));
+    for (auto c = guid; *c; ++c) token.push_back(static_cast<char>(*c));
     html.insert(head + 6,
         "<script>(function(send,key){"
         "window.wkeCallNative=function(name,json){return send(key,name,json);};"
@@ -596,7 +600,36 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
         "document.addEventListener('submit',function(e){e.preventDefault();},true);"
         "window.open=function(){return null;};"
         "var tag=document.getElementsByTagName('script')[0];tag.parentNode.removeChild(tag);"
-        "})(window.__zionjsDispatch,'" + s->token + "');</script>");
+        "})(window.__zionjsDispatch,'" + token + "');</script>");
+    return true;
+}
+
+bool ZionJSWkeHost::canReload() const {
+    return s->debugTarget && s->trusted && s->ready && !s->closed && !s->blocked && !s->inCall && !s->pumping;
+}
+
+void ZionJSWkeHost::prepareReload(std::string& html) {
+    std::string token;
+    if (!prepareHtml(html,token)) throw ZionJSError("Cannot initialize reload");
+    auto load=ZionJSLoadScope::current;
+    if (load && !load->prepare(load->context,s->view,s->window,debugTarget->luaState(),html.c_str()))
+        throw ZionJSError("Reload breakpoint setup failed");
+    s->reloadHtml.swap(html);
+    s->token.swap(token);
+}
+
+void ZionJSWkeHost::commitReload() {
+    s->pending.clear();
+    s->ready=s->trusted=s->requested=false;
+    SetTimer(s->window,timer,16,nullptr);
+    s->api.wkeLoadHTML(s->view,s->reloadHtml.c_str());
+    s->reloadHtml.clear();
+}
+
+bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dispatch dispatch)
+{
+    if (!prepareHtml(html,s->token)) return false;
+    s->api.load(config.dll);
     s->debugTarget = debugTarget;
     s->dispatch = std::move(dispatch);
     s->config = config;
@@ -649,6 +682,9 @@ bool ZionJSWkeHost::create(const ZionJSHostConfig& config, std::string html, Dis
     s->api.wkeOnRepaintRequested(s->view, State::repaintRequested, s.get());
     if (!SetTimer(s->window, timer, 16, nullptr)) return false;
     ZIONJS_DEBUG("Load WKE document hwnd=%p bytes=%zu",s->window,html.size());
+    auto load=ZionJSLoadScope::current;
+    if (load && debugTarget && !load->prepare(load->context,s->view,s->window,debugTarget->luaState(),html.c_str()))
+        return false;
     s->api.wkeLoadHTML(s->view, html.c_str());
 
     return true;

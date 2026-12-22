@@ -15,7 +15,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\zdevtools\debug_load.h">
+      <Filter>zdevtools</Filter>
+    </ClInclude>
     <ClInclude Include="..\zdevtools\preview.h">
+      <Filter>zdevtools</Filter>
+    </ClInclude>
+    <ClInclude Include="..\zdevtools\sources.h">
       <Filter>zdevtools</Filter>
     </ClInclude>
   </ItemGroup>
@@ -30,6 +36,9 @@
       <Filter>zdevtools</Filter>
     </ClCompile>
     <ClCompile Include="..\zdevtools\preview.cpp">
+      <Filter>zdevtools</Filter>
+    </ClCompile>
+    <ClCompile Include="..\zdevtools\sources.cpp">
       <Filter>zdevtools</Filter>
     </ClCompile>
   </ItemGroup>

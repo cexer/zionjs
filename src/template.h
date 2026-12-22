@@ -11,7 +11,7 @@ namespace pugi { class xml_document; }
 class ZionJSTemplate final {
 public:
     enum class CacheStatus { Memory, Written, Hit };
-    explicit ZionJSTemplate(const std::filesystem::path& directory, bool debug=false);
+    explicit ZionJSTemplate(const std::filesystem::path& directory, bool debug=false, const ZionJSTemplate* previous=nullptr);
     ~ZionJSTemplate();
     ZionJSTemplate(const ZionJSTemplate&) = delete;
     ZionJSTemplate& operator=(const ZionJSTemplate&) = delete;
@@ -26,8 +26,9 @@ public:
 private:
     const bool debug_;
     void loadComponents(const std::filesystem::path& directory);
-    std::unique_ptr<lua_State,void(*)(lua_State*)> state_;
+    std::shared_ptr<lua_State> state_;
     std::unique_ptr<pugi::xml_document> catalog_;
     std::string engine_, components_;
+    std::string debugLayout_;
     CacheStatus status_ = CacheStatus::Memory;
 };

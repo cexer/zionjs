@@ -37,10 +37,35 @@ local function decode(s)
 end
 
 local nested = {}
+local function mark(file,line)
+    if not debugDocument or not line then return "" end
+    return "/*@zion:"..line..":"..(file or "$xml").."*/"
+end
 local function compile(name, s, resolve)
     local function tokenAt(i) return endings[s:sub(i,i+1)] end
     local lines = {"return function(emit, write, include, children, slot, place, beginNode, endNode, valueOf, embed)"}
-    local function add(line) lines[#lines+1] = line end
+    local generated,base,map=2,0
+    local def=definitions[name]
+    if debugDocument then
+        local prefix=def.source:match("^%s*\n%s*") or ""
+        base=def.sourceLine+select(2,prefix:gsub("\n",""))
+        map={file=def.sourceFile}
+        debugDocument["@component:"..name]=map
+    end
+    local function sourceLine(at)
+        return base+select(2,s:sub(1,at-1):gsub("\n",""))
+    end
+    local function add(line,at)
+        if map then
+            local n=select(2,line:gsub("\n",""))
+            if at then
+                local origin=sourceLine(at)
+                for j=0,n do map[generated+j]=origin+j end
+            end
+            generated=generated+n+1
+        end
+        lines[#lines+1]=line
+    end
     local function check(ok, reason, at)
         if not ok then error(name..": "..reason.." at byte "..at) end
         return ok
@@ -98,14 +123,14 @@ local function compile(name, s, resolve)
     -- escapes them. Expressions run in the caller's lexical scope (including loops).
     local function component(i,tag,j,target)
         nested[name]=true
-        local attrs,keys,guard = {},{}
+        local attrs,keys,guard,guardAt,valueAt = {},{}
         while j<=#s do
             j=s:match("^%s*()",j)
             local single=s:sub(j,j+1)=="/>"
             if single or s:sub(j,j)==">" then
                 flush(i)
-                if guard then add("if ("..guard..") then") end
-                add(("beginNode(%q,{%s})"):format(target,table.concat(attrs,",")))
+                if guard then add("if ("..guard..") then",guardAt) end
+                add(("beginNode(%q,{%s})"):format(target,table.concat(attrs,",")),valueAt)
                 if single then
                     add("endNode()")
                     if guard then add("end") end
@@ -123,8 +148,8 @@ local function compile(name, s, resolve)
             if s:sub(at,at+1)=="?{" then
                 local code,stop=scan(at)
                 check(s:sub(stop,stop)==quote,"?{} must fill the attribute",at)
-                if key=="if" then guard=code
-                else expr="valueOf(("..code.."),true)" end
+                if key=="if" then guard,guardAt=code,at
+                else valueAt=valueAt or at; expr="valueOf(("..code.."),true)" end
                 j=stop+1
             else
                 local terms,mark={},at
@@ -134,6 +159,7 @@ local function compile(name, s, resolve)
                 while at<=#s and s:sub(at,at)~=quote do
                     if s:sub(at,at+1)=="#{" then
                         literal(at)
+                        valueAt=valueAt or at
                         local code,stop=scan(at)
                         terms[#terms+1]="valueOf(("..code.."))"
                         at,mark=stop,stop
@@ -161,13 +187,13 @@ local function compile(name, s, resolve)
             local last,stop=lower:find("</script%s*>",body)
             check(last,"unclosed embedded script",i)
             flush(i)
-            add(("embed(%q)"):format(s:sub(body,last-1)))
+            add(("embed(%q)"):format((map and mark(def.sourceFile,sourceLine(body)) or "")..s:sub(body,last-1)))
             start=stop+1
             return start
         end
         local target=resolve(tag,parent and parent.component)
         if target then return component(i,tag,j,target) end
-        local edits, guard = {}
+        local edits, guard, guardAt = {}
         local function splice(at,lead)
             local stop,line,part=token(at)
             -- A fragment between attributes may produce zero or more attributes.
@@ -189,17 +215,21 @@ local function compile(name, s, resolve)
                     -- not an inline space in the caller's layout.
                     if #stack==0 and s:sub(start,i-1):match("^%s*\n%s*$") then start=i end
                     flush(i)
-                    add("if ("..guard..") then")
+                    add("if ("..guard..") then",guardAt)
                 end
                 for _,edit in ipairs(edits) do
                     flush(edit[1])
-                    if edit[3] then add(edit[3]) end
+                    if edit[3] then add(edit[3],edit[4] or edit[1]) end
                     start=edit[2]
                 end
                 if single or void[tag] then
                     if guard then flush(stop); add("end") end
                 elseif guard or #stack>0 then
                     stack[#stack+1]={tag=tag,guard=guard}
+                end
+                if map and tag=="script" and s:sub(i,stop-1)=="<script>" then
+                    flush(stop)
+                    add(("emit(%q)"):format(mark(def.sourceFile,sourceLine(stop))))
                 end
                 if rawText[tag] and not single then
                     return check(lower:find("</"..tag.."[%s>]",stop),"unclosed "..tag,i)
@@ -219,14 +249,14 @@ local function compile(name, s, resolve)
                     local line
                     if key=="if" then
                         check(not guard,"duplicate if",j)
-                        guard=expr
+                        guard,guardAt=expr,value
                     elseif boolean[key:lower()] then
                         line=("if (%s) then emit(%q) end"):format(expr,s:sub(lead,j-1)..key)
                     else
                         line=("do local v=(%s); if v then emit(%q); write(v); emit(%q) end end")
                             :format(expr,s:sub(lead,value-1),quote)
                     end
-                    edits[#edits+1]={lead,stop+1,line}
+                    edits[#edits+1]={lead,stop+1,line,value}
                     j=stop+1
                 else
                     j=value
@@ -266,7 +296,7 @@ local function compile(name, s, resolve)
                 end
             end
             flush(before)
-            add(line)
+            add(line,i)
             start,pos=stop,stop
         elseif s:find("^%?{",i) then
             error(name..": ?{} is only valid as a whole attribute value")
@@ -403,7 +433,7 @@ local function extractScripts(node)
                 assert(type(text)=="string","embedded script must be text")
                 body[#body+1]=text
             end
-            embedScript(node,table.concat(body))
+            embedScript(node,mark(nil,part.sourceLine)..table.concat(body))
         else
             content[#content+1]=part
             if type(part)=="table" then children[#children+1]=part end
@@ -446,7 +476,7 @@ for _,instance in ipairs(instances) do
             modules[#modules+1]={target=target,src=src}
         else
             assert(source:match("%S") and not source:lower():find("</script",1,true),"invalid component script: "..target)
-            modules[#modules+1]={target=target,source=source}
+            modules[#modules+1]={target=target,source=mark(instance.sourceFile,instance.sourceLine)..source}
         end
     else
         local id=instance.attrs.id
@@ -594,6 +624,7 @@ local function html(node)
     end
     if rawText[tag] then
         assert(#node.children==0 and not node.text:lower():find("</"..tag,1,true),"invalid inline "..tag)
+        if tag=="script" then emit(mark(nil,node.sourceLine)) end
         emit(node.text)
     else children(node) end
     emit("</"..tag..">")

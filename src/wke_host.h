@@ -22,6 +22,9 @@ public:
     class ZionJSWindow* debugTarget = nullptr;
     std::string evaluate(const std::string& code);
     void show();
+    bool canReload() const;
+    void prepareReload(std::string& html);
+    void commitReload();
     void push(const char* name, const std::string& json);
     bool failed() const;
     bool ready() const;
