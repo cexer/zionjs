@@ -52,7 +52,7 @@ guides=[
  ('bridge','C host integration and testing','C 宿主集成与测试'),
  ('themes','Themes & adaptation','主题与适配'),
  ('locale','Languages & localization','多语言'),
- ('zdevtools','Debug & Inspect','zdevtools · 窗口调试'),
+ ('zdevtools','Debug & Inspect','调试与检查'),
  ('release','Build, test & deploy','构建、测试与发布'),
  ('template-syntax','Template syntax reference','模板语法参考'),
  ('api','C API reference','C 接口参考'),
@@ -122,7 +122,30 @@ def md(s):
             elif p: html+='<p>'+inline(p)+'</p>'
     return html
 
+def outline(body):
+    # The generator emits headings directly or inside an anchored API group/article.
+    links=[]
+    def heading(match):
+        parent, level, anchor, title=match.groups()
+        target=anchor or parent
+        if not target:
+            target=f'section-{len(links)+1}'
+        label=re.sub(r'<[^>]*>', '', title)
+        links.append(f'<a class="level-{level}" href="#{target}">{label}</a>')
+        if parent or anchor:
+            return match[0]
+        return f'<h{level} id="{target}">{title}</h{level}>'
+    pattern=r'(?:(?:<article|<section class="api-group") id="([^"]+)">)?<h([23])(?: id="([^"]+)")?>(.*?)</h\2>'
+    body=re.sub(pattern,heading,body,flags=re.S)
+    label=t('On this page','本页目录')
+    toc=(f'<nav class="toc" aria-label="{label}"><b>{label}</b>'
+         f'<button type="button" aria-controls="chapters" aria-expanded="false">{label}</button>'
+         f'<div id="chapters">{"".join(links)}</div></nav>')
+    return body,toc
+
+
 def page(key,title,body,section):
+    body,toc=outline(body)
     nav=''
     for group,links in sections:
         nav+=f'<section><b>{group}</b>'
@@ -141,7 +164,7 @@ def page(key,title,body,section):
 <html lang="{t('en','zh-CN')}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · ZionJS</title><link rel="stylesheet" href="{prefix}site.css">
 <header><button id="toggle" aria-label="{t('Menu','目录')}">☰</button><a class="brand" href="index.html"><i></i>ZionJS</a><small>{version} · x64 / ABI 1.0</small><a href="{alt}">{t('简体中文','English')}</a><a href="{repo}">GitHub ↗</a></header>
-<div class="wrap"><aside><input type="search" aria-label="{t('Filter','筛选')}" placeholder="{t('Find a guide or control…','查找指南或组件…')}"><nav>{nav}</nav></aside>
+<div class="wrap"><aside><input type="search" aria-label="{t('Filter','筛选')}" placeholder="{t('Find a guide or control…','查找指南或组件…')}"><nav>{nav}</nav></aside>{toc}
 <main><div class="eyebrow">{section}</div><h1>{title}</h1>{body}
 <footer><span>"""
     if prev:doc+=f'<a href="{prev}.html">← {labels[prev]}</a>'

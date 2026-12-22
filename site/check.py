@@ -100,6 +100,9 @@ for p in files:
         check_templates(text,"zh" if p.parent!=pages else "en")
     if p.stem=="template-syntax":
         assert "<table>" not in text, p
+    chapters = re.findall(r'<a class="level-[23]" href="#([^"]+)">', text)
+    assert chapters and len(chapters) == len(set(chapters)) == len(re.findall(r'<h[23][ >]', text)), p
+    assert all(text.count(f'id="{anchor}"') == 1 for anchor in chapters), p
     assert text.count('aria-current="page"')==1
     for link in re.findall(r'href="(.*?)"',text):
         if not link.startswith("https://"):
