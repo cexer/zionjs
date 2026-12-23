@@ -31,3 +31,21 @@
 .zui-static[variant="description"] {
     line-height: 19px;
 }
+
+.zui-static[variant="caption"], .zui-static[variant="summary"], .zui-static[variant="path"] {
+    display:block; line-height:22px; word-wrap:break-word;
+}
+.zui-static[variant="caption"] {
+    line-height:26px; padding:0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    font-weight:bold; background:#dce6f0; color:#213e59; border-bottom:1px solid #b1c1d1;
+}
+.zui-static[variant="summary"] { color:#145496; font-weight:bold; }
+.zui-static[variant="path"] { color:#506579; white-space:pre-wrap; }
+.zui-static[variant="badge"] { font-weight:bold; padding:2px 8px; color:#064c9e; }
+.zui-static[tone="warning"] { background:#ffedb6; color:#6a4200; }
+.zui-static[tone="error"] { color:#a22626; }
+.zui-static[variant="center"] { text-align:center; white-space:nowrap; }
+
+.zui-static[variant="prefix"], .zui-static[variant="key"] { display:inline-block; min-width:96px; }
+.zui-static[variant="prefix"] { color:#596b80; }
+.zui-static[variant="key"] { font-weight:bold; }

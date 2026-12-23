@@ -1,21 +1,31 @@
 .zui-segment {
     display: inline-block;
+    vertical-align: middle;
     white-space: nowrap;
 }
-.zui-segment > .zui-pushbutton {
+
+/* Floats ignore indentation between items. Adjacent items share one border. */
+.zui-segment[role="group"] > .zui-pushbutton {
+    float: left;
     position: relative;
+    margin: 0;
+    height: 26px;
+    padding: 0 13px;
+    border: 1px solid #728cab;
     border-radius: 0;
+    font: bold 12px/22px Tahoma, "Microsoft YaHei UI", sans-serif;
+}
+.zui-segment[role="group"] > .zui-pushbutton + .zui-pushbutton {
     margin-left: -1px;
 }
-.zui-segment > .zui-pushbutton:first-child {
-    margin-left: 0;
+.zui-segment[role="group"] > .zui-pushbutton:first-child {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
 }
-.zui-segment > .zui-pushbutton.selected {
+.zui-segment[role="group"] > .zui-pushbutton:last-child {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+.zui-segment[role="group"] > .zui-pushbutton.selected {
     z-index: 1;
-}
-.zui-segment {
-    font-size: 0;
-}
-.zui-segment > .zui-pushbutton {
-    font-size: 12px;
 }

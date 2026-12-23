@@ -36,6 +36,9 @@
     <ClInclude Include="..\include\zionjs.h">
       <Filter>..\include</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\base\component_root.h">
+      <Filter>src\base</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\base\error.h">
       <Filter>src\base</Filter>
     </ClInclude>

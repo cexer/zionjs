@@ -34,3 +34,18 @@
     max-width: 100%;
     padding: 0 2px;
 }
+
+.zui-pushbutton[symbol]:before {
+    content:attr(symbol); display:inline-block; margin-right:4px; font: bold 13px "Segoe UI Symbol";
+}
+.zui-pushbutton[variant="link"] {
+    display:block; height:auto; width:100%; margin:8px 0 3px; padding:0;
+    text-align:left; word-wrap:break-word; white-space:normal;
+    font:bold 12px/18px "Segoe UI","Microsoft YaHei UI",sans-serif;
+    cursor:pointer; color:#005a9b; text-decoration:underline;
+}
+.zui-pushbutton[variant="link"]:disabled { color:#627486; cursor:default; text-decoration:none; }
+
+.zui-pushbutton[tone="danger"]:enabled:hover {
+    color: #a00000;
+}

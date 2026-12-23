@@ -49,3 +49,29 @@ ZUI.install(function () {
         });
     },false);
 });
+
+ZUI.install(function () {
+    // These views are read-only. Reuse the editor menu with the clicked block as its scope.
+    $(document).on("contextmenu","[selectable=true]",function (e) {
+        if ($(e.target).is(".zui-editbox:not([aria-readonly]),.zui-tab,.zui-pushbutton:not([variant=link])")) return;
+        e.preventDefault(); e.stopPropagation();
+        var node=$(e.target).closest(".zui-editbox,.zui-static,[variant=link]")[0] || this;
+        var selection=window.getSelection();
+        var selectedHere=!selection.isCollapsed && this.contains(selection.anchorNode) && this.contains(selection.focusNode);
+        var menu=ZUI.templates("#editmenu").clone();
+        ["copy","select-all"].forEach(function (key) {
+            menu.find('[invoke="'+key+'"] [i18n]').removeAttr("i18n").text(ZT(key==="copy"?"copy":"all",key));
+        });
+        function all() {
+            var range=document.createRange();
+            range.selectNodeContents(node);
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+        ZUI.emit("popup",{template:menu,event:e,record:{readonly:true,selected:true},keepFocus:true,
+            choose:function (action) {
+                if (action==="select-all" || !selectedHere) all();
+                if (action==="copy") document.execCommand("copy",false,null);
+            }});
+    });
+});

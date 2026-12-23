@@ -36,3 +36,10 @@ pre.zui-editbox[mode="lines"] {
 pre.zui-editbox[mode="log"] {
     font: 12px/19px Consolas, "Microsoft YaHei UI", monospace;
 }
+
+pre.zui-editbox[mode="snippet"] {
+    padding:0; border:0; -webkit-box-shadow:none; background:transparent;
+    font:12px/20px Consolas,"Microsoft YaHei UI",monospace; color:#193e64;
+}
+.zui-editbox[aria-invalid="true"] { background:#ffe5de; border-color:#b52424; }
+textarea.zui-editbox[mode="code"] { resize:none; padding:3px 6px; font:12px/20px Consolas,monospace; }

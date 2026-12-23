@@ -6,7 +6,7 @@
     var luaLines={}, jsLines={}, lines=[], returning=null, cursor=0, restore=[];
     var shortcuts={debugPause:"Ctrl+Alt+Break",debugRun:"F5",debugStop:"Shift+F5",
         stepOver:"F10",stepInto:"F11",stepOut:"Shift+F11",debugClear:"Ctrl+Shift+F9"};
-    var ready=false, running=false, chinese=false, entry="";
+    var preview=false, ready=false, running=false, chinese=false, entry="";
     var labels={
         sources:["Sources","源码"], debugPause:["Pause JS","暂停 JS"], debugReplay:["Replay Lua","重放 Lua"],
         debugStop:["Stop","停止"], debugRun:["Resume","继续"], stepOver:["Over","单步跳过"], stepInto:["Into","单步进入"],
@@ -20,9 +20,13 @@
     };
     function t(key) { return labels[key][chinese?1:0]; }
     function state(text) {
-        $("#debugState").text(text).attr("title",text).toggleClass("halted",!!language);
+        $("#debugState").text(text).attr("title",text).attr("tone",language?"warning":"normal");
     }
     function controls() {
+        if (preview) {
+            $("#debugPause,#debugReplay,#debugRun,#debugStop,#stepOver,#stepInto,#stepOut,#debugClear,#debugExpression").prop("disabled",true);
+            return;
+        }
         $("#elements").prop("disabled",!!language);
         $("#debugRun,#stepOver,#stepInto,#stepOut").prop("disabled",!language);
         $("#debugPause,#debugReplay").prop("disabled",!!language || !ready || running);
@@ -31,7 +35,8 @@
     }
     function translate() {
         chinese=$("#toolLang").val()==="zh_CN";
-        $("#debugActions button,#stackTitle,#localTitle,#stopTitle").each(function () {
+        $("#debugPause,#debugReplay,#debugRun,#debugStop,#stepOver,#stepInto,#stepOut,#debugClear,"+
+          "#stackTitle,#localTitle,#stopTitle").each(function () {
             var key=shortcuts[this.id];
             $(this).text(t(this.id));
             if (key) $(this).attr("title",t(this.id)+" ("+key+")");
@@ -61,11 +66,9 @@
         $("#fileList").listbox.rows(files.filter(function (f) {
             return name(f).toLowerCase().indexOf(q)>=0;
         }).map(function (f) { return {file:f,name:name(f).split("/").pop()}; }),{
-            decorate:function (node,row) {
-                $(node).toggleClass("selected",row.file===selected).attr("title",name(row.file))
-                    .addClass("file-"+row.name.split(".").pop().toLowerCase())
-                    .on("click",function () { show(row.file); });
-            }
+            selected:function (row) { return row.file===selected; },
+            describe:function (row) {return {title:name(row.file),badge:row.name.split(".").pop().toUpperCase()};},
+            onSelect:function (row) {show(row.file);}
         });
     }
     function breakpoint(file,line) {
@@ -78,19 +81,12 @@
         return !!code && !/^(?:--|\{\{\s*(?:--.*)?$|\{%\s*(?:--.*)?$|\}\}$|%\}$)/.test(code);
     }
     function markLines() {
-        $("#sourceLines").children().each(function (i) {
-            var ok=canStop(selected,i+1);
-            $(this).toggleClass("breakable",ok).find("[field=number]").attr("title",ok?"F9":"");
-        });
+        $("#sourceLines").listbox.mark(function (line) { return canStop(selected,line); });
     }
     function highlight(line) {
-        var list=$("#sourceLines"), rows=list.children();
-        rows.removeClass("current stop cursor");
         if (line) cursor=line;
-        if (cursor) rows.eq(cursor-1).addClass("cursor");
-        stops.forEach(function (b) { if (b.file===selected) rows.eq(b.line-1).addClass("stop"); });
-        if (active && active.file===selected) rows.eq(active.line-1).addClass("current");
-        if (line && rows[line-1]) list.scrollTop(Math.max(0,rows[line-1].offsetTop-list.height()/3));
+        var marks=stops.filter(function (b) {return b.file===selected;}).map(function (b) {return b.line;});
+        $("#sourceLines").listbox.highlight(cursor,active && active.file===selected && active.line,marks,!!line);
     }
     function show(file,line) {
         if (!file) return;
@@ -106,11 +102,14 @@
                 return {number:i+1,code:text.replace(/\t/g,"    ")};
             });
             lines=rows;
-            $("#sourceLines").listbox.rows(rows,{selectable:false,decorate:function (node,row) {
-                var code=row.code.replace(/^\s+/,"");
-                if (/^(\/\/|--|<!--)/.test(code)) $(node).addClass("comment");
-                else if (/^(function |local |var |<)/.test(code)) $(node).addClass("declaration");
-            }});
+            $("#sourceLines").listbox.rows(rows,{
+                selectable:false, onWord:onWord,
+                onActivate:function (row,field) {
+                    cursor=row.number;
+                    if (field==="number") toggleBreakpoint();
+                    else highlight();
+                }
+            });
             markLines();
             $("#sourceLines").scrollTop(0);
         }
@@ -120,9 +119,10 @@
         $("#debugStops").listbox.rows(stops.map(function (b) {
             var bound=Object.keys(b.ids).some(function (id) {return typeof b.ids[id]==="string";});
             return {name:(b.lua?"Lua ":bound?"JS ":"○ ")+name(b.file).split("/").pop()+":"+b.line,stop:b};
-        }),{decorate:function (node,row) {
-            $(node).attr("title",name(row.stop.file)+":"+row.stop.line).on("click",function () { show(row.stop.file,row.stop.line); });
-        }});
+        }),{
+            describe:function (row) {return {title:name(row.stop.file)+":"+row.stop.line};},
+            onSelect:function (row) { show(row.stop.file,row.stop.line); }
+        });
         highlight();
     }
     function bind(b,id) {
@@ -228,26 +228,6 @@
         clearTimeout(leave);
         if (hover && !hover.editing) leave=setTimeout(dismiss,550);
     }
-    function tokenAt(node,x,y) {
-        var text=node.firstChild;
-        if (!text || text.nodeType!==3) return;
-        var value=text.nodeValue, range=document.createRange(), start=0, end=value.length;
-        // Measure actual glyphs so tabs, wide characters and horizontal scrolling work.
-        range.setStart(text,0);
-        while (start<end) {
-            var mid=(start+end)>>1;
-            range.setEnd(text,mid+1);
-            if (range.getBoundingClientRect().right<=x) start=mid+1;
-            else end=mid;
-        }
-        if (start===value.length || !/[a-zA-Z0-9_$]/.test(value.charAt(start))) return;
-        range.setStart(text,start);
-        range.setEnd(text,start+1);
-        var rect=range.getBoundingClientRect();
-        if (x<rect.left || y<rect.top || y>rect.bottom) return;
-        var word=value.slice(0,start+1).match(/[a-zA-Z0-9_$.]+$/)[0]+value.slice(start+1).match(/^[a-zA-Z0-9_$]*/)[0];
-        if (/^[a-zA-Z_$][\w$]*(\.[a-zA-Z_$][\w$]*)*$/.test(word)) return word;
-    }
     function jsValue(item,done) {
         var parts=item.name.split("."), scopes=item.frame.frame.scopeChain, i=0;
         function resolve(object,index) {
@@ -274,14 +254,6 @@
         return api.call("debug.variable",{level:item.frame.level,name:item.root || item.name,
             keys:item.keys,value:value,children:!!children});
     }
-    function positionTip(item) {
-        var rect=$("#debugger")[0].getBoundingClientRect();
-        tip.css({left:0,top:0});
-        var left=Math.min(rect.width-tip.outerWidth()-5,item.x-rect.left-24);
-        var top=item.y-rect.top+12;
-        if (top+tip.outerHeight()>rect.height) top=item.y-rect.top-tip.outerHeight()-12;
-        tip.css({left:Math.max(5,left),top:Math.max(5,top)});
-    }
     function writable(info) {
         return info.editable && !/[\r\n]/.test(info.text);
     }
@@ -294,13 +266,14 @@
         $("#variableType").text(info.type);
         $("#variablePreview").text("= "+(info.type==="string"?JSON.stringify(info.text):info.text));
         $("#variableEdit").prop("hidden",!writable(info)).attr("aria-label",chinese?"修改变量":"Edit value");
-        tip.removeClass("invalid").toggleClass("editing",!!editing).removeAttr("hidden");
+        tip.tip.state(editing,false);
+        tip.prop("hidden",false);
         if (editing) {
             input.val(info.text);
             apply.text(chinese?"应用":"Apply").prop("disabled",false);
             $("#variableNote").text(chinese?"回车应用，Esc 取消":"Enter to apply, Esc to cancel");
         }
-        positionTip(item);
+        tip.tip.place(item.x,item.y);
         if (editing) input.focus().select();
     }
     $("#variableEdit").on("click",function () {
@@ -311,20 +284,20 @@
     $(document).on("mousemove",function (e) {
         if (hover && (hover.info || hover.node===e.target)) ZUI.emit("hideTip");
     });
-    $("#sourceLines").on("mousemove","[field=code]",function (e) {
+    function onWord(name,line,e) {
         if (!language || !active || (hover && hover.editing)) return;
-        var name=tokenAt(this,e.clientX,e.clientY);
         if (!name) {away();return;}
         clearTimeout(leave);
-        if (hover && hover.name===name && hover.node===this) return;
+        if (hover && hover.name===name && hover.line===line) return;
         dismiss();
-        var item=hover={node:this,name:name,frame:active,x:e.clientX,y:e.clientY};
+        var item=hover={line:line,node:e.target,name:name,frame:active,x:e.clientX,y:e.clientY};
         delay=setTimeout(function () {
             if (hover!==item) return;
             if (language==="Lua") reveal(item,luaValue(item));
             else jsValue(item,function (info) {reveal(item,info);});
         },260);
-    }).on("mouseleave","[field=code]",away).on("scroll",dismiss);
+    }
+    $("#sourceLines").on("scroll",dismiss);
     tip.on("mouseenter",function () {clearTimeout(leave);}).on("mouseleave",away);
     $(document).on("mousedown",function (e) {
         if (!tip[0].contains(e.target)) dismiss();
@@ -343,7 +316,7 @@
         var raw=input.val(), value=raw;
         function invalid() {
             if (hover!==item) return;
-            tip.addClass("invalid");
+            tip.tip.state(true,true);
             $("#variableNote").text(chinese?"无法修改，请检查类型和值":"Cannot apply. Check the value and type.");
             apply.prop("disabled",false);
         }
@@ -389,12 +362,10 @@
             item.row.info.text=result.text;
             if (item.row.remote) item.row.remote.value=result.text;
             dismiss();
-            drawLocals();
+            locals.listbox.refresh();
         } else {
             if (language==="Lua") active.locals.forEach(function (row) {
                 row.info=luaValue({frame:active,name:row.key}) || row.info;
-                row.children=null;
-                row.open=false;
             });
             select(active);
         }
@@ -430,39 +401,28 @@
         });
     }
     function drawLocals() {
-        var rows=[], offset=locals.scrollTop();
-        function append(nodes,parent,depth) {
-            nodes.forEach(function (row) {
+        locals.listbox.tree(roots,{
+            maxDepth:16,
+            children:children,
+            row:function (row,parent) {
                 row.root=parent?parent.root:row.key;
                 row.keys=parent?parent.keys.concat(row.key):[];
                 row.path=parent?parent.path+(/^[a-zA-Z_$][\w$]*$/.test(row.key)?"."+row.key:"["+JSON.stringify(row.key)+"]"):row.key;
-                row.expandable=depth<16 && (row.info.type==="table" || row.expandable);
-                var prefix=row.info.type==="function"?"fn ":"";
-                var value=row.info.type==="string"?JSON.stringify(row.info.text):row.info.text;
-                rows.push({text:row.info.type==="function"?prefix+row.key+"()":row.key+" = "+value,depth:depth,row:row});
-                if (row.open && row.children) append(row.children,row,depth+1);
-            });
-        }
-        append(roots,null,0);
-        locals.listbox.rows(rows,{selectable:false,indent:function (item) { return item.depth; },
-            indentBase:19,indentStep:13,decorate:function (node,record) {
-            var row=record.row;
-            $(node).toggleClass("expanded",!!row.open)
-                .toggleClass("expandable",!!row.expandable).toggleClass("editable",writable(row.info))
-                .toggleClass("method",row.info.type==="function").toggleClass("accessor",row.info.type==="accessor");
-            $(node).on("click",function (e) {
-                if (row.expandable) {
-                    row.open=!row.open;
-                    if (!row.open || row.children) drawLocals();
-                    else children(row,function (items) {row.children=items;drawLocals();});
-                } else if (writable(row.info)) {
-                    dismiss();
-                    hover={frame:active,row:row,name:row.path,root:row.root,keys:row.keys,x:e.clientX,y:e.clientY};
-                    reveal(hover,row.info,true);
-                }
-            });
-        }});
-        locals.scrollTop(offset);
+                var type=row.info.type, value=type==="string"?JSON.stringify(row.info.text):row.info.text;
+                return {
+                    text:type==="function"?"fn "+row.key+"()":row.key+" = "+value,
+                    expandable:type==="table" || row.expandable,
+                    editable:writable(row.info),
+                    tone:type==="function"?"method":type==="accessor"?"muted":""
+                };
+            },
+            onActivate:function (row,e) {
+                if (!writable(row.info)) return;
+                dismiss();
+                hover={frame:active,row:row,name:row.path,root:row.root,keys:row.keys,x:e.clientX,y:e.clientY};
+                reveal(hover,row.info,true);
+            }
+        });
     }
     function select(frame) {
         dismiss();
@@ -492,9 +452,7 @@
         translate();
         $("#debugStack").listbox.rows(stack.map(function (f) {
             return {name:f.name+" · "+(f.file?name(f.file).split("/").pop()+":"+f.line:"?"),frame:f};
-        }),{decorate:function (node,row) {
-            $(node).attr("title",row.name).on("click",function () { select(row.frame); });
-        }});
+        }),{onSelect:function (row) { select(row.frame); }});
         if (stack.length) {
             $("#debugStack").listbox.select(0,false);
             select(stack[0]);
@@ -590,17 +548,12 @@
         var hidden=$("#debugger").is("[hidden]");
         if (this.id==="sources" && hidden) {
             $("#debugger").removeAttr("hidden");
-            if (!ready) {state(t("waiting"));api.call("debug.start");}
+            if (!preview && !ready) {state(t("waiting"));api.call("debug.start");}
         } else if (this.id==="elements" && !language) $("#debugger").attr("hidden","hidden");
         translate();
         controls();
     });
     $("#debugFind").on("input",fileList);
-    $("#sourceLines").on("click",".zui-listitem",function (e) {
-        cursor=$(this).index()+1;
-        if ($(e.target).is("[field=number]")) toggleBreakpoint();
-        else highlight();
-    });
     function syncStops(key) {
         return api.call(key,{stops:stops.map(function (b) {return {file:b.file,line:b.line,lua:b.lua};})});
     }
@@ -673,7 +626,8 @@
             $("#debugResult").text(text).attr("title",text);
         });
     });
-    ZUI.on("devlanguage",function () {
+    ZUI.on("devlanguage",function (lang,previewOnly) {
+        preview=previewOnly;
         translate();
         controls();
     });

@@ -111,6 +111,28 @@ def test_gate():
     print("Gate, cache isolation, XML mapping and command trace passed")
 
 
+def test_component_roots():
+    import shutil
+    with tempfile.TemporaryDirectory(dir=root/"build") as tmp:
+        folder=Path(tmp)
+        catalogue=folder/"zionjs/components"
+        shutil.copytree(home/"zionjs/components",catalogue)
+        (catalogue/"origin.zut").write_text(
+            '<zui><style for="origin" src="origin.css"/><script for="origin" src="origin.js"/>'
+            '<template name="origin"><b id="origin">XML</b></template></zui>')
+        (catalogue/"origin.css").write_text("#origin { color:rgb(12,34,56); }")
+        (catalogue/"origin.js").write_text("window.originTest=42;")
+        file=folder/"preview.xml"
+        file.write_text("<window><origin/></window>")
+        win=create(file)
+        try:
+            pump()
+            assert evaluate(win,"$('#origin').text()+' '+originTest+' '+$('#origin').css('color')")=="XML 42 rgb(12, 34, 56)"
+        finally:
+            z.zionjsDestroyWindow(win)
+        print("XML-local standard templates, scripts and styles passed")
+
+
 def test_plain_template():
     with tempfile.TemporaryDirectory(dir=root/"build") as tmp:
         folder = Path(tmp)
@@ -226,13 +248,26 @@ def test_inspector():
     import xml.etree.ElementTree as ET
     ui = home/"zionjs/devtools"
     supported = {"window","script","panel","hlayout","vlayout","hsplitter","vsplitter","statusbar"}
-    supported.update(path.stem for path in (ui/"components").glob("*/*.zut"))
+    supported.update({"static","toolbar","segment","pushbutton","editbox","dropbox","checkbox",
+                      "tabstrip","tab","tablayout","listbox","item","tip"})
+    assert not list(ui.rglob("*.zut")) and not list(ui.rglob("*.css"))
     page = ET.parse(ui/"inspector.xml")
     assert all(el.tag in supported and
                not {"style","class"}.intersection(el.attrib) for el in page.iter())
     assert not (ui/"inspector.css").exists()
-    code = (ui/"inspector.js").read_text(encoding="utf8")
+    code = "\n".join(path.read_text(encoding="utf8") for path in ui.glob("*.js"))
     assert not any(word in code for word in (".css(", ".zui-", ".style.", ".addClass(", ".toggleClass(", "createElement","createTextNode","innerHTML","appendChild","$("+chr(34)+"<"))
+    replies.pop(b"settings",None)
+    preview=create(ui/"inspector.xml")
+    try:
+        pump()
+        assert evaluate(preview,"$('#status').text().indexOf('F12')>=0 && $('#open').prop('disabled')")=="true"
+        before=calls.count(b"debug.start")
+        evaluate(preview,"$('#sources').click()")
+        assert evaluate(preview,"$('#debugger').is(':visible') && $('#debugPause').prop('disabled')")=="true"
+        assert calls.count(b"debug.start")==before
+    finally:
+        z.zionjsDestroyWindow(preview)
     replies[b"settings"] = c.create_string_buffer(b'{"os":"zh_CN","themes":["modern","win98","winxp"]}')
     replies[b"source"] = c.create_string_buffer(b'"<example height=\\"auto\\"/>"')
     replies[b"attributes"] = c.create_string_buffer(b'{"height":"auto","width":"50%"}')
@@ -256,8 +291,8 @@ def test_inspector():
         values:{width:90,height:100,x:5,y:10,id:"example"},html:"<div></div>",
         model:{margin:[1,2,3,4],border:[1,1,1,1],padding:[2,2,2,2],content:[84,94]}}});""")
     assert js("$('#values .zui-listitem').eq(2).children('[field]').map(function(){return this.textContent;}).get().join('|')")=="height|auto|—|100"
-    assert js("$('#model .layer').length===3")=="true"
-    assert js("$('#model .content')[0].offsetWidth>100")=="true"
+    assert js("$('#model [surface]').length===3 && $('#margin-top').text()==='1' && $('#padding-right').text()==='2'")=="true"
+    assert js("$('#dimensions')[0].offsetWidth>100 && $('#dimensions').text()==='84 × 94'")=="true"
     assert js("$('#tree,#values,#events,#console,#styleRows,#computedRows').filter('.zui-listbox').length===6")=="true"
     js("$('#values .editable').first().trigger('dblclick');$('#editValue').val('67').trigger('input')")
     pump()
@@ -344,8 +379,17 @@ def test_inspector():
             gaps=json.loads(js("""JSON.stringify((function(){
                 function rect(s){return $(s)[0].getBoundingClientRect();}
                 return [rect('#watch').left-rect('#reload').right,
-                        rect('.zui-checkbox').right-rect('.controls').left];
+                        rect('.zui-checkbox').right-rect('#choices').left];
             })())"""))
+            assert js("""(function () {
+                var items=$("#navigation").children(), a=items[0], b=items[1];
+                var left=getComputedStyle(a,null), right=getComputedStyle(b,null);
+                return a.getBoundingClientRect().right-b.getBoundingClientRect().left===1 &&
+                    parseFloat(left.borderTopLeftRadius)>0 && parseFloat(left.borderBottomLeftRadius)>0 &&
+                    parseFloat(right.borderTopRightRadius)>0 && parseFloat(right.borderBottomRightRadius)>0 &&
+                    left.borderTopRightRadius==="0px" && left.borderBottomRightRadius==="0px" &&
+                    right.borderTopLeftRadius==="0px" && right.borderBottomLeftRadius==="0px";
+            })()""")=="true", (lang,theme)
             print(lang,theme,"toolbar",gaps)
             assert gaps[0]>=8 and gaps[1]<0,gaps
     js("""window.hot=function(code,shift,ctrl,alt){
@@ -520,7 +564,7 @@ def test_tray(entry):
     pump()
     evaluate(win, "$('#tab-profiles')[0].click()")
     pump()
-    assert evaluate(win, "$('#profile-list .profile-item').length===5") == "true"
+    assert evaluate(win, "$('#profile-list [invoke=edit]').length===5") == "true"
     state = evaluate(win, "ZionDevTools.tabState()")
     assert "profiles" in state, state
     ids = []
@@ -553,6 +597,7 @@ if __name__ == "__main__":
     assert __debug__
     test_gate()
     test_plain_template()
+    test_component_roots()
     test_inspector()
     test_styles()
     if len(sys.argv)>1:

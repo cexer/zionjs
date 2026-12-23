@@ -6,7 +6,7 @@
 
   <template name="checkbox">
     {{ this.customClass = true; local key = this.name or field }}
-    <label @{root} width="?{width}" height="?{height}" class="zui-checkbox#{full == 'true' and ' full' or ''}">
+    <label @{root} id="?{this['root-id']}" hidden="?{hidden == 'true'}" width="?{width}" height="?{height}" class="zui-checkbox#{full == 'true' and ' full' or ''}">
       <input type="checkbox" @{attributes}
              invoke="?{command}" field="?{field}" key="?{key}"
              checked="?{checked == 'true'}" disabled="?{disabled == 'true'}">
@@ -24,9 +24,15 @@
             $input.trigger("command", [{action: command, checked: this.checked}]);
           });
         }
-        return {checked: function () { return $input.prop("checked"); }};
+        return {
+          checked: function () { return $input.prop("checked"); },
+          title: function (text) { $(dom).children("[i18n]").text(text); }
+        };
       },
       unmount: function (dom) { $(dom).children("input").off(".zioncheckbox"); }
     });
+    ZUI.checkbox.inputs = function (scope) {
+      return $(scope).find(".zui-checkbox > input");
+    };
   </script>
 </zui>

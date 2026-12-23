@@ -20,7 +20,11 @@ def windows():
         if (gui.GetClassName(h)=="ZionJSWkeHost" and gui.IsWindowVisible(h)
                 and win32process.GetWindowThreadProcessId(h)[1]==child.pid):
             result[h]=gui.GetWindowText(h)
-    gui.EnumWindows(enum,None)
+    try:
+        gui.EnumWindows(enum,None)
+    except gui.error as error:
+        # An isolated desktop can be empty while the host starts.
+        if error.winerror != 122: raise
     return result
 
 
@@ -64,6 +68,15 @@ with tempfile.TemporaryDirectory(prefix="窗口 预览 ") as temp:
         print(windows(),flush=True)
         preview,=[h for h,t in windows().items() if t=="Preview"]
         assert cache.read_text()=="do not overwrite"
+        drop(original,bin_dir/"zionjs/devtools/inspector.xml")
+        for _ in range(50):
+            if "ZionJS DevTools" in windows().values(): break
+            time.sleep(.05)
+        inspector,=[h for h,t in windows().items() if t=="ZionJS DevTools"]
+        gui.PostMessage(inspector,16,0,0)
+        time.sleep(.2)
+        assert original in windows() and preview in windows()
+        print("DevTools opens as a preview without a debugger host")
         gui.PostMessage(original,16,0,0)
         time.sleep(.2)
         assert list(windows())==[preview]

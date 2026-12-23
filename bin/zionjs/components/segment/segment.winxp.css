@@ -1,4 +1,9 @@
-.winxp .zui-segment > .zui-pushbutton.selected {
-    background: #cce8ff;
-    -webkit-box-shadow: inset 1px 1px #6f9dcc;
+.winxp .zui-segment[role="group"] > .zui-pushbutton {
+    border-color: #476b98;
+}
+.winxp .zui-segment[role="group"] > .zui-pushbutton.selected {
+    background: -webkit-linear-gradient(top, #286dc9, #1551a9);
+    border-color: #103f88;
+    color: white;
+    -webkit-box-shadow: inset 0 1px 2px #104985;
 }

@@ -1,24 +1,335 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window title="ZionJS DevTools" size="1080x770" min="890x620" buttons="min|max|close">
+  <script src="outline.js"/>
+  <script src="properties.js"/>
+  <script src="stream.js"/>
+  <script src="details.js"/>
+  <script src="toolbar.js"/>
+  <script src="sources.js"/>
   <script src="inspector.js"/>
-  <devworkbench>
-    <devtoolbar/>
+
+  <!-- The window shares one command bar and status line across both views. -->
+  <vlayout id="workbench" inset="0 6" spacing="3">
+
+    <!-- Switch between Elements and Sources, pick an element or reload the target. -->
+    <toolbar variant="commands" id="toolbar" trailing="true" height="40">
+      <segment id="navigation">
+        <pushbutton id="elements" command="elements">Elements</pushbutton>
+        <pushbutton id="sources" command="sources">Sources</pushbutton>
+      </segment>
+      <pushbutton id="pick" symbol="⌖">Pick</pushbutton>
+      <pushbutton id="open" symbol="▣">Open XML…</pushbutton>
+      <pushbutton id="reload" symbol="↻">Reload</pushbutton>
+      <checkbox id="watch" root-id="watch-control" checked="true" title="auto"/>
+
+      <!-- The first language and theme pair controls DevTools. The second pair controls the target. -->
+      <panel id="choices">
+        <static id="toolLabel"/>
+        <dropbox id="toolLang"/>
+        <dropbox id="toolTheme"/>
+        <static id="previewLabel"/>
+        <dropbox id="previewLang"/>
+        <dropbox id="previewTheme"/>
+      </panel>
+    </toolbar>
+
+    <!-- Elements view. The upper panes follow one selection. The lower pane records activity. -->
     <panel id="workspace">
       <vlayout>
         <hlayout id="panes">
           <hlayout id="inspection">
-            <devoutline/>
+
+            <!-- Filter the XML tree. Hover previews an element and click pins the selection. -->
+            <panel id="outline" surface="paper" border="true">
+              <vlayout>
+                <toolbar height="40" variant="search">
+                  <static>XML</static>
+                  <editbox id="find"/>
+                </toolbar>
+                <listbox id="tree" variant="plain" mode="lines">
+                  <item>
+                    <static field="text"/>
+                  </item>
+                </listbox>
+              </vlayout>
+            </panel>
             <hsplitter id="treeSplit" width="4" min-width="188" max-width="8192" initial-width="274" grip="true"/>
-            <devdetails/>
+
+            <!-- Compare the selected XML declaration with its rendered HTML and open either source file. -->
+            <panel id="details" minimum="280" surface="paper" border="true" selectable="true">
+              <vlayout>
+                <static id="target" height="40" variant="caption"/>
+                <panel id="scroll" scroll="auto" padding="8 10">
+                  <vlayout height="auto" spacing="4">
+                    <static id="bounds" height="auto" variant="summary"/>
+                    <static id="path" height="auto" variant="path"/>
+
+                    <!-- Box model. Each nested panel shows the four measured edges around the next layer. -->
+                    <panel id="model" hidden="true" height="158" surface="peach">
+                      <vlayout inset="1">
+                        <hlayout height="19">
+                          <static id="margin-legend" width="35%" variant="center"/>
+                          <static id="margin-top" width="30%" variant="center"/>
+                        </hlayout>
+                        <hlayout>
+                          <static id="margin-left" width="25" variant="center"/>
+                          <panel surface="sand">
+                            <vlayout inset="1">
+                              <hlayout height="19">
+                                <static id="border-legend" width="35%" variant="center"/>
+                                <static id="border-top" width="30%" variant="center"/>
+                              </hlayout>
+                              <hlayout>
+                                <static id="border-left" width="25" variant="center"/>
+                                <panel surface="mint">
+                                  <vlayout inset="1">
+                                    <hlayout height="19">
+                                      <static id="padding-legend" width="35%" variant="center"/>
+                                      <static id="padding-top" width="30%" variant="center"/>
+                                    </hlayout>
+                                    <hlayout>
+                                      <static id="padding-left" width="25" variant="center"/>
+                                      <panel surface="sky">
+                                        <vlayout inset="5 0">
+                                          <static id="dimensions" variant="center"/>
+                                        </vlayout>
+                                      </panel>
+                                      <static id="padding-right" width="25" variant="center"/>
+                                    </hlayout>
+                                    <static id="padding-bottom" height="19" variant="center"/>
+                                  </vlayout>
+                                </panel>
+                                <static id="border-right" width="25" variant="center"/>
+                              </hlayout>
+                              <static id="border-bottom" height="19" variant="center"/>
+                            </vlayout>
+                          </panel>
+                          <static id="margin-right" width="25" variant="center"/>
+                        </hlayout>
+                        <static id="margin-bottom" height="19" variant="center"/>
+                      </vlayout>
+                    </panel>
+                    <pushbutton id="location" height="auto" link="true" variant="link"/>
+                    <editbox id="xml" height="auto" multiline="true" readonly="true" mode="snippet"/>
+                    <pushbutton id="template" height="auto" link="true" variant="link"/>
+                    <editbox id="html" height="auto" multiline="true" readonly="true" mode="snippet"/>
+                  </vlayout>
+                </panel>
+              </vlayout>
+            </panel>
           </hlayout>
           <hsplitter id="propertySplit" width="4" min-width="472" max-width="8192" initial-width="734" grip="true"/>
-          <devproperties/>
+
+          <!-- Compare configured and live values. Double-click a value to edit it on the target. -->
+          <vlayout id="properties" minimum="264">
+            <tabstrip id="propertyTabs" density="compact" height="33">
+              <tab id="propertyLabel" title="propertyLabel" target="propertyView"/>
+              <tab id="rulesTab" title="rulesTab" target="rulesView"/>
+              <tab id="computedTab" title="computedTab" target="computedView"/>
+            </tabstrip>
+            <panel border="true" padding="3">
+              <tablayout id="propertyPages">
+                <vlayout id="propertyView">
+                  <listbox id="values" variant="plain" mode="table" selectable="true">
+                    <item>
+                      <static field="name"/>
+                      <static field="declared"/>
+                      <static field="rule"/>
+                      <static field="current"/>
+                    </item>
+                  </listbox>
+                </vlayout>
+
+                <!-- Browse matching CSS rules and edit a declaration shared by matching elements. -->
+                <vlayout id="rulesView">
+                  <toolbar height="40" variant="search">
+                    <editbox id="styleFilter"/>
+                  </toolbar>
+                  <listbox id="styleRows" variant="plain" mode="table" selectable="true">
+                    <item>
+                      <static field="text"/>
+                      <static field="display"/>
+                    </item>
+                  </listbox>
+                </vlayout>
+
+                <!-- Filter resolved styles. Editing creates an inline override on the selected element. -->
+                <vlayout id="computedView">
+                  <toolbar height="40" variant="search">
+                    <editbox id="computedFilter"/>
+                  </toolbar>
+                  <listbox id="computedRows" variant="plain" mode="table" selectable="true">
+                    <item>
+                      <static field="text"/>
+                      <static field="display"/>
+                    </item>
+                  </listbox>
+                </vlayout>
+              </tablayout>
+            </panel>
+            <toolbar id="editHint" height="40">
+              <pushbutton id="addField">Add</pushbutton>
+              <static id="editTip"/>
+            </toolbar>
+
+            <!-- The same editor handles a new property and an existing cell. Changes stay in memory. -->
+            <panel id="editing" hidden="true" height="80">
+              <toolbar variant="pair" id="editFields">
+                <editbox id="editName"/>
+                <editbox id="editValue"/>
+              </toolbar>
+              <toolbar>
+                <pushbutton id="commitEdit">Apply</pushbutton>
+                <pushbutton id="cancelEdit">Cancel</pushbutton>
+                <pushbutton id="deleteEdit">Remove</pushbutton>
+              </toolbar>
+            </panel>
+          </vlayout>
         </hlayout>
         <vsplitter id="streamSplit" height="4" min-height="275" max-height="8192" initial-height="448" grip="true"/>
-        <devstream/>
+
+        <!-- Filter, pause or clear the event stream, or switch to the target console. -->
+        <vlayout id="stream" minimum="155">
+          <hlayout height="33">
+            <tabstrip id="logTabs" density="compact">
+              <tab id="eventTab" title="eventTab" target="eventPage"/>
+              <tab id="consoleTab" title="consoleTab" target="consolePage"/>
+            </tabstrip>
+            <toolbar id="logFilters" width="495" variant="compact">
+              <editbox id="filter"/>
+              <pushbutton id="pause">Pause</pushbutton>
+              <pushbutton id="clear">Clear</pushbutton>
+              <static id="count"/>
+            </toolbar>
+          </hlayout>
+          <panel border="true" padding="3">
+            <tablayout id="logPages">
+              <vlayout id="eventPage">
+                <listbox id="events" variant="plain" mode="lines" selectable="true">
+                  <item>
+                    <static field="time" variant="prefix"/>
+                    <static field="category" variant="key"/>
+                    <static field="text"/>
+                  </item>
+                </listbox>
+              </vlayout>
+
+              <!-- Run JavaScript in the target window and display its output and command history. -->
+              <vlayout id="consolePage">
+                <listbox id="console" variant="plain" mode="wrap" selectable="true">
+                  <item>
+                    <static field="text"/>
+                  </item>
+                </listbox>
+                <hlayout id="prompt" height="44" inset="5" spacing="5">
+                  <editbox id="command" multiline="true" mode="code"/>
+                  <pushbutton id="run" width="80">Run</pushbutton>
+                </hlayout>
+              </vlayout>
+            </tablayout>
+          </panel>
+        </vlayout>
       </vlayout>
     </panel>
-    <devsources/>
+
+    <!-- Sources view. The debugger preserves its selection and breakpoints when switching views. -->
+    <panel id="debugger" hidden="true">
+      <vlayout spacing="6">
+
+        <!-- Pause JavaScript, replay Lua, resume execution or step through the active frame. -->
+        <toolbar variant="commands" id="debugActions" height="36">
+          <pushbutton id="debugPause" symbol="Ⅱ">Pause JS</pushbutton>
+          <pushbutton id="debugReplay" symbol="↺">Replay Lua</pushbutton>
+          <pushbutton id="debugRun" symbol="▶">Resume</pushbutton>
+          <pushbutton id="debugStop" symbol="■">Stop</pushbutton>
+          <pushbutton id="stepOver" symbol="↷">Over</pushbutton>
+          <pushbutton id="stepInto" symbol="↓">Into</pushbutton>
+          <pushbutton id="stepOut" symbol="↑">Out</pushbutton>
+          <pushbutton id="debugClear" symbol="⊘">Clear stops</pushbutton>
+          <static id="debugState" variant="badge"/>
+        </toolbar>
+        <panel id="sourceWorkspace">
+          <hlayout>
+            <hlayout id="editorArea">
+
+              <!-- Find standalone scripts and files containing embedded JavaScript or Lua. -->
+              <vlayout id="debugFiles" spacing="4">
+                <editbox id="debugFind" height="26"/>
+                <listbox id="fileList" variant="plain" mode="lines">
+                  <item>
+                    <static field="name"/>
+                  </item>
+                </listbox>
+              </vlayout>
+              <hsplitter id="fileSplit" width="4" min-width="140" max-width="8192" initial-width="212" grip="true"/>
+
+              <!-- Click a line number to toggle a breakpoint. Hover a name while paused to inspect it. -->
+              <vlayout id="debugCode" minimum="300" spacing="4">
+                <static id="sourceName" height="26" variant="caption"/>
+                <listbox id="sourceLines" variant="plain" mode="code">
+                  <item>
+                    <static field="number"/>
+                    <static field="code"/>
+                  </item>
+                </listbox>
+              </vlayout>
+            </hlayout>
+            <hsplitter id="infoSplit" width="4" min-width="444" max-width="8192" initial-width="790" grip="true"/>
+            <vlayout id="debugInfo" minimum="212">
+              <vlayout id="frameArea">
+
+                <!-- Select a call frame to update the source position and local variables. -->
+                <vlayout id="stackPane" spacing="4">
+                  <static id="stackTitle" height="26" variant="caption"/>
+                  <listbox id="debugStack" variant="plain" mode="lines">
+                    <item>
+                      <static field="name"/>
+                    </item>
+                  </listbox>
+                </vlayout>
+                <vsplitter id="stackSplit" height="4" min-height="76" max-height="8192" initial-height="162" grip="true"/>
+
+                <!-- Expand objects on demand, change writable values or evaluate a JavaScript expression. -->
+                <vlayout id="localsPane" minimum="144" spacing="4">
+                  <static id="localTitle" height="26" variant="caption"/>
+                  <listbox id="debugLocals" variant="plain" mode="tree">
+                    <item>
+                      <static field="text"/>
+                    </item>
+                  </listbox>
+                  <editbox id="debugExpression" height="26"/>
+                  <static id="debugResult" height="26"/>
+                </vlayout>
+              </vlayout>
+              <vsplitter id="stopsSplit" height="4" min-height="224" max-height="8192" initial-height="490" grip="true"/>
+
+              <!-- Jump from a breakpoint to its original file and line. -->
+              <vlayout id="stopsPane" minimum="90" spacing="4">
+                <static id="stopTitle" height="26" variant="caption"/>
+                <listbox id="debugStops" variant="plain" mode="lines">
+                  <item>
+                    <static field="name"/>
+                  </item>
+                </listbox>
+              </vlayout>
+            </vlayout>
+          </hlayout>
+        </panel>
+      </vlayout>
+
+      <!-- Preview the value under the pointer. Use the pencil to edit a writable value. -->
+      <tip id="variableTip" hidden="true" variant="value">
+        <static id="variableName" name="name"/>
+        <static id="variablePreview" name="preview"/>
+        <pushbutton id="variableEdit" symbol="✎" name="edit"/>
+        <static id="variableType" name="type"/>
+        <editbox id="variableValue" name="value"/>
+        <pushbutton id="variableApply" name="apply">Apply</pushbutton>
+        <static id="variableNote" name="note"/>
+      </tip>
+    </panel>
+
+    <!-- Show the active document, connection state and errors. -->
     <statusbar id="status" height="23"/>
-  </devworkbench>
+  </vlayout>
 </window>

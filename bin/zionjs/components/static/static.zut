@@ -5,8 +5,11 @@
   <style for="static" theme="modern" src="static.modern.css"/>
 
   <template name="static">
-    {{ this.preserveText = true }}
-    <label @{root} @{attributes} variant="?{variant}" field="?{field}" for="?{this['for']}" i18n="?{label}">
+    {{
+      this.preserveText = true
+      if variant == "hint" then this.class = class and (class .. " hint") or "hint" end
+    }}
+    <label @{root} @{attributes} tone="?{tone}" variant="?{variant}" field="?{field}" for="?{this['for']}" i18n="?{label}">
       {{ children() }}
     </label>
   </template>

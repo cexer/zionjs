@@ -104,6 +104,14 @@ ZUI.install(function () {
                 options = options || {};
                 cancel();
                 columns(owner,options.widths,options.onColumnResize);
+                if (options.tone) {
+                    var tone=options.tone, decorate=options.decorate;
+                    options=$.extend({},options,{decorate:function (row,record) {
+                        var value=tone(record);
+                        if (value) row.setAttribute("tone",value);
+                        if (decorate) decorate(row,record);
+                    }});
+                }
                 collection.rows(records,options);
                 if (!records.length) {
                     var empty = ZUI.clone(owner,"empty");

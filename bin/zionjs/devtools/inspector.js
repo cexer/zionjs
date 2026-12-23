@@ -1,8 +1,12 @@
 (function ($, api) {
     "use strict";
-    var settings=api.call("settings"), lang=settings.os, nodes=[], file="", selected=0;
+    var settings=api.call("settings");
+    var preview=!settings || !settings.themes;
+    if (preview) settings={os:/^zh/i.test(navigator.language)?"zh_CN":"en_US",themes:["win98","winxp","modern"]};
+    var lang=settings.os, nodes=[], file="", selected=0;
     var lastInfo=null, attrs={};
     var labels={
+        previewOnly:["Preview only · Use zdevtools.exe or F12 to inspect a target","界面预览 · 请使用 zdevtools.exe 或 F12 连接目标"],
         editTip:["Double-click a value to edit","双击值编辑"], addField:["+ Add","添加"],
         commitEdit:["Apply","应用"], cancelEdit:["Cancel","取消"], deleteEdit:["Remove","移除"],
         sharedRule:["Shared CSS rule · Changes affect all matches","修改这条 CSS 规则会影响所有匹配节点"],
@@ -51,12 +55,12 @@
         var display=text ? local(text) : t("drop");
         $("#status").text(display).attr("title",display);
     }
-    function call(key,index) { return api.call(key,{index:index || 0}); }
-    function send(key,value) { return api.call(key,{value:value}); }
-    var detailsView=$devdetails("#details");
-    var props=$devproperties("#properties").connect({text:t,status:status,send:send});
-    var stream=$devstream("#stream").connect({text:t,send:send,inspect:inspect});
-    var outline=$devoutline("#outline").connect({
+    function call(key,index) { if (preview) return; return api.call(key,{index:index || 0}); }
+    function send(key,value) { if (preview) return; return api.call(key,{value:value}); }
+    var detailsView=detailsController();
+    var props=propertiesController({text:t,status:status,send:send});
+    var stream=streamController({text:t,send:send,inspect:inspect});
+    var outline=outlineController({
         inspect:inspect,
         hover:function (index) { call("hover",index); }
     });
@@ -88,7 +92,7 @@
             "rulesTab","computedTab","eventTab","consoleTab","clear","run"].forEach(function (k) {
             $("#"+k).text(t(k));
         });
-        ZUI.emit("devlanguage",lang);
+        ZUI.emit("devlanguage",lang,preview);
         stream.translate();
         $("#editName").attr("placeholder",t("editName"));
         $("#editValue").attr("placeholder",t("editValue"));
@@ -100,7 +104,7 @@
         $("#open").attr("title",t("open"));
         $("#command").attr("title",t("command"));
         $("#reload").attr("title",t("reload")+" (Ctrl+R)");
-        status(statusText);
+        status(preview?t("previewOnly"):statusText);
         window.sync(lang);
         source(selected,false);
         details(lastInfo);
@@ -126,7 +130,7 @@
          "infoSplit","fileSplit","stopsSplit","stackSplit"].forEach(function (id) {
             var split=$("#"+id);
             if (settings[id]>0) split[0].value=settings[id];
-            split.on("change",function () {
+            if (!preview) split.on("change",function () {
                 api.call("split",{value:id,index:Math.round(this.value)});
             });
         });
@@ -136,7 +140,9 @@
         }});
         translate();
         stream.mode("events");
-        props.mode("");
+        if (preview) {
+            $("#open,#pick,#reload,#watch,#previewTheme,#previewLang,#run,#command,#addField").prop("disabled",true);
+        } else props.mode("");
     }
     $("#open,#reload,#pick").on("click",function () { call(this.id); });
     $("#watch").on("change",function () { api.call("watch",{enabled:this.checked}); });

@@ -24,7 +24,7 @@
         assert(not this[key], "panel: " .. key .. " belongs on a layout component")
       end
     }}
-    <div @{root} @{attributes} hidden="?{hidden == 'true'}">
+    <div @{root} @{attributes} surface="?{surface}" selectable="?{selectable}" hidden="?{hidden == 'true'}">
       {{ children() }}
     </div>
   </template>

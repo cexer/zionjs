@@ -13,7 +13,12 @@ ZUI.install(function () {
     }
     ZUI.component("dropbox", {
         mount: function (dom) {
-            return {options:function (items, value, change) { setOptions(dom,items,value,change); }};
+            return {
+                options:function (items,value,change) { setOptions(dom,items,value,change); },
+                rename:function (value,text) {
+                    $(dom.options).each(function () { if (this.value===value) this.text=text; });
+                }
+            };
         }
     });
 });

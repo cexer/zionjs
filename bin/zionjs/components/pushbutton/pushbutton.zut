@@ -6,14 +6,19 @@
   <style for="pushbutton" theme="modern" src="pushbutton.modern.css"/>
 
   <template name="pushbutton">
-    {{ this.preserveText = true
-       if link then
-         assert(link == "true" or link == "false" or link == "1" or link == "0", "pushbutton: invalid link")
-         if link == "true" or link == "1" then
-           this.class = class and (class .. " link") or "link"
-         end
-       end }}
-    <button type="button" @{root} @{attributes} variant="?{variant}" arrow="?{arrow}" disabled="?{disabled == 'true'}"
+    {{
+      this.preserveText = true
+      if link then
+        assert(link == "true" or link == "false" or link == "1" or link == "0", "pushbutton: invalid link")
+      end
+      local function modifier(name)
+        this.class = this.class and (this.class .. " " .. name) or name
+      end
+      if link == "true" or link == "1" then modifier("link") end
+      if variant == "compact" or variant == "flat" then modifier(variant) end
+    }}
+    <button type="button" @{root} @{attributes} tone="?{tone}"
+            symbol="?{symbol}" variant="?{variant}" arrow="?{arrow}" disabled="?{disabled == 'true'}"
             invoke="?{command}" field="?{field}" i18n="?{label}">
       {{ children() }}
     </button>

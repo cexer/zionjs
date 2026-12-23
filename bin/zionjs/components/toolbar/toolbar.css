@@ -1,7 +1,7 @@
 .zui-toolbar {
     position: relative;
     height: 40px;
-    line-height: 40px;
+    font: 12px/40px Tahoma,"Microsoft YaHei UI",sans-serif;
     padding: 0 8px;
     overflow: hidden;
     white-space: nowrap;
@@ -18,7 +18,7 @@
 }
 .zui-toolbar input[type=text],
 .zui-toolbar select,
-.zui-toolbar button {
+.zui-toolbar > .zui-pushbutton {
     position: relative;
     top: -2px;
     height: 24px;
@@ -54,9 +54,21 @@
     border-color: #5284bd;
 }
 .zui-toolbar[variant="commands"] > .zui-pushbutton:disabled { opacity: .46; }
-.zui-toolbar .zui-segment > .zui-pushbutton {
-    margin: 0;
-    height: 26px;
-    padding: 0 13px;
-    font-weight: bold;
+
+.zui-toolbar > .zui-checkbox { margin-left:8px; }
+.zui-toolbar[trailing="true"] > :last-child .zui-static { margin:0 3px 0 8px; font-weight:bold; }
+.zui-toolbar[variant="commands"] { border-bottom:1px solid #9aabbc; padding:0 5px; }
+.zui-toolbar[variant="compact"] { line-height:33px; height:33px; }
+.zui-toolbar[variant="compact"] input[type=text] { width:185px; margin-right:6px; }
+.zui-toolbar[variant="search"] input[type=text] { width:96%; }
+.zui-toolbar[variant="search"] .zui-static + input[type=text] { width:72%; margin-left:5px; }
+.zui-toolbar[variant="pair"] > input:first-child { width:35%; }
+.zui-toolbar[variant="pair"] > input:nth-child(2) { width:59%; }
+@media (max-width:1010px) {
+    .zui-toolbar[trailing="true"] .zui-dropbox { width:84px; }
+    .zui-toolbar[variant="commands"] > .zui-pushbutton { padding:0 4px; }
+    .zui-toolbar[variant="commands"][trailing="true"] > .zui-pushbutton[symbol] {
+        font-size:0; width:26px; padding:0;
+    }
+    .zui-toolbar[variant="commands"][trailing="true"] > .zui-pushbutton[symbol]:before { margin:0; }
 }

@@ -362,7 +362,7 @@ void ZionJSTemplate::loadLocalComponents(const std::filesystem::path& windowDire
 
 ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory, bool debug, const ZionJSTemplate* previous)
     : debug_(debug), state_(previous ? previous->state_ : std::shared_ptr<lua_State>(luaL_newstate(),lua_close)), catalog_(std::make_unique<pugi::xml_document>()),
-      engine_(ZResources::read(directory/L"compiler.lua")) {
+      engine_(ZResources::read(ZResources::moduleDir()/L"zionjs/compiler.lua")) {
     auto state = state_.get();
     if (!state) throw ZionJSError("LuaJIT state allocation failed");
     if (debug_) {

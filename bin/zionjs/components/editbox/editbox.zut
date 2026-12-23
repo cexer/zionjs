@@ -13,7 +13,7 @@
     <input if="?{multiline ~= 'true'}" type="#{kind or 'text'}" @{root} @{attributes}
            field="?{field}" placeholder="?{placeholder}" value="?{value}"
            readonly="?{readonly == 'true'}" disabled="?{disabled == 'true'}">
-    <textarea if="?{multiline == 'true' and readonly ~= 'true'}" @{root} @{attributes}
+    <textarea mode="?{mode}" if="?{multiline == 'true' and readonly ~= 'true'}" @{root} @{attributes}
               field="?{field}" placeholder="?{placeholder}"
               disabled="?{disabled == 'true'}">#{value or text()}</textarea>
     <pre if="?{multiline == 'true' and readonly == 'true'}" @{root} @{attributes}

@@ -35,3 +35,7 @@
 .zui-gridbox[density="compact"] .zui-gridcell {
     padding: 3px 4px;
 }
+
+.zui-gridrow[tone="success"] {
+    background: #eef8ee;
+}

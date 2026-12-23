@@ -1,3 +1,11 @@
-.win98 .zui-segment > .zui-pushbutton.selected {
-    -webkit-box-shadow: inset 1px 1px black,inset -1px -1px #fff,inset 2px 2px #808080;
+.win98 .zui-segment[role="group"] > .zui-pushbutton {
+    border-color: #808080;
+    background: #d4d0c8;
+    -webkit-box-shadow: inset 1px 1px white, inset -1px -1px #888;
+}
+.win98 .zui-segment[role="group"] > .zui-pushbutton.selected {
+    background: #000080;
+    border-color: #353535;
+    color: white;
+    -webkit-box-shadow: inset 1px 1px #00004b;
 }

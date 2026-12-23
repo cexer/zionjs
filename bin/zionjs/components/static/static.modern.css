@@ -1,3 +1,5 @@
 .zui-static.hint {
     color: #79828e;
 }
+
+.modern .zui-static[variant="caption"] { background:#e2eaf5; }

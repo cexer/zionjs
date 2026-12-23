@@ -1,4 +1,5 @@
 #include "preview.h"
+#include "../src/base/component_root.h"
 #include "sources.h"
 #include "cJSON.h"
 #include <commctrl.h>
@@ -432,9 +433,12 @@ void ZionJSInspector::openSource() {
         if (name.find_first_of(":\\")!=std::string::npos || path.has_root_path() ||
             (!css && path.extension()!=L".zut"))
             throw std::runtime_error("Invalid source path");
-        auto folder=shared ? bin : live->file.parent_path();
+        auto app=live->file.parent_path();
+        auto folder=shared ? bin : app;
+        if (name.rfind("zionjs/components/",0)==0)
+            folder=ZResources::standardRoot(app,bin);
         auto base=shared ? folder/L"zionjs" : folder;
-        if (!css) base/=L"components";
+        if (!css && (shared || path.has_parent_path())) base/=L"components";
         file=fs::canonical(folder/path);
         auto relative=file.lexically_relative(fs::canonical(base));
         if (relative.empty() || *relative.begin()==L".." || file.extension()!=path.extension())

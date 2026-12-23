@@ -6,3 +6,16 @@
 .zui-panel-scroll {
     overflow: auto;
 }
+
+.zui-panel[surface="paper"] { background:white; color:#162536; }
+.zui-panel[surface="peach"], .zui-panel[surface="sand"],
+.zui-panel[surface="mint"], .zui-panel[surface="sky"] {
+    border:1px solid rgba(26,46,66,.34);
+    color:#263544;
+    font:12px/18px Consolas,"Microsoft YaHei UI",monospace;
+}
+.zui-panel[surface="peach"] { background:#ffe1b9; border-style:dashed; }
+.zui-panel[surface="sand"] { background:#fff2b5; }
+.zui-panel[surface="mint"] { background:#d8edbc; }
+.zui-panel[surface="sky"] { background:#b6ddfa; }
+.zui-panel[selectable="true"], .zui-panel[selectable="true"] * { -webkit-user-select:text; }

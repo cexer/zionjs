@@ -6,12 +6,29 @@
   <style for="tip" theme="modern" src="tip.modern.css"/>
 
   <template name="tip">
-    <div @{root} @{attributes} hidden="?{hidden == 'true'}">
+    <div variant="?{variant}" @{root} @{attributes} hidden="?{hidden == 'true'}">
       {{ children() }}
     </div>
   </template>
 
   <script for="tip">
+    ZUI.component("tip", {
+      mount:function (dom) {
+        var tip=$(dom);
+        return {
+          place:function (x,y) {
+            var rect=dom.offsetParent.getBoundingClientRect();
+            var left=Math.min(rect.width-tip.outerWidth()-5,x-rect.left-24);
+            var top=y-rect.top+12;
+            if (top+tip.outerHeight()>rect.height) top=y-rect.top-tip.outerHeight()-12;
+            tip.css({left:Math.max(5,left),top:Math.max(5,top)});
+          },
+          state:function (editing,invalid) {
+            tip.toggleClass("editing",!!editing).toggleClass("invalid",!!invalid);
+          }
+        };
+      }
+    });
     ZUI.install(function () {
         "use strict";
         var host = null, hideCallback = null, focused = false;
@@ -41,7 +58,7 @@
             host.style.left = left + "px";
             host.style.top = top + "px";
         }
-        ZUI.tip = {
+        $.extend(ZUI.tip,{
             show: function (options) {
                 var node = ensure();
                 $(node).empty();
@@ -61,7 +78,7 @@
                 });
             },
             hide: hide
-        };
+        });
     });
   </script>
 </zui>

@@ -7,6 +7,8 @@
 
   <script for="listbox" src="../rows.js"/>
 
+  <script for="listbox" src="listbox.js"/>
+
   <template name="listbox" children="item:listitem menubox">
     {{
       local seen = {}
@@ -17,7 +19,7 @@
         end
       end
     }}
-    <div @{root} @{attributes} variant="?{variant}">
+    <div @{root} @{attributes} variant="?{variant}" mode="?{mode}" selectable="?{selectable}">
       {{ children("listitem") }}
       {{ children("menubox") }}
     </div>
@@ -28,18 +30,4 @@
       {{ children() }}
     </div>
   </template>
-
-  <script for="listbox">
-    ZUI.install(function () {
-      var attachRows = ZUI.collection.attach;
-      ZUI.component("listbox", {
-        mount: function (dom) {
-          var list = attachRows(dom, dom, "item");
-          this.dispose = list.dispose;
-          return {rows: list.rows, append: list.append, update: list.update, select: list.select};
-        },
-        unmount: function () { this.dispose(); }
-      });
-    });
-  </script>
 </zui>

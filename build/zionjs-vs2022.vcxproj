@@ -116,6 +116,7 @@
   <ItemGroup>
     <ClInclude Include="..\include\wke.h" />
     <ClInclude Include="..\include\zionjs.h" />
+    <ClInclude Include="..\src\base\component_root.h" />
     <ClInclude Include="..\src\base\error.h" />
     <ClInclude Include="..\src\base\json.h" />
     <ClInclude Include="..\src\base\log.h" />

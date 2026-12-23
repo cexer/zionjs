@@ -1,3 +1,4 @@
+#include "base/component_root.h"
 #include "base/error.h"
 #include "base/log.h"
 #include "document.h"
@@ -22,7 +23,7 @@ static void rememberScript(lua_State* L,const std::string& name,const std::strin
 namespace fs = std::filesystem;
 using namespace ZResources;
 std::string ZionJSDocument::readStyle(const std::string& src) const {
-    auto css=read(localFile(src.rfind("zionjs/",0)==0 ? bin_ : app_,src,".css"));
+    auto css=read(localFile(assetRoot(src),src,".css"));
     auto lower=css;
     for (char& ch:lower) if (ch>='A' && ch<='Z') ch+='a'-'A';
     if (lower.find("</style")!=std::string::npos) throw ZionJSError("Unsafe stylesheet: "+src);
@@ -86,7 +87,7 @@ std::string ZionJSDocument::inlineAssets(const std::string& html) {
         bool theme=!script && name.rfind(prefix,0)==0;
         std::string bytes;
         if (script) {
-            bytes=read(localFile(name.rfind("zionjs/",0)==0 ? bin_ : app_,name,".js"));
+            bytes=read(localFile(assetRoot(name),name,".js"));
             if (debug_) {
                 rememberScript(renderer_.luaState(),name,bytes);
                 bytes="/*@zion:1:"+name+"*/"+bytes;
@@ -220,9 +221,12 @@ std::string ZionJSDocument::themeCss(const std::string& name) const {
     return css;
 }
 
-ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview, const ZionJSDocument* previous)
-    : debug_(previous ? previous->debug() : zionjsIsDevToolsEnabled()!=0), bin_(moduleDir()),
-      renderer_(bin_/L"zionjs",debug_,previous ? &previous->renderer_ : nullptr) {
+const fs::path& ZionJSDocument::assetRoot(const std::string& name) const {
+    if (name.rfind("zionjs/components/",0)==0) return standard_;
+    return name.rfind("zionjs/",0)==0 ? bin_ : app_;
+}
+
+static fs::path documentPath(const fs::path& bin, const std::string& entry, bool preview) {
     fs::path path;
     if (preview) {
         auto input=fs::u8path(entry);
@@ -234,8 +238,17 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview, const Zio
             throw ZionJSError("Expected a local .xml preview");
         path=localFile(input.root_path(),input.relative_path().u8string(),input.extension().u8string().c_str());
     } else {
-        path=localFile(bin_,entry,".xml");
+        path=localFile(bin,entry,".xml");
     }
+    return path;
+}
+
+ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview, const ZionJSDocument* previous)
+    : debug_(previous ? previous->debug() : zionjsIsDevToolsEnabled()!=0), bin_(moduleDir()),
+      entry_(documentPath(bin_,entry,preview)), app_(entry_.parent_path()),
+      standard_(standardRoot(app_,bin_)),
+      renderer_(standard_/L"zionjs",debug_,previous ? &previous->renderer_ : nullptr) {
+    const auto& path=entry_;
     auto start = GetTickCount64();
     auto xml = read(path);
     pugi::xml_document doc;
@@ -248,7 +261,6 @@ ZionJSDocument::ZionJSDocument(const std::string& entry, bool preview, const Zio
     renderer_.loadLocalComponents(path.parent_path());
     auto cache = path;
     cache.replace_extension(L".html");
-    app_ = path.parent_path();
     html_ = inlineAssets((preview || debug_) ? renderer_.render(xml) : renderer_.renderCached(xml,cache));
     if (debug_) { rememberScript(renderer_.luaState(),"$xml",xml); debugPath_=path; debugXml_=std::move(xml); }
     loadIcon(config_,path.parent_path(),pugi::as_utf8(window.attribute(L"icon").value()),html_);
@@ -264,7 +276,7 @@ std::string ZionJSDocument::parseTemplate(const char* input, bool file) {
     pugi::xml_document doc;
     if (doc.load_buffer(xml.data(),xml.size(),pugi::parse_default,pugi::encoding_utf8))
         if (doc.child(L"window")) windowConfig(bin,doc.document_element());
-    ZionJSTemplate renderer(bin/L"zionjs");
+    ZionJSTemplate renderer(standardRoot(path.parent_path(),bin)/L"zionjs");
     if (file) renderer.loadLocalComponents(path.parent_path());
     return renderer.render(xml);
 }
