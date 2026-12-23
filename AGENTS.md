@@ -16,6 +16,14 @@ Read the linked SKILL.md when the task matches. The links work from a checkout w
 
 For a new control, start with the template skill, run the relevant tests and update the reference. A parser change also needs the build skill. For a release, read the repo skill before changing public state.
 
+## Building application interfaces
+
+Assume application developers have no CSS knowledge. They must be able to build and maintain screens using component APIs alone. Apply this rule to examples and tools as well as application screens.
+
+1. Compose standard ZionJS components first. Express layout through XML layout tags and sizing, spacing and alignment attributes. Choose appearance through documented component parameters and themes.
+2. Supply data and respond to component events through public callbacks. Keep page code independent of generated DOM structure, internal CSS classes and selectors. Do not use page stylesheets, inline styles or JavaScript style changes to reach inside controls.
+3. When standard components cannot express a requirement, encapsulate it in an application-specific component. Compose existing controls inside it, keep any necessary CSS and interaction logic private, and expose meaningful parameters and events. A developer should be able to reuse or adjust it without reading its CSS.
+
 ## Background testing
 
 Keep the user's desktop undisturbed. Follow [the test skill](docs/skills/zionjs-test/SKILL.md) before launching any host, smoke test, capture or SDK packaging job. Use static or offscreen checks first. Never activate windows, move the pointer, take keyboard focus or switch desktops on the user's session without explicit permission for that test. Build and release requests alone do not grant permission. Report any unverified interaction separately.

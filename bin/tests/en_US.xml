@@ -148,6 +148,17 @@
     <S key="hint.titlebar">Double-click the window title to maximize or restore.</S>
     <S key="gallery.statusbar">Status bar</S>
     <S key="hint.statusbar">Click the button to change the bottom status bar.</S>
+    <S key="gallery.segment">Segmented control</S>
+    <S key="gallery.toolbar">Toolbar</S>
+    <S key="gallery.box">Box model</S>
+    <S key="gallery.tip">Floating tip</S>
+    <S key="gallery.link">Link button</S>
+    <S key="gallery.tipShow">Show tip</S>
+    <S key="gallery.tipBody">Tip body text</S>
+    <S key="hint.segment">Click to switch the selected option and report its value.</S>
+    <S key="hint.toolbar">Toolbar row with a trailing cluster and a link button.</S>
+    <S key="hint.box">A real panel shows the frame, inset and scrolling; inspect values with DevTools.</S>
+    <S key="hint.tip">Opens on demand and closes on outside click or blur.</S>
     <S key="gallery.attributes">Attributes</S>
     <S key="hint.attributes">Click either control to inspect its declared attributes.</S>
     <S key="gallery.run">Fire event</S>

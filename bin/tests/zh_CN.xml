@@ -148,6 +148,17 @@
     <S key="hint.titlebar">双击当前窗口标题栏，最大化或还原。</S>
     <S key="gallery.statusbar">状态栏</S>
     <S key="hint.statusbar">点击按钮，更新窗口底部的状态栏。</S>
+    <S key="gallery.segment">分段控件</S>
+    <S key="gallery.toolbar">工具栏</S>
+    <S key="gallery.box">盒模型</S>
+    <S key="gallery.tip">浮动提示</S>
+    <S key="gallery.link">链接按钮</S>
+    <S key="gallery.tipShow">显示提示</S>
+    <S key="gallery.tipBody">提示正文</S>
+    <S key="hint.segment">点击切换选中项，并输出所选值。</S>
+    <S key="hint.toolbar">工具栏行、右侧簇与链接按钮。</S>
+    <S key="hint.box">真实 panel 展示框、留白与滚动；数值用 DevTools 拾取。</S>
+    <S key="hint.tip">按需弹出，点击外部或失焦关闭。</S>
     <S key="gallery.attributes">公共属性</S>
     <S key="hint.attributes">点击控件查看它声明的公共属性。</S>
     <S key="gallery.run">触发事件</S>

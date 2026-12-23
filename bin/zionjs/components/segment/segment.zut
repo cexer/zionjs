@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="segment" src="segment.css"/>
+  <style for="segment" theme="win98" src="segment.win98.css"/>
+  <style for="segment" theme="winxp" src="segment.winxp.css"/>
+  <style for="segment" theme="modern" src="segment.modern.css"/>
+
+  <template name="segment">
+    <div @{root} @{attributes} role="group">
+      {{ children() }}
+    </div>
+  </template>
+
+  <script for="segment">
+    ZUI.component("segment", {
+      mount: function (dom) {
+        var self = $(dom);
+        function valueOf(node) {
+          return $(node).attr("invoke") || $(node).attr("value");
+        }
+        function select(value, emit) {
+          self.children().removeClass("selected").attr("aria-pressed","false");
+          var hit = null;
+          self.children().each(function () {
+            if (valueOf(this) === value) hit = this;
+          });
+          if (hit) $(hit).addClass("selected").attr("aria-pressed","true");
+          if (emit) ZUI.notify(dom, "segment", {value: value});
+        }
+        self.on("click.zionsegment", ".zui-pushbutton", function () {
+          select(valueOf(this), true);
+        });
+        var initial = null;
+        self.children().each(function () {
+          if (initial) return;
+          if ($(this).hasClass("selected")) initial = valueOf(this);
+        });
+        select(initial || valueOf(self.children().first()[0]), false);
+        return {
+          value: function () { return valueOf(self.children(".selected").first()[0]); },
+          select: function (value) { select(value, false); }
+        };
+      },
+      unmount: function (dom) { $(dom).off(".zionsegment"); }
+    });
+  </script>
+</zui>

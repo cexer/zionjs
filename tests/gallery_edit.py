@@ -32,6 +32,20 @@ def check(win, theme):
         js("ZionDevTools.theme('" + theme + "')")
         pump()
         assert js("$('body').hasClass('" + theme + "')") == "true"
+    assert js("$('#tabs').attr('orientation')") == "vertical"
+    assert js("$('#tabs .selected').outerHeight()") == "30"
+    assert js("$('#tabs .selected').css('background-image')") == "none"
+    assert js("$('#tabs .selected').css('margin-top')") == "0px"
+    assert js("$('#jobs').attr('density')") == "compact"
+    assert js("$('#jobs tbody img:first').attr('src').indexOf('data:image')") == "0"
+    assert js("$('#folders button').length") == "5"
+    js("$('#actions')[0].click()")
+    assert js("$('#menu button').length") == "3"
+    js("$menubox('#menu').close()")
+    js("$('#filter').val('gridbox').trigger('input')")
+    assert js("$('#tabs button:not([hidden])').length") == "1"
+    js("$('#clear-filter')[0].click()")
+    assert js("$('#tabs button[hidden]').length") == "0"
     # WKE can select a word in the next read-only editor when the label is hit.
     click("#folders button", False)
     for selector in ("#notify + span", "#notify"):
@@ -48,6 +62,7 @@ def check(win, theme):
     state = "#jobs tbody [field=state]"
     name = "#jobs tbody [field=file]"
     click(state)
+    assert js("$('#events').text().indexOf('1 / state / Cover.png') >= 0") == "true"
     assert js("String(getSelection())") == ""
     assert js("$('.zui-inline-editor').length") == "0"
     click(name)
@@ -71,6 +86,15 @@ def check(win, theme):
     click("#jobs tbody button", False)
     assert js("$('#jobs tbody tr:first [field=file] span').text()") == "New.png"
     assert js("$('#events').text().match(/(gridbox|listbox)\\.edit/g).length") == "2"
+    js("$('#tab-sample-segment')[0].click()")
+    assert js("$('#segValue').text()") == "alpha"
+    js("$('#segDemo [invoke=beta]')[0].click()")
+    assert js("$('#segValue').text()") == "beta"
+    js("$('#tab-sample-toolbar')[0].click()")
+    assert js("$('#toolNote').offset().left > $('#toolA').offset().left + $('#toolA').width()") == "true"
+    js("$('#tab-sample-tip')[0].click(); $('#tipBtn')[0].click()")
+    assert js("$('.zui-tip:visible').text().trim()") == "Tip body text"
+    js("ZUI.tip.hide()")
     print(theme, "selection, Enter, Esc, blur, icon and redraw passed")
 
 

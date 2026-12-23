@@ -1,0 +1,21 @@
+.zui-segment {
+    display: inline-block;
+    white-space: nowrap;
+}
+.zui-segment > .zui-pushbutton {
+    position: relative;
+    border-radius: 0;
+    margin-left: -1px;
+}
+.zui-segment > .zui-pushbutton:first-child {
+    margin-left: 0;
+}
+.zui-segment > .zui-pushbutton.selected {
+    z-index: 1;
+}
+.zui-segment {
+    font-size: 0;
+}
+.zui-segment > .zui-pushbutton {
+    font-size: 12px;
+}

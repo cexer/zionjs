@@ -18,3 +18,19 @@
     padding: 0;
     text-align: center;
 }
+
+.zui-pushbutton[arrow="true"]:after {
+    content: "";
+    display: inline-block;
+    margin-left: 6px;
+    vertical-align: middle;
+    border: 4px solid transparent;
+    border-bottom: 0;
+    border-top-color: currentColor;
+}
+
+.zui-pushbutton[variant="compact"] {
+    width: 68px;
+    max-width: 100%;
+    padding: 0 2px;
+}

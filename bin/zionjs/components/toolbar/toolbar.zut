@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="toolbar" src="toolbar.css"/>
+
+  <template name="toolbar">
+    <div @{root} @{attributes} trailing="?{trailing}" role="toolbar" variant="?{variant}">
+      {{ children() }}
+    </div>
+  </template>
+</zui>

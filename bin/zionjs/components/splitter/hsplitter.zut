@@ -5,6 +5,7 @@
   <script for="hsplitter" src="splitter.js"/>
 
   <template name="hsplitter">
+    {{ if grip == "true" then this.class = (class or "") .. " grip" end }}
     <div role="separator" aria-orientation="vertical" @{root} @{attributes}
          min-width="#{this['min-width']}" max-width="#{this['max-width']}"
          initial-width="#{this['initial-width']}"></div>

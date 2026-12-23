@@ -26,3 +26,12 @@
 .zui-gridbox tbody {
     cursor: default;
 }
+
+.zui-gridbox[density="compact"] > .zui-gridtable {
+    min-width: 240px;
+}
+
+.zui-gridbox[density="compact"] .zui-gridcol,
+.zui-gridbox[density="compact"] .zui-gridcell {
+    padding: 3px 4px;
+}

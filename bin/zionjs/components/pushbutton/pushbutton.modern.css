@@ -25,3 +25,13 @@
     background: transparent;
     text-decoration: underline;
 }
+
+.zui-pushbutton[variant="primary"]:enabled {
+    background: #1656ac;
+    color: white;
+    border-color: #1656ac;
+}
+
+.zui-pushbutton[variant="primary"]:enabled:hover {
+    background: #124687;
+}

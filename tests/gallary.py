@@ -104,7 +104,7 @@ def gallery(lang,theme,home,*,cover_only=False):
         if theme=='winxp':
             # Place a white matte under the translucent window edge inside the
             # captured document, so no desktop pixels enter the published PNG.
-            source=source.replace('<style src="demo.css"/>','<style src="demo.css"/><style>html {background:white}</style>')
+            source=source.replace('</window>','<style>html {background:white}</style></window>',1)
         (home/xml).write_text(source.replace('<window ',f'<window theme="{theme}" ',1),'utf8')
     # Schedule hover after the clean capture, even on slow compositors.
     preview=home/'tests/overview.js'

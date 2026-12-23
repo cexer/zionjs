@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="tip" src="tip.css"/>
+  <style for="tip" theme="win98" src="tip.win98.css"/>
+  <style for="tip" theme="winxp" src="tip.winxp.css"/>
+  <style for="tip" theme="modern" src="tip.modern.css"/>
+
+  <template name="tip">
+    <div @{root} @{attributes} hidden="?{hidden == 'true'}">
+      {{ children() }}
+    </div>
+  </template>
+
+  <script for="tip">
+    ZUI.install(function () {
+        "use strict";
+        var host = null, hideCallback = null, focused = false;
+        function ensure() {
+            if (host) return host;
+            host = document.createElement("div");
+            host.className = "zui-tip";
+            host.setAttribute("hidden", "");
+            document.body.appendChild(host);
+            $(host).on("mousedown.ziontip", function (event) { event.stopPropagation(); });
+            return host;
+        }
+        function hide() {
+            if (!host) return;
+            $(host).empty().attr("hidden", "");
+            $(window).off(".ziontip");
+            $(document).off(".ziontipoutside");
+            var callback = hideCallback;
+            hideCallback = null;
+            if (callback) callback();
+        }
+        function place(anchor) {
+            var rect = anchor.getBoundingClientRect();
+            var left = Math.max(4, Math.min(rect.left, window.innerWidth - host.offsetWidth - 8));
+            var top = rect.bottom + 4 + host.offsetHeight > window.innerHeight
+                ? Math.max(4, rect.top - host.offsetHeight - 4) : rect.bottom + 4;
+            host.style.left = left + "px";
+            host.style.top = top + "px";
+        }
+        ZUI.tip = {
+            show: function (options) {
+                var node = ensure();
+                $(node).empty();
+                if (options.node) node.appendChild(options.node.cloneNode(true));
+                ZUI.mount(node);
+                $(node).removeAttr("hidden");
+                place(options.anchor);
+                hideCallback = options.onHide || null;
+                focused = false;
+                setTimeout(function () {
+                    $(window).off(".ziontip").on("focus.ziontip", function () { focused = true; })
+                        .on("blur.ziontip", function () { if (focused) hide(); })
+                        .on("resize.ziontip", function () { if (node.parentNode) place(options.anchor); });
+                }, 0);
+                $(document).off(".ziontipoutside").on("mousedown.ziontipoutside", function (event) {
+                    if (!node.contains(event.target)) hide();
+                });
+            },
+            hide: hide
+        };
+    });
+  </script>
+</zui>

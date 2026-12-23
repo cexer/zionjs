@@ -25,3 +25,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.zui-listbox[variant="plain"] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+}
+.zui-listbox[variant="plain"] > .zui-listitem + .zui-listitem { border-top: 0; }

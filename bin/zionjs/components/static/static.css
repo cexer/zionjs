@@ -9,3 +9,25 @@
 [flow] .zui-static {
     white-space: nowrap;
 }
+
+.zui-static[variant="title"] {
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 30px;
+}
+
+.zui-static[variant="heading"] {
+    font-weight: bold;
+    line-height: 30px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.zui-static[variant="code"] {
+    font: bold 16px/24px Consolas, monospace;
+}
+
+.zui-static[variant="description"] {
+    line-height: 19px;
+}

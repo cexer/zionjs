@@ -18,7 +18,7 @@
         end
       end
     }}
-    <div @{root} @{attributes} resizable="?{resizable}" widths="?{preferences}">
+    <div @{root} @{attributes} density="?{density}" resizable="?{resizable}" widths="?{preferences}">
       <table class="zui-gridtable">
         <colgroup>
           {{ for _, col in ipairs(items) do }}

@@ -25,3 +25,8 @@
     -webkit-box-shadow: inset 0 2px #508bfe;
     padding-bottom: 1px;
 }
+
+.modern .zui-tabstrip[orientation="vertical"] > .zui-tab.selected {
+    background: #1656ac;
+    color: white;
+}

@@ -2,6 +2,7 @@
 from pathlib import Path
 import ctypes as c
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -645,13 +646,27 @@ def run(root):
             if ok:
                 expected=2 if "--multi" in extra else 1
                 assert added.count(b"console.info:0 Page ready:")==expected,added[-500:]
-                assert added.count(b"demo.js:0 Demo ready:")==expected
+                marker=b"gallary.js:0 Gallery ready:" if name in (None,"gallary","xp") else b"demo.js:0 Demo ready:"
+                assert added.count(marker)==expected
                 assert b"[INFO]" in p.stderr and b"[DEBUG]" in p.stderr and b"[ERROR]" not in p.stderr,p.stderr
             else:
                 assert b"[ERROR]" in p.stderr,p.stderr
+        # The default gallery must load without the helpers used by other samples.
+        for asset in ("demo.css","demo.js"):
+            (ui/asset).rename(test/asset)
         demo(None)
-        assert (ui/"gallary.html").is_file() and not (ui/"hello.html").exists()
+        gallery=(ui/"gallary.html").read_bytes()
+        assert not (ui/"hello.html").exists()
+        assert b'gallary.css' not in gallery and b'gallary.js' in gallery
+        assert b'demo.css' not in gallery and b'demo.js' not in gallery
+        assert b'<gallary>' not in gallery and b'id="gallery-title"' in gallery
+        for file in ("gallary.xml", "gallary.zut"):
+            source = (ui/file).read_bytes()
+            assert not re.search(rb'<style\b|\s(?:style|class)\s*=', source)
         (ui/"gallary.html").unlink()
+        for asset in ("demo.css","demo.js"):
+            (test/asset).rename(ui/asset)
+        print("Gallery without shared demo assets passed")
         for name in ("hello","controls","layout","overview","gallary"):
             demo(name)
             cache=ui/(name+".html")
@@ -664,7 +679,6 @@ def run(root):
             print(name,"cold + warm passed")
         # Start directly in Luna as well as switching to it from the default theme.
         source=(ui/"gallary.xml").read_text("utf8")
-        import re
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
         from zut_source import read_zut
         components={node.attrib["name"] for f in (home/"zionjs/components").rglob("*.zut")
@@ -677,7 +691,7 @@ def run(root):
         assert b"zionjs/themes/winxp.css" in (ui/"xp.html").read_bytes()
         # This is a real WKE DOM check, including an app-local native tag override.
         local = ui/"components"
-        local.mkdir()
+        local.mkdir(exist_ok=True)  # bin/tests/components may ship gallary.zut
         (local/"select.zut").write_text(
             '<?xml version="1.0" encoding="UTF-8"?><zui><template name="select" override="true"><section id="wrapped"><select @{attributes}>{{ children() }}</select></section></template></zui>', "utf8")
         (ui/"mixed.xml").write_text("""<window title="Mixed">

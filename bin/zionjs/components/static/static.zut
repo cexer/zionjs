@@ -6,7 +6,7 @@
 
   <template name="static">
     {{ this.preserveText = true }}
-    <label @{root} @{attributes} field="?{field}" for="?{this['for']}" i18n="?{label}">
+    <label @{root} @{attributes} variant="?{variant}" field="?{field}" for="?{this['for']}" i18n="?{label}">
       {{ children() }}
     </label>
   </template>

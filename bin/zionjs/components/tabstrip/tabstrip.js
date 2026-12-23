@@ -37,6 +37,7 @@ ZUI.install(function () {
         if (cache[name]) return cache[name];
         if (!Object.prototype.hasOwnProperty.call(panels,name)) throw Error("Unknown page " + name);
         var panel = panels[name].cloneNode(true);
+        $(panel).addClass("zui-tabpage");
         panel.setAttribute("hidden","");
         translateTree(panel, translate || ZT);
         ZUI.mount(panel);
@@ -108,6 +109,16 @@ ZUI.install(function () {
         }
         var controller = new ZionJSTabStrip();
         $.extend(controller,{
+            filter:function (match) {
+                var visible = [];
+                buttons.forEach(function (button,i) {
+                    var show = !match || match(names[i],button.textContent);
+                    if (show) visible.push(names[i]);
+                    $(button).prop("hidden",!show);
+                });
+                strip.scrollTop = 0;
+                return visible;
+            },
             has:function (name) { return names.indexOf(name) >= 0; },
             prepare:function (name) {
                 if (this.has(name)) return prepare(name,host,translate,options);
@@ -144,6 +155,7 @@ ZUI.install(function () {
                     tabStrip(dom,host,translate,request,options);
                     return this;
                 },
+                filter:function (match) { return controller().filter(match); },
                 has:function (name) { return controller().has(name); },
                 select:function (name) { return controller().select(name); },
                 prepare:function (name) { return controller().prepare(name); },

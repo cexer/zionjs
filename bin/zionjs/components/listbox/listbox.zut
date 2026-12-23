@@ -17,7 +17,7 @@
         end
       end
     }}
-    <div @{root} @{attributes}>
+    <div @{root} @{attributes} variant="?{variant}">
       {{ children("listitem") }}
       {{ children("menubox") }}
     </div>
@@ -36,7 +36,7 @@
         mount: function (dom) {
           var list = attachRows(dom, dom, "item");
           this.dispose = list.dispose;
-          return {rows: list.rows, append: list.append, update: list.update};
+          return {rows: list.rows, append: list.append, update: list.update, select: list.select};
         },
         unmount: function () { this.dispose(); }
       });

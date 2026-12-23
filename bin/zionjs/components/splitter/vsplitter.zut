@@ -5,6 +5,7 @@
   <script for="vsplitter" src="splitter.js"/>
 
   <template name="vsplitter">
+    {{ if grip == "true" then this.class = (class or "") .. " grip" end }}
     <div role="separator" aria-orientation="horizontal" @{root} @{attributes}
          min-height="#{this['min-height']}" max-height="#{this['max-height']}"
          initial-height="#{this['initial-height']}"></div>

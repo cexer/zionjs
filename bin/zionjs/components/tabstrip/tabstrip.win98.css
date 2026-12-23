@@ -40,3 +40,8 @@
     height: 33px;
     padding-top: 8px;
 }
+
+.win98 .zui-tabstrip[orientation="vertical"] > .zui-tab.selected {
+    background: #000080;
+    color: white;
+}

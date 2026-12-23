@@ -1,19 +1,8 @@
 <window title="ZionJS" size="1140x680" min="950x590" buttons="min|max|close"
             icon="gallery.png" resizable="true" draggable="true">
-  <style src="demo.css"/>
-  <style src="gallary.css"/>
-  <script src="gallary.js"/>
-  <script src="demo.js"/>
-  <vlayout>
-    <hlayout height="44" inset="7 12 7" spacing="8">
-      <static id="gallery-title" label="g.heading" width="184"/>
-      <editbox id="filter" placeholder="gallery.filter"/>
-      <pushbutton id="clear-filter" width="80" label="gallery.clear"/>
-      <pushbutton id="language" width="100" label="hello.switch"/>
-      <pushbutton id="theme" width="116" label="hello.theme"/>
-    </hlayout>
+  <gallary>
     <hlayout inset="0 12 10" spacing="10">
-      <tabstrip width="182" scroll="vertical">
+      <tabstrip orientation="vertical" width="182" scroll="vertical">
         <tab target="sample-all" title="gallery.all"/>
         <tab target="sample-pushbutton" title="gallery.pushbutton"/>
         <tab target="sample-editbox" title="gallery.editbox"/>
@@ -51,16 +40,19 @@
         <tab target="sample-statusbar" title="gallery.statusbar"/>
         <tab target="sample-root" title="gallery.root"/>
         <tab target="sample-attributes" title="gallery.attributes"/>
+        <tab target="sample-segment" title="gallery.segment"/>
+        <tab target="sample-toolbar" title="gallery.toolbar"/>
+        <tab target="sample-tip" title="gallery.tip"/>
       </tabstrip>
       <panel border="true">
         <vlayout padding="14" spacing="12">
-          <static id="component" class="component-name" height="26"/>
-          <static id="hint" height="44"/>
+          <static variant="code" id="component" height="26"/>
+          <static variant="description" id="hint" height="44"/>
           <tablayout>
             <panel id="sample-all">
               <vlayout spacing="8">
                 <vlayout height="191">
-                  <tabstrip id="layoutTabs" height="auto">
+                  <tabstrip density="compact" id="layoutTabs" height="auto">
                     <tab target="demo-settings" title="g.controls"/>
                     <tab id="demo-hlayout" target="sample-hlayout" title="gallery.hlayout"/>
                     <tab id="demo-vlayout" target="sample-vlayout" title="gallery.vlayout"/>
@@ -70,10 +62,10 @@
                   <panel id="layoutPreview" border="true" padding="7"/>
                 </vlayout>
                 <hlayout height="30" spacing="8">
-                  <static class="event-heading" label="g.queue"/>
-                  <pushbutton id="actions" width="82" label="gallery.menuButton"/>
+                  <static variant="heading" label="g.queue"/>
+                  <pushbutton id="actions" arrow="true" width="82" label="gallery.menuButton"/>
                   <pushbutton id="reset" width="78" label="g.reset"/>
-                  <pushbutton id="add" width="116" class="primary" label="g.add" tooltip="g.tip"/>
+                  <pushbutton variant="primary" id="add" width="116" label="g.add" tooltip="g.tip"/>
                 </hlayout>
                 <hlayout>
                   <listbox id="folders" width="150">
@@ -81,7 +73,7 @@
                       <pushbutton field="name" command="select"/>
                     </item>
                   </listbox>
-                  <hsplitter id="split" width="10" min-width="94" max-width="210" initial-width="150"/>
+                  <hsplitter grip="true" id="split" width="10" min-width="94" max-width="210" initial-width="150"/>
                   <panel id="context" name="gridbox"/>
                 </hlayout>
                 <editbox multiline="true" readonly="true" id="preview" height="48" label="g.notes"/>
@@ -114,11 +106,11 @@
             <panel id="sample-pushbutton">
               <vlayout spacing="10">
                 <hlayout spacing="10" height="32">
-                  <pushbutton id="run" class="primary" label="gallery.run"/>
+                  <pushbutton variant="primary" id="run" label="gallery.run"/>
                   <pushbutton id="zero" label="g.reset"/>
                 </hlayout>
                 <checkbox id="disable" title="gallery.disable" height="26"/>
-                <static id="counter" height="24"/>
+                <static variant="code" id="counter" height="24"/>
               </vlayout>
             </panel>
             <panel id="sample-editbox">
@@ -174,11 +166,11 @@
             </panel>
             <panel id="sample-gridbox">
               <vlayout spacing="10">
-                <gridbox id="jobs" resizable="true" empty="demo.empty">
+                <gridbox density="compact" id="jobs" resizable="true" empty="demo.empty">
                   <column title="g.file" width="46%" field="file" image="icon"/>
                   <column title="demo.state" width="27%" field="state"/>
                   <column title="demo.action" width="27%">
-                    <pushbutton command="toggle" label="g.toggle"/>
+                    <pushbutton variant="compact" command="toggle" label="g.toggle"/>
                   </column>
                   <menubox>
                     <item command="toggle" title="g.done" checked="eval:data.done"/>
@@ -253,7 +245,7 @@
                       <pushbutton field="name" command="select"/>
                     </item>
                   </listbox>
-                  <hsplitter id="split" width="10" min-width="100" max-width="230" initial-width="150"/>
+                  <hsplitter grip="true" id="split" width="10" min-width="100" max-width="230" initial-width="150"/>
                   <editbox multiline="true" readonly="true" id="preview"/>
                 </hlayout>
               </vlayout>
@@ -283,11 +275,22 @@
                     <checkbox id="notify" title="g.notify" height="26"/>
                   </vlayout>
                 </panel>
+                <panel id="panelScroll" border="true" padding="6 4" height="120" scroll="auto">
+                  <vlayout spacing="8">
+                    <static label="g.notes" height="19"/>
+                    <pushbutton label="g.reset" height="26"/>
+                    <pushbutton label="g.add" height="26"/>
+                    <static label="g.file" height="19"/>
+                    <pushbutton label="g.preview" height="26"/>
+                    <static label="g.quality" height="19"/>
+                    <pushbutton label="g.source" height="26"/>
+                  </vlayout>
+                </panel>
               </vlayout>
             </panel>
             <panel id="sample-hlayout">
               <vlayout spacing="10">
-                <hlayout height="160" spacing="8">
+                <hlayout id="example" height="160" spacing="8">
                   <pushbutton label="g.file"/>
                   <pushbutton label="g.format"/>
                   <pushbutton label="g.quality"/>
@@ -296,7 +299,7 @@
             </panel>
             <panel id="sample-vlayout">
               <vlayout spacing="10">
-                <vlayout height="160" spacing="8">
+                <vlayout id="example" height="160" spacing="8">
                   <pushbutton label="g.file"/>
                   <pushbutton label="g.format"/>
                   <pushbutton label="g.quality"/>
@@ -305,7 +308,7 @@
             </panel>
             <panel id="sample-tilelayout">
               <vlayout spacing="10">
-                <tilelayout column-width="126" column-gap="8" row-gap="10">
+                <tilelayout id="example" column-width="126" column-gap="8" row-gap="10">
                   <checkbox title="g.file"/>
                   <checkbox title="g.format"/>
                   <checkbox title="g.quality"/>
@@ -320,7 +323,7 @@
             </panel>
             <panel id="sample-autolayout">
               <vlayout spacing="10">
-                <autolayout height="140" layout="H:|[a]-12-[b(==a)]|;V:|[a]|;V:|[b]|">
+                <autolayout id="example" height="140" layout="H:|[a]-12-[b(==a)]|;V:|[a]|;V:|[b]|">
                   <pushbutton name="a" label="g.source"/>
                   <pushbutton name="b" label="g.preview"/>
                 </autolayout>
@@ -356,10 +359,9 @@
                 <pushbutton id="run" label="gallery.run" height="32"/>
               </vlayout>
             </panel>
-            <panel id="sample-root">
+            <panel id="sample-root" state="eval:data.checked">
               <vlayout spacing="12">
-                <checkbox id="root-check" height="28" title="gallery.rootCheck"
-                          state="eval:this.querySelector('input').checked"/>
+                <checkbox id="root-check" height="28" title="gallery.rootCheck"/>
                 <static id="root-value" height="28"/>
               </vlayout>
             </panel>
@@ -370,15 +372,42 @@
                 <editbox id="project" height="28" placeholder="g.name"/>
               </vlayout>
             </panel>
+            <panel id="sample-segment">
+              <vlayout spacing="10">
+                <segment id="segDemo" height="auto">
+                  <pushbutton command="alpha">Alpha</pushbutton>
+                  <pushbutton command="beta">Beta</pushbutton>
+                </segment>
+                <static id="segValue" height="24"/>
+              </vlayout>
+            </panel>
+            <panel id="sample-toolbar">
+              <vlayout spacing="10">
+                <toolbar trailing="true" height="auto">
+                  <pushbutton id="toolA" label="gallery.run"/>
+                  <static id="toolNote" label="g.queue"/>
+                </toolbar>
+                <pushbutton height="auto" id="linkBtn" link="true" label="gallery.link"/>
+              </vlayout>
+            </panel>
+
+            <panel id="sample-tip">
+              <vlayout spacing="10">
+                <pushbutton height="32" id="tipBtn" label="gallery.tipShow"/>
+                <tip id="tipDemo" hidden="true">
+                  <static id="tipBody" label="gallery.tipBody"/>
+                </tip>
+              </vlayout>
+            </panel>
           </tablayout>
         </vlayout>
       </panel>
       <vlayout width="32%" spacing="8">
         <hlayout height="30" spacing="8">
-          <static label="gallery.events" class="event-heading"/>
+          <static variant="heading" label="gallery.events"/>
           <pushbutton id="clear" label="gallery.clear" width="76"/>
         </hlayout>
-        <editbox multiline="true" readonly="true" id="events"/>
+        <editbox multiline="true" readonly="true" mode="log" id="events"/>
       </vlayout>
     </hlayout>
     <panel hidden="true">
@@ -386,8 +415,9 @@
     </panel>
     <messagebox id="ask">
       <pushbutton command="accept" label="g.ok"/>
-      <pushbutton command="cancel" label="g.cancel"/>
+      <pushbutton id="cancel-reset" command="cancel" label="g.cancel"/>
     </messagebox>
     <statusbar id="status" height="auto"/>
-  </vlayout>
+  </gallary>
+  <script src="gallary.js"/>
 </window>

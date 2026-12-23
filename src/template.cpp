@@ -11,6 +11,7 @@
 #include "pugixml.hpp"
 #include <memory>
 #include <filesystem>
+#include <functional>
 #include <fstream>
 #include <algorithm>
 #include <vector>
@@ -223,7 +224,8 @@ int arguments(lua_State* state)
 }
 }
 
-void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
+void ZionJSTemplate::loadComponents(const std::filesystem::path& directory,
+                                    bool siblingsOnly)
 {
     namespace fs = std::filesystem;
     std::string error;
@@ -235,15 +237,21 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
             !(GetFileAttributesW(entry.path().c_str()) & FILE_ATTRIBUTE_REPARSE_POINT))
             paths.push_back(entry.path());
     };
-    for (const auto& entry : fs::directory_iterator(directory)) {
-        if (GetFileAttributesW(entry.path().c_str()) & FILE_ATTRIBUTE_REPARSE_POINT) continue;
-        if (entry.is_directory()) {
-            for (const auto& file : fs::directory_iterator(entry.path())) collect(file);
-        } else collect(entry);
-    }
+    const bool framework = components_.empty();
+    const std::string prefix=framework ? "zionjs/components/" : siblingsOnly ? "" : "components/";
+    std::function<void(const fs::path&)> walk;
+    walk = [&](const fs::path& dir) {
+        for (const auto& entry : fs::directory_iterator(dir)) {
+            if (GetFileAttributesW(entry.path().c_str()) & FILE_ATTRIBUTE_REPARSE_POINT) continue;
+            if (entry.is_directory()) {
+                if (!siblingsOnly) walk(entry.path());
+            }
+            else collect(entry);
+        }
+    };
+    walk(directory);
     std::sort(paths.begin(), paths.end());
     auto catalog = catalog_->document_element();
-    const bool framework = components_.empty();
     for (const auto& path : paths) {
         auto name = path.filename().u8string();
         auto size = fs::file_size(path);
@@ -264,7 +272,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
         auto sourceName=path.lexically_relative(directory).generic_u8string();
         if (debug_) {
             locations=std::make_unique<SourceLines>(protectedText);
-            sourceName=(framework ? "zionjs/components/" : "components/")+sourceName;
+            sourceName=prefix+sourceName;
             auto L=state_.get();
             lua_getfield(L,LUA_REGISTRYINDEX,"zion.files");
             lua_pushlstring(L,source.data(),source.size());
@@ -318,7 +326,7 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
                         throw ZionJSError(name + ": invalid component asset path");
                     auto rel=(path.parent_path().lexically_relative(directory)/asset).lexically_normal();
                     if (rel.empty() || *rel.begin()==L"..") throw ZionJSError(name + ": asset outside components");
-                    auto resource=(framework ? "zionjs/components/" : "components/") + rel.generic_u8string();
+                    auto resource=prefix+rel.generic_u8string();
                     if (!src.set_value(pugi::as_wide(resource).c_str())) throw ZionJSError("Cannot set component path");
                 }
             }
@@ -336,16 +344,20 @@ void ZionJSTemplate::loadComponents(const std::filesystem::path& directory)
     ZIONJS_DEBUG("Loaded %zu component templates", paths.size());
 }
 
-// A file-backed window may add definitions beside its XML. Never import
-// another folder through a directory junction or change other windows' VMs.
+// A file-backed window may add definitions beside its XML or in a components/
+// subdirectory. Never import another folder through a directory junction or
+// change other windows' VMs.
 void ZionJSTemplate::loadLocalComponents(const std::filesystem::path& windowDirectory)
 {
     auto directory = windowDirectory / L"components";
-    if (!std::filesystem::exists(directory)) return;
-    if (!std::filesystem::is_directory(directory) ||
-        (GetFileAttributesW(directory.c_str()) & FILE_ATTRIBUTE_REPARSE_POINT))
+    if (std::filesystem::exists(directory) &&
+        (!std::filesystem::is_directory(directory) ||
+         (GetFileAttributesW(directory.c_str()) & FILE_ATTRIBUTE_REPARSE_POINT)))
         throw ZionJSError("Expected local components directory");
-    loadComponents(directory);
+    // Only the dedicated component tree is recursive. Unrelated windows,
+    // SDKs and test fixtures can coexist below the application directory.
+    loadComponents(windowDirectory,true);
+    if (std::filesystem::exists(directory)) loadComponents(directory);
 }
 
 ZionJSTemplate::ZionJSTemplate(const std::filesystem::path& directory, bool debug, const ZionJSTemplate* previous)

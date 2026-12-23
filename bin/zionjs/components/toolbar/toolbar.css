@@ -1,0 +1,62 @@
+.zui-toolbar {
+    position: relative;
+    height: 40px;
+    line-height: 40px;
+    padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.zui-toolbar > * {
+    vertical-align: middle;
+}
+.zui-toolbar[trailing="true"] > :last-child,
+.zui-toolbar .trailing {
+    position: absolute;
+    right: 6px;
+    top: 0;
+}
+.zui-toolbar input[type=text],
+.zui-toolbar select,
+.zui-toolbar button {
+    position: relative;
+    top: -2px;
+    height: 24px;
+    line-height: 18px;
+    margin: 0 2px;
+    padding: 1px 7px;
+    font-size: 12px;
+    vertical-align: middle;
+}
+.zui-toolbar select {
+    width: 96px;
+    padding: 1px 2px;
+}
+.zui-toolbar[variant="commands"] > .zui-pushbutton {
+    top: 0;
+    height: 26px;
+    margin: 0 1px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    -webkit-box-shadow: none;
+    background: transparent;
+    color: #1a354d;
+    line-height: 22px;
+}
+.zui-toolbar[variant="commands"] > .zui-pushbutton:hover:enabled {
+    background: #e3efff;
+    border-color: #83a9d5;
+}
+.zui-toolbar[variant="commands"] > .zui-pushbutton:active:enabled,
+.zui-toolbar[variant="commands"] > .zui-pushbutton[aria-pressed="true"] {
+    background: #c1daf7;
+    border-color: #5284bd;
+}
+.zui-toolbar[variant="commands"] > .zui-pushbutton:disabled { opacity: .46; }
+.zui-toolbar .zui-segment > .zui-pushbutton {
+    margin: 0;
+    height: 26px;
+    padding: 0 13px;
+    font-weight: bold;
+}

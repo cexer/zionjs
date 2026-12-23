@@ -1,0 +1,4 @@
+.winxp .zui-segment > .zui-pushbutton.selected {
+    background: #cce8ff;
+    -webkit-box-shadow: inset 1px 1px #6f9dcc;
+}

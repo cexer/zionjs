@@ -25,7 +25,8 @@ public:
 
 private:
     const bool debug_;
-    void loadComponents(const std::filesystem::path& directory);
+    void loadComponents(const std::filesystem::path& directory,
+                        bool siblingsOnly = false);
     std::shared_ptr<lua_State> state_;
     std::unique_ptr<pugi::xml_document> catalog_;
     std::string engine_, components_;

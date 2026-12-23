@@ -16,6 +16,11 @@ ZUI.install(function () {
             node._zuiParts = node._zuiParts || Object.create(null);
             node._zuiParts.item = items[0].cloneNode(true);
             if (items.length===1 && items[0].querySelector("[field]")) {
+                // XML drops indentation between fields. A nested ZUT can preserve
+                // it as text, which creates extra lines in preformatted lists.
+                $(node._zuiParts.item).contents().filter(function () {
+                    return this.nodeType===3 && /^\s*$/.test(this.nodeValue) && /[\r\n]/.test(this.nodeValue);
+                }).remove();
                 $(node).empty();
                 return;
             }
@@ -67,6 +72,13 @@ ZUI.install(function () {
             command(detail.action,row._zuiRecord,detail.checked);
         });
         if (selectable) $(row).on("click.zionrows",select);
+        if (selectable && options.onSelect) {
+            $(row).on("click.zionrows",function (event) {
+                var field = $(event.target).closest("[field]",row)[0];
+                options.onSelect(row._zuiRecord,$(row).index(),
+                    field && field.getAttribute("field"),(field || event.target).textContent);
+            });
+        }
         if (options.editor && options.editable) $(row).on("dblclick.zionrows","[field]",function (event) {
             if ($(event.target).closest("input,textarea,select,a,[contenteditable]").length) return;
             editField(row,this,options);
@@ -75,6 +87,10 @@ ZUI.install(function () {
             if (selectable) select();
             ZUI.emit("popup",{owner:owner,event:event,record:row._zuiRecord,choose:options.choose || command});
         };
+        if (options.onHover) {
+            $(row).on("mouseenter.zionrows",function () { options.onHover(row._zuiRecord); })
+                .on("mouseleave.zionrows",function () { options.onHover(null); });
+        }
         if (options.selected && options.selected(record)) select();
     }
     function fill(row,record) {
@@ -111,6 +127,11 @@ ZUI.install(function () {
             fill(row,record);
             ZUI.mount(row);
             bindRow(owner,body,row,record,options);
+            if (options.indent) {
+                var base=options.indentBase==null ? 8 : options.indentBase;
+                var step=options.indentStep==null ? 12 : options.indentStep;
+                $(row).css("padding-left",base + step * options.indent(record));
+            }
             body.appendChild(row);
             if (options.decorate) options.decorate(row, record);
         });
@@ -132,6 +153,18 @@ ZUI.install(function () {
         return {
             rows:function (records,options) { render(owner,body,key,records,options || {}); },
             append:function (records,options) { render(owner,body,key,records,options || {},true); },
+            select:function (index,scroll) {
+                if (index===-1) {
+                    $(body.children).removeClass("selected");
+                    return true;
+                }
+                var row=body.children[index];
+                if (!row) return false;
+                $(body.children).removeClass("selected");
+                $(row).addClass("selected");
+                if (scroll!==false) row.scrollIntoView(false);
+                return true;
+            },
             update:function (index,record,decorate) {
                 var row=body.children[index];
                 if (!row) throw Error("Missing row at "+index);

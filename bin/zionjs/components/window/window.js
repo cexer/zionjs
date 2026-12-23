@@ -9,6 +9,7 @@ ZUI.install(function () {
         return typeof enabled === "boolean" && ZionJS.call("window.ontop",{enabled:enabled ? 1 : 0});
     };
     window.icon = function (icon) {
+        if (!arguments.length) return $(".zui-titlebar .zui-brand").attr("src") || "";
         if (typeof icon !== "string" || ZionJS.call("window.icon",{icon:icon}) !== true) return false;
         var image = $(".zui-titlebar .zui-brand");
         if (icon) image.attr("src",icon).removeAttr("hidden");
@@ -32,6 +33,7 @@ ZUI.install(function () {
         $titlebar.find("#close").attr("title",ZT("window.close",zh ? "关闭" : "Close"));
     }
     $titlebar.on("click","#minimize,#maximize,#close",function () {
+        ZUI.emit("titlecommand",this.id);
         ZionJS.call("window." + (this.id==="maximize" ? "toggleMaximize" : this.id));
     });
     // WKE can report document.hasFocus() as true during window blur.

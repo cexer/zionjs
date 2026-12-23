@@ -8,7 +8,7 @@
   <script for="tabstrip" src="tabstrip.js"/>
 
   <template name="tabstrip" children="tab">
-    <div id="?{not id and 'tabs'}" @{root} @{attributes}>
+    <div id="?{not id and 'tabs'}" @{root} @{attributes} orientation="?{orientation}" density="?{density}">
       {{ children() }}
     </div>
   </template>
