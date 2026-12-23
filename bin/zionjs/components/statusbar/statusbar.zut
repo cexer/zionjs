@@ -6,6 +6,14 @@
   <style for="statusbar" theme="modern" src="statusbar.modern.css"/>
 
   <template name="statusbar">
+    {{
+      if fill then
+        assert(fill == "true" or fill == "false" or fill == "1" or fill == "0", "statusbar: invalid fill")
+        if fill == "true" or fill == "1" then
+          this.class = class and (class .. " zui-statusbar-fill") or "zui-statusbar-fill"
+        end
+      end
+    }}
     <div @{root} @{attributes}>
       {{ children() }}
     </div>

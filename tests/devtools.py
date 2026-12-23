@@ -133,6 +133,31 @@ def test_component_roots():
         print("XML-local standard templates, scripts and styles passed")
 
 
+def test_statusbar():
+    with tempfile.TemporaryDirectory(dir=root/"build") as tmp:
+        entry=Path(tmp)/"status.xml"
+        entry.write_text("""<window><vlayout>
+          <panel id="host"><statusbar id="bar" fill="true">Ready</statusbar></panel>
+          <statusbar id="normal" fill="false" height="auto">Normal</statusbar>
+        </vlayout></window>""")
+        win=create(entry)
+        try:
+            pump()
+            for theme in ("win98","winxp","modern"):
+                evaluate(win,"ZUI.theme('%s');ZUI.layout()" % theme)
+                assert evaluate(win,"""(function () {
+                    var host=$("#host")[0].getBoundingClientRect();
+                    var bar=$("#bar")[0].getBoundingClientRect();
+                    var normal=$("#normal")[0].getBoundingClientRect();
+                    return bar.width>0 && bar.height>0 && bar.left===host.left &&
+                        bar.right===host.right && bar.bottom===host.bottom &&
+                        normal.top===host.bottom && normal.height===bar.height;
+                })()""")=="true", theme
+        finally:
+            z.zionjsDestroyWindow(win)
+        print("Status bar placement and theme heights passed")
+
+
 def test_plain_template():
     with tempfile.TemporaryDirectory(dir=root/"build") as tmp:
         folder = Path(tmp)
@@ -597,6 +622,7 @@ if __name__ == "__main__":
     assert __debug__
     test_gate()
     test_plain_template()
+    test_statusbar()
     test_component_roots()
     test_inspector()
     test_styles()
