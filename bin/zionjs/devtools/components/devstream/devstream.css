@@ -1,0 +1,24 @@
+#logFilters #filter { width: 185px; margin: 0 8px; }
+#events [field=time] { display: inline-block; width: 102px; color: #596b80; font-weight: normal; }
+#events [field=category] { font-weight: bold; display: inline-block; min-width: 94px; }
+#events .pointer { color: #1f589c; }
+#events .keyboard { color: #7c3299; }
+#events .control { color: #006951; }
+#events .framework { color: #814c03; }
+#events .host, #console .warn { color: #95460e; }
+#events .inspect, #console .input { color: #104bc5; }
+#events .focus { color: #77558b; }
+#events .bridge { color: #a23960; }
+#events .jquery { color: #00778c; }
+#events .click { color: #4338aa; }
+#console .error { background: #ffeded; color: #ae1a22; }
+#console .result { color: #006343; }
+#console .debug { color: #607286; }
+#console .info { color: #235b93; }
+#workbench #logFilters { height: 33px; line-height: 33px; }
+
+#events .zui-listitem, #console .zui-listitem { padding:1px 7px; }
+#events .zui-listitem { white-space:nowrap; }
+#console .zui-listitem { white-space:pre-wrap; word-wrap:break-word; }
+#command { font:12px/20px Consolas,monospace; padding:3px 6px; resize:none; }
+#count { color:#506579; }

@@ -1,0 +1,15 @@
+#model { margin: 9px auto; max-width: 448px; font: 12px/18px Consolas,"Microsoft YaHei UI",monospace; }
+#model .layer { position: relative; padding: 20px 30px; border: 1px solid rgba(26,46,66,.34); }
+#model .margin { background: #ffe1b9; border-style: dashed; }
+#model .border { background: #fff2b5; }
+#model .padding { background: #d8edbc; }
+#model .content { display: block; position: static; background: #b6ddfa; text-align: center; padding: 5px 0; white-space: nowrap; }
+#model span { position: absolute; text-align: center; }
+#model .legend { top: 0; left: 4px; }
+#model .top, #model .bottom { left: 40%; width: 20%; }
+#model .top { top: 0; }
+#model .bottom { bottom: 0; }
+#model .left, #model .right { top: 50%; margin-top: -9px; width: 30px; }
+#model .left { left: 0; }
+#model .right { right: 0; }
+#model .legend { color: #494333; }

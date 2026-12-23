@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="devworkbench" src="devworkbench.css"/>
+  <style for="devworkbench" theme="win98" src="devworkbench.win98.css"/>
+  <style for="devworkbench" theme="winxp" src="devworkbench.winxp.css"/>
+  <style for="devworkbench" theme="modern" src="devworkbench.modern.css"/>
+  <script for="devworkbench" src="devworkbench.js"/>
+
+  <template name="devworkbench">
+    <vlayout id="workbench" inset="0 6" spacing="3">
+      {{ children() }}
+    </vlayout>
+  </template>
+</zui>

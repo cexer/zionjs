@@ -55,10 +55,14 @@ with (root/"build/package.lock").open("a+b") as lock:
         home = location/"bin"
         if {f.name for f in home.iterdir()} != set(dlls) | {"zionjs","tests","tests.exe","zdevtools.exe"}:
             raise ValueError("Unexpected bin files")
-        for relative in ("zdevtools.exe", "zionjs/devtools/inspector.xml", "zionjs/devtools/inspector.css",
-                         "zionjs/devtools/inspector.js", "zionjs/devtools/sources.js", "zionjs/devtools.js"):
+        for relative in ("zdevtools.exe", "zionjs/devtools/inspector.xml",
+                         "zionjs/devtools/inspector.js", "zionjs/devtools/components/devsources/devsources.js", "zionjs/devtools.js"):
             if not (home/relative).is_file() or not (home/relative).stat().st_size:
                 raise ValueError("Missing inspector asset: "+relative)
+        for definition in (root/"bin/zionjs/devtools/components").glob("*/*.zut"):
+            for asset in definition.parent.iterdir():
+                if asset.suffix in (".zut", ".js", ".css") and not (location/asset.relative_to(root)).is_file():
+                    raise ValueError("Missing DevTools component asset: "+asset.name)
         if (location/"tests").exists() or any(location.rglob("*.py")):
             raise ValueError("Test sources or automation scripts in SDK")
         # Run the repository harness against the extracted binaries and resources.

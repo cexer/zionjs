@@ -1,0 +1,6 @@
+.win98 #debugger { background:#c0c0c0; }
+.win98 #workbench #debugActions { background:#dedede; border-bottom:1px solid #808080; }
+.win98 #sourceName, .win98 #stackTitle, .win98 #localTitle, .win98 #stopTitle {
+    background:#dfdfdf; border-color:#999;
+}
+.win98 #variableTip { background:#ffffe1; border-color:#444; -webkit-box-shadow:2px 2px #777; }

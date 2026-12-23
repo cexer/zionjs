@@ -1,0 +1,26 @@
+#workbench {
+    position: relative;
+    height: 100%;
+    background: #c0c0c0;
+    color: #111;
+    font: 12px/18px Tahoma,"Microsoft YaHei UI",sans-serif;
+}
+
+#workbench #status {
+    display: block;
+    height: 23px;
+    line-height: 21px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    margin:0; padding:0 5px; color:#3d5364;
+}
+#workbench .pane { background: white; border: 1px solid #abb9c8; }
+
+#workbench .head { background: #eee; font-weight: bold; border-bottom: 1px solid #c3c7cb; }
+
+#workbench .selectable, #workbench .selectable * { -webkit-user-select: text; }
+
+#workbench .head { line-height:40px; padding:0 8px; }
+#workbench .zui-listbox[variant="plain"] { font:12px/20px Consolas,"Microsoft YaHei UI",monospace; }
+#workbench .zui-tablayout { background:white; }

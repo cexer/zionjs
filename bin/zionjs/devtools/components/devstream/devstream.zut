@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zui>
+  <style for="devstream" src="devstream.css"/>
+  <script for="devstream" src="devstream.js"/>
+
+  <template name="devstream">
+    <div @{root} id="stream" minimum="155">
+      <vlayout>
+        <hlayout height="33">
+          <tabstrip id="logTabs" density="compact">
+            <tab id="eventTab" title="eventTab" target="eventPage"/>
+            <tab id="consoleTab" title="consoleTab" target="consolePage"/>
+          </tabstrip>
+          <toolbar id="logFilters" width="495">
+            <editbox id="filter"/>
+            <pushbutton id="pause">Pause</pushbutton>
+            <pushbutton id="clear">Clear</pushbutton>
+            <static id="count"/>
+          </toolbar>
+        </hlayout>
+        <panel class="tabContent" border="true" padding="3">
+          <tablayout id="logPages">
+            <vlayout id="eventPage">
+              <listbox id="events" variant="plain" class="selectable">
+                <item>
+                  <static field="time"/>
+                  <static field="category"/>
+                  <static field="text"/>
+                </item>
+              </listbox>
+            </vlayout>
+            <vlayout id="consolePage">
+              <listbox id="console" variant="plain" class="selectable">
+                <item>
+                  <static field="text"/>
+                </item>
+              </listbox>
+              <hlayout id="prompt" height="44" inset="5" spacing="5">
+                <editbox id="command" multiline="true"/>
+                <pushbutton id="run" width="80">Run</pushbutton>
+              </hlayout>
+            </vlayout>
+          </tablayout>
+        </panel>
+      </vlayout>
+    </div>
+  </template>
+</zui>

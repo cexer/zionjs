@@ -37,11 +37,12 @@
             if (key) $(this).attr("title",t(this.id)+" ("+key+")");
         });
         var sourceView=!$("#debugger").is("[hidden]");
-        $("#elements").text(t("back")).attr("aria-pressed",String(!sourceView));
-        $("#sources").text(t("sources")).attr("aria-pressed",String(sourceView));
+        $("#elements").text(t("back"));
+        $("#sources").text(t("sources"));
         $("#elements,#sources").attr("title","F12");
-        $("#workspace").css("visibility",sourceView?"hidden":"visible");
-        if (sourceView) ZUI.layout();
+        $("#navigation").segment.select(sourceView?"sources":"elements");
+        $("#workspace").prop("hidden",sourceView);
+        ZUI.layout();
         $("#debugFind").attr("placeholder",t("find"));
         $("#debugExpression").attr("placeholder",t("expression"));
     }
@@ -443,9 +444,10 @@
             });
         }
         append(roots,null,0);
-        locals.listbox.rows(rows,{selectable:false,decorate:function (node,record) {
+        locals.listbox.rows(rows,{selectable:false,indent:function (item) { return item.depth; },
+            indentBase:19,indentStep:13,decorate:function (node,record) {
             var row=record.row;
-            $(node).css("padding-left",(19+record.depth*13)+"px").toggleClass("expanded",!!row.open)
+            $(node).toggleClass("expanded",!!row.open)
                 .toggleClass("expandable",!!row.expandable).toggleClass("editable",writable(row.info))
                 .toggleClass("method",row.info.type==="function").toggleClass("accessor",row.info.type==="accessor");
             $(node).on("click",function (e) {
@@ -494,7 +496,7 @@
             $(node).attr("title",row.name).on("click",function () { select(row.frame); });
         }});
         if (stack.length) {
-            $("#debugStack").children().first().addClass("selected");
+            $("#debugStack").listbox.select(0,false);
             select(stack[0]);
         }
     }
@@ -671,8 +673,7 @@
             $("#debugResult").text(text).attr("title",text);
         });
     });
-    api.ready(function () {
-        $("#toolLang").on("change",translate);
+    ZUI.on("devlanguage",function () {
         translate();
         controls();
     });

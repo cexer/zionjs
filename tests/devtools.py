@@ -115,10 +115,14 @@ def test_plain_template():
     with tempfile.TemporaryDirectory(dir=root/"build") as tmp:
         folder = Path(tmp)
         (folder/"components").mkdir()
+        (folder/"other").mkdir()
+        (folder/"other/card.zut").write_text("Unrelated window, must not load")
+        (folder/"sibling.zut").write_text(
+            '<zui><template name="sibling"><aside>Local</aside></template></zui>')
         (folder/"components/card.zut").write_text(
             '<zui><template name="card"><section><b>#{title}</b></section></template></zui>')
         file = folder/"sample.xml"
-        file.write_text('<window>\n  <card title="Plain template"/>\n</window>')
+        file.write_text('<window>\n  <card title="Plain template"/><sibling/>\n</window>')
         z.zionjsEnableDevTools(1)
         win = create(file)
         z.zionjsEnableDevTools(0)
@@ -130,6 +134,7 @@ def test_plain_template():
         data = json.loads(evaluate(win, "ZionDevTools.drain()"))["selection"]
         assert data["source"] == 2 and data["template"] == "components/card.zut", data
         assert "Plain template" in data["html"]
+        assert evaluate(win,"$('aside').attr('data-z-template')")=="sibling.zut"
         assert z.zionjsDestroyWindow(win)
     print("Unannotated application template and nested HTML selection passed")
 
@@ -220,12 +225,14 @@ def check_dividers(panel, js):
 def test_inspector():
     import xml.etree.ElementTree as ET
     ui = home/"zionjs/devtools"
-    supported = {"window","style","script","panel","static","checkbox","dropbox","editbox",
-                 "tabstrip","tab","tablayout","hlayout","vlayout","hsplitter","vsplitter",
-                 "pushbutton","listbox","item"}
-    assert {el.tag for el in ET.parse(ui/"inspector.xml").iter()} <= supported
+    supported = {"window","script","panel","hlayout","vlayout","hsplitter","vsplitter","statusbar"}
+    supported.update(path.stem for path in (ui/"components").glob("*/*.zut"))
+    page = ET.parse(ui/"inspector.xml")
+    assert all(el.tag in supported and
+               not {"style","class"}.intersection(el.attrib) for el in page.iter())
+    assert not (ui/"inspector.css").exists()
     code = (ui/"inspector.js").read_text(encoding="utf8")
-    assert not any(word in code for word in ("createElement","createTextNode","innerHTML","appendChild","$("+chr(34)+"<"))
+    assert not any(word in code for word in (".css(", ".zui-", ".style.", ".addClass(", ".toggleClass(", "createElement","createTextNode","innerHTML","appendChild","$("+chr(34)+"<"))
     replies[b"settings"] = c.create_string_buffer(b'{"os":"zh_CN","themes":["modern","win98","winxp"]}')
     replies[b"source"] = c.create_string_buffer(b'"<example height=\\"auto\\"/>"')
     replies[b"attributes"] = c.create_string_buffer(b'{"height":"auto","width":"50%"}')
@@ -235,6 +242,7 @@ def test_inspector():
         return evaluate(panel,code)
     assert js("ZUI.theme()") == "win98"
     assert js("$('#toolLang').val()") == "zh_CN"
+    assert js("$('#sources').text()") == "源码"
     assert js("$('#propertyTabs .zui-tab').length===3 && $('#logTabs .zui-tab').length===2")=="true"
     assert js("$('#propertyView:visible,#eventPage:visible').length===2")=="true"
     js("""window.sendTest=function(key,data){__zionjsEvent(key,JSON.stringify(data));};
@@ -247,7 +255,7 @@ def test_inspector():
         instance:7,source:2,template:"components/sample.zut",target:"example",path:"body",rect:[5,10,90,100],
         values:{width:90,height:100,x:5,y:10,id:"example"},html:"<div></div>",
         model:{margin:[1,2,3,4],border:[1,1,1,1],padding:[2,2,2,2],content:[84,94]}}});""")
-    assert js("$('#values .zui-listitem').eq(2).text()")=="heightauto—100"
+    assert js("$('#values .zui-listitem').eq(2).children('[field]').map(function(){return this.textContent;}).get().join('|')")=="height|auto|—|100"
     assert js("$('#model .layer').length===3")=="true"
     assert js("$('#model .content')[0].offsetWidth>100")=="true"
     assert js("$('#tree,#values,#events,#console,#styleRows,#computedRows').filter('.zui-listbox').length===6")=="true"

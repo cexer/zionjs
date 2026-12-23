@@ -1,0 +1,6 @@
+.winxp #debugger { background:#ece9d8; }
+.winxp #workbench #debugActions { background:#f8f8f1; border-color:#c3c3b1; }
+.winxp #sourceName, .winxp #stackTitle, .winxp #localTitle, .winxp #stopTitle {
+    background:#e1ebfa; border-color:#a6bad7;
+}
+.winxp #variableTip { background:#ffffe1; border-color:#637b9b; }

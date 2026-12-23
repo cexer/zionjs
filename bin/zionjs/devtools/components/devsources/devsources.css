@@ -1,0 +1,114 @@
+#debugger { position:relative; background:#edf2f7; }
+
+#debugger .zui-listbox { background:white; color:#162536; }
+#debugLocals { font:12px/18px Consolas,monospace; }
+#sourceName, #stackTitle, #localTitle, #debugResult, #stopTitle {
+    line-height:26px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#debugger .zui-listitem { padding:3px 6px; cursor:default; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#debugger .zui-listitem label { cursor:inherit; }
+#sourceName, #stackTitle, #localTitle, #stopTitle { font-weight:bold; }
+#debugResult { bottom:0; color:#075a51; -webkit-user-select:text; }
+#debugger #sourceLines .zui-listitem {
+    padding:0; border:0; height:21px; font:13px/21px Consolas,"Microsoft YaHei UI",monospace;
+    color:#152536; white-space:pre; overflow:visible;
+}
+#sourceLines [field=number] {
+    display:inline-block; width:56px; text-align:right; padding-right:8px; margin-right:9px;
+    background:#edf2f6; color:#8496a3; cursor:default!important;
+}
+#debugger #sourceLines .breakable [field=number] {
+    color:#264c65; cursor:pointer!important;
+}
+#sourceLines [field=code] { white-space:pre; -webkit-user-select:text; cursor:text!important; }
+#debugger #sourceLines .cursor { background:#e0ecfa; }
+#debugger #sourceLines .cursor [field=number] { box-shadow:inset 3px 0 #2463ac; }
+#debugger #sourceLines .current { background:#fff0ab; }
+#debugger #sourceLines .stop [field=number] { color:white; background:#b33935; }
+#debugger #sourceLines .comment { color:#477647; }
+#debugger #sourceLines .declaration { color:#184e9a; }
+#workbench #debugActions {
+    height:36px; line-height:34px; background:#f4f7fb; padding:0 4px;
+    border-bottom:1px solid #acbbca; text-overflow:ellipsis;
+}
+
+#workbench #debugActions #debugRun, #workbench #debugActions #stepOver,
+#workbench #debugActions #debugClear { margin-left:13px; }
+#workbench #debugActions #debugRun:after, #workbench #debugActions #stepOver:after,
+#workbench #debugActions #debugClear:after {
+    content:""; position:absolute; left:-9px; top:3px; height:18px; border-left:1px solid #8697a6;
+}
+#debugState {
+    display:inline-block; margin-left:10px; color:#064c9e; font-weight:bold;
+    padding:0 10px; line-height:19px; border-left:2px solid #5089c6;
+}
+#debugState.halted { background:#ffedb6; color:#6a4200; border-left-color:#bf7905; }
+#sourceName, #stackTitle, #localTitle, #stopTitle {
+    padding:0 9px; color:#213e59; background:#dce6f0; border-bottom:1px solid #b1c1d1;
+}
+
+#fileList .zui-listitem:before {
+    display:inline-block; width:29px; text-align:center; margin-right:7px;
+    font:bold 11px/16px Tahoma,sans-serif; border-radius:2px; vertical-align:middle;
+}
+#fileList .file-zut:before { content:"ZUT"; background:#e6e9ff; color:#454891; }
+#fileList .file-js:before { content:"JS"; background:#fff0c1; color:#795100; }
+#fileList .file-xml:before { content:"XML"; background:#d9f0e9; color:#146a59; }
+
+#debugActions .zui-pushbutton:before {
+    display:inline-block; width:14px; height:14px; margin-right:5px; content:""; vertical-align:-2px;
+}
+#debugPause:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%23245891%22%20fill-rule=%22evenodd%22%20d=%22M3%202h4v12H3zM9%202h4v12H9z%22/%3E%3C/svg%3E"); }
+#debugReplay:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%235944a0%22%20fill-rule=%22evenodd%22%20d=%22M2%202v5h5L5%205a4%204%200%201%201-1%205H2a6%206%200%201%200%202-6zM7%206v5l4-2.5z%22/%3E%3C/svg%3E"); }
+#debugRun:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%23087441%22%20fill-rule=%22evenodd%22%20d=%22M3%201l12%207-12%207z%22/%3E%3C/svg%3E"); }
+#debugStop:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%23bc3731%22%20fill-rule=%22evenodd%22%20d=%22M2%202h12v12H2z%22/%3E%3C/svg%3E"); }
+#stepOver:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%23175fa7%22%20fill-rule=%22evenodd%22%20d=%22M1%209a6.5%206.5%200%200%201%2012-4l2-2v6H9l2-2A4.5%204.5%200%200%200%203%209zM6%2011h4v4H6z%22/%3E%3C/svg%3E"); }
+#stepInto:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%23175fa7%22%20fill-rule=%22evenodd%22%20d=%22M7%201h2v5h4L8%2011%203%206h4zM6%2012h4v3H6z%22/%3E%3C/svg%3E"); }
+#stepOut:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%23175fa7%22%20fill-rule=%22evenodd%22%20d=%22M7%2011h2V6h4L8%201%203%206h4zM6%2012h4v3H6z%22/%3E%3C/svg%3E"); }
+#debugClear:before { background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2214%22%20height=%2214%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20fill=%22%23a43840%22%20fill-rule=%22evenodd%22%20d=%22M1%208a6%206%200%201%201%2012%200A6%206%200%201%201%201%208M3%2011l1%201%207-7-1-1z%22/%3E%3C/svg%3E"); }
+
+#debugger #debugLocals .zui-listitem { position:relative; padding:2px 23px 2px 5px; }
+#debugger #debugLocals .expandable, #debugger #debugLocals .editable { cursor:pointer; }
+#debugLocals .expandable:before {
+    display:inline-block; content:""; width:0; height:0; margin:0 7px 0 -12px;
+    border-top:5px solid transparent; border-bottom:5px solid transparent; border-left:6px solid #244f75;
+}
+#debugLocals .expanded:before {
+    margin:0 4px 2px -14px; border:0; border-top:6px solid #244f75;
+    border-left:5px solid transparent; border-right:5px solid transparent;
+}
+#debugLocals .method { color:#694086; }
+#debugLocals .accessor { color:#6f7680; }
+#debugLocals .zui-listitem.selected { color:white; background:#205aa3; }
+#debugLocals .editable:after, #variableEdit:before {
+    content:""; display:inline-block; width:14px; height:14px;
+    background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='14'%20height='14'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill='%23165594'%20d='M1%2015l1-4%209-9%203%203-9%209zM12%201l1-1%203%203-1%201z'/%3E%3C/svg%3E") center no-repeat;
+}
+#debugLocals .editable:after { position:absolute; right:5px; top:4px; opacity:.65; }
+#debugLocals .editable.selected:after { background-color:white; opacity:1; }
+#variableTip {
+    position:absolute; z-index:8; white-space:nowrap; padding:4px 7px;
+    background:#f7faff; color:#143755; border:1px solid #6284ab;
+    -webkit-box-shadow:0 3px 9px rgba(20,42,65,.23);
+}
+#variableName, #variablePreview, #variableType {
+    display:inline-block; vertical-align:middle; max-width:170px; overflow:hidden;
+    white-space:pre; text-overflow:ellipsis; font:13px/22px Consolas,"Microsoft YaHei UI",monospace;
+}
+#variableName { font-weight:bold; }
+#variablePreview { color:#075c4f; margin-left:6px; max-width:215px; -webkit-user-select:text; }
+#variableType { color:#546c85; font-size:12px; padding-left:8px; margin-left:7px; border-left:1px solid #b3bfcc; }
+#debugger #variableEdit {
+    display:inline-block; vertical-align:middle; width:24px; height:22px; margin:0 0 0 6px; padding:0;
+    border:1px solid #9fb7d4; background:#edf5ff; -webkit-box-shadow:none; cursor:pointer;
+}
+#debugger #variableEdit:hover { background:#d3e8ff; border-color:#2569aa; }
+#variableEdit:before { vertical-align:middle; }
+#variableTip:not(.editing) #variableValue, #variableTip:not(.editing) #variableApply,
+#variableTip:not(.editing) #variableNote, #variableTip.editing #variablePreview, #debugger #variableTip.editing #variableEdit { display:none; }
+#variableTip.editing { width:318px; height:88px; padding:5px 10px; }
+#variableTip.editing #variableName { max-width:206px; }
+#debugger #variableValue { position:absolute; top:30px; left:10px; width:225px; height:26px; font:13px Consolas,"Microsoft YaHei UI",monospace; }
+#variableApply { position:absolute; right:10px; top:30px; width:62px; height:26px; }
+#variableNote { position:absolute; bottom:5px; left:10px; right:8px; color:#47627c; }
+#variableTip.invalid #variableNote { color:#a22626; }
