@@ -32,6 +32,17 @@ def check(win, theme):
         js("ZionDevTools.theme('" + theme + "')")
         pump()
         assert js("$('body').hasClass('" + theme + "')") == "true"
+    # The modal can intercept input even when its backdrop is transparent.
+    js("$('#ask').messagebox.show('Backdrop check')")
+    assert js("""(function () {
+        var mask=$('#ask')[0], rect=mask.getBoundingClientRect();
+        var color=getComputedStyle(mask,null).backgroundColor;
+        var alpha=parseFloat(color.split(',')[3]);
+        return alpha>0 && alpha<1 && rect.left===0 && rect.top===0 &&
+            rect.width===innerWidth && rect.height===innerHeight;
+    })()""")=="true",theme
+    js("$('#ask').messagebox.dismiss()")
+    assert js("$('#ask').is('[hidden]')")=="true"
     assert js("$('#tabs').attr('orientation')") == "vertical"
     assert js("$('#tabs .selected').outerHeight()") == "30"
     assert js("$('#tabs .selected').css('background-image')") == "none"
